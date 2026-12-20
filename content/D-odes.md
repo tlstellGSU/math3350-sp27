@@ -133,7 +133,7 @@ Solutions depend continuously on the initial value, but the bound can grow expon
 |:---|:---|
 | Euler's global error [[eq:euler-global]] | A discrete version: each step's local error is amplified by at most $(1 + hL) \le e^{hL}$ per step afterwards. |
 | Chaos and the prediction horizon [[eq:horizon]] | For a chaotic system, separation really does grow like $e^{\lambda t}$, with the Lyapunov exponent $\lambda \le L$. |
-| Fitting ODE models ([Chapter 8](08-odes.html)) | Small changes in parameters change the solution by a bounded amount over a bounded time, so the solution depends continuously on the parameters. That does not mean the data determine them: [Assignment 6](assignment-6.html#chapter-8) shows two rates that early data cannot separate. |
+| Fitting ODE models ([Chapter 8](08-odes.html)) | Small changes in parameters change the solution by a bounded amount over a bounded time, so the solution depends continuously on the parameters. That does not mean the data determine them: [Assignment 7](assignment-7.html#chapter-8) shows two rates that early data cannot separate. |
 
 The bound is often pessimistic. For $y' = -100y$, $L = 100$, but nearby solutions *approach* each other like $e^{-100t}$. The Lipschitz constant measures how fast solutions *can* separate. The eigenvalues of the Jacobian, below, say whether they actually do.
 
@@ -196,7 +196,7 @@ A function $E(\mathbf x)$ is **conserved** if it is constant along every solutio
 - The frictionless pendulum conserves $E = \tfrac12\omega^2 - \cos\theta$.
 - The SIR model [[eq:sir]] conserves $S + I + R = N$: add the three equations.
 
-A linear invariant such as $S + I + R$ is kept exactly, up to rounding, by Euler's method and every Runge–Kutta method. A nonlinear one such as the pendulum's $E$ usually drifts. Checking how much $E$ drifts is a cheap test of a computed solution. A small drift does not prove that the solution is accurate, though. Part 5 of [Assignment 6](assignment-6.html#chapter-8) asks you to find out why.
+A linear invariant such as $S + I + R$ is kept exactly, up to rounding, by Euler's method and every Runge–Kutta method. A nonlinear one such as the pendulum's $E$ usually drifts. Checking how much $E$ drifts is a cheap test of a computed solution. A small drift does not prove that the solution is accurate, though. Part 5 of [Assignment 7](assignment-7.html#chapter-8) asks you to find out why.
 
 ## Boundary value problems {#bvp}
 

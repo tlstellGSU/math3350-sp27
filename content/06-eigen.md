@@ -806,6 +806,6 @@ Which eigenvalue does it find, and why that one? Explain the factor by which the
 
 </details>
 
-## Assignment 5 {#assignment}
+## Assignments 5 and 6 {#assignment}
 
-The assignment for this chapter is on its own page: **[Assignment 5](assignment-5.html)**. It covers Chapters 5 and 6 in one notebook.
+The assignments for this chapter are on their own pages. **[Assignment 5](assignment-5.html)** covers Chapters 5 and 6 in one notebook. **[Assignment 6](assignment-6.html)** returns to least squares from Chapter 3 and asks when the normal equations lose digits, and how QR or a change of variable avoids that.

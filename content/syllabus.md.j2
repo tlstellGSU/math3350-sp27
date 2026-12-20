@@ -58,7 +58,7 @@ You need regular access to a computer with a web browser. Course notes run Pytho
 | Component | Weight |
 |:---|---:|
 | Participation: attendance (<< c.split.attendance >>%) and vocal participation (<< c.split.vocal >>%) | << c.weights.participation >>% |
-| Assignments (seven, equally weighted) | << c.weights.assignments >>% |
+| Assignments (eight, equally weighted) | << c.weights.assignments >>% |
 | Two midterm exams (<< c.split.midterm_each >>% each) | << c.weights.midterms >>% |
 | Team project: individual report (<< c.split.report >>%) and presentation (<< c.split.presentation >>%) | << c.weights.project >>% |
 | **Total** | **<< c.weights.values()|sum >>%** |
@@ -73,7 +73,7 @@ There is no final exam. Your course percentage is the weighted average of the co
 | [87, 90) | B+ | | [60, 70) | D |
 | [83, 87) | B | | [0, 60) | F |
 
-**Assignment minimum.** To pass the course, and to be eligible for full project credit, you must submit at least << c.min_assignments >> of the seven assignments (at least 80%, rounded up) as good-faith attempts. If you submit fewer, your course grade is F, whatever your weighted average. An assignment submitted too late to be graded does not count toward this minimum.
+**Assignment minimum.** To pass the course, and to be eligible for full project credit, you must submit at least << c.min_assignments >> of the eight assignments (at least 80%, rounded up) as good-faith attempts. If you submit fewer, your course grade is F, whatever your weighted average. An assignment submitted too late to be graded does not count toward this minimum.
 
 ## Participation and attendance {#participation}
 
@@ -90,16 +90,16 @@ GSU has a process for students seeking excused absences through the Dean of Stud
 
 **Assignment 0** is ungraded and has two parts: the Setup Check (Part A, due << day(c.setup_check_due) >>, part of roll verification) and an introduction to GitHub and working with a partner (Part B, due << day(c.assignment0_due) >>), which prepares you for the team project. It does not count toward the grade or the assignment minimum.
 
-There are seven graded assignments. Each has its own page on the course website, linked from the chapters it covers and from the [course schedule](#schedule). You do each one in a new Jupyter notebook of your own, not in the chapter notebook, and submit that `.ipynb` file in iCollege. Assignments 5 and 6 each cover two chapters, in one notebook. Each is due at the start of class (12:45 PM) on the date in the [course schedule](#schedule).
+There are eight graded assignments. Each has its own page on the course website, linked from the chapters it covers and from the [course schedule](#schedule). You do each one in a new Jupyter notebook of your own, not in the chapter notebook, and submit that `.ipynb` file in iCollege. Assignments 5, 6 and 7 each cover two chapters, in one notebook. Each is due at the start of class (12:45 PM) on the date in the [course schedule](#schedule).
 
-Assignments are graded for completion. Your score is the percentage of the required parts that you attempted in good faith. A good-faith attempt shows your own code or reasoning for that part, even if the result is wrong. Each assignment includes one written theory part, a short proof or derivation, answered in a Markdown cell; for that part, a good-faith attempt is an argument in your own words, not only a final answer.
+Assignments are graded for completion, with the [assignment rubric](assignment-rubric.html) posted on the course website. Your score is the percentage of the required parts that you attempted in good faith. A good-faith attempt shows your own code or reasoning for that part, even if the result is wrong. Each assignment includes one written theory part, a short proof or derivation, answered in a Markdown cell; for that part, a good-faith attempt is an argument in your own words, not only a final answer.
 
 **Late policy.** Anything submitted after 12:45 PM on the due date is late.
 
 - You start with << c.late_days >> free late days. One late day is 24 hours. They are applied automatically, in whole days.
 - After your free late days are used, each additional day late, or part of a day, costs << c.late_penalty >> percentage points of that assignment's score.
 - An assignment more than << c.late_max >> days late is not graded and scores zero, even if you have free late days left.
-- Late days apply only to the seven graded assignments, not to Assignment 0, the exams or the project.
+- Late days apply only to the eight graded assignments, not to Assignment 0, the exams or the project.
 - Extensions beyond these limits are given only for serious emergencies, primarily medical. Ask at least 24 hours before the due time whenever that is possible.
 
 ## Examinations {#exams}
@@ -110,6 +110,15 @@ There are two in-class midterm exams. They are closed-book, proctored, and taken
 |:---|:---|:---|
 <% for e in exams %>| << e.name >> | << day(e.d) >> | << e.covers >> |
 <% endfor %>
+
+**Error bounty.** The course notes, assignments and code were checked carefully, but they surely still contain mistakes. If you find one, you can earn a point:
+
+- **What counts:** a mathematical error (a wrong equation, step, number or claim), or a bug in the code on the course website (code that gives a wrong result, or a check that passes wrong answers or fails right ones). Typos, formatting and wording that is merely awkward do not count.
+- **What to send:** a written report, by email, that says **where** the error is, **why it is wrong**, and **how to fix it**. All three are needed. A report that only says "this looks wrong" does not earn the point, but I still want it.
+- **The reward:** one percentage point added to your score on the midterm exam of your choice. Only the first correct report of each error earns the point. Points from several reports may go on the same exam or on different ones, and a point earned after an exam is graded is still added to it.
+- Errors on an exam during the exam are not eligible; ask about a confusing question at the time instead.
+
+I will fix every confirmed error on the website and announce the fix in iCollege.
 
 **Make-up exams.** A make-up exam is given only for an absence excused through the Dean of Students, or for an extreme and verifiable emergency. Contact me before the exam if you can, and otherwise within two days after it. A make-up uses a different version of the exam. A missed exam without an approved make-up scores zero.
 

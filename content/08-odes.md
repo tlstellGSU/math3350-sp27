@@ -240,7 +240,7 @@ This is [[eq:euler-recursion]] with $\Lambda$ for $L$ and $Ch^{p+1}$ for $\tfrac
 
 </details>
 
-Euler's method is the case $p = 1$, $\Psi = f$, $\Lambda = L$, $C = M/2$. For Heun's method and RK4, the expansion above (carried further for RK4) gives consistency of order 2 and 4 when $f$ is smooth enough, and $\Psi$ is Lipschitz whenever $f$ is (Part 7 of [Assignment 6](assignment-6.html#chapter-8) works this out for Heun). The full theory, including the order conditions for any Runge–Kutta method, is in Hairer, Nørsett and Wanner, *Solving Ordinary Differential Equations I*, Chapter II. The theorem explains the slopes in the convergence table below, and it says what a wrong slope means: either the method is not consistent of the order you think, or there is a bug.
+Euler's method is the case $p = 1$, $\Psi = f$, $\Lambda = L$, $C = M/2$. For Heun's method and RK4, the expansion above (carried further for RK4) gives consistency of order 2 and 4 when $f$ is smooth enough, and $\Psi$ is Lipschitz whenever $f$ is (Part 7 of [Assignment 7](assignment-7.html#chapter-8) works this out for Heun). The full theory, including the order conditions for any Runge–Kutta method, is in Hairer, Nørsett and Wanner, *Solving Ordinary Differential Equations I*, Chapter II. The theorem explains the slopes in the convergence table below, and it says what a wrong slope means: either the method is not consistent of the order you think, or there is a bug.
 
 **By hand.** One step of size $h = 1$ on the logistic example from $x_0 = 1$, where the exact value is $x(1) = 2.3197$:
 
@@ -1069,6 +1069,6 @@ print(f"temperature at 15 km: {T[n // 2]:.2f} C")
 
 </details>
 
-## Assignment 6 {#assignment}
+## Assignment 7 {#assignment}
 
-The assignment for this chapter is on its own page: **[Assignment 6](assignment-6.html)**. It covers Chapters 7 and 8 in one notebook.
+The assignment for this chapter is on its own page: **[Assignment 7](assignment-7.html)**. It covers Chapters 7 and 8 in one notebook.

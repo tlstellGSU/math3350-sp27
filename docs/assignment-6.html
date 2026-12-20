@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Assignment 6: Optimization; Solving Differential Equations – MATH 3350</title>
+<title>Assignment 6: Least Squares Without Losing Digits – MATH 3350</title>
 <link rel="stylesheet" href="static/vendor/codemirror.css">
 <link rel="stylesheet" href="static/style.css">
 <script>window.MathJax={tex:{tags:'ams'}}</script>
@@ -37,14 +37,16 @@
 <li><a href="09-dynamics.html">9  Oscillations, Chaos and Neurons</a></li>
 <li><a href="10-markov.html">10  Markov Chains and Probability</a></li>
 </ul><p class="group">Assignments</p><ul>
+<li><a href="assignment-rubric.html">Assignment Rubric</a></li>
 <li><a href="assignment-0.html">Assignment 0</a></li>
 <li><a href="assignment-1.html">Assignment 1  (Ch. 1)</a></li>
 <li><a href="assignment-2.html">Assignment 2  (Ch. 2)</a></li>
 <li><a href="assignment-3.html">Assignment 3  (Ch. 3)</a></li>
 <li><a href="assignment-4.html">Assignment 4  (Ch. 4)</a></li>
 <li><a href="assignment-5.html">Assignment 5  (Ch. 5–6)</a></li>
-<li><a href="assignment-6.html" aria-current="page">Assignment 6  (Ch. 7–8)</a></li>
-<li><a href="assignment-7.html">Assignment 7  (Ch. 9)</a></li>
+<li><a href="assignment-6.html" aria-current="page">Assignment 6  (Ch. 5–6)</a></li>
+<li><a href="assignment-7.html">Assignment 7  (Ch. 7–8)</a></li>
+<li><a href="assignment-8.html">Assignment 8  (Ch. 9)</a></li>
 </ul><p class="group">Project</p><ul>
 <li><a href="project.html">Instructions</a></li>
 <li><a href="rubric.html">Q&amp;A Rubric</a></li>
@@ -72,7 +74,7 @@
 </ul>
 </nav>
 <main id="main">
-<h1>Assignment 6: Optimization; Solving Differential Equations</h1>
+<h1>Assignment 6: Least Squares Without Losing Digits</h1>
 
 <div class="toolbar">
 <button id="run-all">Run all examples</button>
@@ -80,227 +82,146 @@
 
 <span id="py-status" role="status">Python starts when you run a box.</span></div>
 
-<p><strong>Due</strong> Tue, Mar 30, at the start of class. <strong>Covers</strong> <a href="07-optimization.html">Chapter 7</a>, <a href="08-odes.html">Chapter 8</a>. Submit your <code>.ipynb</code> file in iCollege.</p>
-<p>This assignment goes with Chapters 7 and 8. Do it in <strong>one new notebook of your own</strong>, not in a chapter notebook. <a href="I-colab.html#own-notebook">Appendix B.3</a> shows how to set it up and name it. Start your notebook with the cell below. It loads the libraries and the parts of <a href="07-optimization.html">Chapter 7</a> that Parts 1–3 use, so your notebook runs on its own. A second cell, before Part 4, adds what the Chapter 8 parts need.</p>
-<h2 id="chapter-7">Chapter 7 parts</h2>
-<pre class="python live start"><code># Start of the notebook: libraries and code from Chapter 7
+<p><strong>Due</strong> Tue, Mar 23, at the start of class. <strong>Covers</strong> <a href="05-linear.html">Chapter 5</a>, <a href="06-eigen.html">Chapter 6</a>. Submit your <code>.ipynb</code> file in iCollege. Graded with the <a href="assignment-rubric.html">assignment rubric</a>.</p>
+<p>This assignment goes with Chapters 5 and 6, and it returns to the least-squares fits of <a href="03-fitting.html#least-squares">Chapter 3</a>. Chapter 3 solved them with the normal equations <a href="03-fitting.html#eq-normal">(3.9)</a>. Chapter 6 claimed that QR does better when the columns of <span class="math inline">\(A\)</span> are nearly dependent (<a href="06-eigen.html#qr-ls">Least squares with QR</a>), because <span class="math inline">\(\kappa(A^{\mathsf T}A) = \kappa(A)^2\)</span>. Here you test that claim on a physics model, where the true answer is known, and on real data, where it is not. You will also meet a second, often simpler, cure: changing the variable so that the matrix is well conditioned to begin with.</p>
+<p>Do it in a <strong>new notebook of your own</strong>, not in the chapter notebook. <a href="I-colab.html#own-notebook">Appendix B.3</a> shows how to set it up and name it. Start your notebook with the cell below. It loads the libraries and the census data of <a href="03-fitting.html#census">Chapter 3</a>, so your notebook runs on its own.</p>
+<pre class="python live start"><code># Start of the notebook: libraries and data used in this assignment
 import numpy as np
 import matplotlib.pyplot as plt
-from scipy.optimize import minimize, minimize_scalar, least_squares
+from scipy.linalg import solve_triangular
 
-rosen = lambda x: (1 - x[0])**2 + 100 * (x[1] - x[0]**2)**2
-rosen_grad = lambda x: np.array([-2 * (1 - x[0]) - 400 * x[0] * (x[1] - x[0]**2), 200 * (x[1] - x[0]**2)])
-rng = np.random.default_rng(7)
-S = np.array([0.5, 1, 2, 4, 8, 16, 32, 64.0])     # prey per square meter
-holling = lambda p, S: p[0] * S / (p[1] + S)
-p_true = np.array([10.0, 5.0])                    # V (prey per day) and K (prey per square meter)
-v_obs = holling(p_true, S) + rng.normal(0, 0.3, S.size)
-fit = least_squares(lambda p: holling(p, S) - v_obs, x0=[5, 1])</code></pre>
-<p>For each part, add a heading, copy any starter code and check cell shown with it, and write your answer. Then continue in the same notebook with the <a href="#chapter-8">Chapter 8 parts</a>, and submit the one <code>.ipynb</code> file in iCollege.</p>
-<p><strong>Part 1. Gradient descent with a line search.</strong> Complete <code>descent(f, grad, x0, tol, max_iter)</code>, which is <a href="07-optimization.html#alg-descent">Algorithm 7.2</a> with <span class="math inline">\(c = \tfrac12\)</span>. Each step starts with <span class="math inline">\(\alpha = 1\)</span> and halves it until <span class="math display">\[ f(\mathbf x - \alpha\nabla f) \le f(\mathbf x) - \tfrac{\alpha}{2}\,\|\nabla f\|^2. \]</span> The loop and the stopping test are written for you. Fill in the two <code># TODO</code> lines.</p>
-<pre class="python live exercise"><code>def descent(f, grad, x0, tol=1e-6, max_iter=50_000):
-    &quot;&quot;&quot;Gradient descent with backtracking. Returns (x, steps).&quot;&quot;&quot;
-    x = np.array(x0, dtype=float)
-    for k in range(max_iter):
-        g = grad(x)
-        if np.linalg.norm(g) &lt; tol:
-            return x, k
-        alpha = 1.0
-        while f(x - alpha * g) &gt; f(x) - alpha / 2 * (g @ g):
-            alpha = ...   # TODO: halve alpha
-        x = ...           # TODO: take the step
-    raise RuntimeError(f&quot;no convergence after {max_iter} steps&quot;)</code></pre>
-<pre class="python live check"><code>quad_f = lambda x: 0.5 * (x[0]**2 + 25 * x[1]**2)
-quad_g = lambda x: np.array([x[0], 25 * x[1]])
-xq, nq = descent(quad_f, quad_g, np.array([5.0, 1.0]))
-assert np.linalg.norm(xq) &lt; 1e-5 and nq &lt; 2000
-xr, nr = descent(rosen, rosen_grad, np.array([-1.2, 1.0]), tol=1e-5)
-assert np.linalg.norm(xr - 1) &lt; 1e-3, xr
-try:
-    descent(rosen, rosen_grad, np.array([-1.2, 1.0]), max_iter=3)
-except RuntimeError:
-    pass
-else:
-    raise AssertionError(&quot;expected a RuntimeError after max_iter steps&quot;)
-print(f&quot;All checks passed. Rosenbrock took {nr} steps.&quot;)</code></pre>
-<p>On Rosenbrock’s function from <span class="math inline">\((-1.2, 1)\)</span> with <code>tol=1e-5</code>, you should find about 1,450 steps; BFGS in <code>minimize</code> needs about 30. <strong>Question:</strong> why does gradient descent need so many steps on this function? (Hint: the minimum lies at the bottom of a long, narrow, curved valley.)</p>
-<p><strong>Part 2. Model-driven: the shape of a small cluster.</strong> Two atoms at distance <span class="math inline">\(r\)</span> have the Lennard-Jones energy <span class="math inline">\(E(r) = r^{-12} - 2r^{-6}\)</span>, which is lowest at <span class="math inline">\(r = 1\)</span>, with <span class="math inline">\(E = -1\)</span>. The total energy of a cluster is the sum over all pairs of atoms. Find the lowest energy of <strong>four</strong> atoms in three dimensions by <a href="07-optimization.html#alg-multistart">Algorithm 7.6</a> with 20 random starts. Fill in the <code># TODO</code> lines.</p>
-<pre class="python live exercise"><code>from itertools import combinations
+# U.S. resident population at each census, in millions (Chapter 3)
+year = np.arange(1910, 2021, 10)
+pop = np.array([92.228531, 106.021568, 123.202660, 132.165129, 151.325798, 179.323175,
+                203.211926, 226.545805, 248.709873, 281.421906, 308.745538, 331.449281])</code></pre>
+<p>For each part, add a heading, copy any starter code and check cell shown with it, and write your answer. Submit your <code>.ipynb</code> file in iCollege.</p>
+<p><strong>Part 1. Two ways to solve least squares.</strong> Complete the two functions. <code>ls_normal</code> forms and solves the normal equations <a href="03-fitting.html#eq-normal">(3.9)</a>. <code>ls_qr</code> follows <a href="06-eigen.html#alg-qr-ls">Algorithm 6.4</a>: factor <span class="math inline">\(A = QR\)</span> with <code>np.linalg.qr</code>, which returns the reduced factorization (<span class="math inline">\(Q\)</span> is <span class="math inline">\(m \times n\)</span> and <span class="math inline">\(R\)</span> is <span class="math inline">\(n \times n\)</span>), then solve <span class="math inline">\(R\mathbf c = Q^{\mathsf T}\mathbf y\)</span> with <code>solve_triangular</code>. The check compares both with NumPy’s own <code>np.linalg.lstsq</code> on a small, well-conditioned problem, where all three must agree.</p>
+<pre class="python live exercise"><code>def ls_normal(A, y):
+    &quot;&quot;&quot;Least squares by the normal equations A^T A c = A^T y.&quot;&quot;&quot;
+    M = None          # TODO: the matrix A^T A
+    b = None          # TODO: the vector A^T y
+    return np.linalg.solve(M, b)
 
-def lj_energy(z):
-    &quot;&quot;&quot;Total Lennard-Jones energy. z lists the coordinates x1, y1, z1, x2, y2, z2, ...&quot;&quot;&quot;
-    q = z.reshape(-1, 3)
-    E = 0.0
-    for i, j in combinations(range(len(q)), 2):
-        r = np.linalg.norm(q[i] - q[j])
-        E += r**-12 - 2 * r**-6
-    return E
-
-rs = np.random.default_rng(2)
-energies, best = [], None
-for trial in range(20):
-    z0 = rs.uniform(-1, 1, 12)        # 4 atoms, 3 coordinates each
-    sol = ...                         # TODO: minimize lj_energy from z0
-    # TODO: append sol.fun to energies
-    # TODO: if best is None or sol.fun &lt; best.fun, set best = sol
-
-low = min(energies)
-print(f&quot;lowest energy {low:.4f}, reached by {sum(abs(e - low) &lt; 1e-4 for e in energies)} of 20 starts&quot;)
-q = best.x.reshape(4, 3)
-print(&quot;the six distances:&quot;, np.round([np.linalg.norm(q[i] - q[j]) for i, j in combinations(range(4), 2)], 3))</code></pre>
-<p>You should find a lowest energy of <span class="math inline">\(-6\)</span>, reached by most of the starts. <strong>Question:</strong> what shape do the four atoms form? (Hint: there are six pairs, and each contributes at least <span class="math inline">\(-1\)</span>.)</p>
-<p><strong>Part 3. Data-driven: too little data.</strong> First complete <code>standard_errors(q, m)</code>, which returns the standard errors of a fit <code>q</code> from <code>least_squares</code> with <span class="math inline">\(m\)</span> data points and <span class="math inline">\(n = 2\)</span> parameters, using <a href="07-optimization.html#eq-nonlinear-cov">(7.12)</a>. (Remember that <code>q.cost</code> is half the sum of squares.)</p>
-<pre class="python live exercise"><code>def standard_errors(q, m):
-    &quot;&quot;&quot;Standard errors of the parameters of a least_squares result q, from m data points.&quot;&quot;&quot;
-    sigma2 = ...    # TODO: the estimate of sigma^2, with m - n = m - 2
-    cov = ...       # TODO: sigma2 times the inverse of J^T J, where J = q.jac
-    return np.sqrt(np.diag(cov))
-
-print(&quot;all 8 points:&quot;, np.round(fit.x, 2), &quot;±&quot;, np.round(standard_errors(fit, S.size), 2))
-
-keep = S &lt;= 2                         # only the three smallest densities
-small = least_squares(lambda p: holling(p, S[keep]) - v_obs[keep], x0=[5, 1])
-print(&quot;S &lt;= 2 only: &quot;, np.round(small.x, 2), &quot;±&quot;, np.round(standard_errors(small, keep.sum()), 2))</code></pre>
-<pre class="python live check"><code>se = standard_errors(fit, S.size)
-assert np.allclose(se, [0.1823, 0.3432], atol=2e-4), se
-print(&quot;All checks passed.&quot;)</code></pre>
-<p>With all eight points you should find <span class="math inline">\(V = 10.30 \pm 0.18\)</span> and <span class="math inline">\(K = 5.72 \pm 0.34\)</span>. With only <span class="math inline">\(S \le 2\)</span> you should find <span class="math inline">\(V = 7.60 \pm 1.38\)</span> and <span class="math inline">\(K = 3.45 \pm 0.90\)</span>. <strong>Question:</strong> why can three measurements at small <span class="math inline">\(S\)</span> not pin down <span class="math inline">\(V\)</span> and <span class="math inline">\(K\)</span> separately? (Hint: when <span class="math inline">\(S\)</span> is much smaller than <span class="math inline">\(K\)</span>, <span class="math inline">\(VS/(K + S) \approx (V/K)\,S\)</span>.)</p>
-<h2 id="chapter-8">Chapter 8 parts</h2>
-<p>Continue in the same notebook. Add the cell below before Part 4; it loads the parts of <a href="08-odes.html">Chapter 8</a> that these parts use.</p>
-<pre class="python live start"><code># Libraries and code from Chapter 8
-import numpy as np
-import matplotlib.pyplot as plt
-from scipy.integrate import solve_ivp
-from scipy.optimize import brentq, least_squares
-
-def time_grid(t0, t_end, h):
-    &quot;&quot;&quot;Equally spaced times from t0 to exactly t_end, with spacing h.&quot;&quot;&quot;
-    n_steps = round((t_end - t0) / h)
-    if n_steps &lt; 1 or abs(n_steps * h - (t_end - t0)) &gt; 1e-9 * abs(t_end - t0):
-        raise ValueError(&quot;t_end - t0 must be a positive whole number of steps h&quot;)
-    return np.linspace(t0, t_end, n_steps + 1)
-def euler(f, t0, t_end, y0, h, args=()):
-    &quot;&quot;&quot;
-    Forward Euler for y&#39; = f(t, y, *args).
-
-    y0 may be a number or a vector. Returns t with shape (n,) and
-    y with shape (n,) + y0.shape, so y[k] is the state at time t[k].
-    &quot;&quot;&quot;
-    t = time_grid(t0, t_end, h)
-    y0 = np.asarray(y0, dtype=float)
-    y = np.zeros((len(t),) + y0.shape)
-    y[0] = y0
-    for k in range(len(t) - 1):
-        y[k + 1] = y[k] + h * np.asarray(f(t[k], y[k], *args))
-    return t, y
-def logistic(t, x, alpha, K):
-    return alpha * x * (1 - x / K)
-def logistic_exact(t, x0, alpha, K):
-    return K / (1 + (K - x0) / x0 * np.exp(-alpha * t))
-def max_error(method, h, alpha=1.0, K=10.0, x0=1.0, t_end=10.0):
-    &quot;&quot;&quot;Largest error of a method on the logistic test problem.&quot;&quot;&quot;
-    t, x = method(logistic, 0, t_end, x0, h, args=(alpha, K))
-    return float(np.max(np.abs(x - logistic_exact(t, x0, alpha, K))))
-def sir_rhs(t, y, beta, gamma, N):
-    &quot;&quot;&quot;Right-hand side of the SIR model. y is [S, I, R].&quot;&quot;&quot;
-    S, I, R = y
-    new_infections = beta * S * I / N
-    recoveries = gamma * I
-    return np.array([-new_infections, new_infections - recoveries, recoveries])
-def simulate_sir(beta, gamma, N, I_init, t_eval, rtol=1e-8, atol=1e-8):
-    &quot;&quot;&quot;Simulate the SIR model. Returns S, I, R at the times t_eval.&quot;&quot;&quot;
-    sol = solve_ivp(sir_rhs, (t_eval[0], t_eval[-1]), [N - I_init, I_init, 0],
-                    args=(beta, gamma, N), t_eval=t_eval, rtol=rtol, atol=atol)
-    if not sol.success:
-        raise RuntimeError(sol.message)
-    return sol.y
-in_bed = np.array([3, 8, 26, 76, 225, 298, 258, 233, 189, 128, 68, 29, 14, 4])
-days = np.arange(14.0)
-N_school = 763
-def residuals(p, t, data):
-    beta, gamma, I_init = p
-    return simulate_sir(beta, gamma, N_school, I_init, t)[1] - data</code></pre>
-<p><strong>Part 4. Heun and RK4.</strong> Complete <code>heun</code> and <code>rk4</code> from <a href="08-odes.html#eq-heun">(8.7)</a> and <a href="08-odes.html#eq-rk4">(8.8)</a>. The time grid, the array and the loop are the same as in <code>euler</code>; fill in the <code># TODO</code> lines inside the loop. Each slope is computed with <code>np.asarray(f(t[k], y[k], *args))</code>, as in <code>euler</code>, so the functions work for numbers <em>and</em> vectors.</p>
-<pre class="python live exercise"><code>def heun(f, t0, t_end, y0, h, args=()):
-    &quot;&quot;&quot;Heun&#39;s method for y&#39; = f(t, y, *args). Same interface as euler.&quot;&quot;&quot;
-    t = time_grid(t0, t_end, h)
-    y0 = np.asarray(y0, dtype=float)
-    y = np.zeros((len(t),) + y0.shape)
-    y[0] = y0
-    for k in range(len(t) - 1):
-        k1 = np.asarray(f(t[k], y[k], *args))
-        k2 = ...            # TODO: the slope at t[k] + h, at the point predicted by Euler
-        y[k + 1] = ...      # TODO: average the two slopes
-    return t, y
-
-def rk4(f, t0, t_end, y0, h, args=()):
-    &quot;&quot;&quot;Classical fourth-order Runge-Kutta. Same interface as euler.&quot;&quot;&quot;
-    t = time_grid(t0, t_end, h)
-    y0 = np.asarray(y0, dtype=float)
-    y = np.zeros((len(t),) + y0.shape)
-    y[0] = y0
-    for k in range(len(t) - 1):
-        k1 = np.asarray(f(t[k], y[k], *args))
-        k2 = ...            # TODO
-        k3 = ...            # TODO
-        k4 = ...            # TODO
-        y[k + 1] = ...      # TODO
-    return t, y</code></pre>
-<pre class="python live check"><code>for method, p in [(heun, 2), (rk4, 4)]:
-    observed = np.log2(max_error(method, 0.0625) / max_error(method, 0.03125))
-    assert abs(observed - p) &lt; 0.2, f&quot;{method.__name__}: observed order {observed:.2f}, expected {p}&quot;
-    t, y = method(sir_rhs, 0, 100, [999_900, 100, 0], 0.5, args=(0.35, 0.10, 1e6))
-    assert y.shape == (201, 3), f&quot;{method.__name__}: y has shape {y.shape}&quot;
-    assert np.max(np.abs(y.sum(axis=1) - 1e6)) &lt; 1e-6, f&quot;{method.__name__}: population not conserved&quot;
-# a right side that depends on t: Heun is exact for y&#39; = t, RK4 for y&#39; = t**3 (a stage at the wrong time fails)
-assert abs(heun(lambda t, y: t, 0, 1, 0.0, 0.25)[1][-1] - 0.5) &lt; 1e-12, &quot;heun: is k2 evaluated at t[k] + h?&quot;
-assert abs(rk4(lambda t, y: t**3, 0, 1, 0.0, 0.25)[1][-1] - 0.25) &lt; 1e-12, &quot;rk4: check the times of k2, k3 and k4&quot;
-print(&quot;All checks passed.&quot;)
-print(f&quot;Heun, h = 0.25: error {max_error(heun, 0.25):.1e}&quot;)
-print(f&quot;RK4,  h = 0.5:  error {max_error(rk4, 0.5):.1e}&quot;)</code></pre>
-<p>On <span class="math inline">\([0, 10]\)</span>, Heun with <span class="math inline">\(h = 0.25\)</span> and RK4 with <span class="math inline">\(h = 0.5\)</span> both use 80 evaluations of <span class="math inline">\(f\)</span>. You should find errors of about <span class="math inline">\(2.5\times10^{-2}\)</span> and <span class="math inline">\(6.3\times10^{-4}\)</span>. <strong>Question:</strong> each RK4 step costs twice as much as a Heun step. Why does RK4 still win at equal cost?</p>
-<p><strong>Part 5. Conservation is not accuracy.</strong> Run Euler’s method on the SIR model with the very large step <span class="math inline">\(h = 5\)</span> days, and compare it with an accurate solution from <code>simulate_sir</code>. Fill in the two <code># TODO</code> lines.</p>
-<pre class="python live exercise"><code>N = 1e6
-t, y = euler(sir_rhs, 0, 100, [N - 100, 100, 0], 5.0, args=(0.35, 0.10, N))
-S_ref, I_ref, R_ref = simulate_sir(0.35, 0.10, N, 100, t)
-
-conservation_error = ...    # TODO: the largest |S + I + R - N| over the Euler steps (y[:, 0] + y[:, 1] + y[:, 2])
-error_in_I = ...            # TODO: the largest |I_euler - I_ref|, where I_euler = y[:, 1]
-print(f&quot;conservation error {conservation_error:.1e} people; error in I {error_in_I:,.0f} people&quot;)
-
-plt.figure()
-plt.plot(t, y[:, 1], &quot;o-&quot;, label=&quot;Euler, h = 5&quot;)
-plt.plot(t, I_ref, &quot;k--&quot;, label=&quot;accurate&quot;)
-plt.xlabel(&quot;time (days)&quot;); plt.ylabel(&quot;infected&quot;); plt.legend(); plt.tight_layout(); plt.show()</code></pre>
-<p>You should find a conservation error below <span class="math inline">\(10^{-9}\)</span> people (rounding only), but an error in <span class="math inline">\(I\)</span> of about 330,000 people. <strong>Question:</strong> why does Euler’s method keep <span class="math inline">\(S + I + R = N\)</span> at every step, however large <span class="math inline">\(h\)</span> is? (Hint: add up the three components of <code>sir_rhs</code>.)</p>
-<p><strong>Part 6. Predict before the peak.</strong> The school data peak on day 5. Fit the SIR model to the first <span class="math inline">\(n\)</span> days only, for <span class="math inline">\(n = 5, 6, 7, 8\)</span> and 14, and predict the height and day of the peak. The fit is the one from <a href="08-odes.html#influenza">the chapter</a>; fill in the <code># TODO</code> so that it uses only <code>days[:n]</code> and <code>in_bed[:n]</code>.</p>
-<pre class="python live exercise"><code>tt = np.linspace(0, 13, 300)
-for n in [5, 6, 7, 8, 14]:
-    q = least_squares(residuals, x0=[1.5, 0.5, 2.0], args=...,    # TODO: the first n days and counts
-                      bounds=([0, 0.01, 0.01], [10, 5, 50]), x_scale=[1, 0.5, 2])
-    beta, gamma, I_init = q.x
-    I_pred = simulate_sir(beta, gamma, N_school, I_init, tt)[1]
-    print(f&quot;{n:2d} days: beta = {beta:.2f}, gamma = {gamma:.2f}, R0 = {beta / gamma:6.2f}, &quot;
-          f&quot;peak {I_pred.max():.0f} boys on day {tt[I_pred.argmax()]:.1f}&quot;)</code></pre>
-<p>From 6 days on you should find a peak of about 300 boys near day 5, close to the observed 298. With 5 days, <span class="math inline">\(\gamma\)</span> runs into its lower bound <span class="math inline">\(0.01\)</span>, and the predicted peak is far too high. <strong>Question:</strong> why can the first five days not pin down <span class="math inline">\(\beta\)</span> and <span class="math inline">\(\gamma\)</span> separately? (Hint: while <span class="math inline">\(S \approx N\)</span>, <span class="math inline">\(dI/dt \approx (\beta - \gamma)\,I\)</span>.)</p>
-<p><strong>Part 7. Theory.</strong> Heun’s method <a href="08-odes.html#eq-heun">(8.7)</a> is a one-step method with increment function <span class="math display">\[ \Psi(t, y; h) = \tfrac12\Big(f(t, y) + f\big(t + h,\ y + h\,f(t, y)\big)\Big). \]</span></p>
+def ls_qr(A, y):
+    &quot;&quot;&quot;Least squares by QR: A = QR, then solve R c = Q^T y.&quot;&quot;&quot;
+    Q, R = None, None # TODO: the reduced QR factorization of A
+    return None       # TODO: solve R c = Q^T y with solve_triangular</code></pre>
+<pre class="python live check"><code>A = np.array([[1.0, 0.0], [1.0, 1.0], [1.0, 2.0], [1.0, 3.0]])
+y = np.array([1.0, 3.0, 4.0, 4.0])
+best = np.linalg.lstsq(A, y, rcond=None)[0]
+assert np.allclose(ls_normal(A, y), best), &quot;ls_normal does not match lstsq&quot;
+assert np.allclose(ls_qr(A, y), best), &quot;ls_qr does not match lstsq&quot;
+print(&quot;All checks passed. Both give&quot;, np.round(best, 4))</code></pre>
+<p><strong>Part 2. Model-driven: a mixture of decaying isotopes.</strong> Just after a burst of neutrons, a sample contains several short-lived radioactive isotopes. Its activity is a sum of decaying exponentials, one for each isotope, <span class="math display">\[ y(t) = c_1e^{-\lambda_1t} + c_2e^{-\lambda_2t} + \cdots + c_ne^{-\lambda_nt}. \]</span> The decay constants <span class="math inline">\(\lambda_j\)</span> are known from tables, and the amounts <span class="math inline">\(c_j\)</span> are unknown. The model is linear in the <span class="math inline">\(c_j\)</span>, so fitting it is a least-squares problem with columns <span class="math inline">\(e^{-\lambda_jt}\)</span>. The columns look more and more alike as <span class="math inline">\(n\)</span> grows, so <span class="math inline">\(A\)</span> becomes ill conditioned.</p>
+<p>Take the hypothetical decay constants <span class="math inline">\(\lambda_j = 0.5j\)</span> per hour, <span class="math inline">\(j = 1, \ldots, n\)</span>, and 61 measurement times from 0 to 6 hours. To know the right answer, make the data from the model itself, with every <span class="math inline">\(c_j = 1\)</span>. Then the only errors in the fit are rounding errors. The code below does this for <span class="math inline">\(n = 2, \ldots, 10\)</span>. Fill in the <code># TODO</code> lines.</p>
 <ol type="a">
-<li><p><em>By hand.</em> Take <span class="math inline">\(y&#39; = -2y\)</span> with <span class="math inline">\(y(0) = 1\)</span>. Compute one step of Heun’s method, giving <span class="math inline">\(k_1\)</span>, <span class="math inline">\(k_2\)</span> and <span class="math inline">\(y_1\)</span>, first with <span class="math inline">\(h = 0.5\)</span> and then with <span class="math inline">\(h = 1.5\)</span>. Compare each <span class="math inline">\(y_1\)</span> with the exact value <span class="math inline">\(e^{-2h}\)</span>, and with <span class="math inline">\(R(z) = 1 + z + z^2/2\)</span> from <a href="08-odes.html#eq-amplification">(8.10)</a> at <span class="math inline">\(z = h\lambda = -2h\)</span>.</p></li>
-<li><p><em>Fill in the missing step.</em> Suppose <span class="math inline">\(|f(t, u) - f(t, v)| \le L|u - v|\)</span> for all <span class="math inline">\(t\)</span>, <span class="math inline">\(u\)</span> and <span class="math inline">\(v\)</span>. Then <span class="math display">\[ |\Psi(t, u; h) - \Psi(t, v; h)| \le \tfrac12|f(t, u) - f(t, v)| + \tfrac12\Big|f\big(t + h,\ u + hf(t, u)\big) - f\big(t + h,\ v + hf(t, v)\big)\Big| . \]</span> The first term is at most <span class="math inline">\(\tfrac12 L|u - v|\)</span>. Show that the second is at most <span class="math inline">\(\tfrac12 L(1 + hL)|u - v|\)</span> (<em>hint:</em> apply the Lipschitz condition at time <span class="math inline">\(t + h\)</span>, then <span class="math inline">\(|a + b| \le |a| + |b|\)</span>, then the Lipschitz condition at time <span class="math inline">\(t\)</span>), and add the two to get the Lipschitz constant <span class="math inline">\(\Lambda = L(1 + hL/2)\)</span> that <a href="08-odes.html#thm-ode-one-step">Theorem 8.3</a> needs.</p></li>
-<li><p><em>Proof.</em> Show that for real <span class="math inline">\(z\)</span>, <span class="math inline">\(|R(z)| \le 1\)</span> exactly when <span class="math inline">\(-2 \le z \le 0\)</span>. (Hint: first show that <span class="math inline">\(R(z) = \tfrac12(z + 1)^2 + \tfrac12\)</span>, so <span class="math inline">\(R(z) \ge \tfrac12\)</span> and only <span class="math inline">\(R(z) \le 1\)</span> needs checking.) Use (a) to explain in one sentence why Heun’s method is not A-stable, unlike backward Euler (<a href="08-odes.html#thm-ode-stability">Theorem 8.4</a>).</p></li>
+<li><p>Complete the loop. It prints <span class="math inline">\(\kappa(A)\)</span> and the relative error <span class="math inline">\(\|\hat{\mathbf c} - \mathbf c\|/\|\mathbf c\|\)</span> of each method.</p></li>
+<li><p>The last lines fit a straight line to <span class="math inline">\(\log_{10}(\text{error})\)</span> against <span class="math inline">\(\log_{10}\kappa(A)\)</span>, for <span class="math inline">\(n \ge 4\)</span>. You should find a slope of about 2 for the normal equations and about 1 for QR. Explain these slopes using <span class="math inline">\(\kappa(A^{\mathsf T}A) = \kappa(A)^2\)</span> and the rule of thumb of <a href="05-linear.html#conditioning">Chapter 5</a>: a computed answer loses about <span class="math inline">\(\log_{10}\kappa\)</span> of its 16 digits. At <span class="math inline">\(n = 10\)</span>, about how many correct digits does each method give?</p></li>
 </ol>
+<pre class="python live exercise"><code>t = np.linspace(0, 6, 61)                       # hours
+ns = range(2, 11)
+kappas, err_normal, err_qr = [], [], []
+for n in ns:
+    lam = 0.5 * np.arange(1, n + 1)             # decay constants, per hour (hypothetical)
+    A = None                                    # TODO: the 61 x n matrix with entries exp(-lam[j] t[i])
+    c_true = np.ones(n)
+    y = A @ c_true                              # exact model values
+    kappas.append(np.linalg.cond(A))
+    err_normal.append(None)                     # TODO: relative error of ls_normal(A, y)
+    err_qr.append(None)                         # TODO: relative error of ls_qr(A, y)
+    print(f&quot;n = {n:2d}   cond(A) = {kappas[-1]:8.1e}   normal equations {err_normal[-1]:8.1e}   QR {err_qr[-1]:8.1e}&quot;)
+
+lk = np.log10(kappas[2:])
+slope_normal = np.polyfit(lk, np.log10(err_normal[2:]), 1)[0]
+slope_qr = None                                 # TODO: the same fit for the QR errors
+print(f&quot;slope: normal equations {slope_normal:.2f}, QR {slope_qr:.2f}&quot;)
+plt.loglog(kappas, err_normal, &quot;o-&quot;, label=&quot;normal equations&quot;)
+plt.loglog(kappas, err_qr, &quot;s-&quot;, label=&quot;QR&quot;)
+plt.xlabel(&quot;condition number of A&quot;); plt.ylabel(&quot;relative error in c&quot;); plt.legend(); plt.show()</code></pre>
+<pre class="python live check"><code>assert len(err_qr) == 9 and all(e is not None for e in err_normal + err_qr), &quot;fill in both errors&quot;
+assert err_normal[-1] &gt; 1e3 * err_qr[-1], &quot;at n = 10 the normal equations should be far worse than QR&quot;
+assert 1.5 &lt; slope_normal &lt; 2.6 and 0.5 &lt; slope_qr &lt; 1.5, &quot;the slopes should be near 2 and near 1&quot;
+print(&quot;All checks passed.&quot;)</code></pre>
+<ol start="3" type="a">
+<li>Real measurements have noise. The cell below adds random noise of relative size <span class="math inline">\(10^{-4}\)</span> to the data for <span class="math inline">\(n = 6\)</span> and fits again. Run it. Both methods now give about the same, much larger, error. Explain why a better algorithm does not help here. (<em>Hint:</em> QR removes the damage done by rounding inside the algorithm. Does it change how sensitive the problem itself is to errors in <span class="math inline">\(\mathbf y\)</span>?)</li>
+</ol>
+<pre class="python live"><code>rng = np.random.default_rng(1)
+t = np.linspace(0, 6, 61)
+lam = 0.5 * np.arange(1, 7)
+A = np.exp(-np.outer(t, lam))
+y_noisy = A @ np.ones(6) * (1 + 1e-4 * rng.standard_normal(t.size))
+Q, R = np.linalg.qr(A)
+for name, c_fit in [(&quot;normal equations&quot;, np.linalg.solve(A.T @ A, A.T @ y_noisy)),
+                    (&quot;QR&quot;, solve_triangular(R, Q.T @ y_noisy))]:
+    print(f&quot;{name:17s} relative error {np.linalg.norm(c_fit - 1) / np.sqrt(6):.1e}&quot;)
+print(f&quot;cond(A) = {np.linalg.cond(A):.1e}&quot;)</code></pre><div class="saved"><pre>normal equations  relative error 2.5e-02
+QR                relative error 2.5e-02
+cond(A) = 8.2e+03
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<p><strong>Part 3. Data-driven: a census polynomial in raw years.</strong> Fit a polynomial of degree 4 to the census data of <a href="03-fitting.html#census">Chapter 3</a> by least squares, written in the obvious way, <span class="math display">\[ p(t) = c_0 + c_1t + c_2t^2 + c_3t^3 + c_4t^4, \qquad t = \text{the year}. \]</span> The columns <span class="math inline">\(1, t, t^2, t^3, t^4\)</span> are nearly parallel: over 1910–2020, <span class="math inline">\(t\)</span> changes by only about 3% from its middle value, so each column is almost a multiple of the one before.</p>
+<ol type="a">
+<li><p>Build the matrix <code>A</code> for the raw years and fit with both methods. The code prints <span class="math inline">\(\kappa(A)\)</span> and the size of each residual <span class="math inline">\(\|\mathbf y - A\hat{\mathbf c}\|\)</span>.</p></li>
+<li><p>The cure is to change the variable. Fit the same degree-4 polynomial in <span class="math inline">\(s = (t - 1965)/55\)</span>, which runs from <span class="math inline">\(-1\)</span> to <span class="math inline">\(1\)</span>. A polynomial of degree 4 in <span class="math inline">\(t\)</span> is also a polynomial of degree 4 in <span class="math inline">\(s\)</span>, so in exact arithmetic the best-fitting curve is the same. Any difference between the fitted values is therefore rounding error. Build <code>B</code> for <span class="math inline">\(s\)</span> and fit with QR; this is the reference.</p></li>
+</ol>
+<pre class="python live exercise"><code>t_raw = year.astype(float)
+A = None                         # TODO: columns 1, t, t^2, t^3, t^4 (np.vander with increasing=True)
+fit_normal = A @ ls_normal(A, pop)
+fit_qr = A @ ls_qr(A, pop)
+
+s = (t_raw - 1965) / 55
+B = None                         # TODO: the same columns, but for s
+fit_ref = None                   # TODO: the fitted values B @ c, with c from ls_qr
+
+print(f&quot;cond(A), raw years : {np.linalg.cond(A):.1e}&quot;)
+print(f&quot;cond(B), scaled    : {np.linalg.cond(B):.1f}&quot;)
+for name, fit in [(&quot;normal, raw years&quot;, fit_normal), (&quot;QR, raw years&quot;, fit_qr), (&quot;QR, scaled&quot;, fit_ref)]:
+    print(f&quot;{name:18s} residual {np.linalg.norm(pop - fit):.4f}   largest difference from reference {np.max(np.abs(fit - fit_ref)):.1e} million&quot;)</code></pre>
+<pre class="python live check"><code>assert np.linalg.cond(B) &lt; 100, &quot;B should be well conditioned&quot;
+assert np.max(np.abs(fit_qr - fit_ref)) &lt; 1e-3, &quot;QR on raw years should reproduce the reference fit&quot;
+assert np.linalg.norm(pop - fit_ref) &lt;= np.linalg.norm(pop - fit_normal) + 1e-9, &quot;no fit can have a smaller residual than the reference&quot;
+print(&quot;All checks passed.&quot;)</code></pre>
+<ol start="3" type="a">
+<li>Answer in a few sentences. Which fit has the largest residual, and why can that not be the true least-squares answer? Why is <span class="math inline">\(\kappa(B)\)</span> so much smaller than <span class="math inline">\(\kappa(A)\)</span>? (When <span class="math inline">\(\kappa(A)\)</span> is beyond <span class="math inline">\(1/u \approx 10^{16}\)</span>, the printed value is itself only rough: only its size matters.) Of the two cures, QR and changing the variable, which would you use first for a polynomial fit, and why?</li>
+</ol>
+<p><strong>Part 4. Theory: how the normal equations can lose everything.</strong> A matrix usually credited to <a href="L-references.html#lauchli">Läuchli (1961)</a> shows the trouble in its simplest form. For a small number <span class="math inline">\(\varepsilon &gt; 0\)</span>, let <span class="math display">\[ A = \begin{pmatrix} 1 &amp; 1\\ \varepsilon &amp; 0\\ 0 &amp; \varepsilon \end{pmatrix}. \]</span></p>
+<ol type="a">
+<li><p><em>Computation.</em> Compute <span class="math inline">\(A^{\mathsf T}A\)</span> by hand. Find its eigenvalues with the trace and determinant (<a href="C-linear-algebra.html#eigen">Appendix A.3</a>), and show that they are <span class="math inline">\(2 + \varepsilon^2\)</span> and <span class="math inline">\(\varepsilon^2\)</span>. The singular values of <span class="math inline">\(A\)</span> are the square roots of these (<a href="06-eigen.html#svd">Chapter 6</a>). Deduce that <span class="math inline">\(\kappa_2(A) = \sqrt{2 + \varepsilon^2}/\varepsilon\)</span> and <span class="math inline">\(\kappa_2(A^{\mathsf T}A) = \kappa_2(A)^2\)</span>.</p></li>
+<li><p><em>Computation.</em> Take <span class="math inline">\(\varepsilon = 10^{-9}\)</span>. Evaluate <span class="math inline">\(\kappa_2(A)\)</span> and <span class="math inline">\(\kappa_2(A^{\mathsf T}A)\)</span> approximately, and compare each with <span class="math inline">\(1/u \approx 9 \times 10^{15}\)</span> (<a href="01-foundations.html#floating-point">Chapter 1</a>). Explain why the computer stores <span class="math inline">\(1 + \varepsilon^2\)</span> as exactly <span class="math inline">\(1\)</span>, so that the computed <span class="math inline">\(A^{\mathsf T}A\)</span> is singular, although the columns of <span class="math inline">\(A\)</span> are not parallel. Then run the cell below, which tries both methods on data with the exact answer <span class="math inline">\(\mathbf c = (1, 1)\)</span>, and say what it shows.</p></li>
+</ol>
+<pre class="python live"><code>eps = 1e-9
+A = np.array([[1.0, 1.0], [eps, 0.0], [0.0, eps]])
+y = A @ np.array([1.0, 1.0])
+print(&quot;computed A^T A:\n&quot;, A.T @ A)
+try:
+    print(&quot;normal equations:&quot;, np.linalg.solve(A.T @ A, A.T @ y))
+except np.linalg.LinAlgError as err:
+    print(&quot;normal equations fail:&quot;, err)
+Q, R = np.linalg.qr(A)
+print(&quot;QR:&quot;, solve_triangular(R, Q.T @ y))</code></pre><div class="saved"><pre>computed A^T A:
+ [[1. 1.]
+ [1. 1.]]
+normal equations fail: Singular matrix
+QR: [1. 1.]
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<ol start="3" type="a">
+<li><em>Fill in the missing step.</em> Let <span class="math inline">\(A\)</span> (<span class="math inline">\(m \times n\)</span>) have independent columns, and let <span class="math inline">\(A = QR\)</span> be its reduced QR factorization, so <span class="math inline">\(Q^{\mathsf T}Q = I\)</span> and <span class="math inline">\(R\)</span> is upper triangular with nonzero diagonal entries. The argument that QR solves the normal equations without ever forming <span class="math inline">\(A^{\mathsf T}A\)</span> reads:</li>
+</ol>
+<ol type="1">
+<li>The normal equations are <span class="math inline">\(A^{\mathsf T}A\mathbf c = A^{\mathsf T}\mathbf y\)</span>.</li>
+<li><em>(missing step)</em></li>
+<li>So the normal equations say <span class="math inline">\(R^{\mathsf T}(R\mathbf c - Q^{\mathsf T}\mathbf y) = \mathbf 0\)</span>.</li>
+<li><span class="math inline">\(R^{\mathsf T}\)</span> is invertible, so <span class="math inline">\(R\mathbf c = Q^{\mathsf T}\mathbf y\)</span>, which is <a href="06-eigen.html#alg-qr-ls">Algorithm 6.4</a>.</li>
+</ol>
+<p>Write step 2: substitute <span class="math inline">\(A = QR\)</span> into both sides and simplify, using <span class="math inline">\(Q^{\mathsf T}Q = I\)</span> and <span class="math inline">\((QR)^{\mathsf T} = R^{\mathsf T}Q^{\mathsf T}\)</span> (<a href="C-linear-algebra.html#maps">Appendix A.3</a>). Then say in one sentence why <span class="math inline">\(R^{\mathsf T}\)</span> is invertible.</p>
 <p>Write your answer in a Markdown cell of your notebook; math works between <code>$</code> signs.</p>
-<p><strong>Part 8. AI Acknowledgement.</strong> State which AI tools you used, what they assisted with, and how you verified the result. If you used none, write “AI Acknowledgement: none.”</p>
+<p><strong>Part 5. AI Acknowledgement.</strong> State which AI tools you used, what they assisted with, and how you verified the result. If you used none, write “AI Acknowledgement: none.”</p>
 <nav class="pager" aria-label="Previous and next page">
-<a href="08-odes.html">← Solving Differential Equations</a>
-<a href="09-dynamics.html">Oscillations, Chaos and Neurons →</a>
+<a href="assignment-5.html">← Assignment 5: Linear Systems; Eigenvalues, QR and the SVD</a>
+<a href="07-optimization.html">Optimization →</a>
 </nav>
 <footer>Some material adapted with permission from MATH 3350 materials by Dr. Yi Jiang, Georgia State University (Spring 2026).</footer>
 </main>
-<aside class="toc"><p class="group">On this page</p><ul>
-<li><a href="#chapter-7" id="toc-chapter-7">Chapter 7 parts</a></li>
-<li><a href="#chapter-8" id="toc-chapter-8">Chapter 8 parts</a></li>
-</ul></aside>
+<aside class="toc"></aside>
 </div>
 <script src="static/vendor/codemirror.js"></script><script src="static/vendor/python.js"></script>
 <script src="static/live.js"></script>

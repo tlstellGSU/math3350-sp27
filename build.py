@@ -68,6 +68,10 @@ def validate():
             assert f"(assignment-{k}.html)" in text, f"Chapter {n} does not link to Assignment {k}"
         assert (ROOT / "content" / f"assignment-{k}.md").exists(), f"no page for Assignment {k}"
     n = len(c["assignments"])
+    word = "zero one two three four five six seven eight nine ten".split()[n]
+    for t in ("syllabus.md.j2", "project.md.j2"):
+        body = (ROOT / "content" / t).read_text(encoding="utf-8")
+        assert f"of the {word} assignments" in body, f"{t} does not say there are {word} assignments"
     assert c["min_assignments"] / n >= 0.8 > (c["min_assignments"] - 1) / n
     assert c["setup_check_due"] <= cal["drop_add_ends"]
     assert c["setup_check_due"] < c["assignment0_due"] < next(r["d"] for r in s if r.get("due") == 1), "Assignment 0 dates"
@@ -367,7 +371,8 @@ def navigation():
     title = {x["n"]: x["title"] for x in c["chapters"]}
     parts = [dict(name=p["name"], items=[dict(text=f"{n}  {title[n]}", href=f"{FILE[n]}.html") for n in p["chapters"]])
              for p in c["parts"]]
-    assign = [dict(text="Assignment 0", href="assignment-0.html")] + [
+    assign = [dict(text="Assignment Rubric", href="assignment-rubric.html"),
+              dict(text="Assignment 0", href="assignment-0.html")] + [
         dict(text=f"Assignment {k}  (Ch. {'–'.join(map(str, a['chapters']))})", href=f"assignment-{k}.html") for k, a in c["assignments"].items()]
     return [dict(name="Course", items=[dict(text="Home", href="index.html"),
                                        dict(text="Syllabus", href="syllabus.html"),
@@ -501,9 +506,11 @@ def build_site():
         z.write(OUT / "notebooks" / "00-setup.ipynb", "math3350-starter/setup_check.ipynb")
     page = jinja2.Environment(loader=jinja2.FileSystemLoader(ROOT / "templates"),
                               autoescape=False).get_template("page.html")
-    last = {a["chapters"][-1]: k for k, a in c["assignments"].items()}
-    pages = [("index", None), ("syllabus", None), ("schedule", None), ("assignment-0", None)] + \
-            [p for x in c["chapters"] for p in [(x["file"], x["n"])] + ([(f"assignment-{last[x['n']]}", None)] if x["n"] in last else [])] + \
+    last = {}                                   # chapter -> the assignments whose last chapter it is
+    for k, a in c["assignments"].items():
+        last.setdefault(a["chapters"][-1], []).append(k)
+    pages = [("index", None), ("syllabus", None), ("schedule", None), ("assignment-rubric", None), ("assignment-0", None)] + \
+            [p for x in c["chapters"] for p in [(x["file"], x["n"])] + [(f"assignment-{k}", None) for k in last.get(x["n"], [])]] + \
             [("project", None), ("rubric", None)] + \
             [(x["file"], x["letter"]) for x in APPX]
     sources = {}
@@ -520,7 +527,7 @@ def build_site():
             a, k = c["assignments"][int(k[1])], int(k[1])
             due = next(r["d"] for r in c["schedule"] if r.get("due") == k)
             chs = ", ".join(f"[Chapter {n}]({FILE[n]}.html)" for n in a["chapters"])
-            body = f"**Due** {day(due)}, at the start of class. **Covers** {chs}. Submit your `.ipynb` file in iCollege.\n\n" + body
+            body = f"**Due** {day(due)}, at the start of class. **Covers** {chs}. Submit your `.ipynb` file in iCollege. Graded with the [assignment rubric](assignment-rubric.html).\n\n" + body
         toc, html = render_body(numbered(stem, anchor_problems(body), web=True))
         if ".live" in body:
             saved, k = saved_outputs(stem, body), iter(range(10**6))
@@ -579,6 +586,7 @@ if __name__ == "__main__":
     if "--no-pdf" not in sys.argv:
         build_pdf("syllabus", "Syllabus", "Math3350_S27_Syllabus.pdf")
         build_pdf("rubric", r"Q\&A Rubric", "Math3350_S27_QA_Rubric.pdf")
+        build_pdf("assignment-rubric", "Assignment Rubric", "Math3350_S27_Assignment_Rubric.pdf")
     todo = [f"{k}: {v[4:] or k}" for k, v in c.items() if isinstance(v, str) and v.startswith("TBD")]
     if not c["email"].startswith("TBD") and not c["email"].endswith("@gsu.edu"):
         print("WARNING: department policy section 8 requires an official @gsu.edu address; course.yml has", c["email"])

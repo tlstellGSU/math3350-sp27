@@ -790,6 +790,6 @@ which is zero for $A > 0$ only when $A = 2$. This matches the output for small $
 
 </details>
 
-## Assignment 7 {#assignment}
+## Assignment 8 {#assignment}
 
-The assignment for this chapter is on its own page: **[Assignment 7](assignment-7.html)**.
+The assignment for this chapter is on its own page: **[Assignment 8](assignment-8.html)**.

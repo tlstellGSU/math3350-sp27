@@ -1,272 +1,166 @@
 ---
-title: "Assignment 6: Optimization; Solving Differential Equations"
+title: "Assignment 6: Least Squares Without Losing Digits"
 ---
 
-This assignment goes with Chapters 7 and 8. Do it in **one new notebook of your own**, not in a chapter notebook. [Appendix B.3](I-colab.html#own-notebook) shows how to set it up and name it. Start your notebook with the cell below. It loads the libraries and the parts of [Chapter 7](07-optimization.html) that Parts 1–3 use, so your notebook runs on its own. A second cell, before Part 4, adds what the Chapter 8 parts need.
+This assignment goes with Chapters 5 and 6, and it returns to the least-squares fits of [Chapter 3](03-fitting.html#least-squares). Chapter 3 solved them with the normal equations [[eq:normal]]. Chapter 6 claimed that QR does better when the columns of $A$ are nearly dependent ([Least squares with QR](06-eigen.html#qr-ls)), because $\kappa(A^{\mathsf T}A) = \kappa(A)^2$. Here you test that claim on a physics model, where the true answer is known, and on real data, where it is not. You will also meet a second, often simpler, cure: changing the variable so that the matrix is well conditioned to begin with.
 
-## Chapter 7 parts {#chapter-7}
+Do it in a **new notebook of your own**, not in the chapter notebook. [Appendix B.3](I-colab.html#own-notebook) shows how to set it up and name it. Start your notebook with the cell below. It loads the libraries and the census data of [Chapter 3](03-fitting.html#census), so your notebook runs on its own.
 
 ```{.python .live .start}
-# Start of the notebook: libraries and code from Chapter 7
+# Start of the notebook: libraries and data used in this assignment
 import numpy as np
 import matplotlib.pyplot as plt
-from scipy.optimize import minimize, minimize_scalar, least_squares
+from scipy.linalg import solve_triangular
 
-rosen = lambda x: (1 - x[0])**2 + 100 * (x[1] - x[0]**2)**2
-rosen_grad = lambda x: np.array([-2 * (1 - x[0]) - 400 * x[0] * (x[1] - x[0]**2), 200 * (x[1] - x[0]**2)])
-rng = np.random.default_rng(7)
-S = np.array([0.5, 1, 2, 4, 8, 16, 32, 64.0])     # prey per square meter
-holling = lambda p, S: p[0] * S / (p[1] + S)
-p_true = np.array([10.0, 5.0])                    # V (prey per day) and K (prey per square meter)
-v_obs = holling(p_true, S) + rng.normal(0, 0.3, S.size)
-fit = least_squares(lambda p: holling(p, S) - v_obs, x0=[5, 1])
+# U.S. resident population at each census, in millions (Chapter 3)
+year = np.arange(1910, 2021, 10)
+pop = np.array([92.228531, 106.021568, 123.202660, 132.165129, 151.325798, 179.323175,
+                203.211926, 226.545805, 248.709873, 281.421906, 308.745538, 331.449281])
 ```
 
-For each part, add a heading, copy any starter code and check cell shown with it, and write your answer. Then continue in the same notebook with the [Chapter 8 parts](#chapter-8), and submit the one `.ipynb` file in iCollege.
+For each part, add a heading, copy any starter code and check cell shown with it, and write your answer. Submit your `.ipynb` file in iCollege.
 
-**Part 1. Gradient descent with a line search.** Complete `descent(f, grad, x0, tol, max_iter)`, which is [[alg:descent]] with $c = \tfrac12$. Each step starts with $\alpha = 1$ and halves it until
-$$ f(\mathbf x - \alpha\nabla f) \le f(\mathbf x) - \tfrac{\alpha}{2}\,\|\nabla f\|^2. $$
-The loop and the stopping test are written for you. Fill in the two `# TODO` lines.
+**Part 1. Two ways to solve least squares.** Complete the two functions. `ls_normal` forms and solves the normal equations [[eq:normal]]. `ls_qr` follows [[alg:qr-ls]]: factor $A = QR$ with `np.linalg.qr`, which returns the reduced factorization ($Q$ is $m \times n$ and $R$ is $n \times n$), then solve $R\mathbf c = Q^{\mathsf T}\mathbf y$ with `solve_triangular`. The check compares both with NumPy's own `np.linalg.lstsq` on a small, well-conditioned problem, where all three must agree.
 
 ```{.python .live .exercise}
-def descent(f, grad, x0, tol=1e-6, max_iter=50_000):
-    """Gradient descent with backtracking. Returns (x, steps)."""
-    x = np.array(x0, dtype=float)
-    for k in range(max_iter):
-        g = grad(x)
-        if np.linalg.norm(g) < tol:
-            return x, k
-        alpha = 1.0
-        while f(x - alpha * g) > f(x) - alpha / 2 * (g @ g):
-            alpha = ...   # TODO: halve alpha
-        x = ...           # TODO: take the step
-    raise RuntimeError(f"no convergence after {max_iter} steps")
+def ls_normal(A, y):
+    """Least squares by the normal equations A^T A c = A^T y."""
+    M = None          # TODO: the matrix A^T A
+    b = None          # TODO: the vector A^T y
+    return np.linalg.solve(M, b)
+
+def ls_qr(A, y):
+    """Least squares by QR: A = QR, then solve R c = Q^T y."""
+    Q, R = None, None # TODO: the reduced QR factorization of A
+    return None       # TODO: solve R c = Q^T y with solve_triangular
 ```
 
 ```{.python .live .check}
-quad_f = lambda x: 0.5 * (x[0]**2 + 25 * x[1]**2)
-quad_g = lambda x: np.array([x[0], 25 * x[1]])
-xq, nq = descent(quad_f, quad_g, np.array([5.0, 1.0]))
-assert np.linalg.norm(xq) < 1e-5 and nq < 2000
-xr, nr = descent(rosen, rosen_grad, np.array([-1.2, 1.0]), tol=1e-5)
-assert np.linalg.norm(xr - 1) < 1e-3, xr
+A = np.array([[1.0, 0.0], [1.0, 1.0], [1.0, 2.0], [1.0, 3.0]])
+y = np.array([1.0, 3.0, 4.0, 4.0])
+best = np.linalg.lstsq(A, y, rcond=None)[0]
+assert np.allclose(ls_normal(A, y), best), "ls_normal does not match lstsq"
+assert np.allclose(ls_qr(A, y), best), "ls_qr does not match lstsq"
+print("All checks passed. Both give", np.round(best, 4))
+```
+
+**Part 2. Model-driven: a mixture of decaying isotopes.** Just after a burst of neutrons, a sample contains several short-lived radioactive isotopes. Its activity is a sum of decaying exponentials, one for each isotope,
+$$ y(t) = c_1e^{-\lambda_1t} + c_2e^{-\lambda_2t} + \cdots + c_ne^{-\lambda_nt}. $$
+The decay constants $\lambda_j$ are known from tables, and the amounts $c_j$ are unknown. The model is linear in the $c_j$, so fitting it is a least-squares problem with columns $e^{-\lambda_jt}$. The columns look more and more alike as $n$ grows, so $A$ becomes ill conditioned.
+
+Take the hypothetical decay constants $\lambda_j = 0.5j$ per hour, $j = 1, \ldots, n$, and 61 measurement times from 0 to 6 hours. To know the right answer, make the data from the model itself, with every $c_j = 1$. Then the only errors in the fit are rounding errors. The code below does this for $n = 2, \ldots, 10$. Fill in the `# TODO` lines.
+
+(a) Complete the loop. It prints $\kappa(A)$ and the relative error $\|\hat{\mathbf c} - \mathbf c\|/\|\mathbf c\|$ of each method.
+
+(b) The last lines fit a straight line to $\log_{10}(\text{error})$ against $\log_{10}\kappa(A)$, for $n \ge 4$. You should find a slope of about 2 for the normal equations and about 1 for QR. Explain these slopes using $\kappa(A^{\mathsf T}A) = \kappa(A)^2$ and the rule of thumb of [Chapter 5](05-linear.html#conditioning): a computed answer loses about $\log_{10}\kappa$ of its 16 digits. At $n = 10$, about how many correct digits does each method give?
+
+```{.python .live .exercise}
+t = np.linspace(0, 6, 61)                       # hours
+ns = range(2, 11)
+kappas, err_normal, err_qr = [], [], []
+for n in ns:
+    lam = 0.5 * np.arange(1, n + 1)             # decay constants, per hour (hypothetical)
+    A = None                                    # TODO: the 61 x n matrix with entries exp(-lam[j] t[i])
+    c_true = np.ones(n)
+    y = A @ c_true                              # exact model values
+    kappas.append(np.linalg.cond(A))
+    err_normal.append(None)                     # TODO: relative error of ls_normal(A, y)
+    err_qr.append(None)                         # TODO: relative error of ls_qr(A, y)
+    print(f"n = {n:2d}   cond(A) = {kappas[-1]:8.1e}   normal equations {err_normal[-1]:8.1e}   QR {err_qr[-1]:8.1e}")
+
+lk = np.log10(kappas[2:])
+slope_normal = np.polyfit(lk, np.log10(err_normal[2:]), 1)[0]
+slope_qr = None                                 # TODO: the same fit for the QR errors
+print(f"slope: normal equations {slope_normal:.2f}, QR {slope_qr:.2f}")
+plt.loglog(kappas, err_normal, "o-", label="normal equations")
+plt.loglog(kappas, err_qr, "s-", label="QR")
+plt.xlabel("condition number of A"); plt.ylabel("relative error in c"); plt.legend(); plt.show()
+```
+
+```{.python .live .check}
+assert len(err_qr) == 9 and all(e is not None for e in err_normal + err_qr), "fill in both errors"
+assert err_normal[-1] > 1e3 * err_qr[-1], "at n = 10 the normal equations should be far worse than QR"
+assert 1.5 < slope_normal < 2.6 and 0.5 < slope_qr < 1.5, "the slopes should be near 2 and near 1"
+print("All checks passed.")
+```
+
+(c) Real measurements have noise. The cell below adds random noise of relative size $10^{-4}$ to the data for $n = 6$ and fits again. Run it. Both methods now give about the same, much larger, error. Explain why a better algorithm does not help here. (*Hint:* QR removes the damage done by rounding inside the algorithm. Does it change how sensitive the problem itself is to errors in $\mathbf y$?)
+
+```{.python .live}
+rng = np.random.default_rng(1)
+t = np.linspace(0, 6, 61)
+lam = 0.5 * np.arange(1, 7)
+A = np.exp(-np.outer(t, lam))
+y_noisy = A @ np.ones(6) * (1 + 1e-4 * rng.standard_normal(t.size))
+Q, R = np.linalg.qr(A)
+for name, c_fit in [("normal equations", np.linalg.solve(A.T @ A, A.T @ y_noisy)),
+                    ("QR", solve_triangular(R, Q.T @ y_noisy))]:
+    print(f"{name:17s} relative error {np.linalg.norm(c_fit - 1) / np.sqrt(6):.1e}")
+print(f"cond(A) = {np.linalg.cond(A):.1e}")
+```
+
+**Part 3. Data-driven: a census polynomial in raw years.** Fit a polynomial of degree 4 to the census data of [Chapter 3](03-fitting.html#census) by least squares, written in the obvious way,
+$$ p(t) = c_0 + c_1t + c_2t^2 + c_3t^3 + c_4t^4, \qquad t = \text{the year}. $$
+The columns $1, t, t^2, t^3, t^4$ are nearly parallel: over 1910–2020, $t$ changes by only about 3% from its middle value, so each column is almost a multiple of the one before.
+
+(a) Build the matrix `A` for the raw years and fit with both methods. The code prints $\kappa(A)$ and the size of each residual $\|\mathbf y - A\hat{\mathbf c}\|$.
+
+(b) The cure is to change the variable. Fit the same degree-4 polynomial in $s = (t - 1965)/55$, which runs from $-1$ to $1$. A polynomial of degree 4 in $t$ is also a polynomial of degree 4 in $s$, so in exact arithmetic the best-fitting curve is the same. Any difference between the fitted values is therefore rounding error. Build `B` for $s$ and fit with QR; this is the reference.
+
+```{.python .live .exercise}
+t_raw = year.astype(float)
+A = None                         # TODO: columns 1, t, t^2, t^3, t^4 (np.vander with increasing=True)
+fit_normal = A @ ls_normal(A, pop)
+fit_qr = A @ ls_qr(A, pop)
+
+s = (t_raw - 1965) / 55
+B = None                         # TODO: the same columns, but for s
+fit_ref = None                   # TODO: the fitted values B @ c, with c from ls_qr
+
+print(f"cond(A), raw years : {np.linalg.cond(A):.1e}")
+print(f"cond(B), scaled    : {np.linalg.cond(B):.1f}")
+for name, fit in [("normal, raw years", fit_normal), ("QR, raw years", fit_qr), ("QR, scaled", fit_ref)]:
+    print(f"{name:18s} residual {np.linalg.norm(pop - fit):.4f}   largest difference from reference {np.max(np.abs(fit - fit_ref)):.1e} million")
+```
+
+```{.python .live .check}
+assert np.linalg.cond(B) < 100, "B should be well conditioned"
+assert np.max(np.abs(fit_qr - fit_ref)) < 1e-3, "QR on raw years should reproduce the reference fit"
+assert np.linalg.norm(pop - fit_ref) <= np.linalg.norm(pop - fit_normal) + 1e-9, "no fit can have a smaller residual than the reference"
+print("All checks passed.")
+```
+
+(c) Answer in a few sentences. Which fit has the largest residual, and why can that not be the true least-squares answer? Why is $\kappa(B)$ so much smaller than $\kappa(A)$? (When $\kappa(A)$ is beyond $1/u \approx 10^{16}$, the printed value is itself only rough: only its size matters.) Of the two cures, QR and changing the variable, which would you use first for a polynomial fit, and why?
+
+**Part 4. Theory: how the normal equations can lose everything.** A matrix usually credited to [Läuchli (1961)](L-references.html#lauchli) shows the trouble in its simplest form. For a small number $\varepsilon > 0$, let
+$$ A = \begin{pmatrix} 1 & 1\\ \varepsilon & 0\\ 0 & \varepsilon \end{pmatrix}. $$
+
+(a) *Computation.* Compute $A^{\mathsf T}A$ by hand. Find its eigenvalues with the trace and determinant ([Appendix A.3](C-linear-algebra.html#eigen)), and show that they are $2 + \varepsilon^2$ and $\varepsilon^2$. The singular values of $A$ are the square roots of these ([Chapter 6](06-eigen.html#svd)). Deduce that $\kappa_2(A) = \sqrt{2 + \varepsilon^2}/\varepsilon$ and $\kappa_2(A^{\mathsf T}A) = \kappa_2(A)^2$.
+
+(b) *Computation.* Take $\varepsilon = 10^{-9}$. Evaluate $\kappa_2(A)$ and $\kappa_2(A^{\mathsf T}A)$ approximately, and compare each with $1/u \approx 9 \times 10^{15}$ ([Chapter 1](01-foundations.html#floating-point)). Explain why the computer stores $1 + \varepsilon^2$ as exactly $1$, so that the computed $A^{\mathsf T}A$ is singular, although the columns of $A$ are not parallel. Then run the cell below, which tries both methods on data with the exact answer $\mathbf c = (1, 1)$, and say what it shows.
+
+```{.python .live}
+eps = 1e-9
+A = np.array([[1.0, 1.0], [eps, 0.0], [0.0, eps]])
+y = A @ np.array([1.0, 1.0])
+print("computed A^T A:\n", A.T @ A)
 try:
-    descent(rosen, rosen_grad, np.array([-1.2, 1.0]), max_iter=3)
-except RuntimeError:
-    pass
-else:
-    raise AssertionError("expected a RuntimeError after max_iter steps")
-print(f"All checks passed. Rosenbrock took {nr} steps.")
+    print("normal equations:", np.linalg.solve(A.T @ A, A.T @ y))
+except np.linalg.LinAlgError as err:
+    print("normal equations fail:", err)
+Q, R = np.linalg.qr(A)
+print("QR:", solve_triangular(R, Q.T @ y))
 ```
 
-On Rosenbrock's function from $(-1.2, 1)$ with `tol=1e-5`, you should find about 1,450 steps; BFGS in `minimize` needs about 30. **Question:** why does gradient descent need so many steps on this function? (Hint: the minimum lies at the bottom of a long, narrow, curved valley.)
+(c) *Fill in the missing step.* Let $A$ ($m \times n$) have independent columns, and let $A = QR$ be its reduced QR factorization, so $Q^{\mathsf T}Q = I$ and $R$ is upper triangular with nonzero diagonal entries. The argument that QR solves the normal equations without ever forming $A^{\mathsf T}A$ reads:
 
-**Part 2. Model-driven: the shape of a small cluster.** Two atoms at distance $r$ have the Lennard-Jones energy $E(r) = r^{-12} - 2r^{-6}$, which is lowest at $r = 1$, with $E = -1$. The total energy of a cluster is the sum over all pairs of atoms. Find the lowest energy of **four** atoms in three dimensions by [[alg:multistart]] with 20 random starts. Fill in the `# TODO` lines.
+1. The normal equations are $A^{\mathsf T}A\mathbf c = A^{\mathsf T}\mathbf y$.
+2. *(missing step)*
+3. So the normal equations say $R^{\mathsf T}(R\mathbf c - Q^{\mathsf T}\mathbf y) = \mathbf 0$.
+4. $R^{\mathsf T}$ is invertible, so $R\mathbf c = Q^{\mathsf T}\mathbf y$, which is [[alg:qr-ls]].
 
-```{.python .live .exercise}
-from itertools import combinations
-
-def lj_energy(z):
-    """Total Lennard-Jones energy. z lists the coordinates x1, y1, z1, x2, y2, z2, ..."""
-    q = z.reshape(-1, 3)
-    E = 0.0
-    for i, j in combinations(range(len(q)), 2):
-        r = np.linalg.norm(q[i] - q[j])
-        E += r**-12 - 2 * r**-6
-    return E
-
-rs = np.random.default_rng(2)
-energies, best = [], None
-for trial in range(20):
-    z0 = rs.uniform(-1, 1, 12)        # 4 atoms, 3 coordinates each
-    sol = ...                         # TODO: minimize lj_energy from z0
-    # TODO: append sol.fun to energies
-    # TODO: if best is None or sol.fun < best.fun, set best = sol
-
-low = min(energies)
-print(f"lowest energy {low:.4f}, reached by {sum(abs(e - low) < 1e-4 for e in energies)} of 20 starts")
-q = best.x.reshape(4, 3)
-print("the six distances:", np.round([np.linalg.norm(q[i] - q[j]) for i, j in combinations(range(4), 2)], 3))
-```
-
-You should find a lowest energy of $-6$, reached by most of the starts. **Question:** what shape do the four atoms form? (Hint: there are six pairs, and each contributes at least $-1$.)
-
-**Part 3. Data-driven: too little data.** First complete `standard_errors(q, m)`, which returns the standard errors of a fit `q` from `least_squares` with $m$ data points and $n = 2$ parameters, using [[eq:nonlinear-cov]]. (Remember that `q.cost` is half the sum of squares.)
-
-```{.python .live .exercise}
-def standard_errors(q, m):
-    """Standard errors of the parameters of a least_squares result q, from m data points."""
-    sigma2 = ...    # TODO: the estimate of sigma^2, with m - n = m - 2
-    cov = ...       # TODO: sigma2 times the inverse of J^T J, where J = q.jac
-    return np.sqrt(np.diag(cov))
-
-print("all 8 points:", np.round(fit.x, 2), "±", np.round(standard_errors(fit, S.size), 2))
-
-keep = S <= 2                         # only the three smallest densities
-small = least_squares(lambda p: holling(p, S[keep]) - v_obs[keep], x0=[5, 1])
-print("S <= 2 only: ", np.round(small.x, 2), "±", np.round(standard_errors(small, keep.sum()), 2))
-```
-
-```{.python .live .check}
-se = standard_errors(fit, S.size)
-assert np.allclose(se, [0.1823, 0.3432], atol=2e-4), se
-print("All checks passed.")
-```
-
-With all eight points you should find $V = 10.30 \pm 0.18$ and $K = 5.72 \pm 0.34$. With only $S \le 2$ you should find $V = 7.60 \pm 1.38$ and $K = 3.45 \pm 0.90$. **Question:** why can three measurements at small $S$ not pin down $V$ and $K$ separately? (Hint: when $S$ is much smaller than $K$, $VS/(K + S) \approx (V/K)\,S$.)
-
-## Chapter 8 parts {#chapter-8}
-
-Continue in the same notebook. Add the cell below before Part 4; it loads the parts of [Chapter 8](08-odes.html) that these parts use.
-
-```{.python .live .start}
-# Libraries and code from Chapter 8
-import numpy as np
-import matplotlib.pyplot as plt
-from scipy.integrate import solve_ivp
-from scipy.optimize import brentq, least_squares
-
-def time_grid(t0, t_end, h):
-    """Equally spaced times from t0 to exactly t_end, with spacing h."""
-    n_steps = round((t_end - t0) / h)
-    if n_steps < 1 or abs(n_steps * h - (t_end - t0)) > 1e-9 * abs(t_end - t0):
-        raise ValueError("t_end - t0 must be a positive whole number of steps h")
-    return np.linspace(t0, t_end, n_steps + 1)
-def euler(f, t0, t_end, y0, h, args=()):
-    """
-    Forward Euler for y' = f(t, y, *args).
-
-    y0 may be a number or a vector. Returns t with shape (n,) and
-    y with shape (n,) + y0.shape, so y[k] is the state at time t[k].
-    """
-    t = time_grid(t0, t_end, h)
-    y0 = np.asarray(y0, dtype=float)
-    y = np.zeros((len(t),) + y0.shape)
-    y[0] = y0
-    for k in range(len(t) - 1):
-        y[k + 1] = y[k] + h * np.asarray(f(t[k], y[k], *args))
-    return t, y
-def logistic(t, x, alpha, K):
-    return alpha * x * (1 - x / K)
-def logistic_exact(t, x0, alpha, K):
-    return K / (1 + (K - x0) / x0 * np.exp(-alpha * t))
-def max_error(method, h, alpha=1.0, K=10.0, x0=1.0, t_end=10.0):
-    """Largest error of a method on the logistic test problem."""
-    t, x = method(logistic, 0, t_end, x0, h, args=(alpha, K))
-    return float(np.max(np.abs(x - logistic_exact(t, x0, alpha, K))))
-def sir_rhs(t, y, beta, gamma, N):
-    """Right-hand side of the SIR model. y is [S, I, R]."""
-    S, I, R = y
-    new_infections = beta * S * I / N
-    recoveries = gamma * I
-    return np.array([-new_infections, new_infections - recoveries, recoveries])
-def simulate_sir(beta, gamma, N, I_init, t_eval, rtol=1e-8, atol=1e-8):
-    """Simulate the SIR model. Returns S, I, R at the times t_eval."""
-    sol = solve_ivp(sir_rhs, (t_eval[0], t_eval[-1]), [N - I_init, I_init, 0],
-                    args=(beta, gamma, N), t_eval=t_eval, rtol=rtol, atol=atol)
-    if not sol.success:
-        raise RuntimeError(sol.message)
-    return sol.y
-in_bed = np.array([3, 8, 26, 76, 225, 298, 258, 233, 189, 128, 68, 29, 14, 4])
-days = np.arange(14.0)
-N_school = 763
-def residuals(p, t, data):
-    beta, gamma, I_init = p
-    return simulate_sir(beta, gamma, N_school, I_init, t)[1] - data
-```
-
-**Part 4. Heun and RK4.** Complete `heun` and `rk4` from [[eq:heun]] and [[eq:rk4]]. The time grid, the array and the loop are the same as in `euler`; fill in the `# TODO` lines inside the loop. Each slope is computed with `np.asarray(f(t[k], y[k], *args))`, as in `euler`, so the functions work for numbers *and* vectors.
-
-```{.python .live .exercise}
-def heun(f, t0, t_end, y0, h, args=()):
-    """Heun's method for y' = f(t, y, *args). Same interface as euler."""
-    t = time_grid(t0, t_end, h)
-    y0 = np.asarray(y0, dtype=float)
-    y = np.zeros((len(t),) + y0.shape)
-    y[0] = y0
-    for k in range(len(t) - 1):
-        k1 = np.asarray(f(t[k], y[k], *args))
-        k2 = ...            # TODO: the slope at t[k] + h, at the point predicted by Euler
-        y[k + 1] = ...      # TODO: average the two slopes
-    return t, y
-
-def rk4(f, t0, t_end, y0, h, args=()):
-    """Classical fourth-order Runge-Kutta. Same interface as euler."""
-    t = time_grid(t0, t_end, h)
-    y0 = np.asarray(y0, dtype=float)
-    y = np.zeros((len(t),) + y0.shape)
-    y[0] = y0
-    for k in range(len(t) - 1):
-        k1 = np.asarray(f(t[k], y[k], *args))
-        k2 = ...            # TODO
-        k3 = ...            # TODO
-        k4 = ...            # TODO
-        y[k + 1] = ...      # TODO
-    return t, y
-```
-
-```{.python .live .check}
-for method, p in [(heun, 2), (rk4, 4)]:
-    observed = np.log2(max_error(method, 0.0625) / max_error(method, 0.03125))
-    assert abs(observed - p) < 0.2, f"{method.__name__}: observed order {observed:.2f}, expected {p}"
-    t, y = method(sir_rhs, 0, 100, [999_900, 100, 0], 0.5, args=(0.35, 0.10, 1e6))
-    assert y.shape == (201, 3), f"{method.__name__}: y has shape {y.shape}"
-    assert np.max(np.abs(y.sum(axis=1) - 1e6)) < 1e-6, f"{method.__name__}: population not conserved"
-# a right side that depends on t: Heun is exact for y' = t, RK4 for y' = t**3 (a stage at the wrong time fails)
-assert abs(heun(lambda t, y: t, 0, 1, 0.0, 0.25)[1][-1] - 0.5) < 1e-12, "heun: is k2 evaluated at t[k] + h?"
-assert abs(rk4(lambda t, y: t**3, 0, 1, 0.0, 0.25)[1][-1] - 0.25) < 1e-12, "rk4: check the times of k2, k3 and k4"
-print("All checks passed.")
-print(f"Heun, h = 0.25: error {max_error(heun, 0.25):.1e}")
-print(f"RK4,  h = 0.5:  error {max_error(rk4, 0.5):.1e}")
-```
-
-On $[0, 10]$, Heun with $h = 0.25$ and RK4 with $h = 0.5$ both use 80 evaluations of $f$. You should find errors of about $2.5\times10^{-2}$ and $6.3\times10^{-4}$. **Question:** each RK4 step costs twice as much as a Heun step. Why does RK4 still win at equal cost?
-
-**Part 5. Conservation is not accuracy.** Run Euler's method on the SIR model with the very large step $h = 5$ days, and compare it with an accurate solution from `simulate_sir`. Fill in the two `# TODO` lines.
-
-```{.python .live .exercise}
-N = 1e6
-t, y = euler(sir_rhs, 0, 100, [N - 100, 100, 0], 5.0, args=(0.35, 0.10, N))
-S_ref, I_ref, R_ref = simulate_sir(0.35, 0.10, N, 100, t)
-
-conservation_error = ...    # TODO: the largest |S + I + R - N| over the Euler steps (y[:, 0] + y[:, 1] + y[:, 2])
-error_in_I = ...            # TODO: the largest |I_euler - I_ref|, where I_euler = y[:, 1]
-print(f"conservation error {conservation_error:.1e} people; error in I {error_in_I:,.0f} people")
-
-plt.figure()
-plt.plot(t, y[:, 1], "o-", label="Euler, h = 5")
-plt.plot(t, I_ref, "k--", label="accurate")
-plt.xlabel("time (days)"); plt.ylabel("infected"); plt.legend(); plt.tight_layout(); plt.show()
-```
-
-You should find a conservation error below $10^{-9}$ people (rounding only), but an error in $I$ of about 330,000 people. **Question:** why does Euler's method keep $S + I + R = N$ at every step, however large $h$ is? (Hint: add up the three components of `sir_rhs`.)
-
-**Part 6. Predict before the peak.** The school data peak on day 5. Fit the SIR model to the first $n$ days only, for $n = 5, 6, 7, 8$ and 14, and predict the height and day of the peak. The fit is the one from [the chapter](08-odes.html#influenza); fill in the `# TODO` so that it uses only `days[:n]` and `in_bed[:n]`.
-
-```{.python .live .exercise}
-tt = np.linspace(0, 13, 300)
-for n in [5, 6, 7, 8, 14]:
-    q = least_squares(residuals, x0=[1.5, 0.5, 2.0], args=...,    # TODO: the first n days and counts
-                      bounds=([0, 0.01, 0.01], [10, 5, 50]), x_scale=[1, 0.5, 2])
-    beta, gamma, I_init = q.x
-    I_pred = simulate_sir(beta, gamma, N_school, I_init, tt)[1]
-    print(f"{n:2d} days: beta = {beta:.2f}, gamma = {gamma:.2f}, R0 = {beta / gamma:6.2f}, "
-          f"peak {I_pred.max():.0f} boys on day {tt[I_pred.argmax()]:.1f}")
-```
-
-From 6 days on you should find a peak of about 300 boys near day 5, close to the observed 298. With 5 days, $\gamma$ runs into its lower bound $0.01$, and the predicted peak is far too high. **Question:** why can the first five days not pin down $\beta$ and $\gamma$ separately? (Hint: while $S \approx N$, $dI/dt \approx (\beta - \gamma)\,I$.)
-
-**Part 7. Theory.** Heun's method [[eq:heun]] is a one-step method with increment function
-$$ \Psi(t, y; h) = \tfrac12\Big(f(t, y) + f\big(t + h,\ y + h\,f(t, y)\big)\Big). $$
-
-(a) *By hand.* Take $y' = -2y$ with $y(0) = 1$. Compute one step of Heun's method, giving $k_1$, $k_2$ and $y_1$, first with $h = 0.5$ and then with $h = 1.5$. Compare each $y_1$ with the exact value $e^{-2h}$, and with $R(z) = 1 + z + z^2/2$ from [[eq:amplification]] at $z = h\lambda = -2h$.
-
-(b) *Fill in the missing step.* Suppose $|f(t, u) - f(t, v)| \le L|u - v|$ for all $t$, $u$ and $v$. Then
-$$ |\Psi(t, u; h) - \Psi(t, v; h)| \le \tfrac12|f(t, u) - f(t, v)| + \tfrac12\Big|f\big(t + h,\ u + hf(t, u)\big) - f\big(t + h,\ v + hf(t, v)\big)\Big| . $$
-The first term is at most $\tfrac12 L|u - v|$. Show that the second is at most $\tfrac12 L(1 + hL)|u - v|$ (*hint:* apply the Lipschitz condition at time $t + h$, then $|a + b| \le |a| + |b|$, then the Lipschitz condition at time $t$), and add the two to get the Lipschitz constant $\Lambda = L(1 + hL/2)$ that [[thm:ode-one-step]] needs.
-
-(c) *Proof.* Show that for real $z$, $|R(z)| \le 1$ exactly when $-2 \le z \le 0$. (Hint: first show that $R(z) = \tfrac12(z + 1)^2 + \tfrac12$, so $R(z) \ge \tfrac12$ and only $R(z) \le 1$ needs checking.) Use (a) to explain in one sentence why Heun's method is not A-stable, unlike backward Euler ([[thm:ode-stability]]).
+Write step 2: substitute $A = QR$ into both sides and simplify, using $Q^{\mathsf T}Q = I$ and $(QR)^{\mathsf T} = R^{\mathsf T}Q^{\mathsf T}$ ([Appendix A.3](C-linear-algebra.html#maps)). Then say in one sentence why $R^{\mathsf T}$ is invertible.
 
 Write your answer in a Markdown cell of your notebook; math works between `$` signs.
 
-**Part 8. AI Acknowledgement.** State which AI tools you used, what they assisted with, and how you verified the result. If you used none, write "AI Acknowledgement: none."
+**Part 5. AI Acknowledgement.** State which AI tools you used, what they assisted with, and how you verified the result. If you used none, write "AI Acknowledgement: none."

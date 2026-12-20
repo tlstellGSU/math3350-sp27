@@ -37,14 +37,16 @@
 <li><a href="09-dynamics.html">9  Oscillations, Chaos and Neurons</a></li>
 <li><a href="10-markov.html">10  Markov Chains and Probability</a></li>
 </ul><p class="group">Assignments</p><ul>
+<li><a href="assignment-rubric.html">Assignment Rubric</a></li>
 <li><a href="assignment-0.html">Assignment 0</a></li>
 <li><a href="assignment-1.html">Assignment 1  (Ch. 1)</a></li>
 <li><a href="assignment-2.html">Assignment 2  (Ch. 2)</a></li>
 <li><a href="assignment-3.html">Assignment 3  (Ch. 3)</a></li>
 <li><a href="assignment-4.html">Assignment 4  (Ch. 4)</a></li>
 <li><a href="assignment-5.html">Assignment 5  (Ch. 5–6)</a></li>
-<li><a href="assignment-6.html">Assignment 6  (Ch. 7–8)</a></li>
-<li><a href="assignment-7.html">Assignment 7  (Ch. 9)</a></li>
+<li><a href="assignment-6.html">Assignment 6  (Ch. 5–6)</a></li>
+<li><a href="assignment-7.html">Assignment 7  (Ch. 7–8)</a></li>
+<li><a href="assignment-8.html">Assignment 8  (Ch. 9)</a></li>
 </ul><p class="group">Project</p><ul>
 <li><a href="project.html">Instructions</a></li>
 <li><a href="rubric.html">Q&amp;A Rubric</a></li>
@@ -178,7 +180,7 @@ Proof sketch
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Fitting ODE models (<a href="08-odes.html">Chapter 8</a>)</td>
-<td style="text-align: left;">Small changes in parameters change the solution by a bounded amount over a bounded time, so the solution depends continuously on the parameters. That does not mean the data determine them: <a href="assignment-6.html#chapter-8">Assignment 6</a> shows two rates that early data cannot separate.</td>
+<td style="text-align: left;">Small changes in parameters change the solution by a bounded amount over a bounded time, so the solution depends continuously on the parameters. That does not mean the data determine them: <a href="assignment-7.html#chapter-8">Assignment 7</a> shows two rates that early data cannot separate.</td>
 </tr>
 </tbody>
 </table></div>
@@ -265,7 +267,7 @@ top   : tau = -0.50, delta = -1.00, eigenvalues [ 0.781 -1.281] -&gt; saddle
 <li>The frictionless pendulum conserves <span class="math inline">\(E = \tfrac12\omega^2 - \cos\theta\)</span>.</li>
 <li>The SIR model <a href="08-odes.html#eq-sir">(8.12)</a> conserves <span class="math inline">\(S + I + R = N\)</span>: add the three equations.</li>
 </ul>
-<p>A linear invariant such as <span class="math inline">\(S + I + R\)</span> is kept exactly, up to rounding, by Euler’s method and every Runge–Kutta method. A nonlinear one such as the pendulum’s <span class="math inline">\(E\)</span> usually drifts. Checking how much <span class="math inline">\(E\)</span> drifts is a cheap test of a computed solution. A small drift does not prove that the solution is accurate, though. Part 5 of <a href="assignment-6.html#chapter-8">Assignment 6</a> asks you to find out why.</p>
+<p>A linear invariant such as <span class="math inline">\(S + I + R\)</span> is kept exactly, up to rounding, by Euler’s method and every Runge–Kutta method. A nonlinear one such as the pendulum’s <span class="math inline">\(E\)</span> usually drifts. Checking how much <span class="math inline">\(E\)</span> drifts is a cheap test of a computed solution. A small drift does not prove that the solution is accurate, though. Part 5 of <a href="assignment-7.html#chapter-8">Assignment 7</a> asks you to find out why.</p>
 <h2 id="bvp">Boundary value problems</h2>
 <p>The existence theorem above is for initial values. With conditions at two ends, even a linear problem may have no solution, exactly one, or infinitely many. Consider</p>
 <p><span id="eq-bvp-example"></span><span class="math display">\[ y&#39;&#39; + y = 0, \qquad y(0) = 0, \qquad y(b) = B. \tag{A.4.7}

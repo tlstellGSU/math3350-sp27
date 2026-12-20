@@ -25,8 +25,9 @@ The books, papers, data and software used in these notes. Each chapter ends with
 - []{#bmj1978}"Influenza in a boarding school." *British Medical Journal* 1(6112), News and Notes, March 4, 1978. The data of [Chapter 8](08-odes.html#influenza), as transcribed in the `outbreaks` R package: <https://www.reconverse.org/outbreaks/reference/influenza_england_1978_school.html>
 - []{#marko-siggia}Marko, J. F. and Siggia, E. D. "Stretching DNA." *Macromolecules* 28(26), 8759–8770 (1995). [doi:10.1021/ma00130a008](https://doi.org/10.1021/ma00130a008). The worm-like-chain force formula of [Chapter 4](04-calculus.html#practice), Problem 2.
 - []{#kittel}Kittel, C. *Introduction to Solid State Physics*, 7th edition. New York: Wiley, 1996. The Debye temperature of copper, 343 K (the low-temperature value), used in [Chapter 4](04-calculus.html#debye).
-- []{#gardner-toggle}Gardner, T. S., Cantor, C. R. and Collins, J. J. "Construction of a genetic toggle switch in *Escherichia coli*." *Nature* 403(6767), 339–342 (2000). [doi:10.1038/35002131](https://doi.org/10.1038/35002131). The toggle-switch model of [Assignment 7](assignment-7.html), Part 2.
+- []{#gardner-toggle}Gardner, T. S., Cantor, C. R. and Collins, J. J. "Construction of a genetic toggle switch in *Escherichia coli*." *Nature* 403(6767), 339–342 (2000). [doi:10.1038/35002131](https://doi.org/10.1038/35002131). The toggle-switch model of [Assignment 8](assignment-8.html), Part 2.
 - []{#census}U.S. Census Bureau. Resident population of the United States at each census. <https://www.census.gov/data/tables/time-series/dec/popchange-data-text.html>. The data of [Chapter 3](03-fitting.html).
+- []{#lauchli}Läuchli, P. "Jordan-Elimination und Ausgleichung nach kleinsten Quadraten." *Numerische Mathematik* 3, 226–240 (1961). [doi:10.1007/BF01386022](https://doi.org/10.1007/BF01386022). The source usually cited for the $3 \times 2$ matrix of [Assignment 6](assignment-6.html), Part 4.
 
 ## Further reading cited in the theorems {#further}
 

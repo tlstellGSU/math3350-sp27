@@ -37,14 +37,16 @@
 <li><a href="09-dynamics.html">9  Oscillations, Chaos and Neurons</a></li>
 <li><a href="10-markov.html">10  Markov Chains and Probability</a></li>
 </ul><p class="group">Assignments</p><ul>
+<li><a href="assignment-rubric.html">Assignment Rubric</a></li>
 <li><a href="assignment-0.html">Assignment 0</a></li>
 <li><a href="assignment-1.html">Assignment 1  (Ch. 1)</a></li>
 <li><a href="assignment-2.html">Assignment 2  (Ch. 2)</a></li>
 <li><a href="assignment-3.html">Assignment 3  (Ch. 3)</a></li>
 <li><a href="assignment-4.html">Assignment 4  (Ch. 4)</a></li>
 <li><a href="assignment-5.html">Assignment 5  (Ch. 5–6)</a></li>
-<li><a href="assignment-6.html">Assignment 6  (Ch. 7–8)</a></li>
-<li><a href="assignment-7.html">Assignment 7  (Ch. 9)</a></li>
+<li><a href="assignment-6.html">Assignment 6  (Ch. 5–6)</a></li>
+<li><a href="assignment-7.html">Assignment 7  (Ch. 7–8)</a></li>
+<li><a href="assignment-8.html">Assignment 8  (Ch. 9)</a></li>
 </ul><p class="group">Project</p><ul>
 <li><a href="project.html">Instructions</a></li>
 <li><a href="rubric.html">Q&amp;A Rubric</a></li>
@@ -6111,7 +6113,7 @@ Proof
 </summary>
 <p>Subtract <span class="math inline">\(y_{n+1} = y_n + h\Psi(t_n, y_n; h)\)</span> from <span class="math inline">\(y(t_{n+1}) = y(t_n) + h\Psi(t_n, y(t_n); h) + \tau_{n+1}\)</span>. With <span class="math inline">\(e_n = y(t_n) - y_n\)</span>, <span class="math display">\[ |e_{n+1}| \le |e_n| + h\Lambda|e_n| + Ch^{p+1} = (1 + h\Lambda)|e_n| + Ch^{p+1}. \]</span> This is <a href="#eq-euler-recursion">(8.5)</a> with <span class="math inline">\(\Lambda\)</span> for <span class="math inline">\(L\)</span> and <span class="math inline">\(Ch^{p+1}\)</span> for <span class="math inline">\(\tfrac M2h^2\)</span>, and the rest of the proof of <a href="#thm-ode-euler-global">Theorem 8.2</a> applies word for word.</p>
 </details>
-<p>Euler’s method is the case <span class="math inline">\(p = 1\)</span>, <span class="math inline">\(\Psi = f\)</span>, <span class="math inline">\(\Lambda = L\)</span>, <span class="math inline">\(C = M/2\)</span>. For Heun’s method and RK4, the expansion above (carried further for RK4) gives consistency of order 2 and 4 when <span class="math inline">\(f\)</span> is smooth enough, and <span class="math inline">\(\Psi\)</span> is Lipschitz whenever <span class="math inline">\(f\)</span> is (Part 7 of <a href="assignment-6.html#chapter-8">Assignment 6</a> works this out for Heun). The full theory, including the order conditions for any Runge–Kutta method, is in Hairer, Nørsett and Wanner, <em>Solving Ordinary Differential Equations I</em>, Chapter II. The theorem explains the slopes in the convergence table below, and it says what a wrong slope means: either the method is not consistent of the order you think, or there is a bug.</p>
+<p>Euler’s method is the case <span class="math inline">\(p = 1\)</span>, <span class="math inline">\(\Psi = f\)</span>, <span class="math inline">\(\Lambda = L\)</span>, <span class="math inline">\(C = M/2\)</span>. For Heun’s method and RK4, the expansion above (carried further for RK4) gives consistency of order 2 and 4 when <span class="math inline">\(f\)</span> is smooth enough, and <span class="math inline">\(\Psi\)</span> is Lipschitz whenever <span class="math inline">\(f\)</span> is (Part 7 of <a href="assignment-7.html#chapter-8">Assignment 7</a> works this out for Heun). The full theory, including the order conditions for any Runge–Kutta method, is in Hairer, Nørsett and Wanner, <em>Solving Ordinary Differential Equations I</em>, Chapter II. The theorem explains the slopes in the convergence table below, and it says what a wrong slope means: either the method is not consistent of the order you think, or there is a bug.</p>
 <p><strong>By hand.</strong> One step of size <span class="math inline">\(h = 1\)</span> on the logistic example from <span class="math inline">\(x_0 = 1\)</span>, where the exact value is <span class="math inline">\(x(1) = 2.3197\)</span>:</p>
 <div class="table"><table>
 <thead>
@@ -6891,11 +6893,11 @@ Solution
 <li><p>It prints <code>temperature at 15 km: 300.00 C</code>. The solution is quadratic, so the finite-difference values are exact by <a href="#thm-bvp-convergence">Theorem 8.7</a> (<span class="math inline">\(M_4 = 0\)</span>), and <span class="math inline">\(x = 15\)</span> km is the grid point with index <span class="math inline">\(n//2 = 14\)</span>, that is <span class="math inline">\(x_{15} = 15h\)</span>.</p></li>
 </ol>
 </details>
-<h2 id="assignment">Assignment 6</h2>
-<p>The assignment for this chapter is on its own page: <strong><a href="assignment-6.html">Assignment 6</a></strong>. It covers Chapters 7 and 8 in one notebook.</p>
+<h2 id="assignment">Assignment 7</h2>
+<p>The assignment for this chapter is on its own page: <strong><a href="assignment-7.html">Assignment 7</a></strong>. It covers Chapters 7 and 8 in one notebook.</p>
 <nav class="pager" aria-label="Previous and next page">
 <a href="07-optimization.html">← Optimization</a>
-<a href="assignment-6.html">Assignment 6: Optimization; Solving Differential Equations →</a>
+<a href="assignment-7.html">Assignment 7: Optimization; Solving Differential Equations →</a>
 </nav>
 <footer>Some material adapted with permission from MATH 3350 materials by Dr. Yi Jiang, Georgia State University (Spring 2026).</footer>
 </main>
@@ -6924,7 +6926,7 @@ Solution
 </ul></li>
 <li><a href="#summary" id="toc-summary">Summary</a></li>
 <li><a href="#practice" id="toc-practice">Practice problems</a></li>
-<li><a href="#assignment" id="toc-assignment">Assignment 6</a></li>
+<li><a href="#assignment" id="toc-assignment">Assignment 7</a></li>
 </ul></aside>
 </div>
 <script src="static/vendor/codemirror.js"></script><script src="static/vendor/python.js"></script>

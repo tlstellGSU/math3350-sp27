@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assignment Rubric – MATH 3350</title>
+<link rel="stylesheet" href="static/vendor/codemirror.css">
+<link rel="stylesheet" href="static/style.css">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="topbar">
+  <button id="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="sidebar">☰</button>
+  <a class="brand" href="index.html">MATH 3350 – Scientific Computing</a>
+  <span class="term">Spring 2027</span>
+  <nav class="toplinks"><a href="files/Math3350_S27_Syllabus.pdf">Syllabus PDF</a><a href="https://github.com/tlstellGSU/math3350-sp27">GitHub</a></nav>
+</header>
+<div class="layout">
+<nav id="sidebar" aria-label="Course pages">
+<p class="group">Course</p><ul>
+<li><a href="index.html">Home</a></li>
+<li><a href="syllabus.html">Syllabus</a></li>
+<li><a href="schedule.html">Schedule</a></li>
+</ul><p class="group">Part I: Foundations</p><ul>
+<li><a href="01-foundations.html">1  Foundations of Scientific Computing</a></li>
+</ul><p class="group">Part II: Numerical Recipes</p><ul>
+<li><a href="02-roots.html">2  Root-Finding and Nonlinear Systems</a></li>
+<li><a href="03-fitting.html">3  Interpolation and Least Squares</a></li>
+<li><a href="04-calculus.html">4  Numerical Differentiation and Integration</a></li>
+<li><a href="05-linear.html">5  Linear Systems</a></li>
+<li><a href="06-eigen.html">6  Eigenvalues, QR and the SVD</a></li>
+<li><a href="07-optimization.html">7  Optimization</a></li>
+</ul><p class="group">Part III: Models in Time and Chance</p><ul>
+<li><a href="08-odes.html">8  Solving Differential Equations</a></li>
+<li><a href="09-dynamics.html">9  Oscillations, Chaos and Neurons</a></li>
+<li><a href="10-markov.html">10  Markov Chains and Probability</a></li>
+</ul><p class="group">Assignments</p><ul>
+<li><a href="assignment-rubric.html" aria-current="page">Assignment Rubric</a></li>
+<li><a href="assignment-0.html">Assignment 0</a></li>
+<li><a href="assignment-1.html">Assignment 1  (Ch. 1)</a></li>
+<li><a href="assignment-2.html">Assignment 2  (Ch. 2)</a></li>
+<li><a href="assignment-3.html">Assignment 3  (Ch. 3)</a></li>
+<li><a href="assignment-4.html">Assignment 4  (Ch. 4)</a></li>
+<li><a href="assignment-5.html">Assignment 5  (Ch. 5–6)</a></li>
+<li><a href="assignment-6.html">Assignment 6  (Ch. 5–6)</a></li>
+<li><a href="assignment-7.html">Assignment 7  (Ch. 7–8)</a></li>
+<li><a href="assignment-8.html">Assignment 8  (Ch. 9)</a></li>
+</ul><p class="group">Project</p><ul>
+<li><a href="project.html">Instructions</a></li>
+<li><a href="rubric.html">Q&amp;A Rubric</a></li>
+</ul><p class="group">Appendix A: Mathematical Background</p><ul>
+<li><a href="A-calculus.html">A.1  Calculus of One Variable</a></li>
+<li><a href="B-multivariable.html">A.2  Calculus of Several Variables</a></li>
+<li><a href="C-linear-algebra.html">A.3  Linear Algebra</a></li>
+<li><a href="D-odes.html">A.4  Differential Equations</a></li>
+<li><a href="Q-probability.html">A.5  Probability</a></li>
+<li><a href="N-error-analysis.html">A.6  Error Analysis and Conditioning</a></li>
+</ul><p class="group">Appendix B: Computing Tools</p><ul>
+<li><a href="E-terminal.html">B.1  The Terminal</a></li>
+<li><a href="F-vscode.html">B.2  Setting Up Python and VS Code</a></li>
+<li><a href="I-colab.html">B.3  Google Colab</a></li>
+<li><a href="J-github.html">B.4  Git and GitHub</a></li>
+<li><a href="G-coding.html">B.5  Coding Tutorials</a></li>
+<li><a href="O-numpy.html">B.6  From Mathematics to NumPy</a></li>
+<li><a href="H-debugging.html">B.7  Debugging</a></li>
+</ul><p class="group">Appendix C: Course Resources</p><ul>
+<li><a href="M-readiness.html">C.1  Readiness Check</a></li>
+<li><a href="P-notation.html">C.2  Notation and Symbols</a></li>
+<li><a href="X-examples.html">C.3  Index of Worked Examples</a></li>
+<li><a href="K-figures.html">C.4  How the Figures Are Made</a></li>
+<li><a href="L-references.html">C.5  References</a></li>
+</ul>
+</nav>
+<main id="main">
+<h1>Assignment Rubric</h1>
+<p class="subtitle">How Assignments 1–8 are graded</p>
+
+
+<p>This rubric applies to every graded assignment. It is posted on the course website, with a printable <a href="files/Math3350_S27_Assignment_Rubric.pdf">PDF</a>. It explains the <a href="syllabus.html#assignments">syllabus</a> rule: <strong>assignments are graded for completion, not for correct answers.</strong> You earn credit for an honest attempt that shows your own work, even when the result is wrong.</p>
+<h2 id="how-your-score-is-computed">How your score is computed</h2>
+<p>Every assignment page is divided into numbered <strong>Parts</strong>, ending with the AI Acknowledgement. Each Part is either <strong>complete</strong> or <strong>not complete</strong>.</p>
+<ul>
+<li>A Part is complete when <strong>every question in it</strong>, including each lettered question (a), (b), (c), shows a good-faith attempt, as described below.</li>
+<li>Your score is the percentage of Parts that are complete. For example, 6 of 7 complete Parts is 86%.</li>
+<li>Late penalties, if any, are then subtracted, as in the <a href="syllabus.html#assignments">syllabus late policy</a>.</li>
+</ul>
+<h2 id="what-a-good-faith-attempt-looks-like">What a good-faith attempt looks like</h2>
+<p>A good-faith attempt <strong>shows your own code or reasoning</strong>. It may be wrong. It may not be blank, a copy of the question, or a bare final answer.</p>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Kind of question</th>
+<th style="text-align: left;">Complete</th>
+<th style="text-align: left;">Not complete</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Code with <code># TODO</code> lines</strong></td>
+<td style="text-align: left;">Every <code>TODO</code> is replaced with your own code, and the cell has been run. If it stops with an error or a failed check, a sentence says what you think is wrong and what you tried.</td>
+<td style="text-align: left;">A <code>TODO</code> is still <code>None</code> or <code>...</code>; the cell was never run; or there is output with no code that produced it.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Check cells</strong></td>
+<td style="text-align: left;">Copied and run, with its output kept, whether it passes or not.</td>
+<td style="text-align: left;">Missing, or not run.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Written questions</strong> (“Explain”, “Why”, “What does this show?”)</td>
+<td style="text-align: left;">A few sentences in your own words that refer to your own output or numbers.</td>
+<td style="text-align: left;">Blank; one word or a bare number; a restatement of the question.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Theory part</strong> (Markdown cell)</td>
+<td style="text-align: left;">Every step written out: the computation with its work, or the missing step of the argument, in your own words and math. A wrong step that shows your reasoning still counts.</td>
+<td style="text-align: left;">Only a final answer; an argument copied from somewhere without being worked through.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>AI Acknowledgement</strong></td>
+<td style="text-align: left;">The three things the <a href="syllabus.html#ai">syllabus</a> asks for: which AI tools you used, what they helped with, and how you checked the result. Or “AI Acknowledgement: none.”</td>
+<td style="text-align: left;">Missing.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="what-every-notebook-needs">What every notebook needs</h2>
+<ol type="1">
+<li><strong>One <code>.ipynb</code> file of your own</strong>, submitted in iCollege by the start of class (12:45 PM) on the due date. Do not submit the chapter notebook, a screenshot or a PDF.</li>
+<li><strong>Your name, the assignment number and the date</strong> in a text cell at the top (<a href="I-colab.html#own-notebook">Appendix B.3</a> shows the layout).</li>
+<li><strong>The start cell</strong> from the assignment page, first.</li>
+<li><strong>A heading for each Part</strong>, in order, with that Part’s code and answers under it.</li>
+<li><strong>Outputs showing.</strong> Before you submit, restart the notebook and run every cell from the top (in Colab: <em>Runtime → Restart and run all</em>). I grade what the saved file shows. A cell with no output cannot show that your code ran.</li>
+</ol>
+<h2 id="what-is-not-graded-and-why-it-still-matters">What is not graded, and why it still matters</h2>
+<ul>
+<li><strong>Correctness is not graded on assignments.</strong> The check cells tell you whether you are right, and fixing a failed check is the best practice you can get.</li>
+<li><strong>The exams and the project grade correctness.</strong> They use the same methods, so an assignment done honestly is your preparation for both.</li>
+<li><strong>Feedback</strong> in iCollege points out mistakes even when the Part earned full credit. Read it.</li>
+</ul>
+<h2 id="find-a-mistake-earn-a-point">Find a mistake, earn a point</h2>
+<p>If you find a mathematical error or a bug in the course materials, and you can say both <strong>why it is wrong</strong> and <strong>how to fix it</strong>, report it by email for one extra percentage point on a midterm exam of your choice. The <a href="syllabus.html#exams">syllabus</a> has the details.</p>
+<h2 id="honesty-and-ai">Honesty and AI</h2>
+<ul>
+<li>Generative AI is permitted, as the <a href="syllabus.html#ai">syllabus</a> explains, and must be acknowledged in the AI Acknowledgement Part.</li>
+<li>You are responsible for everything in your notebook. If you cannot explain a line of your code or a step of your argument, it is not yet your work.</li>
+<li>Submitting another student’s work as your own is cheating, under the syllabus’s <a href="syllabus.html#honesty">academic honesty policy</a>.</li>
+</ul>
+<h2 id="before-you-submit-a-checklist">Before you submit: a checklist</h2>
+<ul>
+<li>Name, assignment number and date at the top.</li>
+<li>Every <code># TODO</code> filled in, every check cell copied and run.</li>
+<li>Every question, (a), (b), (c), answered in words, not only in code.</li>
+<li>The theory part written out step by step in a Markdown cell.</li>
+<li>The AI Acknowledgement Part.</li>
+<li>Restarted and run from the top, so every output shows.</li>
+<li>The <code>.ipynb</code> file uploaded to the right iCollege folder.</li>
+</ul>
+<nav class="pager" aria-label="Previous and next page">
+<a href="schedule.html">← Schedule</a>
+<a href="assignment-0.html">Assignment 0: Setting Up and Working Together →</a>
+</nav>
+<footer>Some material adapted with permission from MATH 3350 materials by Dr. Yi Jiang, Georgia State University (Spring 2026).</footer>
+</main>
+<aside class="toc"><p class="group">On this page</p><ul>
+<li><a href="#how-your-score-is-computed" id="toc-how-your-score-is-computed">How your score is computed</a></li>
+<li><a href="#what-a-good-faith-attempt-looks-like" id="toc-what-a-good-faith-attempt-looks-like">What a good-faith attempt looks like</a></li>
+<li><a href="#what-every-notebook-needs" id="toc-what-every-notebook-needs">What every notebook needs</a></li>
+<li><a href="#what-is-not-graded-and-why-it-still-matters" id="toc-what-is-not-graded-and-why-it-still-matters">What is not graded, and why it still matters</a></li>
+<li><a href="#find-a-mistake-earn-a-point" id="toc-find-a-mistake-earn-a-point">Find a mistake, earn a point</a></li>
+<li><a href="#honesty-and-ai" id="toc-honesty-and-ai">Honesty and AI</a></li>
+<li><a href="#before-you-submit-a-checklist" id="toc-before-you-submit-a-checklist">Before you submit: a checklist</a></li>
+</ul></aside>
+</div>
+
+<script src="static/live.js"></script>
+
+</body></html>

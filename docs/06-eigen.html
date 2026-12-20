@@ -37,14 +37,16 @@
 <li><a href="09-dynamics.html">9  Oscillations, Chaos and Neurons</a></li>
 <li><a href="10-markov.html">10  Markov Chains and Probability</a></li>
 </ul><p class="group">Assignments</p><ul>
+<li><a href="assignment-rubric.html">Assignment Rubric</a></li>
 <li><a href="assignment-0.html">Assignment 0</a></li>
 <li><a href="assignment-1.html">Assignment 1  (Ch. 1)</a></li>
 <li><a href="assignment-2.html">Assignment 2  (Ch. 2)</a></li>
 <li><a href="assignment-3.html">Assignment 3  (Ch. 3)</a></li>
 <li><a href="assignment-4.html">Assignment 4  (Ch. 4)</a></li>
 <li><a href="assignment-5.html">Assignment 5  (Ch. 5–6)</a></li>
-<li><a href="assignment-6.html">Assignment 6  (Ch. 7–8)</a></li>
-<li><a href="assignment-7.html">Assignment 7  (Ch. 9)</a></li>
+<li><a href="assignment-6.html">Assignment 6  (Ch. 5–6)</a></li>
+<li><a href="assignment-7.html">Assignment 7  (Ch. 7–8)</a></li>
+<li><a href="assignment-8.html">Assignment 8  (Ch. 9)</a></li>
 </ul><p class="group">Project</p><ul>
 <li><a href="project.html">Instructions</a></li>
 <li><a href="rubric.html">Q&amp;A Rubric</a></li>
@@ -2647,8 +2649,8 @@ Solution
 <li><p><code>K - sigma</code> subtracts <span class="math inline">\(\sigma\)</span> from <strong>every</strong> entry, including the zeros, so for <span class="math inline">\(\sigma = 2\)</span> it is <span class="math inline">\(\begin{pmatrix} 28 &amp; -12 &amp; -2\\ -12 &amp; 18 &amp; -12\\ -2 &amp; -12 &amp; 8\end{pmatrix}\)</span>, a different matrix. Only the diagonal should change: <code>z = np.linalg.solve(K - sigma * np.eye(3), x)</code>. With <span class="math inline">\(\sigma = 0\)</span> the two lines agree, so the test with <span class="math inline">\(\sigma = 0\)</span> cannot catch the bug.</p></li>
 </ol>
 </details>
-<h2 id="assignment">Assignment 5</h2>
-<p>The assignment for this chapter is on its own page: <strong><a href="assignment-5.html">Assignment 5</a></strong>. It covers Chapters 5 and 6 in one notebook.</p>
+<h2 id="assignment">Assignments 5 and 6</h2>
+<p>The assignments for this chapter are on their own pages. <strong><a href="assignment-5.html">Assignment 5</a></strong> covers Chapters 5 and 6 in one notebook. <strong><a href="assignment-6.html">Assignment 6</a></strong> returns to least squares from Chapter 3 and asks when the normal equations lose digits, and how QR or a change of variable avoids that.</p>
 <nav class="pager" aria-label="Previous and next page">
 <a href="05-linear.html">← Linear Systems</a>
 <a href="assignment-5.html">Assignment 5: Linear Systems; Eigenvalues, QR and the SVD →</a>
@@ -2671,7 +2673,7 @@ Solution
 <li><a href="#pca" id="toc-pca">Data-driven: patterns in measurements</a></li>
 <li><a href="#summary" id="toc-summary">Summary</a></li>
 <li><a href="#practice" id="toc-practice">Practice problems</a></li>
-<li><a href="#assignment" id="toc-assignment">Assignment 5</a></li>
+<li><a href="#assignment" id="toc-assignment">Assignments 5 and 6</a></li>
 </ul></aside>
 </div>
 <script src="static/vendor/codemirror.js"></script><script src="static/vendor/python.js"></script>

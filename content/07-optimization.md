@@ -811,6 +811,6 @@ It prints `steps 142, r = 0.740000, |V'(r)| = 8.9e-09, alpha = 0.00390625`. A co
 
 </details>
 
-## Assignment 6 {#assignment}
+## Assignment 7 {#assignment}
 
-The assignment for this chapter is on its own page: **[Assignment 6](assignment-6.html)**. It covers Chapters 7 and 8 in one notebook.
+The assignment for this chapter is on its own page: **[Assignment 7](assignment-7.html)**. It covers Chapters 7 and 8 in one notebook.
