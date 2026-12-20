@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Differential Equations – MATH 3350</title>
+<link rel="stylesheet" href="static/vendor/codemirror.css">
+<link rel="stylesheet" href="static/style.css">
+<script>window.MathJax={tex:{tags:'ams'}}</script>
+<script defer src="static/vendor/mathjax/tex-chtml.js"></script>
+</head>
+<body data-pyodide="314.0.8">
+<a class="skip" href="#main">Skip to main content</a>
+<header class="topbar">
+  <button id="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="sidebar">☰</button>
+  <a class="brand" href="index.html">MATH 3350 – Scientific Computing</a>
+  <span class="term">Spring 2027</span>
+  <nav class="toplinks"><a href="files/Math3350_S27_Syllabus.pdf">Syllabus PDF</a><a href="https://github.com/tlstellGSU/math3350-sp27">GitHub</a></nav>
+</header>
+<div class="layout">
+<nav id="sidebar" aria-label="Course pages">
+<p class="group">Course</p><ul>
+<li><a href="index.html">Home</a></li>
+<li><a href="syllabus.html">Syllabus</a></li>
+<li><a href="schedule.html">Schedule</a></li>
+</ul><p class="group">Part I: Foundations</p><ul>
+<li><a href="01-foundations.html">1  Foundations of Scientific Computing</a></li>
+</ul><p class="group">Part II: Numerical Recipes</p><ul>
+<li><a href="02-roots.html">2  Root-Finding and Nonlinear Systems</a></li>
+<li><a href="03-fitting.html">3  Interpolation and Least Squares</a></li>
+<li><a href="04-calculus.html">4  Numerical Differentiation and Integration</a></li>
+<li><a href="05-linear.html">5  Linear Systems</a></li>
+<li><a href="06-eigen.html">6  Eigenvalues, QR and the SVD</a></li>
+<li><a href="07-optimization.html">7  Optimization</a></li>
+</ul><p class="group">Part III: Models in Time and Chance</p><ul>
+<li><a href="08-odes.html">8  Solving Differential Equations</a></li>
+<li><a href="09-dynamics.html">9  Oscillations, Chaos and Neurons</a></li>
+<li><a href="10-markov.html">10  Markov Chains and Probability</a></li>
+</ul><p class="group">Assignments</p><ul>
+<li><a href="assignment-0.html">Assignment 0</a></li>
+<li><a href="assignment-1.html">Assignment 1  (Ch. 1)</a></li>
+<li><a href="assignment-2.html">Assignment 2  (Ch. 2)</a></li>
+<li><a href="assignment-3.html">Assignment 3  (Ch. 3)</a></li>
+<li><a href="assignment-4.html">Assignment 4  (Ch. 4)</a></li>
+<li><a href="assignment-5.html">Assignment 5  (Ch. 5–6)</a></li>
+<li><a href="assignment-6.html">Assignment 6  (Ch. 7–8)</a></li>
+<li><a href="assignment-7.html">Assignment 7  (Ch. 9)</a></li>
+</ul><p class="group">Project</p><ul>
+<li><a href="project.html">Instructions</a></li>
+<li><a href="rubric.html">Q&amp;A Rubric</a></li>
+</ul><p class="group">Appendix A: Mathematical Background</p><ul>
+<li><a href="A-calculus.html">A.1  Calculus of One Variable</a></li>
+<li><a href="B-multivariable.html">A.2  Calculus of Several Variables</a></li>
+<li><a href="C-linear-algebra.html">A.3  Linear Algebra</a></li>
+<li><a href="D-odes.html" aria-current="page">A.4  Differential Equations</a></li>
+<li><a href="Q-probability.html">A.5  Probability</a></li>
+<li><a href="N-error-analysis.html">A.6  Error Analysis and Conditioning</a></li>
+</ul><p class="group">Appendix B: Computing Tools</p><ul>
+<li><a href="E-terminal.html">B.1  The Terminal</a></li>
+<li><a href="F-vscode.html">B.2  Setting Up Python and VS Code</a></li>
+<li><a href="I-colab.html">B.3  Google Colab</a></li>
+<li><a href="J-github.html">B.4  Git and GitHub</a></li>
+<li><a href="G-coding.html">B.5  Coding Tutorials</a></li>
+<li><a href="O-numpy.html">B.6  From Mathematics to NumPy</a></li>
+<li><a href="H-debugging.html">B.7  Debugging</a></li>
+</ul><p class="group">Appendix C: Course Resources</p><ul>
+<li><a href="M-readiness.html">C.1  Readiness Check</a></li>
+<li><a href="P-notation.html">C.2  Notation and Symbols</a></li>
+<li><a href="X-examples.html">C.3  Index of Worked Examples</a></li>
+<li><a href="K-figures.html">C.4  How the Figures Are Made</a></li>
+<li><a href="L-references.html">C.5  References</a></li>
+</ul>
+</nav>
+<main id="main">
+<h1><span class="num">A.4</span> Differential Equations</h1>
+
+<div class="toolbar">
+<button id="run-all">Run all examples</button>
+<a class="btn" href="notebooks/D-odes.ipynb" download>Download notebook</a>
+<a class="btn" href="https://colab.research.google.com/github/tlstellGSU/math3350-sp27/blob/main/docs/notebooks/D-odes.ipynb">Open in Colab</a>
+<span id="py-status" role="status">Python starts when you run a box.</span></div>
+
+<div class="callout objectives"><p class="callout-title">After this appendix you can</p><ul>
+<li>Write any ODE as a first-order system, and solve separable, linear first-order and linear constant-coefficient equations by hand.</li>
+<li>State the existence and uniqueness theorem with its Lipschitz hypothesis, and recognize when a solution blows up or is not unique.</li>
+<li>Bound how fast nearby solutions separate, using Grönwall’s inequality.</li>
+<li>Classify an equilibrium from the eigenvalues of its Jacobian, and say when the linearization is not enough.</li>
+<li>Decide whether a linear boundary value problem has no solution, one, or many.</li>
+</ul>
+</div>
+<p><a href="08-odes.html">Chapters 8</a> and <a href="09-dynamics.html">9</a> solve differential equations numerically. A numerical method can only be trusted when the problem has a solution, the solution is unique, and it depends continuously on the data. This appendix states when that is so, and how to read the qualitative behavior from the equation before computing anything. A free textbook for more is William Trench’s <em>Elementary Differential Equations</em>.</p>
+<pre class="python live setup"><code>import numpy as np
+import matplotlib.pyplot as plt
+from scipy.integrate import solve_ivp</code></pre>
+<h2 id="vocabulary">Vocabulary</h2>
+<p>An <strong>ordinary differential equation</strong> (ODE) relates an unknown function of one variable to its derivatives. Its <strong>order</strong> is the highest derivative. An <strong>initial value problem</strong> (IVP) adds the state at one time,</p>
+<p><span id="eq-ivp-general"></span><span class="math display">\[ \mathbf y&#39;(t) = \mathbf f(t, \mathbf y), \qquad \mathbf y(t_0) = \mathbf y_0, \tag{A.4.1}
+\]</span></p>
+<p>and is <strong>autonomous</strong> if <span class="math inline">\(\mathbf f\)</span> does not depend on <span class="math inline">\(t\)</span>. A <strong>boundary value problem</strong> (BVP) gives conditions at two or more points instead.</p>
+<p><strong>Every ODE is a first-order system.</strong> Introduce the lower derivatives as new unknowns. The damped, driven pendulum <span class="math inline">\(\theta&#39;&#39; + q\theta&#39; + \sin\theta = F\cos\Omega t\)</span> becomes <span class="math inline">\(\theta&#39; = \omega\)</span>, <span class="math inline">\(\omega&#39; = -\sin\theta - q\omega + F\cos\Omega t\)</span> (<a href="09-dynamics.html">Chapter 9</a>). An equation of order <span class="math inline">\(k\)</span> in <span class="math inline">\(n\)</span> unknowns becomes a first-order system of size <span class="math inline">\(kn\)</span>, and it needs <span class="math inline">\(kn\)</span> initial values. Numerical solvers such as <code>solve_ivp</code> accept only first-order systems.</p>
+<h2 id="exact">Equations you can solve by hand</h2>
+<p>Exact solutions are the test cases for numerical methods (<a href="08-odes.html">Chapter 8</a>).</p>
+<p><strong>Separable equations</strong>, <span class="math inline">\(y&#39; = g(t)\,h(y)\)</span>. Divide and integrate: <span class="math inline">\(\int dy/h(y) = \int g(t)\,dt\)</span>. The logistic equation is separable, and partial fractions give its solution <a href="08-odes.html#eq-logistic">(8.2)</a>. Any root of <span class="math inline">\(h\)</span> is also a constant solution, which dividing by <span class="math inline">\(h\)</span> loses.</p>
+<p><strong>Linear first-order equations</strong>, <span class="math inline">\(y&#39; + p(t)\,y = q(t)\)</span>. Multiply by the <strong>integrating factor</strong> <span class="math inline">\(\mu(t) = e^{\int p\,dt}\)</span>, so that the left side becomes <span class="math inline">\((\mu y)&#39;\)</span>, and integrate:</p>
+<p><span id="eq-integrating-factor"></span><span class="math display">\[ y(t) = \frac{1}{\mu(t)}\left(\int \mu(t)\,q(t)\,dt + C\right). \tag{A.4.2}
+\]</span></p>
+<p>Newton’s law of cooling <a href="01-foundations.html#eq-cooling">(1.1)</a> is linear, with <span class="math inline">\(p = k\)</span> and <span class="math inline">\(q = kT_r\)</span>.</p>
+<p><strong>Linear systems with constant coefficients</strong>, <span class="math inline">\(\mathbf x&#39; = A\mathbf x\)</span>. Try <span class="math inline">\(\mathbf x = e^{\lambda t}\mathbf v\)</span>: it is a solution exactly when <span class="math inline">\(A\mathbf v = \lambda\mathbf v\)</span>. If <span class="math inline">\(A\)</span> has <span class="math inline">\(n\)</span> independent eigenvectors (<a href="C-linear-algebra.html#eigen">Appendix A.3</a>), every solution is a combination</p>
+<p><span id="eq-linear-system"></span><span class="math display">\[ \mathbf x(t) = c_1 e^{\lambda_1 t}\mathbf v_1 + \cdots + c_n e^{\lambda_n t}\mathbf v_n, \tag{A.4.3}
+\]</span></p>
+<p>with the <span class="math inline">\(c_i\)</span> fixed by <span class="math inline">\(\mathbf x(0)\)</span>. A complex pair <span class="math inline">\(\lambda = \alpha \pm i\beta\)</span>, with eigenvector <span class="math inline">\(\mathbf v\)</span>, gives the real solutions <span class="math inline">\(\operatorname{Re}(e^{\lambda t}\mathbf v)\)</span> and <span class="math inline">\(\operatorname{Im}(e^{\lambda t}\mathbf v)\)</span>, whose components combine <span class="math inline">\(e^{\alpha t}\cos\beta t\)</span> and <span class="math inline">\(e^{\alpha t}\sin\beta t\)</span>: oscillations that grow if <span class="math inline">\(\alpha &gt; 0\)</span> and decay if <span class="math inline">\(\alpha &lt; 0\)</span>. A defective <span class="math inline">\(A\)</span> adds solutions such as <span class="math inline">\(te^{\lambda t}\)</span>.</p>
+<p><strong>Second-order linear equations</strong>, <span class="math inline">\(my&#39;&#39; + cy&#39; + ky = 0\)</span>, are the special case of a <span class="math inline">\(2 \times 2\)</span> system. The roots of <span class="math inline">\(m\lambda^2 + c\lambda + k = 0\)</span> decide the behavior: two real roots (overdamped), one double root (critically damped, <span class="math inline">\(y = (c_1 + c_2 t)e^{\lambda t}\)</span>), or a complex pair (underdamped, a decaying oscillation).</p>
+<pre class="python live"><code># Check an exact solution against solve_ivp: the underdamped oscillator y&#39;&#39; + 0.4 y&#39; + 4 y = 0
+c, k = 0.4, 4.0
+alpha, beta = -c / 2, np.sqrt(k - c**2 / 4)           # roots alpha ± i beta of l^2 + c l + k = 0
+exact = lambda t: np.exp(alpha * t) * (np.cos(beta * t) - alpha / beta * np.sin(beta * t))   # y(0)=1, y&#39;(0)=0
+
+sol = solve_ivp(lambda t, u: [u[1], -c * u[1] - k * u[0]], (0, 15), [1.0, 0.0],
+                rtol=1e-10, atol=1e-12, dense_output=True)
+t = np.linspace(0, 15, 400)
+print(&quot;largest difference from the exact solution:&quot;, np.abs(sol.sol(t)[0] - exact(t)).max())
+plt.plot(t, exact(t), label=&quot;exact&quot;); plt.plot(t, np.exp(alpha * t), &quot;--&quot;, label=r&quot;envelope $e^{\alpha t}$&quot;)
+plt.xlabel(&quot;t&quot;); plt.ylabel(&quot;y&quot;); plt.legend(); plt.show()</code></pre><div class="saved"><pre>largest difference from the exact solution: 4.8965387300370367e-11
+</pre><img src="outputs/D-odes-1-1.png" alt="Plot produced by the code above" loading="lazy"><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<h2 id="existence">Existence and uniqueness</h2>
+<p>A function <span class="math inline">\(\mathbf f(t, \mathbf y)\)</span> is <strong>Lipschitz in <span class="math inline">\(\mathbf y\)</span></strong> on a region if there is a constant <span class="math inline">\(L\)</span> with <span class="math inline">\(\|\mathbf f(t, \mathbf y) - \mathbf f(t, \mathbf z)\| \le L\,\|\mathbf y - \mathbf z\|\)</span> for all <span class="math inline">\((t, \mathbf y)\)</span> and <span class="math inline">\((t, \mathbf z)\)</span> in it. By the mean value theorem, this holds with <span class="math inline">\(L = \max|\partial f/\partial y|\)</span> when that partial derivative is continuous on a convex region (for a system, use the largest norm of the Jacobian <span class="math inline">\(\partial\mathbf f/\partial\mathbf y\)</span>).</p>
+<div class="callout note"><p class="callout-title">Picard–Lindelöf theorem</p><p>Suppose <span class="math inline">\(\mathbf f\)</span> is continuous in <span class="math inline">\(t\)</span> and <span class="math inline">\(\mathbf y\)</span>, and Lipschitz in <span class="math inline">\(\mathbf y\)</span>, on a region around <span class="math inline">\((t_0, \mathbf y_0)\)</span>. Then the IVP <a href="#eq-ivp-general">(A.4.1)</a> has exactly one solution on some interval <span class="math inline">\(t_0 - a &lt; t &lt; t_0 + a\)</span> with <span class="math inline">\(a &gt; 0\)</span>.</p>
+</div>
+<p><strong>Proof sketch.</strong> Write the IVP as the integral equation <span class="math inline">\(\mathbf y(t) = \mathbf y_0 + \int_{t_0}^t \mathbf f(s, \mathbf y(s))\,ds\)</span> (<a href="A-calculus.html#integrals">Appendix A.1</a>), and iterate the right side starting from the constant <span class="math inline">\(\mathbf y_0\)</span>. For a short enough interval, the Lipschitz condition makes each iteration a contraction, as in the contraction mapping theorem (<a href="A-calculus.html#contraction">Appendix A.1</a>), so the iterates converge to a unique fixed point.</p>
+<p>The theorem promises a solution only for a short time, and its hypothesis matters. Two examples show what can go wrong:</p>
+<ul>
+<li><strong>Blow-up.</strong> <span class="math inline">\(y&#39; = y^2\)</span>, <span class="math inline">\(y(0) = 1\)</span> has the solution <span class="math inline">\(y = 1/(1 - t)\)</span>, which is infinite at <span class="math inline">\(t = 1\)</span>. The right side is Lipschitz on every bounded region, so the solution is unique, but it leaves every bounded region in finite time. A numerical solver approaching <span class="math inline">\(t = 1\)</span> takes smaller and smaller steps, then fails or returns huge numbers.</li>
+<li><strong>Non-uniqueness.</strong> <span class="math inline">\(y&#39; = 3y^{2/3}\)</span>, <span class="math inline">\(y(0) = 0\)</span> has the two solutions <span class="math inline">\(y = 0\)</span> and <span class="math inline">\(y = t^3\)</span>, and infinitely many more that stay at <span class="math inline">\(0\)</span> for a while and then leave. The function <span class="math inline">\(3y^{2/3}\)</span> is continuous but not Lipschitz at <span class="math inline">\(y = 0\)</span>, because its derivative <span class="math inline">\(2y^{-1/3}\)</span> is unbounded there. A numerical method cannot know which solution you meant.</li>
+</ul>
+<p>If <span class="math inline">\(\mathbf f\)</span> is Lipschitz on all of <span class="math inline">\(\mathbb R^n\)</span> with one constant <span class="math inline">\(L\)</span>, as for linear systems, the solution exists for all time.</p>
+<h2 id="gronwall">Continuous dependence: Grönwall’s inequality</h2>
+<div class="callout note"><p class="callout-title">Grönwall&#39;s inequality</p><p>If <span class="math inline">\(u\)</span> is continuous and nonnegative on <span class="math inline">\([t_0, T]\)</span> and <span class="math inline">\(u(t) \le C + L\int_{t_0}^t u(s)\,ds\)</span> there, with constants <span class="math inline">\(C \ge 0\)</span> and <span class="math inline">\(L \ge 0\)</span>, then <span class="math inline">\(u(t) \le C\,e^{L(t - t_0)}\)</span>.</p>
+</div>
+<p><strong>Consequence.</strong> Let <span class="math inline">\(\mathbf y\)</span> and <span class="math inline">\(\mathbf z\)</span> solve the same ODE with Lipschitz constant <span class="math inline">\(L\)</span>, starting from <span class="math inline">\(\mathbf y_0\)</span> and <span class="math inline">\(\mathbf z_0\)</span>. Subtracting their integral equations and taking norms gives <span class="math inline">\(\|\mathbf y(t) - \mathbf z(t)\| \le \|\mathbf y_0 - \mathbf z_0\| + L\int_{t_0}^t \|\mathbf y - \mathbf z\|\,ds\)</span>, so</p>
+<p><span id="eq-gronwall"></span><span class="math display">\[ \|\mathbf y(t) - \mathbf z(t)\| \le \|\mathbf y_0 - \mathbf z_0\|\,e^{L(t - t_0)}. \tag{A.4.4}
+\]</span></p>
+<p>Solutions depend continuously on the initial value, but the bound can grow exponentially. This one inequality appears three times in the course:</p>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Where</th>
+<th style="text-align: left;">What it says</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Euler’s global error <a href="08-odes.html#eq-euler-global">(8.6)</a></td>
+<td style="text-align: left;">A discrete version: each step’s local error is amplified by at most <span class="math inline">\((1 + hL) \le e^{hL}\)</span> per step afterwards.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Chaos and the prediction horizon <a href="09-dynamics.html#eq-horizon">(9.4)</a></td>
+<td style="text-align: left;">For a chaotic system, separation really does grow like <span class="math inline">\(e^{\lambda t}\)</span>, with the Lyapunov exponent <span class="math inline">\(\lambda \le L\)</span>.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Fitting ODE models (<a href="08-odes.html">Chapter 8</a>)</td>
+<td style="text-align: left;">Small changes in parameters change the solution by a bounded amount over a bounded time, so the solution depends continuously on the parameters. That does not mean the data determine them: <a href="assignment-6.html#chapter-8">Assignment 6</a> shows two rates that early data cannot separate.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The bound is often pessimistic. For <span class="math inline">\(y&#39; = -100y\)</span>, <span class="math inline">\(L = 100\)</span>, but nearby solutions <em>approach</em> each other like <span class="math inline">\(e^{-100t}\)</span>. The Lipschitz constant measures how fast solutions <em>can</em> separate. The eigenvalues of the Jacobian, below, say whether they actually do.</p>
+<h2 id="stability">Equilibria and their stability</h2>
+<p>An <strong>equilibrium</strong> (fixed point) of an autonomous system <span class="math inline">\(\mathbf x&#39; = \mathbf F(\mathbf x)\)</span> is a point <span class="math inline">\(\mathbf x^*\)</span> with <span class="math inline">\(\mathbf F(\mathbf x^*) = \mathbf 0\)</span>. It is <strong>stable</strong> if solutions that start close stay close, and <strong>asymptotically stable</strong> if, in addition, they approach it. Near <span class="math inline">\(\mathbf x^*\)</span>, write <span class="math inline">\(\mathbf x = \mathbf x^* + \mathbf u\)</span>. By Taylor’s theorem (<a href="B-multivariable.html#jacobian">Appendix A.2</a>),</p>
+<p><span id="eq-linearization"></span><span class="math display">\[ \mathbf u&#39; = J\,\mathbf u + o(\|\mathbf u\|), \qquad J = \frac{\partial\mathbf F}{\partial\mathbf x}(\mathbf x^*). \tag{A.4.5}
+\]</span></p>
+<p>Dropping the small term gives the linear system <span class="math inline">\(\mathbf u&#39; = J\mathbf u\)</span>, solved by <a href="#eq-linear-system">(A.4.3)</a>. Call <span class="math inline">\(\mathbf x^*\)</span> <strong>hyperbolic</strong> if no eigenvalue of <span class="math inline">\(J\)</span> has real part exactly zero.</p>
+<div class="callout note"><p class="callout-title">Linearized stability</p><p>Let <span class="math inline">\(\mathbf F\)</span> have continuous first derivatives.</p>
+<ol type="1">
+<li>If every eigenvalue of <span class="math inline">\(J\)</span> has negative real part, <span class="math inline">\(\mathbf x^*\)</span> is asymptotically stable.</li>
+<li>If some eigenvalue of <span class="math inline">\(J\)</span> has positive real part, <span class="math inline">\(\mathbf x^*\)</span> is unstable.</li>
+<li>If <span class="math inline">\(\mathbf x^*\)</span> is hyperbolic, then near <span class="math inline">\(\mathbf x^*\)</span> the solutions have the same qualitative picture as those of the linearization (Hartman–Grobman theorem).</li>
+<li>If some eigenvalue has real part zero and none has positive real part, the linearization is <strong>inconclusive</strong>: the neglected terms decide.</li>
+</ol>
+</div>
+<p>Case 4 is not rare. <span class="math inline">\(x&#39; = -x^3\)</span> and <span class="math inline">\(x&#39; = x^3\)</span> both have <span class="math inline">\(J = 0\)</span> at the origin. In the first, solutions approach <span class="math inline">\(0\)</span>; in the second, they leave. A <strong>Hopf bifurcation</strong> (<a href="09-dynamics.html">Chapter 9</a>) requires a complex pair of eigenvalues to cross the imaginary axis. At the crossing itself the linearization says nothing. On the stable side it predicts a decaying oscillation; on the unstable side, a growing one, but not whether a limit cycle forms or how large it is.</p>
+<h3 id="two-dimensions-trace-and-determinant">Two dimensions: trace and determinant</h3>
+<p>For a <span class="math inline">\(2 \times 2\)</span> Jacobian, the eigenvalues are <span class="math inline">\(\tfrac12\big(\tau \pm \sqrt{\tau^2 - 4\delta}\big)\)</span> with <span class="math inline">\(\tau = \operatorname{tr}J\)</span> and <span class="math inline">\(\delta = \det J\)</span> (<a href="C-linear-algebra.html#eq-eig-2x2">(A.3.3)</a>). So the two numbers <span class="math inline">\(\tau\)</span> and <span class="math inline">\(\delta\)</span> decide the type:</p>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Condition</th>
+<th style="text-align: left;">Eigenvalues</th>
+<th style="text-align: left;">Type</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\delta &lt; 0\)</span></td>
+<td style="text-align: left;">real, opposite signs</td>
+<td style="text-align: left;">saddle (unstable)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\delta &gt; 0\)</span>, <span class="math inline">\(\tau &lt; 0\)</span>, <span class="math inline">\(\tau^2 \ge 4\delta\)</span></td>
+<td style="text-align: left;">real, both negative</td>
+<td style="text-align: left;">stable node</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\delta &gt; 0\)</span>, <span class="math inline">\(\tau &lt; 0\)</span>, <span class="math inline">\(\tau^2 &lt; 4\delta\)</span></td>
+<td style="text-align: left;">complex, negative real part</td>
+<td style="text-align: left;">stable spiral</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\delta &gt; 0\)</span>, <span class="math inline">\(\tau &gt; 0\)</span></td>
+<td style="text-align: left;">positive real parts</td>
+<td style="text-align: left;">unstable node or spiral</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\delta &gt; 0\)</span>, <span class="math inline">\(\tau = 0\)</span></td>
+<td style="text-align: left;">purely imaginary</td>
+<td style="text-align: left;">center for the linear system; <strong>inconclusive</strong> for a nonlinear one</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\delta = 0\)</span></td>
+<td style="text-align: left;">a zero eigenvalue</td>
+<td style="text-align: left;">not hyperbolic; <strong>inconclusive</strong></td>
+</tr>
+</tbody>
+</table></div>
+<div id="fig-phase-types" class="figure">
+<img src="figures/phase-types.svg" alt="Phase portraits of four linear systems mathbf x&#x27; = Jmathbf x, one for each common type. Gray curves are solutions; the arrows show the direction of motion. The trace tau and determinant delta of each J are given above its panel." loading="lazy">
+<p><strong>Figure A.4.1.</strong> Phase portraits of four linear systems <span class="math inline">\(\mathbf x&#39; = J\mathbf x\)</span>, one for each common type. Gray curves are solutions; the arrows show the direction of motion. The trace <span class="math inline">\(\tau\)</span> and determinant <span class="math inline">\(\delta\)</span> of each <span class="math inline">\(J\)</span> are given above its panel.</p>
+</div>
+<p><strong>Example: the pendulum.</strong> For <span class="math inline">\(\theta&#39;&#39; + q\theta&#39; + \sin\theta = 0\)</span>, the Jacobian <a href="09-dynamics.html#eq-pendulum-jacobian">(9.2)</a> at the bottom (<span class="math inline">\(\theta = 0\)</span>) has <span class="math inline">\(\tau = -q\)</span> and <span class="math inline">\(\delta = 1\)</span>. With friction, <span class="math inline">\(q &gt; 0\)</span>, the bottom is a stable spiral when <span class="math inline">\(q &lt; 2\)</span> and a stable node when <span class="math inline">\(q \ge 2\)</span>. Without friction, <span class="math inline">\(q = 0\)</span>, it is a center of the linearization, and the test is inconclusive. Here a conserved quantity settles it: the energy <span class="math inline">\(E = \tfrac12\omega^2 - \cos\theta\)</span> is constant along solutions, its level curves near the bottom are closed, and the true pendulum oscillates forever. At the top (<span class="math inline">\(\theta = \pi\)</span>), <span class="math inline">\(\delta = -1 &lt; 0\)</span>: a saddle, for every <span class="math inline">\(q\)</span>.</p>
+<pre class="python live"><code>q = 0.5   #@ slider 0 3 0.25
+for name, theta in [(&quot;bottom&quot;, 0.0), (&quot;top&quot;, np.pi)]:
+    J = np.array([[0.0, 1.0], [-np.cos(theta), -q]])
+    tau, delta = np.trace(J), np.linalg.det(J)
+    mu = np.linalg.eigvals(J)
+    if delta &lt; 0:                   kind = &quot;saddle&quot;
+    elif abs(delta) &lt; 1e-12:        kind = &quot;not hyperbolic: inconclusive&quot;
+    elif abs(tau) &lt; 1e-12:          kind = &quot;center of the linearization: inconclusive&quot;
+    else:
+        kind = (&quot;stable&quot; if tau &lt; 0 else &quot;unstable&quot;) + (&quot; spiral&quot; if tau**2 &lt; 4 * delta else &quot; node&quot;)
+    print(f&quot;{name:6s}: tau = {tau:+.2f}, delta = {delta:+.2f}, eigenvalues {np.round(mu, 3)} -&gt; {kind}&quot;)</code></pre><div class="saved"><pre>bottom: tau = -0.50, delta = +1.00, eigenvalues [-0.25+0.968j -0.25-0.968j] -&gt; stable spiral
+top   : tau = -0.50, delta = -1.00, eigenvalues [ 0.781 -1.281] -&gt; saddle
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<h2 id="conserved">Conserved quantities</h2>
+<p>A function <span class="math inline">\(E(\mathbf x)\)</span> is <strong>conserved</strong> if it is constant along every solution, that is, <span class="math inline">\(\nabla E(\mathbf x)^{\mathsf T}\mathbf F(\mathbf x) = 0\)</span> everywhere. Each conserved quantity confines solutions to its level sets. Examples from the course:</p>
+<ul>
+<li>The frictionless pendulum conserves <span class="math inline">\(E = \tfrac12\omega^2 - \cos\theta\)</span>.</li>
+<li>The SIR model <a href="08-odes.html#eq-sir">(8.12)</a> conserves <span class="math inline">\(S + I + R = N\)</span>: add the three equations.</li>
+</ul>
+<p>A linear invariant such as <span class="math inline">\(S + I + R\)</span> is kept exactly, up to rounding, by Euler’s method and every Runge–Kutta method. A nonlinear one such as the pendulum’s <span class="math inline">\(E\)</span> usually drifts. Checking how much <span class="math inline">\(E\)</span> drifts is a cheap test of a computed solution. A small drift does not prove that the solution is accurate, though. Part 5 of <a href="assignment-6.html#chapter-8">Assignment 6</a> asks you to find out why.</p>
+<h2 id="bvp">Boundary value problems</h2>
+<p>The existence theorem above is for initial values. With conditions at two ends, even a linear problem may have no solution, exactly one, or infinitely many. Consider</p>
+<p><span id="eq-bvp-example"></span><span class="math display">\[ y&#39;&#39; + y = 0, \qquad y(0) = 0, \qquad y(b) = B. \tag{A.4.6}
+\]</span></p>
+<p>Every solution of the equation with <span class="math inline">\(y(0) = 0\)</span> is <span class="math inline">\(y = c\sin t\)</span>. The second condition asks for <span class="math inline">\(c\sin b = B\)</span>.</p>
+<ul>
+<li>If <span class="math inline">\(\sin b \ne 0\)</span>, for example <span class="math inline">\(b = \pi/2\)</span>, there is exactly one solution, <span class="math inline">\(c = B/\sin b\)</span>.</li>
+<li>If <span class="math inline">\(b = \pi\)</span> and <span class="math inline">\(B \ne 0\)</span>, there is <strong>no</strong> solution.</li>
+<li>If <span class="math inline">\(b = \pi\)</span> and <span class="math inline">\(B = 0\)</span>, <strong>every</strong> <span class="math inline">\(c\)</span> works: infinitely many solutions.</li>
+</ul>
+<p>This is the same alternative as for a square linear system, and for the same reason: after discretization by finite differences (<a href="08-odes.html#bvp">Chapter 8</a> does this; the heated rod of <a href="05-linear.html#sparse">Chapter 5</a> is an example), the BVP becomes a linear system whose matrix is nearly singular in the bad cases, and more nearly so as <span class="math inline">\(h \to 0\)</span>. The values of <span class="math inline">\(\lambda\)</span> for which <span class="math inline">\(y&#39;&#39; + \lambda y = 0\)</span>, <span class="math inline">\(y(0) = y(1) = 0\)</span> has a nonzero solution are the <strong>eigenvalues</strong> <span class="math inline">\(\lambda_k = (k\pi)^2\)</span>. Their discrete versions are the eigenvalues <a href="06-eigen.html#eq-rod-eigenvalues">(6.4)</a> of the rod matrix: with spacing <span class="math inline">\(h = 1/(n+1)\)</span>, the smallest is <span class="math inline">\(\mu_1 = 2 - 2\cos\pi h\)</span>, and <span class="math inline">\(\mu_1/h^2 \to \pi^2 = \lambda_1\)</span>.</p>
+<p><strong>Shooting</strong> turns a BVP into a root-finding problem (<a href="02-roots.html">Chapter 2</a>) for the missing initial value: guess it, solve the initial value problem, and adjust the guess until the far condition holds. It inherits all of this. When no solution exists, the root finder cannot converge. When infinitely many exist, the root is not isolated, and the answer depends on the initial guess.</p>
+<h2 id="practice">Practice</h2>
+<p><strong>1.</strong> Solve <span class="math inline">\(y&#39; = -2ty\)</span>, <span class="math inline">\(y(0) = 3\)</span>, and check your answer with <code>solve_ivp</code> at <span class="math inline">\(t = 1\)</span>.</p>
+<details>
+<summary>
+Answer
+</summary>
+Separable: <span class="math inline">\(\ln|y| = -t^2 + C\)</span>, so <span class="math inline">\(y = 3e^{-t^2}\)</span>, and <span class="math inline">\(y(1) = 3/e \approx 1.10364\)</span>.
+</details>
+<p><strong>2.</strong> For which initial values does <span class="math inline">\(y&#39; = y^2\)</span>, <span class="math inline">\(y(0) = y_0\)</span> have a solution for all <span class="math inline">\(t \ge 0\)</span>?</p>
+<details>
+<summary>
+Answer
+</summary>
+The solution is <span class="math inline">\(y = y_0/(1 - y_0t)\)</span> (and <span class="math inline">\(y = 0\)</span> for <span class="math inline">\(y_0 = 0\)</span>). It blows up at <span class="math inline">\(t = 1/y_0\)</span> when <span class="math inline">\(y_0 &gt; 0\)</span>. For <span class="math inline">\(y_0 \le 0\)</span> it exists for all <span class="math inline">\(t \ge 0\)</span> and tends to <span class="math inline">\(0\)</span>.
+</details>
+<p><strong>3.</strong> Find and classify the equilibria of the competition model <span class="math inline">\(x&#39; = x(3 - x - 2y)\)</span>, <span class="math inline">\(y&#39; = y(2 - x - y)\)</span>.</p>
+<details>
+<summary>
+Answer
+</summary>
+<span class="math inline">\(J = \begin{pmatrix} 3 - 2x - 2y &amp; -2x\\ -y &amp; 2 - x - 2y\end{pmatrix}\)</span>. At <span class="math inline">\((0, 0)\)</span>: <span class="math inline">\(\operatorname{diag}(3, 2)\)</span>, an unstable node. At <span class="math inline">\((3, 0)\)</span>: <span class="math inline">\(\begin{pmatrix} -3 &amp; -6\\ 0 &amp; -1\end{pmatrix}\)</span>, eigenvalues <span class="math inline">\(-3, -1\)</span>, a stable node. At <span class="math inline">\((0, 2)\)</span>: <span class="math inline">\(\begin{pmatrix} -1 &amp; 0\\ -2 &amp; -2\end{pmatrix}\)</span>, eigenvalues <span class="math inline">\(-1, -2\)</span>, a stable node. At <span class="math inline">\((1, 1)\)</span>: <span class="math inline">\(\begin{pmatrix} -1 &amp; -2\\ -1 &amp; -1\end{pmatrix}\)</span>, <span class="math inline">\(\delta = 1 - 2 = -1 &lt; 0\)</span>, a saddle. One species always wins; which one depends on the start.
+</details>
+<p><strong>4.</strong> Verify that <span class="math inline">\(x&#39; = -x + y^2\)</span>, <span class="math inline">\(y&#39; = -y\)</span> has an asymptotically stable equilibrium at the origin, and solve it exactly to confirm.</p>
+<details>
+<summary>
+Answer
+</summary>
+<span class="math inline">\(J = \begin{pmatrix} -1 &amp; 0\\ 0 &amp; -1\end{pmatrix}\)</span> at the origin, both eigenvalues <span class="math inline">\(-1\)</span>: asymptotically stable. Exactly, <span class="math inline">\(y = y_0e^{-t}\)</span>, then <span class="math inline">\(x&#39; + x = y_0^2e^{-2t}\)</span> gives <span class="math inline">\(x = (x_0 + y_0^2)e^{-t} - y_0^2e^{-2t}\)</span>. Both tend to <span class="math inline">\(0\)</span>.
+</details>
+<p><span id="problem-5"></span><strong>5. (Engineering.)</strong> The charge <span class="math inline">\(q(t)\)</span> on the capacitor of a series circuit with inductance <span class="math inline">\(L\)</span>, resistance <span class="math inline">\(R\)</span> and capacitance <span class="math inline">\(C\)</span>, and no source, obeys <span class="math inline">\(Lq&#39;&#39; + Rq&#39; + q/C = 0\)</span>. Take <span class="math inline">\(L = 0.5\)</span> H and <span class="math inline">\(C = 0.02\)</span> F.</p>
+<ol type="a">
+<li><p>Write the equation as a first-order system for <span class="math inline">\((q, i)\)</span> with <span class="math inline">\(i = q&#39;\)</span>, and find its matrix <span class="math inline">\(J\)</span>.</p></li>
+<li><p>For <span class="math inline">\(R = 4\ \Omega\)</span>, find <span class="math inline">\(\tau\)</span>, <span class="math inline">\(\delta\)</span> and the eigenvalues, and classify the equilibrium <span class="math inline">\((0, 0)\)</span>.</p></li>
+<li><p>For which <span class="math inline">\(R\)</span> is the circuit critically damped? What happens above that value?</p></li>
+<li><p>For <span class="math inline">\(R = 4\ \Omega\)</span>, by what factor does the amplitude of the oscillation shrink in one period? (Use <span class="math inline">\(\sqrt{84} \approx 9.17\)</span> and <span class="math inline">\(e^{-2.744} \approx 0.064\)</span>.)</p></li>
+</ol>
+<details>
+<summary>
+Answer
+</summary>
+<ol type="a">
+<li><p><span class="math inline">\(q&#39; = i\)</span> and <span class="math inline">\(i&#39; = -\dfrac{q}{LC} - \dfrac RL\,i\)</span>, so <span class="math inline">\(J = \begin{pmatrix} 0 &amp; 1\\ -1/(LC) &amp; -R/L\end{pmatrix} = \begin{pmatrix} 0 &amp; 1\\ -100 &amp; -2R\end{pmatrix}\)</span>.</p></li>
+<li><p><span class="math inline">\(\tau = -8\)</span>, <span class="math inline">\(\delta = 100\)</span>, and <span class="math inline">\(\tau^2 - 4\delta = 64 - 400 &lt; 0\)</span>. The eigenvalues are <span class="math inline">\(-4 \pm i\sqrt{84} \approx -4 \pm 9.17i\)</span>: a stable spiral. The charge oscillates and decays.</p></li>
+<li><p>Critical damping is <span class="math inline">\(\tau^2 = 4\delta\)</span>, that is, <span class="math inline">\(4R^2 = 400\)</span>, so <span class="math inline">\(R = 10\ \Omega\)</span> (in general <span class="math inline">\(R = 2\sqrt{L/C}\)</span>). For <span class="math inline">\(R &gt; 10\ \Omega\)</span> both eigenvalues are real and negative: a stable node, and the charge decays without oscillating (overdamped).</p></li>
+<li><p>The solutions combine <span class="math inline">\(e^{-4t}\cos\beta t\)</span> and <span class="math inline">\(e^{-4t}\sin\beta t\)</span> with <span class="math inline">\(\beta = \sqrt{84}\)</span>. One period is <span class="math inline">\(2\pi/\beta \approx 0.686\)</span> s, and the envelope shrinks by <span class="math inline">\(e^{-4\cdot 0.686} \approx 0.064\)</span> in that time.</p></li>
+</ol>
+</details>
+<p><span id="problem-6"></span><strong>6. (Chemistry.)</strong> In the consecutive first-order reactions <span class="math inline">\(\mathrm A \to \mathrm B \to \mathrm C\)</span>, with rate constants <span class="math inline">\(k_1\)</span> and <span class="math inline">\(k_2\)</span>, the concentrations obey <span class="math inline">\(a&#39; = -k_1a\)</span> and <span class="math inline">\(b&#39; = k_1a - k_2b\)</span>, with <span class="math inline">\(a(0) = a_0\)</span> and <span class="math inline">\(b(0) = 0\)</span>.</p>
+<ol type="a">
+<li><p>Solve for <span class="math inline">\(a\)</span>, then solve for <span class="math inline">\(b\)</span> with an integrating factor, assuming <span class="math inline">\(k_1 \ne k_2\)</span>.</p></li>
+<li><p>Find the time at which the intermediate <span class="math inline">\(\mathrm B\)</span> peaks.</p></li>
+<li><p>For <span class="math inline">\(k_1 = 0.3\)</span> per minute, <span class="math inline">\(k_2 = 0.1\)</span> per minute and <span class="math inline">\(a_0 = 1\)</span> mol/L, find the peak time and the peak concentration of <span class="math inline">\(\mathrm B\)</span>. (Use <span class="math inline">\(\ln 3 \approx 1.099\)</span>.)</p></li>
+</ol>
+<details>
+<summary>
+Answer
+</summary>
+<ol type="a">
+<li><p><span class="math inline">\(a = a_0e^{-k_1t}\)</span>. Then <span class="math inline">\(b&#39; + k_2b = k_1a_0e^{-k_1t}\)</span> is linear, with <span class="math inline">\(\mu = e^{k_2t}\)</span>: <span class="math inline">\((e^{k_2t}b)&#39; = k_1a_0e^{(k_2 - k_1)t}\)</span>, so <span class="math inline">\(e^{k_2t}b = \dfrac{k_1a_0}{k_2 - k_1}e^{(k_2 - k_1)t} + C\)</span>. The condition <span class="math inline">\(b(0) = 0\)</span> gives <span class="math inline">\(C = -\dfrac{k_1a_0}{k_2 - k_1}\)</span>, and <span class="math display">\[ b(t) = \frac{k_1a_0}{k_2 - k_1}\big(e^{-k_1t} - e^{-k_2t}\big). \]</span></p></li>
+<li><p><span class="math inline">\(b&#39;(t) = 0\)</span> gives <span class="math inline">\(k_1e^{-k_1t} = k_2e^{-k_2t}\)</span>, so <span class="math inline">\(t^* = \dfrac{\ln(k_1/k_2)}{k_1 - k_2}\)</span>.</p></li>
+<li><p><span class="math inline">\(t^* = \ln 3/0.2 \approx 5.49\)</span> min. There <span class="math inline">\(e^{-k_1t^*} = 3^{-3/2}\)</span> and <span class="math inline">\(e^{-k_2t^*} = 3^{-1/2}\)</span>, so <span class="math inline">\(b(t^*) = \dfrac{0.3}{-0.2}\big(3^{-3/2} - 3^{-1/2}\big) = 1.5\cdot 3^{-1/2}\cdot\tfrac23 = 3^{-1/2} \approx 0.577\)</span> mol/L.</p></li>
+</ol>
+</details>
+<p><span id="problem-7"></span><strong>7. (Biology.)</strong> A fish population <span class="math inline">\(x(t)\)</span> (in tonnes) grows logistically and is harvested at a constant rate <span class="math inline">\(H\)</span>: <span class="math inline">\(x&#39; = rx(1 - x/K) - H\)</span>. Take <span class="math inline">\(r = 0.5\)</span> per year and <span class="math inline">\(K = 1000\)</span> tonnes.</p>
+<ol type="a">
+<li><p>For <span class="math inline">\(H = 60\)</span> tonnes per year, find the equilibria and decide whether each is stable. (Use <span class="math inline">\(\sqrt{130\,000} \approx 360.6\)</span>.)</p></li>
+<li><p>Describe what happens to a population that starts below the smaller equilibrium.</p></li>
+<li><p>What is the largest constant harvest for which an equilibrium exists? What happens if <span class="math inline">\(H\)</span> is larger?</p></li>
+</ol>
+<details>
+<summary>
+Answer
+</summary>
+<ol type="a">
+<li><p><span class="math inline">\(F(x) = 0.5x - 0.0005x^2 - 60 = 0\)</span> gives <span class="math inline">\(x^2 - 1000x + 120\,000 = 0\)</span>, so <span class="math inline">\(x = 500 \pm \sqrt{130\,000} \approx 139.4\)</span> and <span class="math inline">\(860.6\)</span>. With <span class="math inline">\(F&#39;(x) = r(1 - 2x/K) = 0.5 - 0.001x\)</span>: <span class="math inline">\(F&#39;(139.4) \approx 0.361 &gt; 0\)</span>, unstable; <span class="math inline">\(F&#39;(860.6) \approx -0.361 &lt; 0\)</span>, asymptotically stable.</p></li>
+<li><p>Below <span class="math inline">\(139.4\)</span>, <span class="math inline">\(F(x) &lt; 0\)</span>, so <span class="math inline">\(x\)</span> decreases, and it keeps decreasing because <span class="math inline">\(F\)</span> stays negative. The population reaches <span class="math inline">\(0\)</span> in finite time (the model then stops making sense): harvesting at a fixed rate from a small stock causes collapse.</p></li>
+<li><p>The largest value of <span class="math inline">\(rx(1 - x/K)\)</span> is <span class="math inline">\(rK/4 = 125\)</span> tonnes per year, at <span class="math inline">\(x = K/2\)</span>. If <span class="math inline">\(H &lt; 125\)</span> there are two equilibria; at <span class="math inline">\(H = 125\)</span> they merge into one non-hyperbolic equilibrium (<span class="math inline">\(F&#39; = 0\)</span>); if <span class="math inline">\(H &gt; 125\)</span>, <span class="math inline">\(F(x) &lt; 0\)</span> for every <span class="math inline">\(x\)</span> and the population collapses from any start. This is a saddle-node bifurcation.</p></li>
+</ol>
+</details>
+<p><span id="problem-8"></span><strong>8. (Physics.)</strong> An ideal tank with vertical sides and cross-section area <span class="math inline">\(A_t\)</span> drains through a small hole of area <span class="math inline">\(a\)</span> at the bottom. By Torricelli’s law, the water depth obeys <span class="math inline">\(h&#39; = -k\sqrt h\)</span> with <span class="math inline">\(k = (a/A_t)\sqrt{2g}\)</span>.</p>
+<ol type="a">
+<li><p>Solve with <span class="math inline">\(h(0) = h_0 &gt; 0\)</span>. When is the tank empty?</p></li>
+<li><p>For <span class="math inline">\(A_t = 1\)</span> m², <span class="math inline">\(a = 1\)</span> cm², <span class="math inline">\(g = 9.81\)</span> m/s² and <span class="math inline">\(h_0 = 1\)</span> m, find the emptying time. (Use <span class="math inline">\(\sqrt{19.62} \approx 4.43\)</span>.)</p></li>
+<li><p>Is <span class="math inline">\(f(h) = -k\sqrt h\)</span> Lipschitz near <span class="math inline">\(h = 0\)</span>? Show that the problem <span class="math inline">\(h&#39; = -k\sqrt h\)</span>, <span class="math inline">\(h(T) = 0\)</span> has infinitely many solutions on <span class="math inline">\(t \le T\)</span>. What does this mean for running the solver backward in time?</p></li>
+</ol>
+<details>
+<summary>
+Answer
+</summary>
+<ol type="a">
+<li><p>Separable: <span class="math inline">\(dh/\sqrt h = -k\,dt\)</span> gives <span class="math inline">\(2\sqrt h = 2\sqrt{h_0} - kt\)</span>, so <span class="math inline">\(h(t) = \big(\sqrt{h_0} - kt/2\big)^2\)</span> for <span class="math inline">\(0 \le t \le T = 2\sqrt{h_0}/k\)</span>, and <span class="math inline">\(h = 0\)</span> afterwards.</p></li>
+<li><p><span class="math inline">\(k = 10^{-4}\sqrt{19.62} \approx 4.43\times10^{-4}\)</span> m<span class="math inline">\(^{1/2}\)</span>/s, so <span class="math inline">\(T = 2/k \approx 4515\)</span> s, about <span class="math inline">\(75\)</span> minutes. (Half the depth drains in only <span class="math inline">\(1 - 1/\sqrt2 \approx 29\%\)</span> of that time.)</p></li>
+<li><p>No. <span class="math inline">\(\lvert f(h) - f(0)\rvert/h = k/\sqrt h\)</span> is unbounded as <span class="math inline">\(h \to 0^+\)</span>, so Picard–Lindelöf does not apply at <span class="math inline">\(h = 0\)</span>. For every <span class="math inline">\(s \le T\)</span>, the function equal to <span class="math inline">\((k/2)^2(s - t)^2\)</span> for <span class="math inline">\(t \le s\)</span> and to <span class="math inline">\(0\)</span> for <span class="math inline">\(s \le t \le T\)</span> solves the equation and has <span class="math inline">\(h(T) = 0\)</span>: a tank that emptied at any time <span class="math inline">\(s\)</span>. Run backward from an empty tank, the equation cannot tell when the tank emptied or how full it was, and a solver started from <span class="math inline">\(h(T) = 0\)</span> and run backward simply returns <span class="math inline">\(h = 0\)</span> at every earlier time.</p></li>
+</ol>
+</details>
+<nav class="pager" aria-label="Previous and next page">
+<a href="C-linear-algebra.html">← Linear Algebra</a>
+<a href="Q-probability.html">Probability →</a>
+</nav>
+<footer>Some material adapted with permission from MATH 3350 materials by Dr. Yi Jiang, Georgia State University (Spring 2026).</footer>
+</main>
+<aside class="toc"><p class="group">On this page</p><ul>
+<li><a href="#vocabulary" id="toc-vocabulary">Vocabulary</a></li>
+<li><a href="#exact" id="toc-exact">Equations you can solve by hand</a></li>
+<li><a href="#existence" id="toc-existence">Existence and uniqueness</a></li>
+<li><a href="#gronwall" id="toc-gronwall">Continuous dependence: Grönwall’s inequality</a></li>
+<li><a href="#stability" id="toc-stability">Equilibria and their stability</a>
+<ul>
+<li><a href="#two-dimensions-trace-and-determinant" id="toc-two-dimensions-trace-and-determinant">Two dimensions: trace and determinant</a></li>
+</ul></li>
+<li><a href="#conserved" id="toc-conserved">Conserved quantities</a></li>
+<li><a href="#bvp" id="toc-bvp">Boundary value problems</a></li>
+<li><a href="#practice" id="toc-practice">Practice</a></li>
+</ul></aside>
+</div>
+<script src="static/vendor/codemirror.js"></script><script src="static/vendor/python.js"></script>
+<script src="static/live.js"></script>
+
+</body></html>

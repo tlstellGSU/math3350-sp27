@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oscillations, Chaos and Neurons – MATH 3350</title>
+<link rel="stylesheet" href="static/vendor/codemirror.css">
+<link rel="stylesheet" href="static/style.css">
+<script>window.MathJax={tex:{tags:'ams'}}</script>
+<script defer src="static/vendor/mathjax/tex-chtml.js"></script>
+</head>
+<body data-pyodide="314.0.8">
+<a class="skip" href="#main">Skip to main content</a>
+<header class="topbar">
+  <button id="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="sidebar">☰</button>
+  <a class="brand" href="index.html">MATH 3350 – Scientific Computing</a>
+  <span class="term">Spring 2027</span>
+  <nav class="toplinks"><a href="files/Math3350_S27_Syllabus.pdf">Syllabus PDF</a><a href="https://github.com/tlstellGSU/math3350-sp27">GitHub</a></nav>
+</header>
+<div class="layout">
+<nav id="sidebar" aria-label="Course pages">
+<p class="group">Course</p><ul>
+<li><a href="index.html">Home</a></li>
+<li><a href="syllabus.html">Syllabus</a></li>
+<li><a href="schedule.html">Schedule</a></li>
+</ul><p class="group">Part I: Foundations</p><ul>
+<li><a href="01-foundations.html">1  Foundations of Scientific Computing</a></li>
+</ul><p class="group">Part II: Numerical Recipes</p><ul>
+<li><a href="02-roots.html">2  Root-Finding and Nonlinear Systems</a></li>
+<li><a href="03-fitting.html">3  Interpolation and Least Squares</a></li>
+<li><a href="04-calculus.html">4  Numerical Differentiation and Integration</a></li>
+<li><a href="05-linear.html">5  Linear Systems</a></li>
+<li><a href="06-eigen.html">6  Eigenvalues, QR and the SVD</a></li>
+<li><a href="07-optimization.html">7  Optimization</a></li>
+</ul><p class="group">Part III: Models in Time and Chance</p><ul>
+<li><a href="08-odes.html">8  Solving Differential Equations</a></li>
+<li><a href="09-dynamics.html" aria-current="page">9  Oscillations, Chaos and Neurons</a></li>
+<li><a href="10-markov.html">10  Markov Chains and Probability</a></li>
+</ul><p class="group">Assignments</p><ul>
+<li><a href="assignment-0.html">Assignment 0</a></li>
+<li><a href="assignment-1.html">Assignment 1  (Ch. 1)</a></li>
+<li><a href="assignment-2.html">Assignment 2  (Ch. 2)</a></li>
+<li><a href="assignment-3.html">Assignment 3  (Ch. 3)</a></li>
+<li><a href="assignment-4.html">Assignment 4  (Ch. 4)</a></li>
+<li><a href="assignment-5.html">Assignment 5  (Ch. 5–6)</a></li>
+<li><a href="assignment-6.html">Assignment 6  (Ch. 7–8)</a></li>
+<li><a href="assignment-7.html">Assignment 7  (Ch. 9)</a></li>
+</ul><p class="group">Project</p><ul>
+<li><a href="project.html">Instructions</a></li>
+<li><a href="rubric.html">Q&amp;A Rubric</a></li>
+</ul><p class="group">Appendix A: Mathematical Background</p><ul>
+<li><a href="A-calculus.html">A.1  Calculus of One Variable</a></li>
+<li><a href="B-multivariable.html">A.2  Calculus of Several Variables</a></li>
+<li><a href="C-linear-algebra.html">A.3  Linear Algebra</a></li>
+<li><a href="D-odes.html">A.4  Differential Equations</a></li>
+<li><a href="Q-probability.html">A.5  Probability</a></li>
+<li><a href="N-error-analysis.html">A.6  Error Analysis and Conditioning</a></li>
+</ul><p class="group">Appendix B: Computing Tools</p><ul>
+<li><a href="E-terminal.html">B.1  The Terminal</a></li>
+<li><a href="F-vscode.html">B.2  Setting Up Python and VS Code</a></li>
+<li><a href="I-colab.html">B.3  Google Colab</a></li>
+<li><a href="J-github.html">B.4  Git and GitHub</a></li>
+<li><a href="G-coding.html">B.5  Coding Tutorials</a></li>
+<li><a href="O-numpy.html">B.6  From Mathematics to NumPy</a></li>
+<li><a href="H-debugging.html">B.7  Debugging</a></li>
+</ul><p class="group">Appendix C: Course Resources</p><ul>
+<li><a href="M-readiness.html">C.1  Readiness Check</a></li>
+<li><a href="P-notation.html">C.2  Notation and Symbols</a></li>
+<li><a href="X-examples.html">C.3  Index of Worked Examples</a></li>
+<li><a href="K-figures.html">C.4  How the Figures Are Made</a></li>
+<li><a href="L-references.html">C.5  References</a></li>
+</ul>
+</nav>
+<main id="main">
+<h1><span class="num">9</span> Oscillations, Chaos and Neurons</h1>
+
+<div class="toolbar">
+<button id="run-all">Run all examples</button>
+<a class="btn" href="notebooks/09-dynamics.ipynb" download>Download notebook</a>
+<a class="btn" href="https://colab.research.google.com/github/tlstellGSU/math3350-sp27/blob/main/docs/notebooks/09-dynamics.ipynb">Open in Colab</a>
+<span id="py-status" role="status">Python starts when you run a box.</span></div>
+
+<div class="callout objectives"><p class="callout-title">Learning objectives</p><ul>
+<li>Read phase portraits, Poincaré sections and bifurcation diagrams.</li>
+<li>Explain what can and cannot be predicted in a chaotic system, and measure how fast errors grow.</li>
+<li>Simulate the Hodgkin–Huxley and FitzHugh–Nagumo models of a nerve cell.</li>
+<li>Find where a system starts to oscillate, using fixed points and eigenvalues.</li>
+</ul>
+</div>
+<div class="callout prereq"><p class="callout-title">What you need</p><ul>
+<li>The Jacobian matrix of a vector field and the linear approximation it gives (<a href="B-multivariable.html#jacobian">Appendix A.2</a>).</li>
+<li>The eigenvalues of a <span class="math inline">\(2 \times 2\)</span> matrix from its trace and determinant (<a href="C-linear-algebra.html#eigen">Appendix A.3</a>).</li>
+<li>Equilibria, their stability, and the trace–determinant table (<a href="D-odes.html#stability">Appendix A.4</a>).</li>
+<li>Conserved quantities of a differential equation (<a href="D-odes.html#conserved">Appendix A.4</a>), and how fast nearby solutions can separate (<a href="D-odes.html#gronwall">Appendix A.4</a>).</li>
+<li>Solving an initial value problem with <code>solve_ivp</code> (<a href="08-odes.html#solve-ivp">Chapter 8</a>), and finding a root with <code>brentq</code> (<a href="02-roots.html#bisection">Chapter 2</a>).</li>
+</ul>
+<p>If any of these is unfamiliar, read that section first. <a href="M-readiness.html">Appendix C.1</a> has a short self-check.</p>
+</div>
+<div class="callout frame"><p class="callout-title">The question: when does a simple rule produce complicated behavior?</p><div class="table"><table>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Model-driven</strong></td>
+<td style="text-align: left;">The pendulum from Newton’s law; the neuron from currents across a membrane</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Data-driven</strong></td>
+<td style="text-align: left;">Estimate an error growth rate; infer the exponent in the neuron’s equations from recordings</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Verification</strong></td>
+<td style="text-align: left;">Energy, tolerance studies, eigenvalues against simulation</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<div class="callout plan"><p class="callout-title">One week</p><ol type="1">
+<li>The driven pendulum and chaos</li>
+<li>Hodgkin–Huxley and FitzHugh–Nagumo</li>
+</ol>
+</div>
+<p>This chapter uses almost everything so far: differential equations, root-finding, eigenvalues and fitting.</p>
+<h2 id="pendulum">Model-driven: the driven pendulum</h2>
+<p>A pendulum of length <span class="math inline">\(\ell\)</span> and mass <span class="math inline">\(m\)</span> feels gravity, friction proportional to its speed, and a periodic push. The torques about the pivot give</p>
+<p><span class="math display">\[ m\ell^2\,\frac{d^2\theta}{ds^2} = -mg\ell\sin\theta - c\,\frac{d\theta}{ds} + \tau\cos(\omega_d s), \]</span></p>
+<p>where <span class="math inline">\(s\)</span> is time in seconds. Measure time in units of <span class="math inline">\(\sqrt{\ell/g}\)</span>, by setting <span class="math inline">\(t = s\sqrt{g/\ell}\)</span>, and divide by <span class="math inline">\(mg\ell\)</span>. The six constants <span class="math inline">\(m\)</span>, <span class="math inline">\(\ell\)</span>, <span class="math inline">\(g\)</span>, <span class="math inline">\(c\)</span>, <span class="math inline">\(\tau\)</span> and <span class="math inline">\(\omega_d\)</span> collapse into three:</p>
+<p><span id="eq-pendulum"></span><span class="math display">\[ \theta&#39;&#39; = -\sin\theta - q\,\theta&#39; + F\cos(\Omega t), \qquad q = \frac{c}{m\sqrt{g\ell^3}}, \quad F = \frac{\tau}{mg\ell}, \quad \Omega = \omega_d\sqrt{\ell/g}. \tag{9.1}
+\]</span></p>
+<div id="fig-pendulum" class="figure">
+<img src="figures/pendulum.svg" alt="The pendulum. Gravity pulls the bob down, and its component along the path, -mgsintheta, turns it back toward the bottom." loading="lazy">
+<p><strong>Figure 9.1.</strong> The pendulum. Gravity pulls the bob down, and its component along the path, <span class="math inline">\(-mg\sin\theta\)</span>, turns it back toward the bottom.</p>
+</div>
+<p>Here <span class="math inline">\(\theta\)</span> is the angle, <span class="math inline">\(q\)</span> measures friction, and <span class="math inline">\(F\)</span> and <span class="math inline">\(\Omega\)</span> are the strength and frequency of the push. As a first-order system, <span class="math inline">\(\theta&#39; = \omega\)</span> and <span class="math inline">\(\omega&#39; = -\sin\theta - q\omega + F\cos(\Omega t)\)</span>.</p>
+<p><strong>Fixed points without a push.</strong> With <span class="math inline">\(F = 0\)</span>, the pendulum rests where <span class="math inline">\(\omega = 0\)</span> and <span class="math inline">\(\sin\theta = 0\)</span>: at the bottom, <span class="math inline">\(\theta = 0\)</span>, and at the top, <span class="math inline">\(\theta = \pi\)</span>. Near a fixed point, the Jacobian of the system decides what happens:</p>
+<p><span id="eq-pendulum-jacobian"></span><span class="math display">\[ J = \begin{pmatrix} 0 &amp; 1\\ -\cos\theta &amp; -q \end{pmatrix}, \qquad \mu^2 + q\mu + \cos\theta = 0. \tag{9.2}
+\]</span></p>
+<p>At the bottom, <span class="math inline">\(\mu = \tfrac12\big(-q \pm \sqrt{q^2 - 4}\big)\)</span>. For <span class="math inline">\(q = 0.5\)</span> the eigenvalues are complex with real part <span class="math inline">\(-0.25\)</span>, so the pendulum spirals in. At the top, <span class="math inline">\(\mu^2 + q\mu - 1 = 0\)</span> has one positive and one negative root. That is a <strong>saddle</strong>: almost every motion near the top falls away from it.</p>
+<p>Two theorems justify reading stability off the eigenvalues. Both are about an <strong>autonomous</strong> system <span class="math inline">\(\mathbf x&#39; = \mathbf f(\mathbf x)\)</span>, so they apply to the pendulum without a push (<span class="math inline">\(F = 0\)</span>), not to the driven one. Write <span class="math inline">\(J = \partial\mathbf f/\partial\mathbf x\)</span> at an equilibrium <span class="math inline">\(\mathbf x^*\)</span>.</p>
+<div id="thm-dyn-linear-stability" class="theorem">
+<p><span class="thm-title"><strong>Theorem 9.1</strong> (Stability from the linearization).</span> Let <span class="math inline">\(\mathbf f\)</span> have continuous first derivatives near <span class="math inline">\(\mathbf x^*\)</span>, with <span class="math inline">\(\mathbf f(\mathbf x^*) = \mathbf 0\)</span>, and suppose every eigenvalue of <span class="math inline">\(J\)</span> has negative real part. Then there are constants <span class="math inline">\(\delta &gt; 0\)</span>, <span class="math inline">\(C \ge 1\)</span> and <span class="math inline">\(\beta &gt; 0\)</span> such that every solution with <span class="math inline">\(\|\mathbf x(0) - \mathbf x^*\| &lt; \delta\)</span> exists for all <span class="math inline">\(t \ge 0\)</span> and satisfies <span class="math display">\[ \|\mathbf x(t) - \mathbf x^*\| \le C\,e^{-\beta t}\,\|\mathbf x(0) - \mathbf x^*\|. \]</span> In particular, <span class="math inline">\(\mathbf x^*\)</span> is asymptotically stable.</p>
+</div>
+<details class="proof">
+<summary>
+Proof sketch
+</summary>
+<p>Write <span class="math inline">\(\mathbf u = \mathbf x - \mathbf x^*\)</span>, so that <span class="math inline">\(\mathbf u&#39; = J\mathbf u + \mathbf r(\mathbf u)\)</span> with <span class="math inline">\(\|\mathbf r(\mathbf u)\|/\|\mathbf u\| \to 0\)</span> as <span class="math inline">\(\mathbf u \to \mathbf 0\)</span> (<a href="D-odes.html#eq-linearization">(A.4.5)</a>). Because every eigenvalue has negative real part, <span class="math inline">\(\|e^{Js}\| \le K e^{-as}\)</span> for some <span class="math inline">\(K, a &gt; 0\)</span> (use the Jordan form, as in <a href="C-linear-algebra.html#iterations">Appendix A.3</a>). So the integral <span class="math inline">\(P = \int_0^\infty e^{J^{\mathsf T}s}e^{Js}\,ds\)</span> converges. <span class="math inline">\(P\)</span> is symmetric and positive definite, and <span class="math inline">\(J^{\mathsf T}P + PJ = \int_0^\infty \frac{d}{ds}\big(e^{J^{\mathsf T}s}e^{Js}\big)\,ds = -I\)</span>.</p>
+<p>Let <span class="math inline">\(V(\mathbf u) = \mathbf u^{\mathsf T}P\mathbf u\)</span>. Along a solution, <span class="math inline">\(V&#39; = \mathbf u^{\mathsf T}(J^{\mathsf T}P + PJ)\mathbf u + 2\mathbf u^{\mathsf T}P\mathbf r(\mathbf u) = -\|\mathbf u\|^2 + 2\mathbf u^{\mathsf T}P\mathbf r(\mathbf u)\)</span>. For <span class="math inline">\(\|\mathbf u\|\)</span> small enough, the last term is at most <span class="math inline">\(\tfrac12\|\mathbf u\|^2\)</span>, so <span class="math inline">\(V&#39; \le -\tfrac12\|\mathbf u\|^2 \le -V/(2p_{\max})\)</span>, where <span class="math inline">\(p_{\min}\)</span> and <span class="math inline">\(p_{\max}\)</span> are the smallest and largest eigenvalues of <span class="math inline">\(P\)</span>. Hence <span class="math inline">\(V(t) \le V(0)\,e^{-t/(2p_{\max})}\)</span>, and since <span class="math inline">\(p_{\min}\|\mathbf u\|^2 \le V \le p_{\max}\|\mathbf u\|^2\)</span>, the bound holds with <span class="math inline">\(C = \sqrt{p_{\max}/p_{\min}}\)</span> and <span class="math inline">\(\beta = 1/(4p_{\max})\)</span>. Because <span class="math inline">\(V\)</span> decreases, a solution that starts in a small enough sublevel set of <span class="math inline">\(V\)</span> never leaves it, which justifies “small enough” for all <span class="math inline">\(t \ge 0\)</span>. The missing details (the bound on <span class="math inline">\(e^{Js}\)</span>, and existence for all time) are in L. Perko, <em>Differential Equations and Dynamical Systems</em>, 3rd ed., Springer, 2001, Chapter 2.</p>
+</details>
+<p>The theorem gives a rate, but not the best one. For the pendulum at the bottom with <span class="math inline">\(q = 0.5\)</span>, a solution that starts at <span class="math inline">\(\theta = 0.01\)</span> shrinks like <span class="math inline">\(e^{-0.25t}\)</span>, matching the real part <span class="math inline">\(-0.25\)</span> of the eigenvalues.</p>
+<div id="thm-dyn-hartman-grobman" class="theorem">
+<p><span class="thm-title"><strong>Theorem 9.2</strong> (Hartman–Grobman).</span> Let <span class="math inline">\(\mathbf f\)</span> have continuous first derivatives near <span class="math inline">\(\mathbf x^*\)</span>, with <span class="math inline">\(\mathbf f(\mathbf x^*) = \mathbf 0\)</span>, and suppose that no eigenvalue of <span class="math inline">\(J\)</span> has real part zero (<span class="math inline">\(\mathbf x^*\)</span> is <strong>hyperbolic</strong>). Then there are a neighborhood <span class="math inline">\(U\)</span> of <span class="math inline">\(\mathbf x^*\)</span>, a neighborhood <span class="math inline">\(W\)</span> of <span class="math inline">\(\mathbf 0\)</span>, and a continuous map <span class="math inline">\(\mathbf h : U \to W\)</span> with a continuous inverse, such that <span class="math display">\[ \mathbf h\big(\mathbf x(t)\big) = e^{tJ}\,\mathbf h\big(\mathbf x(0)\big) \]</span> for every solution <span class="math inline">\(\mathbf x\)</span> of <span class="math inline">\(\mathbf x&#39; = \mathbf f(\mathbf x)\)</span> and every <span class="math inline">\(t\)</span> for which <span class="math inline">\(\mathbf x(s)\)</span> stays in <span class="math inline">\(U\)</span> for all <span class="math inline">\(s\)</span> between <span class="math inline">\(0\)</span> and <span class="math inline">\(t\)</span>.</p>
+</div>
+<p>We state this without proof; see Perko, <em>Differential Equations and Dynamical Systems</em>, Chapter 2. In words: near a hyperbolic equilibrium, the solutions of the nonlinear system are a continuously deformed copy of those of <span class="math inline">\(\mathbf u&#39; = J\mathbf u\)</span>, with the direction of time kept. The map <span class="math inline">\(\mathbf h\)</span> is only continuous, so the theorem does not distinguish a node from a spiral; the eigenvalues do that. At the top of the pendulum the eigenvalues are real with opposite signs, so the top is a saddle of the nonlinear system for every <span class="math inline">\(q\)</span>. Without friction (<span class="math inline">\(q = 0\)</span>) the bottom has eigenvalues <span class="math inline">\(\pm i\)</span>, which is not hyperbolic, and the theorem says nothing there. The energy below settles that case.</p>
+<div id="fig-phase-portrait" class="figure">
+<img src="figures/phase-portrait.svg" alt="The phase plane without friction or a push. Each curve is a level of the energy. Inside the separatrix (orange) the pendulum swings back and forth. Outside, it goes over the top." loading="lazy">
+<p><strong>Figure 9.2.</strong> The phase plane without friction or a push. Each curve is a level of the energy. Inside the separatrix (orange) the pendulum swings back and forth. Outside, it goes over the top.</p>
+</div>
+<pre class="python live setup"><code>import numpy as np
+import matplotlib.pyplot as plt
+from math import sin, cos, exp
+from scipy.integrate import solve_ivp
+from scipy.optimize import brentq
+
+def pendulum(t, y, q, F, Omega):
+    theta, omega = y
+    return [omega, -sin(theta) - q * omega + F * cos(Omega * t)]
+
+def solve(rhs, t_end, y0, args=(), t_eval=None, rtol=1e-8, atol=1e-8):
+    &quot;&quot;&quot;Solve from 0 to t_end and check for success.&quot;&quot;&quot;
+    sol = solve_ivp(rhs, (0, t_end), y0, args=args, t_eval=t_eval, rtol=rtol, atol=atol, method=&quot;DOP853&quot;)
+    if not sol.success:
+        raise RuntimeError(sol.message)
+    return sol
+
+q, Omega = 0.5, 2 / 3              # friction and frequency of the push, used throughout
+period = 2 * np.pi / Omega
+
+def wrap(angle):
+    &quot;&quot;&quot;Move an angle into [-pi, pi).&quot;&quot;&quot;
+    return (np.asarray(angle) + np.pi) % (2 * np.pi) - np.pi</code></pre>
+<h3 id="verify-first">Verify first</h3>
+<p>Without friction or a push, the energy <span class="math inline">\(E = \tfrac12\omega^2 + (1 - \cos\theta)\)</span> must stay constant, since <span class="math inline">\(E&#39; = \omega\omega&#39; + \sin\theta\,\theta&#39; = \omega(-\sin\theta) + \omega\sin\theta = 0\)</span>. That tests the solver on the full nonlinear equation:</p>
+<pre class="python live"><code>t = np.linspace(0, 200, 2001)
+for rtol in [1e-3, 1e-6, 1e-9]:
+    y = solve(pendulum, 200, [2.0, 0.0], args=(0, 0, 1), t_eval=t, rtol=rtol, atol=rtol).y
+    E = 0.5 * y[1]**2 + 1 - np.cos(y[0])
+    print(f&quot;rtol = {rtol:.0e}: largest change in energy {np.max(np.abs(E - E[0])):.1e}&quot;)</code></pre><div class="saved"><pre>rtol = 1e-03: largest change in energy 9.8e-03
+rtol = 1e-06: largest change in energy 4.7e-05
+rtol = 1e-09: largest change in energy 8.5e-09
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<p>The same computation with friction gives a theorem.</p>
+<div id="thm-dyn-pendulum-energy" class="theorem">
+<p><span class="thm-title"><strong>Theorem 9.3</strong> (Energy of the pendulum without a push).</span> Let <span class="math inline">\(\theta\)</span> solve <a href="#eq-pendulum">(9.1)</a> with <span class="math inline">\(F = 0\)</span> and <span class="math inline">\(q \ge 0\)</span>, let <span class="math inline">\(\omega = \theta&#39;\)</span>, and let <span class="math inline">\(E = \tfrac12\omega^2 + (1 - \cos\theta)\)</span>. Then <span class="math display">\[ \frac{dE}{dt} = -q\,\omega^2. \]</span> So without friction (<span class="math inline">\(q = 0\)</span>), <span class="math inline">\(E\)</span> is constant. With friction (<span class="math inline">\(q &gt; 0\)</span>), <span class="math inline">\(E\)</span> never increases, and it is strictly decreasing on every time interval unless the solution is an equilibrium.</p>
+</div>
+<details class="proof">
+<summary>
+Proof
+</summary>
+<p>By the chain rule, <span class="math inline">\(E&#39; = \omega\omega&#39; + \sin\theta\,\theta&#39; = \omega(-\sin\theta - q\omega) + \omega\sin\theta = -q\omega^2\)</span>. For <span class="math inline">\(q = 0\)</span> this is zero. For <span class="math inline">\(q &gt; 0\)</span> it is <span class="math inline">\(\le 0\)</span>, so <span class="math inline">\(E\)</span> never increases.</p>
+<p>Suppose <span class="math inline">\(q &gt; 0\)</span> and <span class="math inline">\(E(t_1) = E(t_2)\)</span> for some <span class="math inline">\(t_1 &lt; t_2\)</span>. Then <span class="math inline">\(0 = E(t_2) - E(t_1) = -q\int_{t_1}^{t_2}\omega^2\,dt\)</span>. Since <span class="math inline">\(\omega^2\)</span> is continuous and nonnegative, <span class="math inline">\(\omega = 0\)</span> on <span class="math inline">\([t_1, t_2]\)</span>. Then <span class="math inline">\(\theta\)</span> is constant there, so <span class="math inline">\(\theta&#39;&#39; = 0\)</span>, and the equation gives <span class="math inline">\(\sin\theta = 0\)</span>. The solution therefore sits at an equilibrium on <span class="math inline">\([t_1, t_2]\)</span>, and by uniqueness of solutions (<a href="D-odes.html#existence">Appendix A.4</a>) it is that equilibrium for all <span class="math inline">\(t\)</span>.</p>
+</details>
+<p>With the push, the same computation gives <span class="math inline">\(E&#39; = -q\omega^2 + F\omega\cos(\Omega t)\)</span>, which can have either sign: the push can feed energy in. A numerical check of the theorem: for <span class="math inline">\(q = 0.5\)</span>, starting at <span class="math inline">\(\theta = 2\)</span> at rest, the energy lost by <span class="math inline">\(t = 20\)</span> agrees with <span class="math inline">\(q\int_0^{20}\omega^2\,dt = 1.41607\)</span> to about 12 digits.</p>
+<h3 id="chaos">From regular to chaotic</h3>
+<p>Fix <span class="math inline">\(q = 0.5\)</span> and <span class="math inline">\(\Omega = 2/3\)</span>, and change only the push. We plot the motion in the <strong>phase plane</strong>, <span class="math inline">\(\omega\)</span> against <span class="math inline">\(\theta\)</span>, after the start has died away:</p>
+<pre class="python live"><code>F = 1.2   #@ slider 0.9 1.5 0.05
+t = np.linspace(0, 80 * period, 80 * 100 + 1)
+theta, omega = solve(pendulum, t[-1], [0.2, 0.0], args=(q, F, Omega), t_eval=t).y
+late = t &gt;= 40 * period
+
+fig, ax = plt.subplots(1, 2, figsize=(10, 3.8))
+ax[0].plot(t[late] / period, wrap(theta[late]), &quot;.&quot;, ms=1.5)
+ax[0].set_xlabel(&quot;time (periods of the push)&quot;); ax[0].set_ylabel(&quot;angle&quot;)
+ax[1].plot(wrap(theta[late]), omega[late], &quot;.&quot;, ms=1.5)
+ax[1].set_xlabel(&quot;angle&quot;); ax[1].set_ylabel(&quot;angular velocity&quot;); ax[1].set_title(f&quot;F = {F}&quot;)
+plt.tight_layout(); plt.show()</code></pre><div class="saved"><img src="outputs/09-dynamics-2-0.png" alt="Plot produced by the code above" loading="lazy"><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<p>At <span class="math inline">\(F = 0.9\)</span> the motion repeats with the push. At <span class="math inline">\(F = 1.2\)</span> it never repeats, although the equation contains nothing random.</p>
+<h3 id="poincaré-sections">Poincaré sections</h3>
+<p>Record the state once per period of the push, like a strobe light. A motion that repeats every period gives one point, one that repeats every second period gives two, and a chaotic motion gives a complicated set.</p>
+<div id="fig-strobe" class="figure">
+<img src="figures/strobe.svg" alt="The strobe idea. The angular velocity is sampled once per period of the push (dots). At F = 1.35 the samples settle to one value. At F = 1.2 they never repeat." loading="lazy">
+<p><strong>Figure 9.3.</strong> The strobe idea. The angular velocity is sampled once per period of the push (dots). At <span class="math inline">\(F = 1.35\)</span> the samples settle to one value. At <span class="math inline">\(F = 1.2\)</span> they never repeat.</p>
+</div>
+<div id="alg-poincare" class="algorithm">
+<p><span class="alg-title"><strong>Algorithm 9.1</strong> Poincaré section of a periodically driven system</span></p>
+<p><strong>Input:</strong> a system <span class="math inline">\(y&#39; = f(t, y)\)</span> whose time dependence has period <span class="math inline">\(T\)</span>, a start <span class="math inline">\(y_0\)</span>, a number <span class="math inline">\(K_0\)</span> of periods to skip, and a number <span class="math inline">\(K\)</span> to record<br />
+<strong>Output:</strong> the points <span class="math inline">\(y(kT)\)</span> after the transient</p>
+<ol type="1">
+<li><span class="lv0"><span class="math inline">\(y \gets y_0\)</span></span></li>
+<li><span class="lv0"><strong>for</strong> <span class="math inline">\(k = 1, \ldots, K_0 + K\)</span> <strong>do</strong></span></li>
+<li><span class="lv1"><span class="math inline">\(y \gets\)</span> the solution at time <span class="math inline">\(kT\)</span>, started from <span class="math inline">\(y\)</span> at time <span class="math inline">\((k-1)T\)</span></span> <span class="note">tight tolerances</span></li>
+<li><span class="lv1"><strong>if</strong> <span class="math inline">\(k &gt; K_0\)</span> <strong>then</strong> record <span class="math inline">\(y\)</span></span> <span class="note">wrap angles into <span class="math inline">\([-\pi, \pi)\)</span></span></li>
+<li><span class="lv0"><strong>return</strong> the recorded points</span></li>
+</ol>
+</div>
+<p>For a bifurcation diagram, repeat this for each parameter value, and plot one coordinate of the recorded points above it.</p>
+<pre class="python live setup"><code>def poincare(F, n=100, skip=60, y0=(0.2, 0.0)):
+    &quot;&quot;&quot;State once per period of the push, after skipping a transient.&quot;&quot;&quot;
+    t = np.arange(n + skip + 1) * period
+    y = solve(pendulum, t[-1], y0, args=(q, F, Omega), t_eval=t, rtol=1e-7, atol=1e-7).y
+    return wrap(y[0, skip:]), y[1, skip:]</code></pre>
+<pre class="python live"><code>fig, ax = plt.subplots(1, 3, figsize=(10, 3.4), sharex=True, sharey=True)
+for a, F, n in zip(ax, [1.35, 1.44, 1.2], [60, 60, 600]):
+    a.plot(*poincare(F, n), &quot;.&quot;, ms=4 if n &lt; 100 else 2)
+    a.set_title(f&quot;F = {F}&quot;); a.set_xlabel(&quot;angle&quot;); a.set_xlim(-np.pi, np.pi)
+ax[0].set_ylabel(&quot;angular velocity&quot;); plt.tight_layout(); plt.show()</code></pre><div class="saved"><img src="outputs/09-dynamics-4-0.png" alt="Plot produced by the code above" loading="lazy"><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<p>A <strong>bifurcation diagram</strong> repeats this for many values of <span class="math inline">\(F\)</span>. Solving them all together as one large system replaces a slow loop with array operations, as in <a href="01-foundations.html#complexity">Chapter 1</a>:</p>
+<pre class="python live"><code>Fs = np.linspace(1.34, 1.50, 161)
+
+def many(t, y):
+    theta, omega = y[:Fs.size], y[Fs.size:]
+    return np.concatenate([omega, -np.sin(theta) - q * omega + Fs * np.cos(Omega * t)])
+
+t = np.arange(121) * period
+y = solve(many, t[-1], np.repeat([0.2, 0.0], Fs.size), t_eval=t, rtol=1e-6, atol=1e-6).y
+w = y[Fs.size:, 80:]                                     # skip 80 periods, keep 41
+
+plt.figure(figsize=(8, 4))
+plt.plot(Fs, w, &quot;k.&quot;, ms=1.2)
+plt.xlabel(&quot;strength of the push, F&quot;); plt.ylabel(&quot;angular velocity, once per period&quot;)
+plt.tight_layout(); plt.show()</code></pre><div class="saved"><img src="outputs/09-dynamics-5-0.png" alt="Plot produced by the code above" loading="lazy"><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<p>From left to right, one branch splits into two, then four, and then the pattern breaks up. This <strong>period doubling</strong> is a common route to chaos.</p>
+<div class="callout quiz"><p class="callout-title">Check yourself</p><ol type="1">
+<li>With <span class="math inline">\(q = 0.5\)</span> and <span class="math inline">\(F = 0\)</span>, why can <a href="#thm-dyn-hartman-grobman">Theorem 9.2</a> be applied at the top of the pendulum but not at the bottom of a frictionless pendulum?</li>
+<li>A student computes <span class="math inline">\(E = \tfrac12\omega^2 + 1 - \cos\theta\)</span> along a solution of the driven pendulum and finds that it rises at some times. Does that contradict <a href="#thm-dyn-pendulum-energy">Theorem 9.3</a>?</li>
+<li>A motion repeats every second period of the push. How many points does its Poincaré section have?</li>
+</ol>
+<details>
+<summary>
+Answers
+</summary>
+<ol type="1">
+<li>At the top the eigenvalues are real with opposite signs, so no eigenvalue has real part zero and the equilibrium is hyperbolic. At the bottom with <span class="math inline">\(q = 0\)</span> they are <span class="math inline">\(\pm i\)</span>, with real part zero, so the hypothesis fails.</li>
+<li>No. The theorem assumes <span class="math inline">\(F = 0\)</span>. With a push, <span class="math inline">\(E&#39; = -q\omega^2 + F\omega\cos(\Omega t)\)</span>, which can be positive.</li>
+<li>Two: the strobe sees the state at two alternating places.</li>
+</ol>
+</details>
+</div>
+<h2 id="lyapunov">Data-driven: how fast do errors grow?</h2>
+<p>Start two pendulums with almost the same angle, and measure the distance between them. In a chaotic system it grows like <span class="math inline">\(e^{\lambda t}\)</span> on average. The rate</p>
+<p><span id="eq-lyapunov"></span><span class="math display">\[ \lambda = \lim_{t\to\infty}\ \lim_{\delta\to0}\ \frac1t\ln\frac{d(t)}{\delta} \tag{9.3}
+\]</span></p>
+<p>is the <strong>Lyapunov exponent</strong>, where <span class="math inline">\(d(t)\)</span> is the distance between two solutions that start <span class="math inline">\(\delta\)</span> apart.</p>
+<div id="fig-divergence" class="figure">
+<img src="figures/divergence.svg" alt="Two solutions at F = 1.2 that start 10^{-8} apart. They agree to the eye until about t = 110, while their distance grows exponentially. The growth stops when the distance reaches the size of the attractor." loading="lazy">
+<p><strong>Figure 9.4.</strong> Two solutions at <span class="math inline">\(F = 1.2\)</span> that start <span class="math inline">\(10^{-8}\)</span> apart. They agree to the eye until about <span class="math inline">\(t = 110\)</span>, while their distance grows exponentially. The growth stops when the distance reaches the size of the attractor.</p>
+</div>
+<p>The distance cannot grow beyond the size of the attractor, so for long runs we keep it small by rescaling:</p>
+<div id="alg-lyapunov" class="algorithm">
+<p><span class="alg-title"><strong>Algorithm 9.2</strong> Largest Lyapunov exponent by renormalization</span></p>
+<p><strong>Input:</strong> a system <span class="math inline">\(y&#39; = f(t, y)\)</span>, a point <span class="math inline">\(y\)</span> on the attractor, a small <span class="math inline">\(\delta\)</span>, a time step <span class="math inline">\(\Delta t\)</span>, and a number of steps <span class="math inline">\(K\)</span><br />
+<strong>Output:</strong> an estimate of the largest Lyapunov exponent</p>
+<ol type="1">
+<li><span class="lv0"><span class="math inline">\(z \gets y + \delta\,\mathbf e\)</span> <strong>for</strong> a unit vector <span class="math inline">\(\mathbf e\)</span>, <span class="math inline">\(s \gets 0\)</span></span></li>
+<li><span class="lv0"><strong>for</strong> <span class="math inline">\(k = 1, \ldots, K\)</span> <strong>do</strong></span></li>
+<li><span class="lv1">advance <span class="math inline">\(y\)</span> and <span class="math inline">\(z\)</span> by <span class="math inline">\(\Delta t\)</span></span> <span class="note">same solver, tight tolerances</span></li>
+<li><span class="lv1"><span class="math inline">\(d \gets \|z - y\|\)</span></span></li>
+<li><span class="lv1"><span class="math inline">\(s \gets s + \ln(d/\delta)\)</span></span></li>
+<li><span class="lv1"><span class="math inline">\(z \gets y + \delta\,(z - y)/d\)</span></span> <span class="note">back to distance <span class="math inline">\(\delta\)</span>, same direction</span></li>
+<li><span class="lv0"><strong>return</strong> <span class="math inline">\(s/(K\,\Delta t)\)</span></span></li>
+</ol>
+</div>
+<p>The direction of <span class="math inline">\(z - y\)</span> turns toward the direction of fastest growth by itself, just as the power method turns toward the dominant eigenvector. We estimate it by fitting a line to the logarithm of the distance, averaged over many starting points:</p>
+<pre class="python live"><code>def separation(F, y0, delta=1e-8, t_end=60):
+    &quot;&quot;&quot;Distance over time between two solutions that start delta apart.&quot;&quot;&quot;
+    t = np.linspace(0, t_end, 241)
+    a = solve(pendulum, t_end, y0, args=(q, F, Omega), t_eval=t, rtol=1e-11, atol=1e-12).y
+    b = solve(pendulum, t_end, [y0[0] + delta, y0[1]], args=(q, F, Omega), t_eval=t, rtol=1e-11, atol=1e-12).y
+    return t, np.hypot(wrap(a[0] - b[0]), a[1] - b[1])
+
+plt.figure()
+for F in [0.9, 1.2]:
+    starts = np.column_stack(poincare(F, n=14))
+    logs = np.array([np.log(separation(F, y0)[1] + 1e-300) for y0 in starts])
+    t = np.linspace(0, 60, 241)
+    mean_log = logs.mean(axis=0)
+    use = (t &gt; 5) &amp; (t &lt; 45)
+    lam = np.polyfit(t[use], mean_log[use], 1)[0]
+    plt.plot(t, mean_log / np.log(10), label=f&quot;F = {F}: rate {lam:.2f}&quot;)
+plt.xlabel(&quot;time&quot;); plt.ylabel(&quot;average log10 of the distance&quot;); plt.legend(); plt.tight_layout(); plt.show()</code></pre><div class="saved"><img src="outputs/09-dynamics-6-0.png" alt="Plot produced by the code above" loading="lazy"><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<p>A positive rate means chaos. It also sets a <strong>prediction horizon</strong>. An error <span class="math inline">\(\delta\)</span> reaches size <span class="math inline">\(\Delta\)</span> when <span class="math inline">\(\delta e^{\lambda t} = \Delta\)</span>, after a time of about</p>
+<p><span id="eq-horizon"></span><span class="math display">\[ t_{\text{predict}} \approx \frac1\lambda\ln\frac\Delta\delta, \tag{9.4}
+\]</span></p>
+<p>so measuring the start 1000 times more accurately buys only <span class="math inline">\(\ln(1000)/\lambda\)</span> more time.</p>
+<p>For a nonlinear system, whether the limit <a href="#eq-lyapunov">(9.3)</a> exists, and whether it is the same for almost every starting point, is a deep question. Oseledets’s multiplicative ergodic theorem gives conditions; see J.-P. Eckmann and D. Ruelle, “Ergodic theory of chaos and strange attractors,” <em>Reviews of Modern Physics</em> 57(3), 617–656 (1985). This course does not use that theorem. For a <em>linear</em> system, though, everything can be proved, and the proof shows why <a href="#alg-lyapunov">Algorithm 9.2</a> works like the power method.</p>
+<div id="thm-dyn-lyapunov-linear" class="theorem">
+<p><span class="thm-title"><strong>Theorem 9.4</strong> (Renormalization for a linear system).</span> Let <span class="math inline">\(A\)</span> be a real <span class="math inline">\(n \times n\)</span> matrix, and apply <a href="#alg-lyapunov">Algorithm 9.2</a> to <span class="math inline">\(\mathbf y&#39; = A\mathbf y\)</span>, advancing exactly, with any <span class="math inline">\(\delta &gt; 0\)</span>, <span class="math inline">\(\Delta t &gt; 0\)</span> and unit vector <span class="math inline">\(\mathbf e\)</span>. Then, with <span class="math inline">\(T = K\Delta t\)</span>, the algorithm returns exactly <span class="math display">\[ \lambda_K = \frac1T\ln\big\|e^{AT}\mathbf e\big\|. \]</span> If, in addition, <span class="math inline">\(A\)</span> is diagonalizable and <span class="math inline">\(\mathbf e\)</span> has a nonzero component along an eigenvector whose eigenvalue has the largest real part, then <span class="math inline">\(\lambda_K \to \max_j \operatorname{Re}\mu_j\)</span> as <span class="math inline">\(K \to \infty\)</span>, where <span class="math inline">\(\mu_j\)</span> are the eigenvalues of <span class="math inline">\(A\)</span>.</p>
+</div>
+<details class="proof">
+<summary>
+Proof
+</summary>
+<p>The difference of two solutions of a linear system is again a solution, so one step maps <span class="math inline">\(\mathbf z - \mathbf y\)</span> to <span class="math inline">\(\Phi(\mathbf z - \mathbf y)\)</span> with <span class="math inline">\(\Phi = e^{A\Delta t}\)</span>. Let <span class="math inline">\(\mathbf w_0 = \mathbf e\)</span>, and let <span class="math inline">\(\mathbf w_k\)</span> be the unit vector <span class="math inline">\((\mathbf z - \mathbf y)/\delta\)</span> after the <span class="math inline">\(k\)</span>-th rescaling. Then <span class="math inline">\(d_k = \delta\,\|\Phi\mathbf w_{k-1}\|\)</span> and <span class="math inline">\(\mathbf w_k = \Phi\mathbf w_{k-1}/\|\Phi\mathbf w_{k-1}\|\)</span>. By induction, <span class="math inline">\(\mathbf w_k = \Phi^k\mathbf e/\|\Phi^k\mathbf e\|\)</span>, so <span class="math inline">\(\|\Phi\mathbf w_{k-1}\| = \|\Phi^k\mathbf e\|/\|\Phi^{k-1}\mathbf e\|\)</span>. The sum telescopes: <span class="math display">\[ s = \sum_{k=1}^K \ln\frac{d_k}{\delta} = \ln\|\Phi^K\mathbf e\| = \ln\big\|e^{AT}\mathbf e\big\|. \]</span></p>
+<p>For the limit, write <span class="math inline">\(\mathbf e = \sum_j c_j\mathbf v_j\)</span> in eigenvectors and let <span class="math inline">\(\sigma = \max_j\operatorname{Re}\mu_j\)</span>. Then <span class="math inline">\(e^{AT}\mathbf e = e^{\sigma T}\sum_j c_j e^{(\mu_j - \sigma)T}\mathbf v_j\)</span>. The terms with <span class="math inline">\(\operatorname{Re}\mu_j &lt; \sigma\)</span> tend to zero. The terms with <span class="math inline">\(\operatorname{Re}\mu_j = \sigma\)</span> have coefficients <span class="math inline">\(c_je^{i(\operatorname{Im}\mu_j)T}\)</span> of constant size, not all zero by assumption. Because the eigenvectors are linearly independent, their sum is a nonzero vector whose length stays between two positive constants (a continuous positive function on a compact set). So <span class="math inline">\(\|e^{AT}\mathbf e\| = e^{\sigma T}\,b(T)\)</span> with <span class="math inline">\(b(T)\)</span> bounded above and below by positive constants for large <span class="math inline">\(T\)</span>, and <span class="math inline">\(\lambda_K = \sigma + \ln b(T)/T \to \sigma\)</span>.</p>
+</details>
+<p>The rescaling plays the role of the normalization in the power method: it changes the length of <span class="math inline">\(\mathbf z - \mathbf y\)</span> but not the product of the growth factors. As a check, for <span class="math inline">\(A = \begin{pmatrix} 0.3 &amp; 1\\ 0 &amp; -1\end{pmatrix}\)</span>, <span class="math inline">\(\mathbf e = (0, 1)^{\mathsf T}\)</span>, <span class="math inline">\(\Delta t = 0.5\)</span> and <span class="math inline">\(K = 200\)</span>, the algorithm and <span class="math inline">\(\frac1T\ln\|e^{AT}\mathbf e\|\)</span> both give <span class="math inline">\(0.2974\)</span>, approaching the largest real part <span class="math inline">\(0.3\)</span> slowly, as <span class="math inline">\(\ln b(T)/T\)</span> suggests.</p>
+<div class="callout note"><p class="callout-title">What can we trust in a chaotic simulation?</p><p>A computed long trajectory is not the true one. Change the tolerance, and it ends somewhere else. But statistical properties, such as the shape of the Poincaré section and the average growth rate, are stable. Verify those instead: check that they do not depend on the tolerance, the starting point or the length of the run.</p>
+</div>
+<div class="callout quiz"><p class="callout-title">Check yourself</p><ol type="1">
+<li>The Lyapunov exponent of a system is <span class="math inline">\(\lambda = 0.5\)</span>. How much longer can you predict if you measure the start 100 times more accurately?</li>
+<li>In <a href="#alg-lyapunov">Algorithm 9.2</a>, what goes wrong if you leave out the rescaling step and run for a long time?</li>
+<li>For <span class="math inline">\(\mathbf y&#39; = A\mathbf y\)</span> with eigenvalues <span class="math inline">\(-1\)</span> and <span class="math inline">\(-3\)</span>, what does <a href="#alg-lyapunov">Algorithm 9.2</a> return for large <span class="math inline">\(K\)</span>? Is the system chaotic?</li>
+</ol>
+<details>
+<summary>
+Answers
+</summary>
+<ol type="1">
+<li>About <span class="math inline">\(\ln(100)/0.5 \approx 9.2\)</span> time units more, by <a href="#eq-horizon">(9.4)</a>.</li>
+<li>The distance stops growing once it reaches the size <span class="math inline">\(D\)</span> of the attractor. After that, every step adds about <span class="math inline">\(\ln(D/\delta)\)</span> to the sum, so the estimate tends to <span class="math inline">\(\ln(D/\delta)/\Delta t\)</span>, a number that depends on <span class="math inline">\(\delta\)</span> and <span class="math inline">\(\Delta t\)</span> and has nothing to do with the growth rate.</li>
+<li>It returns about <span class="math inline">\(-1\)</span>, by <a href="#thm-dyn-lyapunov-linear">Theorem 9.4</a> (for a generic <span class="math inline">\(\mathbf e\)</span>). The largest exponent is negative, so nearby solutions approach each other: not chaotic.</li>
+</ol>
+</details>
+</div>
+<h2 id="hh">Model-driven: the Hodgkin–Huxley neuron</h2>
+<p>In 1952, Alan Hodgkin and Andrew Huxley explained how a nerve cell fires. The cell membrane stores charge, like a capacitor, and ions cross it through channels that open and close with the voltage <span class="math inline">\(V\)</span>.</p>
+<div id="fig-membrane" class="figure">
+<img src="figures/membrane.svg" alt="The membrane as an electric circuit. The capacitor is the membrane. Each ion has its own path with a conductance g and a battery E, its reversal potential. The arrows mark the conductances that change with voltage." loading="lazy">
+<p><strong>Figure 9.5.</strong> The membrane as an electric circuit. The capacitor is the membrane. Each ion has its own path with a conductance <span class="math inline">\(g\)</span> and a battery <span class="math inline">\(E\)</span>, its reversal potential. The arrows mark the conductances that change with voltage.</p>
+</div>
+<p>Each path obeys Ohm’s law, <span class="math inline">\(I_{\text{ion}} = g\,(V - E)\)</span>. The battery <span class="math inline">\(E\)</span> is the voltage at which that ion’s current stops, because the electrical push balances the difference in concentration. The <strong>Nernst equation</strong> gives it:</p>
+<p><span id="eq-nernst"></span><span class="math display">\[ E = \frac{RT}{z\mathcal F}\ln\frac{[\text{outside}]}{[\text{inside}]}, \tag{9.5}
+\]</span></p>
+<p>where <span class="math inline">\(R\)</span> is the gas constant, <span class="math inline">\(T\)</span> the absolute temperature, <span class="math inline">\(z\)</span> the charge of the ion and <span class="math inline">\(\mathcal F\)</span> Faraday’s constant (not the push <span class="math inline">\(F\)</span> of the pendulum). At 6.3 °C, <span class="math inline">\(RT/\mathcal F \approx 24.1\)</span> mV. Potassium is more concentrated inside the cell than outside. A ratio of 25 to 1 gives <span class="math inline">\(E_{\text{K}} \approx 24.1 \ln(1/25) \approx -78\)</span> mV, close to the <span class="math inline">\(-77\)</span> mV used below. Sodium is more concentrated outside, so <span class="math inline">\(E_{\text{Na}}\)</span> is positive.</p>
+<p>The current into the capacitor is <span class="math inline">\(C\,dV/dt\)</span>. Conservation of charge says that it equals the applied current minus the ionic currents:</p>
+<p><span id="eq-hh"></span><span class="math display">\[ C\frac{dV}{dt} = I - \bar g_{\text{Na}}\, m^3 h\,(V - E_{\text{Na}}) - \bar g_{\text{K}}\, n^4\,(V - E_{\text{K}}) - \bar g_{\text{L}}\,(V - E_{\text{L}}). \tag{9.6}
+\]</span></p>
+<p>The <strong>gates</strong> <span class="math inline">\(m\)</span>, <span class="math inline">\(h\)</span> and <span class="math inline">\(n\)</span> lie between 0 and 1, and each follows</p>
+<p><span id="eq-gate"></span><span class="math display">\[ \frac{dx}{dt} = \alpha_x(V)(1 - x) - \beta_x(V)\,x = \frac{x_\infty(V) - x}{\tau_x(V)}, \qquad x_\infty = \frac{\alpha_x}{\alpha_x + \beta_x}, \quad \tau_x = \frac{1}{\alpha_x + \beta_x}. \tag{9.7}
+\]</span></p>
+<p>Think of <span class="math inline">\(x\)</span> as the share of gates that are open. Closed gates open at rate <span class="math inline">\(\alpha_x\)</span>, and open ones close at rate <span class="math inline">\(\beta_x\)</span>. At a fixed voltage, the gate approaches its steady value <span class="math inline">\(x_\infty\)</span> exponentially, with time constant <span class="math inline">\(\tau_x\)</span>:</p>
+<p><span id="eq-gate-solution"></span><span class="math display">\[ x(t) = x_\infty - (x_\infty - x_0)\,e^{-t/\tau_x}. \tag{9.8}
+\]</span></p>
+<div id="fig-gates" class="figure">
+<img src="figures/gates.svg" alt="Steady values and time constants of the three gates. The sodium gate m is about ten times faster than h and n. That difference in speed is what makes a spike." loading="lazy">
+<p><strong>Figure 9.6.</strong> Steady values and time constants of the three gates. The sodium gate <span class="math inline">\(m\)</span> is about ten times faster than <span class="math inline">\(h\)</span> and <span class="math inline">\(n\)</span>. That difference in speed is what makes a spike.</p>
+</div>
+<p>We measure <span class="math inline">\(V\)</span> in mV, time in ms, and current in µA/cm². This is the modern convention, where the resting voltage is about −65 mV:</p>
+<pre class="python live setup"><code>C, g_Na, g_K, g_L = 1.0, 120.0, 36.0, 0.3         # uF/cm^2, then mS/cm^2
+E_Na, E_K, E_L = 50.0, -77.0, -54.387             # mV
+
+def ratio(x, k):
+    &quot;&quot;&quot;x / (1 - exp(-x / k)), with its limit k at x = 0.&quot;&quot;&quot;
+    return k if abs(x) &lt; 1e-7 else x / (1 - exp(-x / k))
+
+def rates(V):
+    &quot;&quot;&quot;alpha and beta for the gates m, h and n.&quot;&quot;&quot;
+    return ((0.1 * ratio(V + 40, 10), 4 * exp(-(V + 65) / 18)),
+            (0.07 * exp(-(V + 65) / 20), 1 / (1 + exp(-(V + 35) / 10))),
+            (0.01 * ratio(V + 55, 10), 0.125 * exp(-(V + 65) / 80)))
+
+def hh(t, y, I):
+    V, m, h, n = y
+    (am, bm), (ah, bh), (an, bn) = rates(V)
+    current = g_Na * m**3 * h * (V - E_Na) + g_K * n**4 * (V - E_K) + g_L * (V - E_L)
+    return [(I - current) / C, am * (1 - m) - bm * m, ah * (1 - h) - bh * h, an * (1 - n) - bn * n]
+
+def gates_at(V):
+    &quot;&quot;&quot;Steady values of m, h and n at a fixed voltage.&quot;&quot;&quot;
+    return [a / (a + b) for a, b in rates(V)]</code></pre>
+<p>The function <code>ratio</code> handles a cancellation: at <span class="math inline">\(V = -40\)</span> the formula for <span class="math inline">\(\alpha_m\)</span> is <span class="math inline">\(0/0\)</span>, although its limit is 1.</p>
+<p><strong>Units.</strong> With <span class="math inline">\(C\)</span> in µF/cm² and <span class="math inline">\(dV/dt\)</span> in mV/ms, the left side of <a href="#eq-hh">(9.6)</a> is in µA/cm², since <span class="math inline">\(1\ \mu\text{F}\cdot\text{mV}/\text{ms} = 1\ \mu\text{A}\)</span>. On the right, mS/cm² times mV is also µA/cm².</p>
+<p><strong>The resting voltage.</strong> At rest each gate sits at its steady value. The rest state is the root of <span class="math inline">\(dV/dt = 0\)</span> with <span class="math inline">\(m = m_\infty(V)\)</span>, <span class="math inline">\(h = h_\infty(V)\)</span> and <span class="math inline">\(n = n_\infty(V)\)</span>, which one call to <code>brentq</code> finds below.</p>
+<pre class="python live"><code>I = 10.0   #@ slider 0 20 1
+rest = brentq(lambda V: hh(0, [V, *gates_at(V)], 0.0)[0], -80, -50)
+print(f&quot;resting voltage: {rest:.2f} mV&quot;)
+
+t = np.linspace(0, 60, 3001)
+V, m, h, n = solve(hh, 60, [rest, *gates_at(rest)], args=(I,), t_eval=t).y
+fig, ax = plt.subplots(2, 1, figsize=(7, 5), sharex=True)
+ax[0].plot(t, V); ax[0].set_ylabel(&quot;V (mV)&quot;); ax[0].set_title(f&quot;I = {I} µA/cm²&quot;)
+for g, name in [(m, &quot;m&quot;), (h, &quot;h&quot;), (n, &quot;n&quot;)]:
+    ax[1].plot(t, g, label=name)
+ax[1].set_ylabel(&quot;gates&quot;); ax[1].set_xlabel(&quot;time (ms)&quot;); ax[1].legend(loc=&quot;upper right&quot;)
+plt.tight_layout(); plt.show()</code></pre><div class="saved"><pre>resting voltage: -65.00 mV
+</pre><img src="outputs/09-dynamics-8-1.png" alt="Plot produced by the code above" loading="lazy"><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<p>The voltage rises, the fast gate <span class="math inline">\(m\)</span> opens and lets sodium in, and the voltage shoots up. Then <span class="math inline">\(h\)</span> closes and <span class="math inline">\(n\)</span> opens, which brings it down. Find the smallest current that gives repeated spikes. The response is nearly all or nothing.</p>
+<div id="fig-spike" class="figure">
+<img src="figures/spike.svg" alt="A steady current I = 10 µA/cm² makes the neuron fire repeatedly; these are the first two spikes of the train. The fast gate m opens first and sodium rushes in. The slower gates then shut sodium off (h) and let potassium out (n), which brings the voltage back down, about 10 mV below rest." loading="lazy">
+<p><strong>Figure 9.7.</strong> A steady current <span class="math inline">\(I = 10\)</span> µA/cm² makes the neuron fire repeatedly; these are the first two spikes of the train. The fast gate <span class="math inline">\(m\)</span> opens first and sodium rushes in. The slower gates then shut sodium off (<span class="math inline">\(h\)</span>) and let potassium out (<span class="math inline">\(n\)</span>), which brings the voltage back down, about 10 mV below rest.</p>
+</div>
+<h2 id="fourth-power">Data-driven: where does the fourth power come from?</h2>
+<p>Nothing in physics forced <span class="math inline">\(n^4\)</span>. Hodgkin and Huxley held the voltage fixed, measured the potassium conductance over time, and looked for a formula that matched the recordings. If the gate starts closed, <span class="math inline">\(x_0 = 0\)</span>, then <a href="#eq-gate-solution">(9.8)</a> gives <span class="math inline">\(n(t) = n_\infty(1 - e^{-t/\tau})\)</span>. The conductance is <span class="math inline">\(\bar g_{\text{K}} n^4\)</span>, so at a fixed voltage</p>
+<p><span id="eq-conductance-rise"></span><span class="math display">\[ g(t) = g_\infty\left[1 - e^{-t/\tau}\right]^p, \qquad g_\infty = \bar g_{\text{K}}\,n_\infty^p, \tag{9.9}
+\]</span></p>
+<p>with <span class="math inline">\(p = 4\)</span>. Near <span class="math inline">\(t = 0\)</span>, <span class="math inline">\(g \approx g_\infty(t/\tau)^p\)</span>, so a larger power gives a flatter start. That is the feature of the recordings that decides <span class="math inline">\(p\)</span>. Here are <em>simulated</em> recordings with noise. Which whole number <span class="math inline">\(p\)</span> fits best?</p>
+<pre class="python live"><code>from scipy.optimize import least_squares
+rng = np.random.default_rng(1952)
+t = np.linspace(0.1, 12, 60)
+truth = 20 * (1 - np.exp(-t / 2.0))**4
+g_obs = truth + rng.normal(0, 0.4, t.size)
+
+plt.figure()
+plt.plot(t, g_obs, &quot;o&quot;, ms=3, color=&quot;gray&quot;, label=&quot;simulated recording&quot;)
+for p in range(1, 7):
+    model = lambda x: x[0] * (1 - np.exp(-t / x[1]))**p
+    fit = least_squares(lambda x: model(x) - g_obs, [15, 3], bounds=([0, 0.1], [100, 50]))
+    print(f&quot;p = {p}: g = {fit.x[0]:5.2f}, tau = {fit.x[1]:.2f} ms, RMS residual = {np.sqrt(np.mean(fit.fun**2)):.3f}&quot;)
+    if p in (1, 4):
+        plt.plot(t, model(fit.x), label=f&quot;p = {p}&quot;)
+plt.xlabel(&quot;time (ms)&quot;); plt.ylabel(&quot;conductance (mS/cm²)&quot;); plt.legend(); plt.tight_layout(); plt.show()</code></pre><div class="saved"><pre>p = 1: g = 27.58, tau = 7.81 ms, RMS residual = 1.623
+p = 2: g = 21.63, tau = 3.16 ms, RMS residual = 0.845
+p = 3: g = 20.56, tau = 2.36 ms, RMS residual = 0.524
+p = 4: g = 20.08, tau = 1.99 ms, RMS residual = 0.449
+p = 5: g = 19.80, tau = 1.78 ms, RMS residual = 0.499
+p = 6: g = 19.60, tau = 1.63 ms, RMS residual = 0.585
+</pre><img src="outputs/09-dynamics-9-1.png" alt="Plot produced by the code above" loading="lazy"><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<p><span class="math inline">\(p = 1\)</span> fails clearly, because the recording starts flat. The powers from 3 to 5 all come close. Hodgkin and Huxley met the same question with real recordings. They wrote that a fifth or sixth power might have fit better, but that the improvement was not worth the additional complication (1952, p. 509). Much later, the potassium channel was found to have four subunits, which is consistent with a fourth power but does not prove it. Data suggested the form of a model, and the model gave later experiments something to test. That is the cycle this course is about.</p>
+<h2 id="fhn">A simpler neuron: FitzHugh–Nagumo</h2>
+<p>Four variables are hard to picture. FitzHugh and Nagumo kept the essential behavior with two, a fast voltage <span class="math inline">\(v\)</span> and a slow recovery <span class="math inline">\(w\)</span>:</p>
+<p><span id="eq-fhn"></span><span class="math display">\[ v&#39; = v(a - v)(v - 1) - w + I, \qquad w&#39; = bv - \gamma w. \tag{9.10}
+\]</span></p>
+<p>The <strong>nullclines</strong> are the curves where <span class="math inline">\(v&#39; = 0\)</span> and <span class="math inline">\(w&#39; = 0\)</span>. They cross at a <strong>fixed point</strong>, where nothing changes:</p>
+<pre class="python live setup"><code>a, b, gam = 0.1, 0.01, 0.02
+
+def fhn(t, y, I):
+    v, w = y
+    return [v * (a - v) * (v - 1) - w + I, b * v - gam * w]
+
+def fixed_point(I):
+    &quot;&quot;&quot;The fixed point: w = b v / gam, and v solves a cubic equation.&quot;&quot;&quot;
+    v = brentq(lambda v: v * (a - v) * (v - 1) - b * v / gam + I, -2, 2)
+    return v, b * v / gam
+
+def growth(I):
+    &quot;&quot;&quot;Largest real part of the eigenvalues of the Jacobian at the fixed point.&quot;&quot;&quot;
+    v, _ = fixed_point(I)
+    J = np.array([[-3 * v**2 + 2 * (1 + a) * v - a, -1.0], [b, -gam]])
+    return np.max(np.linalg.eigvals(J).real)</code></pre>
+<pre class="python live"><code>I = 0.1   #@ slider 0 0.25 0.01
+t = np.linspace(0, 1500, 6001)
+v, w = solve(fhn, 1500, [0.0, 0.0], args=(I,), t_eval=t).y
+vs = np.linspace(-0.4, 1.2, 300)
+
+fig, ax = plt.subplots(1, 2, figsize=(10, 3.8))
+ax[0].plot(t, v); ax[0].set_xlabel(&quot;time&quot;); ax[0].set_ylabel(&quot;v&quot;)
+ax[1].plot(v, w, lw=0.8, label=&quot;solution&quot;)
+ax[1].plot(vs, vs * (a - vs) * (vs - 1) + I, &quot;--&quot;, label=&quot;v&#39; = 0&quot;); ax[1].plot(vs, b * vs / gam, &quot;--&quot;, label=&quot;w&#39; = 0&quot;)
+ax[1].plot(*fixed_point(I), &quot;ko&quot;); ax[1].set_ylim(-0.1, 0.5)
+ax[1].set_xlabel(&quot;v&quot;); ax[1].set_ylabel(&quot;w&quot;); ax[1].legend(); plt.tight_layout(); plt.show()
+print(f&quot;largest real part of the eigenvalues: {growth(I):+.4f}&quot;)</code></pre><div class="saved"><img src="outputs/09-dynamics-11-0.png" alt="Plot produced by the code above" loading="lazy"><pre>largest real part of the eigenvalues: +0.2316
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<h3 id="hopf">Predict the start of firing</h3>
+<p>Near a fixed point, small disturbances behave like <span class="math inline">\(e^{\mu t}\)</span>, where <span class="math inline">\(\mu\)</span> is an eigenvalue of the Jacobian. If every real part is negative, the cell returns to rest. When the real part of a complex pair crosses zero, the rest state becomes unstable and oscillations appear. This is a <strong>Hopf bifurcation</strong>. The precise statement needs two more hypotheses than “a pair crosses zero”.</p>
+<div id="thm-dyn-hopf" class="theorem">
+<p><span class="thm-title"><strong>Theorem 9.5</strong> (Hopf bifurcation).</span> Let <span class="math inline">\(\mathbf x&#39; = \mathbf f(\mathbf x; I)\)</span>, where <span class="math inline">\(\mathbf f\)</span> is sufficiently smooth in <span class="math inline">\(\mathbf x\)</span> and in the parameter <span class="math inline">\(I\)</span> (the references give the exact smoothness). Suppose that, for <span class="math inline">\(I\)</span> near <span class="math inline">\(I^*\)</span>:</p>
+<ol type="1">
+<li>there is a smooth family of equilibria <span class="math inline">\(\mathbf x^*(I)\)</span>, and at <span class="math inline">\(I = I^*\)</span> the Jacobian has a simple pair of eigenvalues <span class="math inline">\(\pm i\omega_0\)</span> with <span class="math inline">\(\omega_0 &gt; 0\)</span> and no other eigenvalue with real part zero;</li>
+<li>(<em>transversality</em>) the pair <span class="math inline">\(\alpha(I) \pm i\beta(I)\)</span> that continues <span class="math inline">\(\pm i\omega_0\)</span> crosses the imaginary axis with nonzero speed, <span class="math inline">\(\alpha&#39;(I^*) \ne 0\)</span>;</li>
+<li>(<em>nondegeneracy</em>) the first Lyapunov coefficient <span class="math inline">\(\ell_1\)</span> at <span class="math inline">\(I^*\)</span>, a number computed from the second and third derivatives of <span class="math inline">\(\mathbf f\)</span> at <span class="math inline">\(\mathbf x^*(I^*)\)</span>, is not zero.</li>
+</ol>
+<p>Then, for every <span class="math inline">\(I \ne I^*\)</span> close enough to <span class="math inline">\(I^*\)</span> on one side of <span class="math inline">\(I^*\)</span>, there is exactly one periodic orbit near <span class="math inline">\(\mathbf x^*(I)\)</span>, and there is none for <span class="math inline">\(I\)</span> close to <span class="math inline">\(I^*\)</span> on the other side. Its size grows like <span class="math inline">\(\sqrt{|I - I^*|}\)</span> and its period tends to <span class="math inline">\(2\pi/\omega_0\)</span> as <span class="math inline">\(I \to I^*\)</span>. If <span class="math inline">\(\ell_1 &lt; 0\)</span>, the orbits exist on the side where <span class="math inline">\(\mathbf x^*\)</span> is unstable, and they are stable when all other eigenvalues have negative real part (<em>supercritical</em>). If <span class="math inline">\(\ell_1 &gt; 0\)</span>, they exist on the side where <span class="math inline">\(\mathbf x^*\)</span> is stable, and they are unstable (<em>subcritical</em>).</p>
+</div>
+<p>We state this without proof; see J. Guckenheimer and P. Holmes, <em>Nonlinear Oscillations, Dynamical Systems, and Bifurcations of Vector Fields</em>, Springer, 1983, Chapter 3, or Y. A. Kuznetsov, <em>Elements of Applied Bifurcation Theory</em>, 3rd ed., Springer, 2004, Chapter 3, which also give the formula for <span class="math inline">\(\ell_1\)</span>. The theorem is local: it describes small orbits for <span class="math inline">\(I\)</span> close to <span class="math inline">\(I^*\)</span>, and it says nothing about large oscillations.</p>
+<p><strong>By hand.</strong> Write <span class="math inline">\(g(v) = v(a - v)(v - 1)\)</span>. The Jacobian at the fixed point <span class="math inline">\((v^*, w^*)\)</span> is</p>
+<p><span id="eq-fhn-jacobian"></span><span class="math display">\[ J = \begin{pmatrix} g&#39;(v^*) &amp; -1\\ b &amp; -\gamma \end{pmatrix}, \qquad \mu = \frac{\operatorname{tr}J \pm \sqrt{(\operatorname{tr}J)^2 - 4\det J}}{2}. \tag{9.11}
+\]</span></p>
+<p>Here <span class="math inline">\(\det J = b - \gamma\,g&#39;(v^*)\)</span>. The real part of a complex pair is <span class="math inline">\(\tfrac12\operatorname{tr}J\)</span>, so it crosses zero where <span class="math inline">\(g&#39;(v^*) = \gamma\)</span>. With <span class="math inline">\(g&#39;(v) = -3v^2 + 2(1 + a)v - a\)</span>, this is <span class="math inline">\(3v^2 - 2.2v + 0.12 = 0\)</span>, so <span class="math inline">\(v^* = 0.0593\)</span> or <span class="math inline">\(0.6740\)</span>. Then <span class="math inline">\(\det J = 0.01 - 0.02^2 &gt; 0\)</span>, so the eigenvalues there are indeed a complex pair, <span class="math inline">\(\pm i\sqrt{\det J} \approx \pm 0.098i\)</span>. Each fixed point satisfies <span class="math inline">\(I = bv^*/\gamma - g(v^*)\)</span>, which gives</p>
+<p><span class="math display">\[ I_{\text{on}} \approx 0.0319, \qquad I_{\text{off}} \approx 0.2109. \]</span></p>
+<p>Small disturbances of the rest state at the Hopf point therefore oscillate with period <span class="math inline">\(2\pi/0.098 \approx 64\)</span> time units. The full spikes that appear just past <span class="math inline">\(I_{\text{on}}\)</span> are slower: simulation at <span class="math inline">\(I = 0.035\)</span> gives a period of about 120, because the solution spends most of its time creeping along the slow branches of the cubic.</p>
+<p>How much of <a href="#thm-dyn-hopf">Theorem 9.5</a> has been checked here? Hypothesis 1 holds: the pair is <span class="math inline">\(\pm 0.098i\)</span>, and since <span class="math inline">\(b/\gamma - g&#39;(v) &gt; 0\)</span> for every <span class="math inline">\(v\)</span>, the fixed point is unique (Assignment 7 proves this) and, by the inverse function theorem, varies smoothly with <span class="math inline">\(I\)</span>. Hypothesis 2 also holds: the real part changes with speed about <span class="math inline">\(1.92\)</span> per unit of <span class="math inline">\(I\)</span> at <span class="math inline">\(I_{\text{on}}\)</span>, and about <span class="math inline">\(-1.92\)</span> at <span class="math inline">\(I_{\text{off}}\)</span> (<a href="assignment-7.html">Assignment 7</a> asks you to derive this). Hypothesis 3 has not been checked, because <span class="math inline">\(\ell_1\)</span> was not computed. So the theorem’s conclusion about small orbits is not yet established for this model, and the large oscillation seen below is outside its reach in any case.</p>
+<div id="fig-fhn" class="figure">
+<img src="figures/fhn.svg" alt="Left: nullclines at I = 0.1. The fixed point sits on the middle branch of the cubic, where it is unstable, and the solution circles it. Right: the real parts of the eigenvalues at the fixed point. Firing is predicted where the real part is positive." loading="lazy">
+<p><strong>Figure 9.8.</strong> Left: nullclines at <span class="math inline">\(I = 0.1\)</span>. The fixed point sits on the middle branch of the cubic, where it is unstable, and the solution circles it. Right: the real parts of the eigenvalues at the fixed point. Firing is predicted where the real part is positive.</p>
+</div>
+<div id="alg-hopf" class="algorithm">
+<p><span class="alg-title"><strong>Algorithm 9.3</strong> Locating a Hopf bifurcation</span></p>
+<p><strong>Input:</strong> a system <span class="math inline">\(y&#39; = f(y; I)\)</span> with a parameter <span class="math inline">\(I\)</span>, and an interval <span class="math inline">\([I_0, I_1]\)</span> where the stability changes<br />
+<strong>Output:</strong> the value of <span class="math inline">\(I\)</span> where a fixed point loses stability</p>
+<ol type="1">
+<li><span class="lv0">define <span class="math inline">\(y^*(I)\)</span> as the root of <span class="math inline">\(f(y; I) = 0\)</span> near the rest state</span> <span class="note">Newton or brentq</span></li>
+<li><span class="lv0">define <span class="math inline">\(\sigma(I)\)</span> as the largest real part of the eigenvalues of <span class="math inline">\(J\big(y^*(I); I\big)\)</span></span></li>
+<li><span class="lv0">check that <span class="math inline">\(\sigma(I_0)\)</span> and <span class="math inline">\(\sigma(I_1)\)</span> have opposite signs</span></li>
+<li><span class="lv0"><span class="math inline">\(I^* \gets\)</span> the root of <span class="math inline">\(\sigma\)</span> in <span class="math inline">\([I_0, I_1]\)</span></span> <span class="note">bisection or brentq</span></li>
+<li><span class="lv0">check that the crossing eigenvalues have nonzero imaginary part</span> <span class="note">otherwise it is not a Hopf point</span></li>
+<li><span class="lv0"><strong>return</strong> <span class="math inline">\(I^*\)</span></span></li>
+</ol>
+</div>
+<p>Root-finding locates the Hopf points without any simulation:</p>
+<pre class="python live"><code>I_on, I_off = brentq(growth, 0.0, 0.1), brentq(growth, 0.1, 0.3)
+print(f&quot;eigenvalues predict an unstable rest state for {I_on:.4f} &lt; I &lt; {I_off:.4f}&quot;)
+
+currents = np.linspace(0, 0.25, 26)
+size = []
+for I in currents:
+    v0, w0 = fixed_point(I)
+    late = solve(fhn, 4000, [v0 + 0.001, w0], args=(I,), t_eval=np.linspace(3000, 4000, 1001), rtol=1e-7).y[0]
+    size.append(np.ptp(late))
+plt.figure()
+plt.plot(currents, size, &quot;o-&quot;); plt.axvline(I_on, ls=&quot;--&quot;, color=&quot;gray&quot;); plt.axvline(I_off, ls=&quot;--&quot;, color=&quot;gray&quot;)
+plt.xlabel(&quot;current I&quot;); plt.ylabel(&quot;size of the oscillation in v&quot;); plt.tight_layout(); plt.show()</code></pre><div class="saved"><pre>eigenvalues predict an unstable rest state for 0.0319 &lt; I &lt; 0.2109
+</pre><img src="outputs/09-dynamics-12-1.png" alt="Plot produced by the code above" loading="lazy"><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<p>Two independent methods, eigenvalues and simulation, agree about where firing starts and stops. The oscillation appears at almost full size rather than growing slowly from zero, which the eigenvalues alone did not tell us.</p>
+<p>The two methods need not agree in every model. In the Hodgkin–Huxley model above, repeated firing starts near <span class="math inline">\(I \approx 6.3\)</span> µA/cm², while the rest state’s eigenvalues are still <span class="math inline">\(-0.07 \pm 0.54i\)</span>; they cross zero only near <span class="math inline">\(I \approx 9.8\)</span>. In between, rest and repeated firing are both stable, and which one the cell settles into depends on where it starts. Eigenvalues find where rest <em>stops being stable</em>; only simulation finds where firing <em>becomes possible</em>.</p>
+<div class="callout quiz"><p class="callout-title">Check yourself</p><ol type="1">
+<li>At a fixed point, the Jacobian has trace <span class="math inline">\(0.3\)</span> and determinant <span class="math inline">\(0.5\)</span>. Is the rest state stable? Will small disturbances oscillate?</li>
+<li><a href="#thm-dyn-hopf">Theorem 9.5</a> predicts orbits whose size grows like <span class="math inline">\(\sqrt{|I - I^*|}\)</span>. Why does the plot above, where the oscillation appears at almost full size, not contradict it?</li>
+<li>Why does <a href="#alg-hopf">Algorithm 9.3</a> check that the crossing eigenvalues have nonzero imaginary part?</li>
+</ol>
+<details>
+<summary>
+Answers
+</summary>
+<ol type="1">
+<li>Unstable, since the trace is positive. <span class="math inline">\((\operatorname{tr}J)^2 - 4\det J = 0.09 - 2 &lt; 0\)</span>, so the eigenvalues are complex: disturbances grow while they oscillate.</li>
+<li>The theorem is local. It describes orbits near the fixed point for <span class="math inline">\(I\)</span> very close to <span class="math inline">\(I^*\)</span>, and it does not rule out a large orbit as well. Its nondegeneracy hypothesis was also not checked here.</li>
+<li>If a real eigenvalue crosses zero instead, the fixed point changes stability without a pair <span class="math inline">\(\pm i\omega_0\)</span>, and <a href="#thm-dyn-hopf">Theorem 9.5</a> does not apply; no oscillation is predicted.</li>
+</ol>
+</details>
+</div>
+<div class="callout next"><p class="callout-title">Where this leads</p><p>This chapter used the local theory of dynamical systems: linearization, Hartman–Grobman, and the Hopf bifurcation. The next layer contains the center manifold theorem, which handles the non-hyperbolic cases, normal forms, which give the coefficient <span class="math inline">\(\ell_1\)</span>, and global bifurcations, where orbits appear or vanish far from any equilibrium. Chaos has its own theory of strange attractors, Lyapunov exponents and Oseledets’s theorem. S. H. Strogatz, <em>Nonlinear Dynamics and Chaos</em>, is the standard first text, and Guckenheimer and Holmes is the classical second one.</p>
+</div>
+<h2 id="summary">Summary</h2>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Tool</th>
+<th style="text-align: left;">What it answers</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Phase portrait</td>
+<td style="text-align: left;">what motions are possible?</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Poincaré section</td>
+<td style="text-align: left;">does the motion repeat?</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Bifurcation diagram</td>
+<td style="text-align: left;">how does the behavior change with a parameter?</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Lyapunov exponent</td>
+<td style="text-align: left;">how far ahead can we predict?</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Eigenvalues at a fixed point</td>
+<td style="text-align: left;">is a steady state stable?</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>References and further reading</strong> (optional; full details in <a href="L-references.html">Appendix C.5</a>): <a href="L-references.html#brown">Brown</a>, Ch. 19; <a href="L-references.html#small">Small</a>, Ch. 6. The original paper is <a href="L-references.html#hodgkin-huxley">Hodgkin and Huxley (1952)</a>, <em>Journal of Physiology</em> 117(4), 500–544.</p>
+<h2 id="practice">Practice problems</h2>
+<p>These problems are similar in scope to exam questions: about 10–15 minutes each, by hand with a calculator, without a computer. A solution is hidden under each one. In the printed code, <code>np</code> and <code>solve_ivp</code> are imported as in the chapter.</p>
+<p><span id="problem-1"></span><strong>Problem 1 (Physics: a spring with two rest positions).</strong> A thin steel strip that has buckled can rest bent to the left or to the right. A simple model of its tip is <span class="math inline">\(x&#39;&#39; + c\,x&#39; - x + x^3 = 0\)</span>, with <span class="math inline">\(v = x&#39;\)</span> and friction <span class="math inline">\(c \ge 0\)</span>.</p>
+<ol type="a">
+<li><p>Show that <span class="math inline">\(E = \tfrac12v^2 - \tfrac12x^2 + \tfrac14x^4\)</span> satisfies <span class="math inline">\(dE/dt = -c\,v^2\)</span>.</p></li>
+<li><p>Find the three equilibria. Classify each one for <span class="math inline">\(c = 0.4\)</span>, and give the eigenvalues. You may use <span class="math inline">\(\sqrt{4.16} \approx 2.04\)</span>.</p></li>
+<li><p>A student checks a frictionless run (<span class="math inline">\(c = 0\)</span>) with the code below, and it prints <code>change in energy: 2.1e-01</code>. Since <span class="math inline">\(E\)</span> should be constant, find the bug and write the corrected line.</p></li>
+</ol>
+<pre class="python"><code>def duffing(t, y, c):
+    x, v = y
+    return [v, -c * v + x - x**3]
+
+sol = solve_ivp(duffing, (0, 50), [0.5, 0.0], args=(0.0,), rtol=1e-9, atol=1e-9)
+x, v = sol.y
+E = 0.5 * v**2 - 0.5 * x**2 + 0.25 * x**3
+print(f&quot;change in energy: {np.ptp(E):.1e}&quot;)</code></pre>
+<details>
+<summary>
+Solution
+</summary>
+<ol type="a">
+<li><p>By the chain rule, <span class="math inline">\(E&#39; = v\,v&#39; - x\,x&#39; + x^3x&#39; = v(-cv + x - x^3) - xv + x^3v = -cv^2\)</span>.</p></li>
+<li><p>Equilibria have <span class="math inline">\(v = 0\)</span> and <span class="math inline">\(x - x^3 = 0\)</span>: <span class="math inline">\(x = 0\)</span> and <span class="math inline">\(x = \pm1\)</span>. The Jacobian is <span class="math inline">\(J = \begin{pmatrix} 0 &amp; 1\\ 1 - 3x^2 &amp; -c\end{pmatrix}\)</span>.</p></li>
+</ol>
+<ul>
+<li>At <span class="math inline">\(x = 0\)</span>: <span class="math inline">\(\operatorname{tr}J = -0.4\)</span> and <span class="math inline">\(\det J = -1 &lt; 0\)</span>, so it is a <strong>saddle</strong>. The eigenvalues solve <span class="math inline">\(\mu^2 + 0.4\mu - 1 = 0\)</span>: <span class="math inline">\(\mu = \tfrac12(-0.4 \pm 2.04) \approx 0.82\)</span> and <span class="math inline">\(-1.22\)</span>.</li>
+<li>At <span class="math inline">\(x = \pm1\)</span>: <span class="math inline">\(J = \begin{pmatrix} 0 &amp; 1\\ -2 &amp; -0.4\end{pmatrix}\)</span>, so <span class="math inline">\(\operatorname{tr}J = -0.4\)</span> and <span class="math inline">\(\det J = 2\)</span>. Since <span class="math inline">\(0.16 - 8 &lt; 0\)</span>, the eigenvalues are complex: <span class="math inline">\(\mu = -0.2 \pm 1.4i\)</span>. Each is a <strong>stable spiral</strong>. Both points are hyperbolic, so <a href="#thm-dyn-linear-stability">Theorem 9.1</a> says that they are asymptotically stable, and <a href="#thm-dyn-hartman-grobman">Theorem 9.2</a> says that the saddle at <span class="math inline">\(0\)</span> is a saddle of the nonlinear system too.</li>
+</ul>
+<ol start="3" type="a">
+<li>The energy uses <span class="math inline">\(x^3\)</span> instead of <span class="math inline">\(x^4\)</span>. The corrected line is <code>E = 0.5 * v**2 - 0.5 * x**2 + 0.25 * x**4</code>. With it, the code prints <code>change in energy: 7.9e-09</code>, the size of the solver’s tolerance.</li>
+</ol>
+</details>
+<p><span id="problem-2"></span><strong>Problem 2 (Chemistry: the Brusselator).</strong> The Brusselator is a model of an oscillating chemical reaction. With one constant set to 1, the concentrations obey <span class="math display">\[ x&#39; = 1 - (B + 1)\,x + x^2y, \qquad y&#39; = Bx - x^2y, \]</span> where <span class="math inline">\(B &gt; 0\)</span> is the supply of one reactant.</p>
+<ol type="a">
+<li><p>Show that the only equilibrium is <span class="math inline">\((x^*, y^*) = (1, B)\)</span>.</p></li>
+<li><p>Find the Jacobian at the equilibrium, and its trace and determinant. For which <span class="math inline">\(B\)</span> is the equilibrium stable? Show that at <span class="math inline">\(B = 2\)</span> hypotheses 1 and 2 of <a href="#thm-dyn-hopf">Theorem 9.5</a> hold, and predict the period of small oscillations there.</p></li>
+<li><p>The code below starts near the equilibrium and prints the range of <span class="math inline">\(x\)</span> late in the run. Interpret the output. Is it consistent with your answer to (b), and what does it suggest about the sign of <span class="math inline">\(\ell_1\)</span>?</p></li>
+</ol>
+<pre class="python"><code>def brusselator(t, u, A, B):
+    x, y = u
+    return [A - (B + 1) * x + x**2 * y, B * x - x**2 * y]
+
+for B in [1.8, 1.9, 2.1, 2.2, 2.4]:
+    sol = solve_ivp(brusselator, (0, 600), [1.1, B], args=(1.0, B),
+                    t_eval=np.linspace(500, 600, 2001), rtol=1e-9, atol=1e-9)
+    print(f&quot;B = {B}: late range of x = {np.ptp(sol.y[0]):.4f}&quot;)</code></pre>
+<pre><code>B = 1.8: late range of x = 0.0000
+B = 1.9: late range of x = 0.0000
+B = 2.1: late range of x = 0.7637
+B = 2.2: late range of x = 1.1284
+B = 2.4: late range of x = 1.7355</code></pre>
+<details>
+<summary>
+Solution
+</summary>
+<ol type="a">
+<li><p>Adding the two equations at an equilibrium gives <span class="math inline">\(1 - x = 0\)</span>, so <span class="math inline">\(x^* = 1\)</span>. Then <span class="math inline">\(y&#39; = 0\)</span> gives <span class="math inline">\(B - y = 0\)</span>, so <span class="math inline">\(y^* = B\)</span>.</p></li>
+<li><p>The partial derivatives are <span class="math inline">\(\partial x&#39;/\partial x = -(B + 1) + 2xy\)</span>, <span class="math inline">\(\partial x&#39;/\partial y = x^2\)</span>, <span class="math inline">\(\partial y&#39;/\partial x = B - 2xy\)</span> and <span class="math inline">\(\partial y&#39;/\partial y = -x^2\)</span>. At <span class="math inline">\((1, B)\)</span>: <span class="math display">\[ J = \begin{pmatrix} B - 1 &amp; 1\\ -B &amp; -1\end{pmatrix}, \qquad \operatorname{tr}J = B - 2, \qquad \det J = -(B - 1) + B = 1. \]</span> Since <span class="math inline">\(\det J &gt; 0\)</span>, the equilibrium is stable for <span class="math inline">\(B &lt; 2\)</span> and unstable for <span class="math inline">\(B &gt; 2\)</span>. At <span class="math inline">\(B = 2\)</span> the eigenvalues solve <span class="math inline">\(\mu^2 + 1 = 0\)</span>, so they are <span class="math inline">\(\pm i\)</span>, with <span class="math inline">\(\omega_0 = 1\)</span> and no other eigenvalue (hypothesis 1). For <span class="math inline">\(B\)</span> near 2, <span class="math inline">\((\operatorname{tr}J)^2 &lt; 4\det J\)</span>, so the pair is complex with real part <span class="math inline">\(\alpha(B) = (B - 2)/2\)</span>, and <span class="math inline">\(\alpha&#39;(2) = \tfrac12 \ne 0\)</span> (hypothesis 2). The predicted period of small oscillations is <span class="math inline">\(2\pi/\omega_0 = 2\pi \approx 6.3\)</span>.</p></li>
+<li><p>For <span class="math inline">\(B &lt; 2\)</span> the solution settles at the equilibrium (range 0). For <span class="math inline">\(B &gt; 2\)</span> it oscillates, so the change happens at <span class="math inline">\(B = 2\)</span>, as predicted. The size grows from zero: from <span class="math inline">\(B = 2.1\)</span> to <span class="math inline">\(2.2\)</span>, the distance to <span class="math inline">\(B = 2\)</span> doubles and the range grows by <span class="math inline">\(1.1284/0.7637 \approx 1.48\)</span>, close to <span class="math inline">\(\sqrt2 \approx 1.41\)</span>, as the <span class="math inline">\(\sqrt{|B - 2|}\)</span> law predicts. The orbits exist on the side where the equilibrium is unstable, and the solution approaches them, so they are stable. That is the supercritical case, <span class="math inline">\(\ell_1 &lt; 0\)</span>. The output suggests this but does not prove it; computing <span class="math inline">\(\ell_1\)</span> would.</p></li>
+</ol>
+</details>
+<p><span id="problem-3"></span><strong>Problem 3 (Ecology: predators and prey).</strong> In a hypothetical lake, prey <span class="math inline">\(x\)</span> and predators <span class="math inline">\(y\)</span> (both in thousands) follow the Lotka–Volterra model <span class="math display">\[ x&#39; = ax - bxy, \qquad y&#39; = cxy - dy, \]</span> with made-up rates <span class="math inline">\(a = 0.8\)</span> and <span class="math inline">\(d = 0.5\)</span> per year, and <span class="math inline">\(b = 0.04\)</span> and <span class="math inline">\(c = 0.01\)</span> per thousand animals per year.</p>
+<ol type="a">
+<li><p>Show that <span class="math inline">\(V(x, y) = cx - d\ln x + by - a\ln y\)</span> is constant along every solution with <span class="math inline">\(x, y &gt; 0\)</span>.</p></li>
+<li><p>Find the equilibrium with <span class="math inline">\(x, y &gt; 0\)</span>, and the eigenvalues of the Jacobian there. Can <a href="#thm-dyn-linear-stability">Theorem 9.1</a> or <a href="#thm-dyn-hartman-grobman">Theorem 9.2</a> decide what happens near it? Use (a) to decide instead. Estimate the period of small oscillations, using <span class="math inline">\(\sqrt{0.4} \approx 0.632\)</span>.</p></li>
+<li><p>The code below integrates the model with Euler’s method and prints <span class="math inline">\(V\)</span>. Interpret the output. Does the population really drift away from the equilibrium?</p></li>
+</ol>
+<pre class="python"><code>a, b, c, d = 0.8, 0.04, 0.01, 0.5          # per year (hypothetical)
+
+def V(x, y):
+    return c * x - d * np.log(x) + b * y - a * np.log(y)
+
+x, y, h = 70.0, 20.0, 0.05                  # Euler&#39;s method, step 0.05 years
+print(f&quot;t =   0.0 years: V = {V(x, y):.4f}&quot;)
+for step in range(1, 2001):
+    x, y = x + h * (a * x - b * x * y), y + h * (c * x * y - d * y)
+    if step % 500 == 0:
+        print(f&quot;t = {step * h:5.1f} years: V = {V(x, y):.4f}&quot;)</code></pre>
+<pre><code>t =   0.0 years: V = -3.0208
+t =  25.0 years: V = -2.9999
+t =  50.0 years: V = -2.9675
+t =  75.0 years: V = -2.9099
+t = 100.0 years: V = -2.8268</code></pre>
+<details>
+<summary>
+Solution
+</summary>
+<ol type="a">
+<li><p><span class="math inline">\(V&#39; = (c - d/x)\,x&#39; + (b - a/y)\,y&#39; = (c - d/x)\,x(a - by) + (b - a/y)\,y(cx - d) = (cx - d)(a - by) + (by - a)(cx - d) = 0\)</span>.</p></li>
+<li><p><span class="math inline">\(x&#39; = 0\)</span> with <span class="math inline">\(x &gt; 0\)</span> needs <span class="math inline">\(y = a/b = 20\)</span>, and <span class="math inline">\(y&#39; = 0\)</span> with <span class="math inline">\(y &gt; 0\)</span> needs <span class="math inline">\(x = d/c = 50\)</span>. The Jacobian there is <span class="math display">\[ J = \begin{pmatrix} a - by &amp; -bx\\ cy &amp; cx - d\end{pmatrix} = \begin{pmatrix} 0 &amp; -2\\ 0.2 &amp; 0\end{pmatrix}, \]</span> with trace 0 and determinant <span class="math inline">\(0.4\)</span>, so the eigenvalues are <span class="math inline">\(\pm i\sqrt{0.4} \approx \pm0.632i\)</span>. They have real part zero, so the equilibrium is not hyperbolic, and neither theorem applies. Instead, <span class="math inline">\(V\)</span> has a strict minimum at <span class="math inline">\((50, 20)\)</span>: its gradient is zero there, and its Hessian is <span class="math inline">\(\operatorname{diag}(d/x^2, a/y^2)\)</span>, which is positive definite. Its level curves near the minimum are closed curves, and solutions stay on them, so the populations oscillate forever. Small oscillations have period about <span class="math inline">\(2\pi/0.632 \approx 9.9\)</span> years.</p></li>
+<li><p><span class="math inline">\(V\)</span> increases steadily, so the computed solution moves outward to larger and larger level curves: the oscillations grow. This is an error of Euler’s method, not a property of the model, since by (a) <span class="math inline">\(V\)</span> is constant along true solutions. For the linearization, Euler multiplies each mode by <span class="math inline">\(1 + h\mu\)</span>, and <span class="math inline">\(|1 \pm 0.632ih| &gt; 1\)</span>, so a center becomes an outward spiral (<a href="08-odes.html#stiff">Chapter 8</a>).</p></li>
+</ol>
+</details>
+<p><span id="problem-4"></span><strong>Problem 4 (Neuroscience: a potassium gate under voltage clamp).</strong> A Hodgkin–Huxley neuron rests at <span class="math inline">\(-65\)</span> mV, where its potassium gate is at <span class="math inline">\(n = 0.318\)</span>. At <span class="math inline">\(t = 0\)</span> the voltage is clamped at <span class="math inline">\(-25\)</span> mV. There, the rates of <a href="#eq-gate">(9.7)</a> are <span class="math inline">\(\alpha_n \approx 0.316\)</span> and <span class="math inline">\(\beta_n \approx 0.076\)</span> per ms.</p>
+<ol type="a">
+<li><p>Find <span class="math inline">\(n_\infty\)</span> and <span class="math inline">\(\tau_n\)</span> at <span class="math inline">\(-25\)</span> mV.</p></li>
+<li><p>How long does <span class="math inline">\(n\)</span> take to get halfway from <span class="math inline">\(0.318\)</span> to <span class="math inline">\(n_\infty\)</span>? At that moment, what is the potassium conductance <span class="math inline">\(\bar g_{\text{K}}n^4\)</span> (with <span class="math inline">\(\bar g_{\text{K}} = 36\)</span> mS/cm²), compared with its final value? Use <span class="math inline">\(\ln 2 \approx 0.693\)</span>, <span class="math inline">\(0.562^4 \approx 0.0998\)</span> and <span class="math inline">\(0.806^4 \approx 0.422\)</span>.</p></li>
+<li><p>A student’s simulation has the line below in place of the one in <code>hh</code>. After a few milliseconds of the clamp, <span class="math inline">\(n\)</span> exceeds 1. Explain why, using the equation the line actually solves.</p></li>
+</ol>
+<pre class="python"><code>dn = an * n - bn * (1 - n)</code></pre>
+<details>
+<summary>
+Solution
+</summary>
+<ol type="a">
+<li><p><span class="math inline">\(\alpha_n + \beta_n = 0.392\)</span> per ms, so <span class="math inline">\(n_\infty = 0.316/0.392 \approx 0.806\)</span> and <span class="math inline">\(\tau_n = 1/0.392 \approx 2.55\)</span> ms.</p></li>
+<li><p>By <a href="#eq-gate-solution">(9.8)</a>, <span class="math inline">\(n_\infty - n(t) = (n_\infty - n_0)e^{-t/\tau_n}\)</span>, which halves when <span class="math inline">\(t = \tau_n\ln 2 \approx 2.55 \times 0.693 \approx 1.77\)</span> ms. Then <span class="math inline">\(n = (0.318 + 0.806)/2 = 0.562\)</span>, and the conductance is <span class="math inline">\(36 \times 0.0998 \approx 3.6\)</span> mS/cm², against <span class="math inline">\(36 \times 0.422 \approx 15.2\)</span> at the end. The gate is halfway, but the conductance is only about 24% of its final value: the fourth power delays the rise, as in <a href="#eq-conductance-rise">(9.9)</a>.</p></li>
+<li><p>The line solves <span class="math inline">\(n&#39; = (\alpha_n + \beta_n)\,n - \beta_n\)</span>. Its equilibrium is <span class="math inline">\(n = \beta_n/(\alpha_n + \beta_n) \approx 0.194\)</span>, and the derivative of the right side with respect to <span class="math inline">\(n\)</span> is <span class="math inline">\(\alpha_n + \beta_n &gt; 0\)</span>, so the equilibrium is unstable. Starting from <span class="math inline">\(0.318 &gt; 0.194\)</span>, <span class="math inline">\(n - 0.194\)</span> grows like <span class="math inline">\(e^{0.392t}\)</span> and reaches <span class="math inline">\(n = 1\)</span> after about <span class="math inline">\(\ln(0.806/0.124)/0.392 \approx 4.8\)</span> ms. The correct line is <code>dn = an * (1 - n) - bn * n</code>, whose equilibrium <span class="math inline">\(n_\infty\)</span> is stable, with rate <span class="math inline">\(-(\alpha_n + \beta_n)\)</span>.</p></li>
+</ol>
+</details>
+<p><span id="problem-5"></span><strong>Problem 5 (Geophysics: the limits of weather prediction).</strong> Lorenz’s system <span class="math inline">\(x&#39; = 10(y - x)\)</span>, <span class="math inline">\(y&#39; = x(28 - z) - y\)</span>, <span class="math inline">\(z&#39; = xy - \tfrac83z\)</span> came from a model of convection in a layer of air heated from below. Its Lyapunov exponent is about <span class="math inline">\(0.9\)</span>.</p>
+<ol type="a">
+<li><p>A forecast starts with an error of <span class="math inline">\(10^{-6}\)</span> and is useful while the error is below <span class="math inline">\(1\)</span>. Estimate how long it is useful. How much longer is it useful if the error at the start is <span class="math inline">\(1000\)</span> times smaller? Use <span class="math inline">\(\ln 10 \approx 2.30\)</span>.</p></li>
+<li><p>The function below implements <a href="#alg-lyapunov">Algorithm 9.2</a>, where <code>rk4(y, dt)</code> takes one RK4 step of the Lorenz system. Show that when <code>renormalize</code> is <code>False</code>, the function returns <span class="math inline">\(\frac{1}{K\Delta t}\ln(d_K/\delta)\)</span>, where <span class="math inline">\(d_K\)</span> is the final distance and <span class="math inline">\(\delta = 10^{-8}\)</span> is the first one. (This differs from simply deleting the rescaling line, as in the Check-yourself question: here <span class="math inline">\(\delta\)</span> is updated too.)</p></li>
+<li><p>Interpret the printed output. Which column estimates the Lyapunov exponent? Why does the other column shrink, and what does it tell you about the size of the attractor? Use <span class="math inline">\(e^{21} \approx 1.3 \times 10^9\)</span>.</p></li>
+</ol>
+<pre class="python"><code>def estimate(K, renormalize=True, dt=0.01, delta=1e-8):
+    y = np.array([1.0, 1.0, 1.0])
+    for _ in range(2000):                     # reach the attractor first
+        y = rk4(y, dt)
+    z = y + delta * np.array([1.0, 0.0, 0.0])
+    s = 0.0
+    for _ in range(K):
+        y, z = rk4(y, dt), rk4(z, dt)
+        d = np.linalg.norm(z - y)
+        s += np.log(d / delta)
+        if renormalize:
+            z = y + delta * (z - y) / d
+        else:
+            delta = d
+    return s / (K * dt)
+
+for K in [1000, 10000, 100000]:
+    print(f&quot;K = {K:6d}:  with rescaling {estimate(K):.3f},  without {estimate(K, False):.3f}&quot;)</code></pre>
+<pre><code>K =   1000:  with rescaling 0.947,  without 0.947
+K =  10000:  with rescaling 0.892,  without 0.210
+K = 100000:  with rescaling 0.905,  without 0.021</code></pre>
+<details>
+<summary>
+Solution
+</summary>
+<ol type="a">
+<li><p>By <a href="#eq-horizon">(9.4)</a>, <span class="math inline">\(t \approx \ln(1/10^{-6})/0.9 = 6\ln 10/0.9 \approx 13.8/0.9 \approx 15\)</span> time units. A start 1000 times more accurate adds <span class="math inline">\(\ln 1000/0.9 = 3\ln10/0.9 \approx 7.7\)</span> time units: half as much again, not 1000 times as much.</p></li>
+<li><p>Without rescaling, <code>delta</code> is set to the current distance after each step, so the <span class="math inline">\(k\)</span>-th term is <span class="math inline">\(\ln(d_k/d_{k-1})\)</span> with <span class="math inline">\(d_0 = 10^{-8}\)</span>. The sum telescopes: <span class="math inline">\(s = \ln d_K - \ln d_0\)</span>. The function returns <span class="math inline">\(s/(K\Delta t) = \ln(d_K/d_0)/T\)</span> with <span class="math inline">\(T = K\Delta t\)</span>, the definition <a href="#eq-lyapunov">(9.3)</a> at a finite <span class="math inline">\(t\)</span> and a fixed <span class="math inline">\(\delta\)</span>.</p></li>
+<li><p>The rescaled column settles near <span class="math inline">\(0.9\)</span>: it estimates the exponent. The other agrees at <span class="math inline">\(K = 1000\)</span> (<span class="math inline">\(T = 10\)</span>), when the distance has grown only to about <span class="math inline">\(10^{-8}e^{9.5} \approx 10^{-4}\)</span>. Later the distance cannot exceed the size of the attractor, so <span class="math inline">\(\ln(d_K/d_0)\)</span> stops growing while <span class="math inline">\(T\)</span> does. Indeed <span class="math inline">\(0.210 \times 100 = 21.0\)</span> and <span class="math inline">\(0.021 \times 1000 = 21\)</span>, so <span class="math inline">\(\ln(d_K/10^{-8}) \approx 21\)</span> and <span class="math inline">\(d_K \approx 10^{-8}e^{21} \approx 13\)</span>, the size of the attractor. This is why the limit <span class="math inline">\(\delta \to 0\)</span> comes before <span class="math inline">\(t \to \infty\)</span> in <a href="#eq-lyapunov">(9.3)</a>, and why <a href="#alg-lyapunov">Algorithm 9.2</a> rescales.</p></li>
+</ol>
+</details>
+<p><span id="problem-6"></span><strong>Problem 6 (Engineering: the van der Pol oscillator).</strong> Van der Pol studied electrical circuits with vacuum tubes that oscillate on their own. His equation is <span class="math display">\[ x&#39;&#39; - \mu(1 - x^2)\,x&#39; + x = 0, \]</span> with <span class="math inline">\(v = x&#39;\)</span> and a parameter <span class="math inline">\(\mu\)</span>.</p>
+<ol type="a">
+<li><p>Classify the equilibrium at the origin for <span class="math inline">\(\mu = -0.5\)</span>, <span class="math inline">\(0.5\)</span> and <span class="math inline">\(3\)</span>. Show that a pair of eigenvalues crosses the imaginary axis at <span class="math inline">\(\mu = 0\)</span> with nonzero speed.</p></li>
+<li><p>Let <span class="math inline">\(E = \tfrac12(x^2 + v^2)\)</span>. Show that <span class="math inline">\(E&#39; = \mu(1 - x^2)v^2\)</span>. For <span class="math inline">\(\mu &gt; 0\)</span>, where does the circuit gain energy, and where does it lose it?</p></li>
+<li><p>The code below prints the largest <span class="math inline">\(|x|\)</span> on the oscillation for several <span class="math inline">\(\mu &gt; 0\)</span>. <a href="#thm-dyn-hopf">Theorem 9.5</a> predicts a size that grows like <span class="math inline">\(\sqrt{\mu}\)</span>. The output does not. Which hypothesis fails? Then explain the value 2: suppose that for small <span class="math inline">\(\mu\)</span> the orbit is close to <span class="math inline">\(x = A\cos t\)</span>, <span class="math inline">\(v = -A\sin t\)</span>, and require the average of <span class="math inline">\(E&#39;\)</span> over one period to be zero. You may use <span class="math inline">\(\int_0^{2\pi}\sin^2 t\,dt = \pi\)</span> and <span class="math inline">\(\int_0^{2\pi}\cos^2 t\,\sin^2 t\,dt = \pi/4\)</span>.</p></li>
+</ol>
+<pre class="python"><code>def vdp(t, y, mu):
+    x, v = y
+    return [v, mu * (1 - x**2) * v - x]
+
+for mu in [0.01, 0.1, 0.5, 1.0]:
+    t_end = 30 / mu + 100                     # long enough to settle on the cycle
+    sol = solve_ivp(vdp, (0, t_end), [0.1, 0.0], args=(mu,), rtol=1e-9, atol=1e-9,
+                    t_eval=np.linspace(t_end - 50, t_end, 5001))
+    print(f&quot;mu = {mu:4}: largest |x| on the cycle = {np.max(np.abs(sol.y[0])):.3f}&quot;)</code></pre>
+<pre><code>mu = 0.01: largest |x| on the cycle = 2.000
+mu =  0.1: largest |x| on the cycle = 2.000
+mu =  0.5: largest |x| on the cycle = 2.002
+mu =  1.0: largest |x| on the cycle = 2.009</code></pre>
+<details>
+<summary>
+Solution
+</summary>
+<ol type="a">
+<li><span class="math inline">\(J = \begin{pmatrix} 0 &amp; 1\\ -1 &amp; \mu\end{pmatrix}\)</span>, so <span class="math inline">\(\operatorname{tr}J = \mu\)</span> and <span class="math inline">\(\det J = 1\)</span>.</li>
+</ol>
+<ul>
+<li><span class="math inline">\(\mu = -0.5\)</span>: <span class="math inline">\(\mu^2 - 4 &lt; 0\)</span> and the trace is negative, so it is a stable spiral.</li>
+<li><span class="math inline">\(\mu = 0.5\)</span>: an unstable spiral.</li>
+<li><span class="math inline">\(\mu = 3\)</span>: <span class="math inline">\(9 - 4 &gt; 0\)</span> and the trace is positive, so it is an unstable node, with eigenvalues <span class="math inline">\((3 \pm \sqrt5)/2 \approx 2.62\)</span> and <span class="math inline">\(0.38\)</span>.</li>
+</ul>
+<p>For <span class="math inline">\(|\mu| &lt; 2\)</span> the eigenvalues are <span class="math inline">\(\tfrac12\mu \pm i\sqrt{1 - \mu^2/4}\)</span>, so the real part is <span class="math inline">\(\alpha(\mu) = \mu/2\)</span>, which crosses zero at <span class="math inline">\(\mu = 0\)</span> with speed <span class="math inline">\(\alpha&#39;(0) = \tfrac12 \ne 0\)</span>. At <span class="math inline">\(\mu = 0\)</span> they are <span class="math inline">\(\pm i\)</span>.</p>
+<ol start="2" type="a">
+<li><p><span class="math inline">\(E&#39; = xx&#39; + vv&#39; = xv + v\big(\mu(1 - x^2)v - x\big) = \mu(1 - x^2)v^2\)</span>. For <span class="math inline">\(\mu &gt; 0\)</span>, the circuit gains energy while <span class="math inline">\(|x| &lt; 1\)</span> and loses it while <span class="math inline">\(|x| &gt; 1\)</span>. Small oscillations grow and large ones shrink, which is why an oscillation of a definite size appears.</p></li>
+<li><p>The nondegeneracy hypothesis fails. At <span class="math inline">\(\mu = 0\)</span> the equation is <span class="math inline">\(x&#39;&#39; + x = 0\)</span>, which is linear: every nonlinear term carries the factor <span class="math inline">\(\mu\)</span>. So <span class="math inline">\(\ell_1 = 0\)</span> at <span class="math inline">\(\mu = 0\)</span>, every solution is periodic, and the theorem does not apply. On <span class="math inline">\(x = A\cos t\)</span>, <span class="math inline">\(v = -A\sin t\)</span>, <span class="math display">\[ \int_0^{2\pi} E&#39;\,dt = \mu\int_0^{2\pi}(1 - A^2\cos^2 t)\,A^2\sin^2 t\,dt = \mu A^2\Big(\pi - \frac{\pi A^2}{4}\Big), \]</span> which is zero for <span class="math inline">\(A &gt; 0\)</span> only when <span class="math inline">\(A = 2\)</span>. This matches the output for small <span class="math inline">\(\mu\)</span>.</p></li>
+</ol>
+</details>
+<h2 id="assignment">Assignment 7</h2>
+<p>The assignment for this chapter is on its own page: <strong><a href="assignment-7.html">Assignment 7</a></strong>.</p>
+<nav class="pager" aria-label="Previous and next page">
+<a href="assignment-6.html">← Assignment 6: Optimization; Solving Differential Equations</a>
+<a href="assignment-7.html">Assignment 7: Oscillations, Chaos and Neurons →</a>
+</nav>
+<footer>Some material adapted with permission from MATH 3350 materials by Dr. Yi Jiang, Georgia State University (Spring 2026).</footer>
+</main>
+<aside class="toc"><p class="group">On this page</p><ul>
+<li><a href="#pendulum" id="toc-pendulum">Model-driven: the driven pendulum</a>
+<ul>
+<li><a href="#verify-first" id="toc-verify-first">Verify first</a></li>
+<li><a href="#chaos" id="toc-chaos">From regular to chaotic</a></li>
+<li><a href="#poincaré-sections" id="toc-poincaré-sections">Poincaré sections</a></li>
+</ul></li>
+<li><a href="#lyapunov" id="toc-lyapunov">Data-driven: how fast do errors grow?</a></li>
+<li><a href="#hh" id="toc-hh">Model-driven: the Hodgkin–Huxley neuron</a></li>
+<li><a href="#fourth-power" id="toc-fourth-power">Data-driven: where does the fourth power come from?</a></li>
+<li><a href="#fhn" id="toc-fhn">A simpler neuron: FitzHugh–Nagumo</a>
+<ul>
+<li><a href="#hopf" id="toc-hopf">Predict the start of firing</a></li>
+</ul></li>
+<li><a href="#summary" id="toc-summary">Summary</a></li>
+<li><a href="#practice" id="toc-practice">Practice problems</a></li>
+<li><a href="#assignment" id="toc-assignment">Assignment 7</a></li>
+</ul></aside>
+</div>
+<script src="static/vendor/codemirror.js"></script><script src="static/vendor/python.js"></script>
+<script src="static/live.js"></script>
+
+</body></html>

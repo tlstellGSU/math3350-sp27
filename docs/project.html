@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team Project – MATH 3350</title>
+<link rel="stylesheet" href="static/vendor/codemirror.css">
+<link rel="stylesheet" href="static/style.css">
+<script>window.MathJax={tex:{tags:'ams'}}</script>
+<script defer src="static/vendor/mathjax/tex-chtml.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="topbar">
+  <button id="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="sidebar">☰</button>
+  <a class="brand" href="index.html">MATH 3350 – Scientific Computing</a>
+  <span class="term">Spring 2027</span>
+  <nav class="toplinks"><a href="files/Math3350_S27_Syllabus.pdf">Syllabus PDF</a><a href="https://github.com/tlstellGSU/math3350-sp27">GitHub</a></nav>
+</header>
+<div class="layout">
+<nav id="sidebar" aria-label="Course pages">
+<p class="group">Course</p><ul>
+<li><a href="index.html">Home</a></li>
+<li><a href="syllabus.html">Syllabus</a></li>
+<li><a href="schedule.html">Schedule</a></li>
+</ul><p class="group">Part I: Foundations</p><ul>
+<li><a href="01-foundations.html">1  Foundations of Scientific Computing</a></li>
+</ul><p class="group">Part II: Numerical Recipes</p><ul>
+<li><a href="02-roots.html">2  Root-Finding and Nonlinear Systems</a></li>
+<li><a href="03-fitting.html">3  Interpolation and Least Squares</a></li>
+<li><a href="04-calculus.html">4  Numerical Differentiation and Integration</a></li>
+<li><a href="05-linear.html">5  Linear Systems</a></li>
+<li><a href="06-eigen.html">6  Eigenvalues, QR and the SVD</a></li>
+<li><a href="07-optimization.html">7  Optimization</a></li>
+</ul><p class="group">Part III: Models in Time and Chance</p><ul>
+<li><a href="08-odes.html">8  Solving Differential Equations</a></li>
+<li><a href="09-dynamics.html">9  Oscillations, Chaos and Neurons</a></li>
+<li><a href="10-markov.html">10  Markov Chains and Probability</a></li>
+</ul><p class="group">Assignments</p><ul>
+<li><a href="assignment-0.html">Assignment 0</a></li>
+<li><a href="assignment-1.html">Assignment 1  (Ch. 1)</a></li>
+<li><a href="assignment-2.html">Assignment 2  (Ch. 2)</a></li>
+<li><a href="assignment-3.html">Assignment 3  (Ch. 3)</a></li>
+<li><a href="assignment-4.html">Assignment 4  (Ch. 4)</a></li>
+<li><a href="assignment-5.html">Assignment 5  (Ch. 5–6)</a></li>
+<li><a href="assignment-6.html">Assignment 6  (Ch. 7–8)</a></li>
+<li><a href="assignment-7.html">Assignment 7  (Ch. 9)</a></li>
+</ul><p class="group">Project</p><ul>
+<li><a href="project.html" aria-current="page">Instructions</a></li>
+<li><a href="rubric.html">Q&amp;A Rubric</a></li>
+</ul><p class="group">Appendix A: Mathematical Background</p><ul>
+<li><a href="A-calculus.html">A.1  Calculus of One Variable</a></li>
+<li><a href="B-multivariable.html">A.2  Calculus of Several Variables</a></li>
+<li><a href="C-linear-algebra.html">A.3  Linear Algebra</a></li>
+<li><a href="D-odes.html">A.4  Differential Equations</a></li>
+<li><a href="Q-probability.html">A.5  Probability</a></li>
+<li><a href="N-error-analysis.html">A.6  Error Analysis and Conditioning</a></li>
+</ul><p class="group">Appendix B: Computing Tools</p><ul>
+<li><a href="E-terminal.html">B.1  The Terminal</a></li>
+<li><a href="F-vscode.html">B.2  Setting Up Python and VS Code</a></li>
+<li><a href="I-colab.html">B.3  Google Colab</a></li>
+<li><a href="J-github.html">B.4  Git and GitHub</a></li>
+<li><a href="G-coding.html">B.5  Coding Tutorials</a></li>
+<li><a href="O-numpy.html">B.6  From Mathematics to NumPy</a></li>
+<li><a href="H-debugging.html">B.7  Debugging</a></li>
+</ul><p class="group">Appendix C: Course Resources</p><ul>
+<li><a href="M-readiness.html">C.1  Readiness Check</a></li>
+<li><a href="P-notation.html">C.2  Notation and Symbols</a></li>
+<li><a href="X-examples.html">C.3  Index of Worked Examples</a></li>
+<li><a href="K-figures.html">C.4  How the Figures Are Made</a></li>
+<li><a href="L-references.html">C.5  References</a></li>
+</ul>
+</nav>
+<main id="main">
+<h1>Team Project</h1>
+<p class="subtitle">50% of the course grade</p>
+
+
+<p>Form a team of 2–4 students and work on one research problem through the semester. You will present the result as a team, and each of you will write your own report. Start the subject line of project emails with “Math3350S27-Project”.</p>
+<h2 id="framework">What every project needs</h2>
+<div class="table"><table>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>A question</strong></td>
+<td style="text-align: left;">One scientific question that a reader outside this class would understand</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Model-driven</strong></td>
+<td style="text-align: left;">Equations or rules that describe a mechanism, solved with a method from the course</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Data-driven</strong></td>
+<td style="text-align: left;">Measurements used to estimate, test or improve the model. Use real data if you can. Simulated data are acceptable if you say so and explain how you made them</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Verification</strong></td>
+<td style="text-align: left;">At least two checks that the computation is correct, such as an exact solution, a conservation law, an observed order or a second method</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Validation</strong></td>
+<td style="text-align: left;">A comparison with data or a fact that you did not use to build the model</td>
+</tr>
+</tbody>
+</table></div>
+<p>State all five in your talk and in your report. A model that fails its validation, with a clear explanation, is a good project.</p>
+<h2 id="milestones">Milestones</h2>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Milestone</th>
+<th style="text-align: left;">Date</th>
+<th style="text-align: right;">Weight</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Team and topic final</td>
+<td style="text-align: left;">Tue, Feb 2</td>
+<td style="text-align: right;">required</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Mid-project presentation</td>
+<td style="text-align: left;">Tue, Mar 30</td>
+<td style="text-align: right;">required, ungraded feedback</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Team presentation</td>
+<td style="text-align: left;">Tue, Apr 20 and Thu, Apr 22</td>
+<td style="text-align: right;">25%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Individual final report</td>
+<td style="text-align: left;">Thu, Apr 29, 11:59 PM</td>
+<td style="text-align: right;">25%</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="project-ideas">Project ideas</h2>
+<p>You may choose one of these or propose your own by Tue, Feb 2.</p>
+<ul>
+<li><strong>Influenza burden forecast.</strong> CDC publishes weekly estimates of influenza in the United States from late fall to early spring. Given the season so far, where is it heading? Compare a mechanistic SIR-type model with a purely data-driven forecast.</li>
+<li><strong>Stochastic and network epidemics.</strong> Add randomness to the SIR model, then replace the well-mixed population with a contact network whose degrees follow a power law. How does the network shape the spread, and how would you quantify <span class="math inline">\(R_0\)</span> on it?</li>
+<li><strong>Spectral analysis of tumor patterns.</strong> Can spatial statistics from a single image tell you about tumor growth and migration?</li>
+<li><strong>Cell-based tumor growth.</strong> Simulate cells that grow, migrate and die with the Cellular Potts Model in <a href="https://compucell3d.org">CompuCell3D</a>, and quantify the tumor’s shape in two dimensions with its power spectral density.</li>
+<li><strong>Age-structured populations.</strong> What birth rate keeps a population stable? Compare growth strategies across countries.</li>
+</ul>
+<p>Every idea below has a public dataset, checked in December 2026. Each one has a model-driven side, a data-driven side, a way to verify the code and a way to validate the model on data you did not fit. The chapters in brackets are the main tools.</p>
+<p><strong>Earth, ocean and climate</strong></p>
+<ul>
+<li><strong>Ocean tides.</strong> How many tidal constituents do you need to predict next month’s water level at Providence? Fit a sum of cosines with the lunar and solar frequencies by least squares, compare the conditioning of normal equations, QR and the SVD, and check your amplitudes against NOAA’s own published harmonic constants. [Ch. 3, 5, 6] Data: <a href="https://tidesandcurrents.noaa.gov/stationhome.html?id=8454000">NOAA Tides and Currents</a>, hourly water levels.</li>
+<li><strong>River recession.</strong> After the rain stops, does the Potomac drain like a linear reservoir, <span class="math inline">\(Q&#39; = -Q/k\)</span>, or like the nonlinear <span class="math inline">\(Q&#39; = -aQ^b\)</span>? Estimate <span class="math inline">\(-dQ/dt\)</span> from daily flow, fit both models, and predict the recessions of a year you did not use. [Ch. 4, 7, 8] Data: <a href="https://waterservices.usgs.gov/nwis/dv/?format=rdb&amp;sites=01646500&amp;parameterCd=00060&amp;startDT=2024-01-01&amp;endDT=2024-12-31">USGS daily values service</a> (site 01646500; USGS is moving to a <a href="https://api.waterdata.usgs.gov/">new API</a>), daily discharge.</li>
+<li><strong>Heat soaking into the ground.</strong> Thermometers buried at 5 to 100 cm record how the daily cycle of heat fades and lags with depth. Solve the heat equation with the measured surface temperature as a boundary condition, fit the soil’s diffusivity, and predict the 50 cm record. [Ch. 5, 7, 8] Data: <a href="https://www.ncei.noaa.gov/pub/data/uscrn/products/hourly02/">NOAA U.S. Climate Reference Network</a>, hourly soil temperatures.</li>
+<li><strong>Aftershocks.</strong> How many aftershocks of the 2019 Ridgecrest earthquakes should we expect next month? Fit the Omori–Utsu decay of the aftershock rate by maximum likelihood, simulate catalogs as a random process, and compare the forecast interval with the real count. [Ch. 4, 7, 10] Data: <a href="https://earthquake.usgs.gov/fdsnws/event/1/">USGS earthquake catalog</a>.</li>
+<li><strong>Rain as a Markov chain.</strong> Is tomorrow’s rain predictable from today’s? Estimate wet/dry transition matrices for Atlanta from 1930–2000, compare a first-order and a second-order chain, and test the simulated wet and dry spells on 2001–2025. [Ch. 6, 10] Data: <a href="https://www.ncei.noaa.gov/data/global-historical-climatology-network-daily/access/USW00013874.csv">NOAA GHCN-Daily</a> (precipitation is in tenths of a millimeter).</li>
+<li><strong>Climate sensitivity.</strong> Fit a two-box energy-balance model (a mixed layer and a deep ocean) to global temperatures with CO₂ forcing, then ask how much warming a doubling of CO₂ implies. Fit to 2005 and predict the years since. [Ch. 7, 8] Data: <a href="https://gml.noaa.gov/ccgg/trends/data.html">NOAA Mauna Loa CO₂</a> and <a href="https://data.giss.nasa.gov/gistemp/">NASA GISTEMP</a>.</li>
+</ul>
+<p><strong>Astronomy and physics</strong></p>
+<ul>
+<li><strong>The solar cycle.</strong> Can you predict a sunspot cycle’s peak from its first three years? Fit a cycle-shape function to cycles 1–24, study how rise time relates to amplitude, and forecast cycle 25. [Ch. 3, 7, 9] Data: <a href="https://www.sidc.be/SILSO/datafiles">SILSO sunspot numbers</a>, monthly since 1749.</li>
+<li><strong>The eclipse of 2 August 2027.</strong> Predict it from Newton’s laws: integrate the Sun, Earth and Moon from JPL’s initial conditions with Runge–Kutta and with a symplectic method, then find the alignment by root finding. [Ch. 2, 8, 9] Data: <a href="https://ssd.jpl.nasa.gov/horizons/">JPL Horizons</a>, with <a href="https://eclipse.gsfc.nasa.gov/SEdecade/SEdecade2021.html">NASA’s eclipse tables</a> to validate.</li>
+<li><strong>Weighing exoplanets.</strong> A planet makes its star wobble. Solve Kepler’s equation by Newton’s method, recover a planet’s period and mass from simulated velocity data, and test Kepler’s third law on the catalog. Many catalog values are computed from each other, so check where each one comes from before using it to validate another. [Ch. 2, 3, 7] Data: <a href="https://exoplanetarchive.ipac.caltech.edu/">NASA Exoplanet Archive</a>.</li>
+</ul>
+<p><strong>Chemistry</strong></p>
+<ul>
+<li><strong>The vibrating HCl molecule.</strong> Discretize the Schrödinger equation with a Morse potential into a tridiagonal eigenvalue problem, check it against the exact Morse energies, and predict the lines of the infrared spectrum. [Ch. 5, 6, 8] Data: <a href="https://webbook.nist.gov/cgi/cbook.cgi?ID=C7647010&amp;Mask=1000">NIST Chemistry WebBook, HCl</a>, spectroscopic constants and a measured spectrum.</li>
+<li><strong>Ocean acidification.</strong> Compute seawater pH at Station ALOHA from dissolved carbon and alkalinity by solving the carbonate equilibria with Newton’s method, check it against the pH that was measured directly, and fit the long-term trend. [Ch. 1, 2, 3] Data: <a href="https://hahana.soest.hawaii.edu/hot/hotco2/hotco2.html">Hawaii Ocean Time-series</a>, surface CO₂ since 1988.</li>
+</ul>
+<p><strong>Engineering</strong></p>
+<ul>
+<li><strong>An instrumented building in an earthquake.</strong> Model a building as masses and springs, find its modes from a generalized eigenvalue problem, identify its frequencies from recorded accelerations, and predict its response to a second earthquake. [Ch. 6, 7, 8] Data: <a href="https://www.strongmotioncenter.org/">CESMD strong-motion records</a>. Downloading records needs a free registration; check the file format before you commit to this one.</li>
+</ul>
+<p><strong>Biology and neuroscience</strong></p>
+<ul>
+<li><strong>Wolves and moose on Isle Royale.</strong> Does a predator–prey model fit 50 years of counts? Fit Lotka–Volterra and a version with a saturating predator, study the equilibria and cycles, and predict 1996–2011 from 1959–1995. [Ch. 6, 7, 8, 9] Data: the <code>isleRoyal</code> table in the <a href="https://search.r-project.org/CRAN/refmans/MARSS/html/isleRoyal.html">MARSS R package</a> (readable in Python with <code>pyreadr</code>). Wolves were brought to the island in 2018–19, so do not validate on recent counts.</li>
+<li><strong>What makes a neuron fire faster?</strong> Fit integrate-and-fire and Hodgkin–Huxley-type models to current-clamp recordings of real cortical neurons, and predict the responses to stimuli you did not fit. [Ch. 2, 7, 8, 9] Data: <a href="https://celltypes.brain-map.org/">Allen Cell Types Database</a>.</li>
+<li><strong>Do mutations wait for a reason?</strong> Simulate a growing bacterial population with Gillespie’s method, compare “induced” mutation (Poisson counts) with “spontaneous” mutation (the heavy-tailed Luria–Delbrück distribution), and estimate the mutation rate. [Ch. 4, 7, 10] Data: the tables of Luria and Delbrück, <a href="https://pubmed.ncbi.nlm.nih.gov/17247100/"><em>Genetics</em> 28 (1943) 491–511</a>, transcribed by hand.</li>
+</ul>
+<h2 id="presentation-25">Presentation (25%)</h2>
+<p>Each team has 20 minutes: at least 15 for the talk, and about 5 for questions.</p>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Part</th>
+<th style="text-align: right;">Weight</th>
+<th style="text-align: left;">Graded</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">The talk</td>
+<td style="text-align: right;">10%</td>
+<td style="text-align: left;">as a team</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Asking questions</td>
+<td style="text-align: right;">5%</td>
+<td style="text-align: left;">individually</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Answering questions</td>
+<td style="text-align: right;">10%</td>
+<td style="text-align: left;">individually</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Asking questions.</strong> Ask at least 3 questions of other teams across the two presentation days. Each substantive question, up to three, earns one third of this credit. A substantive question is about the model, the method, the evidence or the conclusion.</p>
+<p><strong>Answering questions.</strong> Every team member answers at least 2 scored questions. Anything on your team’s slides is fair game. “I don’t know” is okay, but a wrong answer stated as fact is not. See the <a href="rubric.html">Q&amp;A rubric</a>, also available as a <a href="files/Math3350_S27_QA_Rubric.pdf">PDF</a>.</p>
+<p>For the talk:</p>
+<ul>
+<li>Tell one complete story as a team, in one slide style, rather than several separate pieces.</li>
+<li>Include one slide on how the team worked together and who was responsible for what.</li>
+<li>Practice the timing.</li>
+<li>Send me your slides at least two days before your talk if you would like feedback.</li>
+</ul>
+<h2 id="report-25">Report (25%)</h2>
+<p>Each student writes their own paper with a title, author and affiliation, abstract, introduction, methods, results, discussion and references. Methods and results may overlap with your teammates’ papers. The rest must be your own writing.</p>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Part</th>
+<th style="text-align: right;">Share of report</th>
+<th style="text-align: left;">What I look for</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Format</td>
+<td style="text-align: right;">12%</td>
+<td style="text-align: left;">Sections, variables, equations, tables and figures displayed properly</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Introduction and background</td>
+<td style="text-align: right;">20%</td>
+<td style="text-align: left;">The problem, its history, and previous results, with citations, in your own words</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Results</td>
+<td style="text-align: right;">40%</td>
+<td style="text-align: left;">Findings stated correctly, supported by figures, tables and text, and verified</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Discussion</td>
+<td style="text-align: right;">24%</td>
+<td style="text-align: left;">What the results mean, how they compare with previous work, limitations, and next steps</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">References</td>
+<td style="text-align: right;">4%</td>
+<td style="text-align: left;">A standard format, with every reference cited in the text</td>
+</tr>
+</tbody>
+</table></div>
+<p>A report submitted late loses 10 percentage points per day or part of a day, and is not accepted after Tue, May 4. Late days do not apply.</p>
+<h2 id="individual-contribution">Individual contribution</h2>
+<p>Each student confidentially rates each teammate’s contribution as a percentage of a fair share, from 0% to 100%. If a member’s average rating is below 80%, that member’s project grade is reduced by 10% of its value. If it is below 60%, the reduction is 20% instead. The reduction applies only if the team’s record of work (shared files, drafts and the slide on who did what) supports the ratings, and only after the student has had a chance to respond. Project grades are not raised by this adjustment.</p>
+<p>You must also submit at least 6 of the seven assignments, both to be eligible for full project credit and to pass the course. See the <a href="syllabus.html#grading">syllabus</a>.</p>
+<h2 id="ai-use">AI use</h2>
+<p>Generative AI is permitted on the project. Append an AI Acknowledgement to your report that states which tools you used, what tasks they assisted with, and how you verified what they produced. Be ready to explain every line of code and every claim.</p>
+<nav class="pager" aria-label="Previous and next page">
+<a href="10-markov.html">← Markov Chains and Probability</a>
+<a href="rubric.html">Q&A Rubric →</a>
+</nav>
+<footer>Some material adapted with permission from MATH 3350 materials by Dr. Yi Jiang, Georgia State University (Spring 2026).</footer>
+</main>
+<aside class="toc"><p class="group">On this page</p><ul>
+<li><a href="#framework" id="toc-framework">What every project needs</a></li>
+<li><a href="#milestones" id="toc-milestones">Milestones</a></li>
+<li><a href="#project-ideas" id="toc-project-ideas">Project ideas</a></li>
+<li><a href="#presentation-25" id="toc-presentation-25">Presentation (25%)</a></li>
+<li><a href="#report-25" id="toc-report-25">Report (25%)</a></li>
+<li><a href="#individual-contribution" id="toc-individual-contribution">Individual contribution</a></li>
+<li><a href="#ai-use" id="toc-ai-use">AI use</a></li>
+</ul></aside>
+</div>
+
+<script src="static/live.js"></script>
+
+</body></html>

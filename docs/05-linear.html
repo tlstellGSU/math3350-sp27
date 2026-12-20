@@ -1,0 +1,2185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linear Systems – MATH 3350</title>
+<link rel="stylesheet" href="static/vendor/codemirror.css">
+<link rel="stylesheet" href="static/style.css">
+<script>window.MathJax={tex:{tags:'ams'}}</script>
+<script defer src="static/vendor/mathjax/tex-chtml.js"></script>
+</head>
+<body data-pyodide="314.0.8">
+<a class="skip" href="#main">Skip to main content</a>
+<header class="topbar">
+  <button id="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="sidebar">☰</button>
+  <a class="brand" href="index.html">MATH 3350 – Scientific Computing</a>
+  <span class="term">Spring 2027</span>
+  <nav class="toplinks"><a href="files/Math3350_S27_Syllabus.pdf">Syllabus PDF</a><a href="https://github.com/tlstellGSU/math3350-sp27">GitHub</a></nav>
+</header>
+<div class="layout">
+<nav id="sidebar" aria-label="Course pages">
+<p class="group">Course</p><ul>
+<li><a href="index.html">Home</a></li>
+<li><a href="syllabus.html">Syllabus</a></li>
+<li><a href="schedule.html">Schedule</a></li>
+</ul><p class="group">Part I: Foundations</p><ul>
+<li><a href="01-foundations.html">1  Foundations of Scientific Computing</a></li>
+</ul><p class="group">Part II: Numerical Recipes</p><ul>
+<li><a href="02-roots.html">2  Root-Finding and Nonlinear Systems</a></li>
+<li><a href="03-fitting.html">3  Interpolation and Least Squares</a></li>
+<li><a href="04-calculus.html">4  Numerical Differentiation and Integration</a></li>
+<li><a href="05-linear.html" aria-current="page">5  Linear Systems</a></li>
+<li><a href="06-eigen.html">6  Eigenvalues, QR and the SVD</a></li>
+<li><a href="07-optimization.html">7  Optimization</a></li>
+</ul><p class="group">Part III: Models in Time and Chance</p><ul>
+<li><a href="08-odes.html">8  Solving Differential Equations</a></li>
+<li><a href="09-dynamics.html">9  Oscillations, Chaos and Neurons</a></li>
+<li><a href="10-markov.html">10  Markov Chains and Probability</a></li>
+</ul><p class="group">Assignments</p><ul>
+<li><a href="assignment-0.html">Assignment 0</a></li>
+<li><a href="assignment-1.html">Assignment 1  (Ch. 1)</a></li>
+<li><a href="assignment-2.html">Assignment 2  (Ch. 2)</a></li>
+<li><a href="assignment-3.html">Assignment 3  (Ch. 3)</a></li>
+<li><a href="assignment-4.html">Assignment 4  (Ch. 4)</a></li>
+<li><a href="assignment-5.html">Assignment 5  (Ch. 5–6)</a></li>
+<li><a href="assignment-6.html">Assignment 6  (Ch. 7–8)</a></li>
+<li><a href="assignment-7.html">Assignment 7  (Ch. 9)</a></li>
+</ul><p class="group">Project</p><ul>
+<li><a href="project.html">Instructions</a></li>
+<li><a href="rubric.html">Q&amp;A Rubric</a></li>
+</ul><p class="group">Appendix A: Mathematical Background</p><ul>
+<li><a href="A-calculus.html">A.1  Calculus of One Variable</a></li>
+<li><a href="B-multivariable.html">A.2  Calculus of Several Variables</a></li>
+<li><a href="C-linear-algebra.html">A.3  Linear Algebra</a></li>
+<li><a href="D-odes.html">A.4  Differential Equations</a></li>
+<li><a href="Q-probability.html">A.5  Probability</a></li>
+<li><a href="N-error-analysis.html">A.6  Error Analysis and Conditioning</a></li>
+</ul><p class="group">Appendix B: Computing Tools</p><ul>
+<li><a href="E-terminal.html">B.1  The Terminal</a></li>
+<li><a href="F-vscode.html">B.2  Setting Up Python and VS Code</a></li>
+<li><a href="I-colab.html">B.3  Google Colab</a></li>
+<li><a href="J-github.html">B.4  Git and GitHub</a></li>
+<li><a href="G-coding.html">B.5  Coding Tutorials</a></li>
+<li><a href="O-numpy.html">B.6  From Mathematics to NumPy</a></li>
+<li><a href="H-debugging.html">B.7  Debugging</a></li>
+</ul><p class="group">Appendix C: Course Resources</p><ul>
+<li><a href="M-readiness.html">C.1  Readiness Check</a></li>
+<li><a href="P-notation.html">C.2  Notation and Symbols</a></li>
+<li><a href="X-examples.html">C.3  Index of Worked Examples</a></li>
+<li><a href="K-figures.html">C.4  How the Figures Are Made</a></li>
+<li><a href="L-references.html">C.5  References</a></li>
+</ul>
+</nav>
+<main id="main">
+<h1><span class="num">5</span> Linear Systems</h1>
+
+<div class="toolbar">
+<button id="run-all">Run all examples</button>
+<a class="btn" href="notebooks/05-linear.ipynb" download>Download notebook</a>
+<a class="btn" href="https://colab.research.google.com/github/tlstellGSU/math3350-sp27/blob/main/docs/notebooks/05-linear.ipynb">Open in Colab</a>
+<span id="py-status" role="status">Python starts when you run a box.</span></div>
+
+<div class="callout objectives"><p class="callout-title">Learning objectives</p><ul>
+<li>Write a physical problem as <span class="math inline">\(A\mathbf x = \mathbf b\)</span>.</li>
+<li>Solve it by Gaussian elimination and LU factorization, and explain why pivoting matters.</li>
+<li>Use the condition number to predict how many digits you can trust.</li>
+<li>Choose between direct and iterative methods, and use sparse matrices.</li>
+</ul>
+</div>
+<div class="callout prereq"><p class="callout-title">What you need</p><ul>
+<li>Matrix–vector products, and the equivalent conditions for a square matrix to be invertible (<a href="C-linear-algebra.html#maps">Appendix A.3</a>).</li>
+<li>Vector norms and the induced matrix norm, with <span class="math inline">\(\|A\mathbf x\| \le \|A\|\,\|\mathbf x\|\)</span> (<a href="C-linear-algebra.html#norms">Appendix A.3</a>).</li>
+<li>The determinant of a triangular matrix is the product of its diagonal, and <span class="math inline">\(\det(AB) = \det A\,\det B\)</span> (<a href="C-linear-algebra.html#determinants">Appendix A.3</a>).</li>
+<li>Eigenvalues, diagonalization, and the spectral radius <span class="math inline">\(\rho(M)\)</span> (<a href="C-linear-algebra.html#eigen">Appendix A.3</a>, <a href="C-linear-algebra.html#iterations">linear iterations</a>).</li>
+<li>Positive definite matrices (<a href="C-linear-algebra.html#definite">Appendix A.3</a>).</li>
+<li>The rounding model <span class="math inline">\(\operatorname{fl}(x) = x(1 + \delta)\)</span> with <span class="math inline">\(|\delta| \le u\)</span> (<a href="01-foundations.html#floating-point">Chapter 1</a>).</li>
+</ul>
+<p>If any of these is unfamiliar, read that section first. <a href="M-readiness.html">Appendix C.1</a> has a short self-check.</p>
+</div>
+<div class="callout frame"><p class="callout-title">The question: what are the currents in a circuit, and what can boundary measurements tell us about the inside?</p><div class="table"><table>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Model-driven</strong></td>
+<td style="text-align: left;">Conservation laws give one equation per unknown</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Data-driven</strong></td>
+<td style="text-align: left;">Recover hidden causes from measured effects, where small errors can be amplified</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Verification</strong></td>
+<td style="text-align: left;">Residual, condition number, and a problem with a known solution</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<div class="callout plan"><p class="callout-title">One week</p><ol type="1">
+<li>Elimination, LU and pivoting</li>
+<li>Conditioning, sparse matrices and iterative methods</li>
+</ol>
+</div>
+<h2 id="where-linear-systems-come-from">Where linear systems come from</h2>
+<p>When quantities balance, such as currents at a junction, forces at a joint or heat in a rod, each balance gives a linear equation. Newton’s method for systems (<a href="02-roots.html">Chapter 2</a>), least squares and splines (<a href="03-fitting.html">Chapter 3</a>), and boundary value problems (<a href="08-odes.html#bvp">Chapter 8</a>) all end in a linear system too.</p>
+<pre class="python live setup"><code>import numpy as np
+import matplotlib.pyplot as plt
+import scipy.linalg as sla
+import scipy.sparse as sp
+import scipy.sparse.linalg as spla</code></pre>
+<h3 id="circuit">Model-driven: a circuit</h3>
+<p>A 10 V battery feeds a ladder of resistors. Call the unknown voltages at the three nodes <span class="math inline">\(v_1, v_2, v_3\)</span>. At each node, the currents leaving add to zero (Kirchhoff’s current law), and each current is a voltage difference times a conductance <span class="math inline">\(G = 1/R\)</span> (Ohm’s law). For example, at node 1:</p>
+<p><span class="math display">\[ G_a (v_1 - 10) + G_b v_1 + G_c (v_1 - v_2) = 0. \]</span></p>
+<div id="fig-circuit" class="figure">
+<img src="figures/circuit.svg" alt="The ladder circuit. Node voltages are unknown. Each resistor connects two nodes, or a node to ground." loading="lazy">
+<p><strong>Figure 5.1.</strong> The ladder circuit. Node voltages are unknown. Each resistor connects two nodes, or a node to ground.</p>
+</div>
+<p>Collect the unknowns on the left, and do the same at nodes 2 and 3:</p>
+<p><span id="eq-circuit"></span><span class="math display">\[ \begin{pmatrix} G_a + G_b + G_c &amp; -G_c &amp; 0\\ -G_c &amp; G_c + G_d + G_e &amp; -G_e\\ 0 &amp; -G_e &amp; G_e + G_f \end{pmatrix} \begin{pmatrix} v_1\\ v_2\\ v_3\end{pmatrix} = \begin{pmatrix} 10\,G_a\\ 0\\ 0\end{pmatrix}. \tag{5.1}
+\]</span></p>
+<p>The pattern holds for any circuit: each diagonal entry adds the conductances that touch the node, and each off-diagonal entry is minus the conductance between two nodes. The matrix is symmetric because a resistor works the same in both directions.</p>
+<pre class="python live"><code>R = dict(a=100, b=200, c=100, d=200, e=100, f=200)         # ohms
+G = {k: 1 / r for k, r in R.items()}
+
+A = np.array([[G[&quot;a&quot;] + G[&quot;b&quot;] + G[&quot;c&quot;], -G[&quot;c&quot;], 0],
+              [-G[&quot;c&quot;], G[&quot;c&quot;] + G[&quot;d&quot;] + G[&quot;e&quot;], -G[&quot;e&quot;]],
+              [0, -G[&quot;e&quot;], G[&quot;e&quot;] + G[&quot;f&quot;]]])
+b = np.array([10 * G[&quot;a&quot;], 0, 0])
+
+v = np.linalg.solve(A, b)
+print(&quot;voltages:&quot;, v)
+print(&quot;residual:&quot;, np.linalg.norm(A @ v - b))
+
+# Independent check: the power from the battery equals the power used by the resistors
+supplied = 10 * G[&quot;a&quot;] * (10 - v[0])
+used = (G[&quot;a&quot;] * (10 - v[0])**2 + G[&quot;b&quot;] * v[0]**2 + G[&quot;c&quot;] * (v[0] - v[1])**2
+        + G[&quot;d&quot;] * v[1]**2 + G[&quot;e&quot;] * (v[1] - v[2])**2 + G[&quot;f&quot;] * v[2]**2)
+print(f&quot;power supplied {1000 * supplied:.4f} mW, used {1000 * used:.4f} mW&quot;)</code></pre><div class="saved"><pre>voltages: [5.11627907 2.79069767 1.86046512]
+residual: 1.2509268882771003e-17
+power supplied 488.3721 mW, used 488.3721 mW
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<p>Conservation of energy was not one of our equations, so it is a real test of the answer.</p>
+<h2 id="lu">Gaussian elimination and LU</h2>
+<p>Subtract multiples of one equation from the ones below it until the system is triangular, then solve from the bottom up. For</p>
+<p><span class="math display">\[ \begin{pmatrix} 2 &amp; 1 &amp; 1\\ 4 &amp; 3 &amp; 3\\ 8 &amp; 7 &amp; 9 \end{pmatrix}, \]</span></p>
+<p>subtract 2 times row 1 from row 2, and 4 times row 1 from row 3. Then subtract 3 times the new row 2 from the new row 3:</p>
+<p><span class="math display">\[ \begin{pmatrix} 2 &amp; 1 &amp; 1\\ 4 &amp; 3 &amp; 3\\ 8 &amp; 7 &amp; 9 \end{pmatrix} \to \begin{pmatrix} 2 &amp; 1 &amp; 1\\ 0 &amp; 1 &amp; 1\\ 0 &amp; 3 &amp; 5 \end{pmatrix} \to \begin{pmatrix} 2 &amp; 1 &amp; 1\\ 0 &amp; 1 &amp; 1\\ 0 &amp; 0 &amp; 2 \end{pmatrix} = U, \qquad L = \begin{pmatrix} 1 &amp; 0 &amp; 0\\ 2 &amp; 1 &amp; 0\\ 4 &amp; 3 &amp; 1 \end{pmatrix}. \]</span></p>
+<div id="fig-elimination" class="figure">
+<img src="figures/elimination.svg" alt="Elimination on a 6 times 6 matrix. Each step clears one column below the diagonal and changes only the orange block." loading="lazy">
+<p><strong>Figure 5.2.</strong> Elimination on a <span class="math inline">\(6 \times 6\)</span> matrix. Each step clears one column below the diagonal and changes only the orange block.</p>
+</div>
+<p>Storing the multipliers in a lower-triangular matrix <span class="math inline">\(L\)</span> and the result in an upper-triangular <span class="math inline">\(U\)</span> gives the <strong>factorization</strong> <span class="math inline">\(A = LU\)</span>:</p>
+<pre class="python live setup"><code>def lu_no_pivot(A):
+    &quot;&quot;&quot;A = L U, without row exchanges. For teaching only.&quot;&quot;&quot;
+    U = np.array(A, dtype=float)
+    n = len(U)
+    L = np.eye(n)
+    for j in range(n - 1):
+        for i in range(j + 1, n):
+            L[i, j] = U[i, j] / U[j, j]
+            U[i, j:] -= L[i, j] * U[j, j:]
+            U[i, j] = 0.0
+    return L, U</code></pre>
+<pre class="python live"><code>A = np.array([[2, 1, 1], [4, 3, 3], [8, 7, 9]])
+L, U = lu_no_pivot(A)
+print(&quot;L =\n&quot;, L); print(&quot;U =\n&quot;, U)
+print(&quot;L U - A =\n&quot;, L @ U - A)</code></pre><div class="saved"><pre>L =
+ [[1. 0. 0.]
+ [2. 1. 0.]
+ [4. 3. 1.]]
+U =
+ [[2. 1. 1.]
+ [0. 1. 1.]
+ [0. 0. 2.]]
+L U - A =
+ [[0. 0. 0.]
+ [0. 0. 0.]
+ [0. 0. 0.]]
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<p>Then <span class="math inline">\(A\mathbf x = LU\mathbf x = \mathbf b\)</span> becomes two easy problems: <span class="math inline">\(L\mathbf y = \mathbf b\)</span> from the top down, and <span class="math inline">\(U\mathbf x = \mathbf y\)</span> from the bottom up. Each row has only one unknown that is not already known:</p>
+<p><span id="eq-substitution"></span><span class="math display">\[ y_i = b_i - \sum_{j&lt;i} L_{ij}\,y_j, \qquad x_i = \frac{1}{U_{ii}}\Big(y_i - \sum_{j&gt;i} U_{ij}\,x_j\Big). \tag{5.2}
+\]</span></p>
+<div id="alg-substitution" class="algorithm">
+<p><span class="alg-title"><strong>Algorithm 5.1</strong> Forward and back substitution</span></p>
+<p><strong>Input:</strong> <span class="math inline">\(L\)</span> lower triangular, <span class="math inline">\(U\)</span> upper triangular with nonzero diagonal, and <span class="math inline">\(\mathbf b\)</span><br />
+<strong>Output:</strong> <span class="math inline">\(\mathbf x\)</span> with <span class="math inline">\(LU\mathbf x = \mathbf b\)</span></p>
+<ol type="1">
+<li><span class="lv0"><strong>for</strong> <span class="math inline">\(i = 1, \ldots, n\)</span> <strong>do</strong></span> <span class="note">top down</span></li>
+<li><span class="lv1"><span class="math inline">\(y_i \gets \big(b_i - \sum_{j=1}^{i-1} L_{ij}\,y_j\big)/L_{ii}\)</span></span> <span class="note"><span class="math inline">\(L_{ii} = 1\)</span> here</span></li>
+<li><span class="lv0"><strong>for</strong> <span class="math inline">\(i = n\)</span> <strong>down to</strong> <span class="math inline">\(1\)</span> <strong>do</strong></span> <span class="note">bottom up</span></li>
+<li><span class="lv1"><span class="math inline">\(x_i \gets \big(y_i - \sum_{j=i+1}^{n} U_{ij}\,x_j\big)/U_{ii}\)</span></span></li>
+<li><span class="lv0"><strong>return</strong> <span class="math inline">\(\mathbf x\)</span></span></li>
+</ol>
+</div>
+<p><strong>By hand.</strong> With <span class="math inline">\(\mathbf b = (4, 10, 24)\)</span>: <span class="math inline">\(y_1 = 4\)</span>, <span class="math inline">\(y_2 = 10 - 2\cdot4 = 2\)</span> and <span class="math inline">\(y_3 = 24 - 4\cdot4 - 3\cdot2 = 2\)</span>. Then <span class="math inline">\(x_3 = 2/2 = 1\)</span>, <span class="math inline">\(x_2 = (2 - 1)/1 = 1\)</span> and <span class="math inline">\(x_1 = (4 - 1 - 1)/2 = 1\)</span>.</p>
+<p><strong>Cost.</strong> At step <span class="math inline">\(j\)</span>, elimination updates an <span class="math inline">\((n-j)\times(n-j)\)</span> block with one multiplication and one subtraction per entry. The total is</p>
+<p><span id="eq-lu-cost"></span><span class="math display">\[ \sum_{j=1}^{n-1} 2(n-j)^2 \approx 2\int_0^n s^2\,ds = \tfrac23n^3. \tag{5.3}
+\]</span></p>
+<p>Each pair of triangular solves takes only about <span class="math inline">\(2n^2\)</span>. If you have many right-hand sides, factor once and reuse it:</p>
+<pre class="python live"><code>rng = np.random.default_rng(5)
+n = 300
+A = rng.normal(size=(n, n)) + n * np.eye(n)
+factors = sla.lu_factor(A)                       # O(n^3), once
+for k in range(3):
+    b = rng.normal(size=n)
+    x = sla.lu_solve(factors, b)                 # O(n^2), each time
+    print(&quot;residual:&quot;, np.linalg.norm(A @ x - b))</code></pre><div class="saved"><pre>residual: 2.3656698505562755e-14
+residual: 2.010067927076075e-14
+residual: 2.0685861081298492e-14
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<p>Do not compute <span class="math inline">\(A^{-1}\)</span> to solve a system. It costs about three times as much as a factorization, and it is usually less accurate.</p>
+<h3 id="pivoting">Pivoting</h3>
+<p>Elimination divides by <span class="math inline">\(U_{jj}\)</span>, the <strong>pivot</strong>. A zero pivot stops it. A tiny pivot is worse, because it continues and gives a wrong answer:</p>
+<pre class="python live"><code>A = np.array([[1e-20, 1.0], [1.0, 1.0]])
+b = np.array([1.0, 2.0])                  # the solution is very close to (1, 1)
+L, U = lu_no_pivot(A)
+y = sla.solve_triangular(L, b, lower=True)
+print(&quot;without pivoting:&quot;, sla.solve_triangular(U, y))
+print(&quot;with pivoting:   &quot;, np.linalg.solve(A, b))</code></pre><div class="saved"><pre>without pivoting: [0. 1.]
+with pivoting:    [1. 1.]
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<p>The multiplier <span class="math inline">\(10^{20}\)</span> made the number 1 in the second row disappear, as in <a href="01-foundations.html#floating-point">Chapter 1</a>. <strong>Partial pivoting</strong> exchanges rows so that the pivot is the largest available entry, which keeps every multiplier at most 1 in size. It computes <span class="math inline">\(PA = LU\)</span>, where <span class="math inline">\(P\)</span> records the exchanges. Every library routine does this.</p>
+<div id="alg-lu" class="algorithm">
+<p><span class="alg-title"><strong>Algorithm 5.2</strong> LU factorization with partial pivoting</span></p>
+<p><strong>Input:</strong> an <span class="math inline">\(n \times n\)</span> matrix <span class="math inline">\(A\)</span><br />
+<strong>Output:</strong> a permutation <span class="math inline">\(P\)</span>, a unit lower-triangular <span class="math inline">\(L\)</span> and an upper-triangular <span class="math inline">\(U\)</span> with <span class="math inline">\(PA = LU\)</span></p>
+<ol type="1">
+<li><span class="lv0"><span class="math inline">\(U \gets A\)</span>, <span class="math inline">\(L \gets I\)</span>, <span class="math inline">\(P \gets I\)</span></span></li>
+<li><span class="lv0"><strong>for</strong> <span class="math inline">\(j = 1, \ldots, n-1\)</span> <strong>do</strong></span></li>
+<li><span class="lv1"><span class="math inline">\(k \gets\)</span> the row <span class="math inline">\(\ge j\)</span> with the largest <span class="math inline">\(|U_{kj}|\)</span></span> <span class="note">the pivot</span></li>
+<li><span class="lv1"><strong>if</strong> <span class="math inline">\(U_{kj} = 0\)</span> <strong>then</strong> <strong>fail</strong>: <span class="math inline">\(A\)</span> is singular</span></li>
+<li><span class="lv1">exchange rows <span class="math inline">\(j\)</span> and <span class="math inline">\(k\)</span> of <span class="math inline">\(U\)</span>, of <span class="math inline">\(P\)</span>, and of the finished columns of <span class="math inline">\(L\)</span></span></li>
+<li><span class="lv1"><strong>for</strong> <span class="math inline">\(i = j+1, \ldots, n\)</span> <strong>do</strong></span></li>
+<li><span class="lv2"><span class="math inline">\(L_{ij} \gets U_{ij}/U_{jj}\)</span></span> <span class="note">at most 1 in size</span></li>
+<li><span class="lv2"><span class="math inline">\(U_{i,\,j:n} \gets U_{i,\,j:n} - L_{ij}\,U_{j,\,j:n}\)</span></span></li>
+<li><span class="lv0"><strong>return</strong> <span class="math inline">\(P, L, U\)</span></span></li>
+</ol>
+</div>
+<p>To solve <span class="math inline">\(A\mathbf x = \mathbf b\)</span>, solve <span class="math inline">\(L\mathbf y = P\mathbf b\)</span> and then <span class="math inline">\(U\mathbf x = \mathbf y\)</span>.</p>
+<p>When can elimination run with no exchanges at all, and does partial pivoting always succeed? Write <span class="math inline">\(A_k\)</span> for the <strong>leading</strong> <span class="math inline">\(k \times k\)</span> submatrix of <span class="math inline">\(A\)</span>: its first <span class="math inline">\(k\)</span> rows and first <span class="math inline">\(k\)</span> columns.</p>
+<div id="thm-ch5-lu" class="theorem">
+<p><span class="thm-title"><strong>Theorem 5.1</strong> (Existence of LU factorizations).</span> Let <span class="math inline">\(A\)</span> be an <span class="math inline">\(n \times n\)</span> nonsingular matrix.</p>
+<ol type="a">
+<li><p><span class="math inline">\(A = LU\)</span>, with <span class="math inline">\(L\)</span> unit lower triangular and <span class="math inline">\(U\)</span> upper triangular, exactly when <span class="math inline">\(\det A_k \ne 0\)</span> for <span class="math inline">\(k = 1, \ldots, n-1\)</span>. In that case the factorization is unique, and the pivots are <span class="math inline">\(U_{11} = \det A_1\)</span> and <span class="math inline">\(U_{kk} = \det A_k/\det A_{k-1}\)</span> for <span class="math inline">\(k = 2, \ldots, n\)</span>.</p></li>
+<li><p>In exact arithmetic, <a href="#alg-lu">Algorithm 5.2</a> never fails. It returns a permutation matrix <span class="math inline">\(P\)</span>, a unit lower-triangular <span class="math inline">\(L\)</span> with every <span class="math inline">\(|L_{ij}| \le 1\)</span>, and an upper-triangular <span class="math inline">\(U\)</span> with nonzero diagonal, such that <span class="math inline">\(PA = LU\)</span>.</p></li>
+</ol>
+</div>
+<details class="proof">
+<summary>
+Proof (one step of (b) is a sketch, as marked)
+</summary>
+<p><em>Leading blocks.</em> If <span class="math inline">\(L\)</span> is lower triangular and <span class="math inline">\(M\)</span> is any <span class="math inline">\(n \times n\)</span> matrix, entry <span class="math inline">\((i, j)\)</span> of <span class="math inline">\(LM\)</span> is <span class="math inline">\(\sum_m L_{im}M_{mj}\)</span>, and only terms with <span class="math inline">\(m \le i\)</span> are nonzero. So for <span class="math inline">\(i, j \le k\)</span> it uses only the leading blocks: <span class="math inline">\((LM)_k = L_kM_k\)</span>.</p>
+<p><em>(a), only if.</em> If <span class="math inline">\(A = LU\)</span>, then <span class="math inline">\(0 \ne \det A = U_{11}U_{22}\cdots U_{nn}\)</span>, so every <span class="math inline">\(U_{kk} \ne 0\)</span>. By the block fact, <span class="math inline">\(\det A_k = \det L_k\,\det U_k = U_{11}\cdots U_{kk} \ne 0\)</span>.</p>
+<p><em>(a), if.</em> Run elimination without exchanges. Suppose that it has reached column <span class="math inline">\(j\)</span> with nonzero pivots <span class="math inline">\(U_{11}, \ldots, U_{j-1,j-1}\)</span>. So far it has only subtracted multiples of rows from later rows, so the current matrix is <span class="math inline">\(EA\)</span> with <span class="math inline">\(E\)</span> unit lower triangular. By the block fact, <span class="math inline">\((EA)_j = E_jA_j\)</span>, and <span class="math inline">\(\det E_j = 1\)</span>, so <span class="math inline">\(\det (EA)_j = \det A_j\)</span>. The block <span class="math inline">\((EA)_j\)</span> is upper triangular, with diagonal <span class="math inline">\(U_{11}, \ldots, U_{j-1,j-1}\)</span> and the next pivot. So the next pivot is <span class="math inline">\(\det A_j/(U_{11}\cdots U_{j-1,j-1}) = \det A_j/\det A_{j-1}\)</span>, which is not zero. By induction, elimination never divides by zero, and it ends with <span class="math inline">\(A = LU\)</span>.</p>
+<p><em>(a), unique.</em> If <span class="math inline">\(L_1U_1 = L_2U_2\)</span>, all four nonsingular, then <span class="math inline">\(L_2^{-1}L_1 = U_2U_1^{-1}\)</span>. The left side is unit lower triangular and the right side is upper triangular, so both equal <span class="math inline">\(I\)</span>.</p>
+<p><em>(b), no zero pivot.</em> Before column <span class="math inline">\(j\)</span> is processed, the current matrix is <span class="math inline">\(\tilde A = EA\)</span>, where <span class="math inline">\(E\)</span> is a product of row exchanges and row subtractions, so <span class="math inline">\(E\)</span> and <span class="math inline">\(\tilde A\)</span> are nonsingular. Below the diagonal, the first <span class="math inline">\(j - 1\)</span> columns of <span class="math inline">\(\tilde A\)</span> are zero. If the entries <span class="math inline">\(\tilde a_{kj}\)</span> with <span class="math inline">\(k \ge j\)</span> were all zero as well, then the first <span class="math inline">\(j\)</span> columns of <span class="math inline">\(\tilde A\)</span> would have nonzero entries only in rows <span class="math inline">\(1, \ldots, j-1\)</span>. That is <span class="math inline">\(j\)</span> vectors in a space of dimension <span class="math inline">\(j - 1\)</span>, so they would be dependent, and <span class="math inline">\(\tilde A\)</span> would be singular. So the largest <span class="math inline">\(|\tilde a_{kj}|\)</span> is not zero. Each multiplier is an entry of that column divided by the largest one, so it is at most 1 in size. At the end, <span class="math inline">\(U = EA\)</span> is nonsingular, so <span class="math inline">\(U_{nn} \ne 0\)</span> too.</p>
+<p><em>(b), the factorization (sketch).</em> A row exchange at column <span class="math inline">\(j\)</span> also reorders the multipliers already stored in columns <span class="math inline">\(1, \ldots, j-1\)</span> of <span class="math inline">\(L\)</span>, which is why the algorithm exchanges them too. With this bookkeeping, an induction on <span class="math inline">\(j\)</span> shows that the final <span class="math inline">\(L\)</span> and <span class="math inline">\(U\)</span> satisfy <span class="math inline">\(PA = LU\)</span>, where <span class="math inline">\(P\)</span> is the product of all the exchanges. For the details, see Trefethen and Bau, <em>Numerical Linear Algebra</em>, Lecture 21.</p>
+</details>
+<p>For the <span class="math inline">\(3 \times 3\)</span> matrix at the start of <a href="#lu">this section</a>, <span class="math inline">\(\det A_1 = 2\)</span>, <span class="math inline">\(\det A_2 = 2\)</span> and <span class="math inline">\(\det A = 4\)</span>, so the pivots are <span class="math inline">\(2\)</span>, <span class="math inline">\(1\)</span> and <span class="math inline">\(2\)</span>: the diagonal of <span class="math inline">\(U\)</span>. The matrix <span class="math inline">\(\begin{pmatrix} 0 &amp; 1\\ 1 &amp; 1\end{pmatrix}\)</span> is nonsingular but has <span class="math inline">\(\det A_1 = 0\)</span>, so it has no LU factorization at all. The matrix with <span class="math inline">\(10^{-20}\)</span> in that corner does have one. Its trouble is rounding, not existence, and that is what pivoting repairs.</p>
+<p>Pivoting keeps the multipliers small. The entries of <span class="math inline">\(U\)</span> can still grow. The <strong>growth factor</strong> measures how much:</p>
+<p><span class="math display">\[ \rho_n = \frac{\max_{i,j,k}\,\big|a^{(k)}_{ij}\big|}{\max_{i,j}\,|a_{ij}|}, \]</span></p>
+<p>where <span class="math inline">\(a^{(k)}_{ij}\)</span> are the entries of the working matrix after <span class="math inline">\(k\)</span> steps of elimination. (This <span class="math inline">\(\rho_n\)</span> is not the spectral radius <span class="math inline">\(\rho(M)\)</span> used later in this chapter.)</p>
+<div id="thm-ch5-backward" class="theorem">
+<p><span class="thm-title"><strong>Theorem 5.2</strong> (Backward error of elimination with partial pivoting (Wilkinson)).</span> Suppose that every arithmetic operation is rounded as in <a href="01-foundations.html#eq-rounding">(1.5)</a>, with unit roundoff <span class="math inline">\(u\)</span>, that no overflow or underflow occurs, that <span class="math inline">\(nu\)</span> is small, and that the elimination runs to completion (no computed pivot is exactly zero). Solve <span class="math inline">\(A\mathbf x = \mathbf b\)</span>, with <span class="math inline">\(A\)</span> nonsingular of size <span class="math inline">\(n\)</span>, by <a href="#alg-lu">Algorithm 5.2</a> followed by <a href="#alg-substitution">Algorithm 5.1</a> in floating point. The computed <span class="math inline">\(\hat{\mathbf x}\)</span> is the exact solution of a nearby system: <span class="math display">\[ (A + \delta A)\,\hat{\mathbf x} = \mathbf b, \qquad \frac{\|\delta A\|_\infty}{\|A\|_\infty} \le c_n\,\rho_n\,u, \]</span> where <span class="math inline">\(c_n\)</span> depends only on <span class="math inline">\(n\)</span> and grows like a low power of <span class="math inline">\(n\)</span>, and <span class="math inline">\(\rho_n\)</span> is the growth factor of the elimination. With partial pivoting in exact arithmetic, <span class="math inline">\(\rho_n \le 2^{n-1}\)</span>.</p>
+</div>
+<details class="proof">
+<summary>
+Idea of the proof
+</summary>
+<p><em>The bound on <span class="math inline">\(\rho_n\)</span> (complete, in exact arithmetic).</em> One step of elimination replaces <span class="math inline">\(a_{ij}\)</span> by <span class="math inline">\(a_{ij} - L_{ik}a_{kj}\)</span> with <span class="math inline">\(|L_{ik}| \le 1\)</span>, so the largest entry at most doubles. There are <span class="math inline">\(n - 1\)</span> steps.</p>
+<p><em>The backward error (sketch).</em> Each rounded operation is an exact operation on slightly changed numbers, by <a href="01-foundations.html#eq-rounding">(1.5)</a>. Collecting these changes shows that the computed factors satisfy <span class="math inline">\(\hat L\hat U = PA + E\)</span>, and that the triangular solves add similar terms. Each term is at most a modest multiple of <span class="math inline">\(nu\)</span> times the entries of <span class="math inline">\(|\hat L|\,|\hat U|\)</span>. Partial pivoting keeps every <span class="math inline">\(|\hat L_{ij}| \le 1\)</span>, and every entry of <span class="math inline">\(\hat U\)</span> is at most <span class="math inline">\(\rho_n\max|a_{ij}|\)</span>, which gives the bound. The analysis is due to Wilkinson (1961). For a complete proof, with explicit constants, see Higham, <em>Accuracy and Stability of Numerical Algorithms</em>, Chapter 9, or Trefethen and Bau, <em>Numerical Linear Algebra</em>, Lecture 22.</p>
+</details>
+<p>So partial pivoting is backward stable <strong>when <span class="math inline">\(\rho_n\)</span> is modest</strong>. The bound <span class="math inline">\(2^{n-1}\)</span> is attained. Take the matrix with <span class="math inline">\(1\)</span> on the diagonal, <span class="math inline">\(-1\)</span> everywhere below it, and <span class="math inline">\(1\)</span> in the last column. Elimination doubles the last column at every step, so <span class="math inline">\(\rho_{60} = 2^{59} \approx 5.8\times10^{17}\)</span>. With <span class="math inline">\(n = 60\)</span>, <code>np.linalg.solve</code> returns a solution with an error of size 1 when every entry of the true solution is 1. Yet <span class="math inline">\(\kappa_\infty(A) \approx 60\)</span>. Such matrices are very rare in practice. In 20 random <span class="math inline">\(100 \times 100\)</span> matrices with normally distributed entries, <span class="math inline">\(\rho_{100}\)</span> never exceeded 9. Trefethen and Bau, Lecture 22, discuss why.</p>
+<p>If <span class="math inline">\(A\)</span> is symmetric and positive definite, as in our circuit, the <strong>Cholesky</strong> factorization <span class="math inline">\(A = LL^{\mathsf T}\)</span> does the job at half the cost, with no pivoting.</p>
+<div id="alg-cholesky" class="algorithm">
+<p><span class="alg-title"><strong>Algorithm 5.3</strong> Cholesky factorization</span></p>
+<p><strong>Input:</strong> a symmetric matrix <span class="math inline">\(A\)</span><br />
+<strong>Output:</strong> a lower-triangular <span class="math inline">\(L\)</span> with <span class="math inline">\(A = LL^{\mathsf T}\)</span></p>
+<ol type="1">
+<li><span class="lv0"><strong>for</strong> <span class="math inline">\(j = 1, \ldots, n\)</span> <strong>do</strong></span></li>
+<li><span class="lv1"><span class="math inline">\(d \gets A_{jj} - \sum_{k&lt;j} L_{jk}^2\)</span></span></li>
+<li><span class="lv1"><strong>if</strong> <span class="math inline">\(d \le 0\)</span> <strong>then</strong> <strong>fail</strong>: <span class="math inline">\(A\)</span> is not positive definite</span></li>
+<li><span class="lv1"><span class="math inline">\(L_{jj} \gets \sqrt d\)</span></span></li>
+<li><span class="lv1"><strong>for</strong> <span class="math inline">\(i = j+1, \ldots, n\)</span> <strong>do</strong></span></li>
+<li><span class="lv2"><span class="math inline">\(L_{ij} \gets \big(A_{ij} - \sum_{k&lt;j} L_{ik}L_{jk}\big)/L_{jj}\)</span></span></li>
+<li><span class="lv0"><strong>return</strong> <span class="math inline">\(L\)</span></span></li>
+</ol>
+</div>
+<p>Trying a Cholesky factorization is also the standard test of whether a symmetric matrix is positive definite. The next theorem says why.</p>
+<div id="thm-ch5-cholesky" class="theorem">
+<p><span class="thm-title"><strong>Theorem 5.3</strong> (Cholesky factorization).</span> Let <span class="math inline">\(A\)</span> be a real symmetric <span class="math inline">\(n \times n\)</span> matrix. Then <span class="math inline">\(A = LL^{\mathsf T}\)</span> with <span class="math inline">\(L\)</span> lower triangular and every <span class="math inline">\(L_{jj} &gt; 0\)</span> exactly when <span class="math inline">\(A\)</span> is positive definite, and then <span class="math inline">\(L\)</span> is unique. In exact arithmetic, <a href="#alg-cholesky">Algorithm 5.3</a> finds <span class="math inline">\(d &gt; 0\)</span> at every step exactly when <span class="math inline">\(A\)</span> is positive definite.</p>
+</div>
+<details class="proof">
+<summary>
+Proof
+</summary>
+<p><em>Only if.</em> If <span class="math inline">\(A = LL^{\mathsf T}\)</span> with <span class="math inline">\(L_{jj} &gt; 0\)</span>, then <span class="math inline">\(L\)</span> is nonsingular, so for <span class="math inline">\(\mathbf x \ne \mathbf 0\)</span>, <span class="math inline">\(\mathbf x^{\mathsf T}A\mathbf x = \|L^{\mathsf T}\mathbf x\|^2 &gt; 0\)</span>.</p>
+<p><em>If.</em> Suppose that every leading minor <span class="math inline">\(\det A_k\)</span> is positive. This holds when <span class="math inline">\(A\)</span> is positive definite: each <span class="math inline">\(A_k\)</span> is positive definite too (use vectors that are zero after entry <span class="math inline">\(k\)</span>), so its eigenvalues are positive and so is their product. By <a href="#thm-ch5-lu">Theorem 5.1</a>(a), <span class="math inline">\(A = \tilde LU\)</span> with <span class="math inline">\(\tilde L\)</span> unit lower triangular and pivots <span class="math inline">\(U_{kk} = \det A_k/\det A_{k-1} &gt; 0\)</span>. Let <span class="math inline">\(D = \operatorname{diag}(U_{11}, \ldots, U_{nn})\)</span>. Then <span class="math inline">\(A = A^{\mathsf T} = (U^{\mathsf T}D^{-1})(D\tilde L^{\mathsf T})\)</span> is another factorization of the same kind, so by uniqueness <span class="math inline">\(U = D\tilde L^{\mathsf T}\)</span>, and <span class="math inline">\(A = \tilde LD\tilde L^{\mathsf T}\)</span>. Take <span class="math inline">\(L = \tilde LD^{1/2}\)</span>. This also proves that a symmetric matrix whose leading minors are all positive is positive definite.</p>
+<p><em>Unique.</em> If <span class="math inline">\(A = LL^{\mathsf T}\)</span> with <span class="math inline">\(L_{jj} &gt; 0\)</span>, then <span class="math inline">\(A = (LS^{-1})(SL^{\mathsf T})\)</span> with <span class="math inline">\(S = \operatorname{diag}(L_{11}, \ldots, L_{nn})\)</span> is the unique factorization of <a href="#thm-ch5-lu">Theorem 5.1</a>(a), so <span class="math inline">\(S^2 = D\)</span> and <span class="math inline">\(L = \tilde LD^{1/2}\)</span>.</p>
+<p><em>The algorithm.</em> Suppose that steps <span class="math inline">\(1, \ldots, j-1\)</span> succeeded. The entries <span class="math inline">\(L_{jk}\)</span>, <span class="math inline">\(k &lt; j\)</span>, already computed form a row <span class="math inline">\(\mathbf w^{\mathsf T}\)</span> that solves <span class="math inline">\(L_{j-1}\mathbf w = (A_{j1}, \ldots, A_{j,j-1})\)</span>, and <span class="math inline">\(d = A_{jj} - \mathbf w^{\mathsf T}\mathbf w\)</span>. Multiplying out, <span class="math display">\[ A_j = \begin{pmatrix} L_{j-1} &amp; \mathbf 0\\ \mathbf w^{\mathsf T} &amp; 1\end{pmatrix}\begin{pmatrix} I &amp; \mathbf 0\\ \mathbf 0^{\mathsf T} &amp; d\end{pmatrix}\begin{pmatrix} L_{j-1}^{\mathsf T} &amp; \mathbf w\\ \mathbf 0^{\mathsf T} &amp; 1\end{pmatrix}, \]</span> so <span class="math inline">\(\det A_j = \det A_{j-1}\,d\)</span> and <span class="math inline">\(d = \det A_j/\det A_{j-1}\)</span> (with <span class="math inline">\(\det A_0 = 1\)</span>). If <span class="math inline">\(A\)</span> is positive definite, every <span class="math inline">\(d\)</span> is positive. If it is not, some leading minor is not positive (by the last sentence of <em>If</em>), and the algorithm stops at the first such <span class="math inline">\(j\)</span>.</p>
+</details>
+<div class="callout quiz"><p class="callout-title">Check yourself</p><ol type="1">
+<li>The matrix <span class="math inline">\(\begin{pmatrix} 0 &amp; 1\\ 1 &amp; 0\end{pmatrix}\)</span> is nonsingular. Does it have an LU factorization without row exchanges? What do <span class="math inline">\(P\)</span>, <span class="math inline">\(L\)</span> and <span class="math inline">\(U\)</span> look like with partial pivoting?</li>
+<li>Partial pivoting makes every multiplier at most 1 in size. Why is that not enough, on its own, to guarantee a small backward error?</li>
+<li>A symmetric matrix has a negative number on its diagonal. Can it be positive definite? At which step, at the latest, does <a href="#alg-cholesky">Algorithm 5.3</a> stop?</li>
+</ol>
+<details>
+<summary>
+Answers
+</summary>
+<ol type="1">
+<li>No. <span class="math inline">\(\det A_1 = 0\)</span>, so by <a href="#thm-ch5-lu">Theorem 5.1</a>(a) there is no factorization <span class="math inline">\(A = LU\)</span>. Partial pivoting exchanges the two rows: <span class="math inline">\(P = A\)</span> itself, and <span class="math inline">\(L = U = I\)</span>.</li>
+<li>The bound of <a href="#thm-ch5-backward">Theorem 5.2</a> also contains the growth factor <span class="math inline">\(\rho_n\)</span>, which measures how large the entries of <span class="math inline">\(U\)</span> become. With multipliers at most 1 it can still reach <span class="math inline">\(2^{n-1}\)</span>.</li>
+<li>No. If <span class="math inline">\(a_{ii} &lt; 0\)</span>, then <span class="math inline">\(\mathbf e_i^{\mathsf T}A\mathbf e_i = a_{ii} &lt; 0\)</span>. The algorithm stops at step <span class="math inline">\(i\)</span> or earlier: some leading minor <span class="math inline">\(\det A_j\)</span> with <span class="math inline">\(j \le i\)</span> must fail to be positive, since <span class="math inline">\(A_i\)</span> is not positive definite.</li>
+</ol>
+</details>
+</div>
+<h2 id="conditioning">Conditioning</h2>
+<p>Pivoting gives a good <em>method</em>. Some <em>problems</em> are sensitive whatever the method. Measure the size of a vector by its length <span class="math inline">\(\|\mathbf x\|\)</span>, and the size of a matrix by the most it can stretch a vector, <span class="math inline">\(\|A\| = \max_{\mathbf x\neq\mathbf 0}\|A\mathbf x\|/\|\mathbf x\|\)</span>.</p>
+<p>Suppose that <span class="math inline">\(\mathbf b\)</span> has a small error <span class="math inline">\(\delta\mathbf b\)</span>, which changes the solution by <span class="math inline">\(\delta\mathbf x\)</span>. Then <span class="math inline">\(A\,\delta\mathbf x = \delta\mathbf b\)</span>, so</p>
+<p><span class="math display">\[ \|\delta\mathbf x\| \le \|A^{-1}\|\,\|\delta\mathbf b\| \qquad\text{and}\qquad \|\mathbf b\| \le \|A\|\,\|\mathbf x\|. \]</span></p>
+<p>Multiply these two inequalities and rearrange:</p>
+<p><span id="eq-condition"></span><span class="math display">\[ \frac{\|\delta \mathbf x\|}{\|\mathbf x\|} \le \kappa(A)\, \frac{\|\delta \mathbf b\|}{\|\mathbf b\|}, \qquad \kappa(A) = \|A\|\,\|A^{-1}\| \ge 1. \tag{5.4}
+\]</span></p>
+<p>The <strong>condition number</strong> <span class="math inline">\(\kappa\)</span> is the largest factor by which relative errors can grow. As a rule of thumb, you lose about <span class="math inline">\(\log_{10}\kappa\)</span> of your 16 digits.</p>
+<div id="thm-ch5-perturbation" class="theorem">
+<p><span class="thm-title"><strong>Theorem 5.4</strong> (Sensitivity of a linear system).</span> Let <span class="math inline">\(A\)</span> be nonsingular, <span class="math inline">\(\mathbf b \ne \mathbf 0\)</span>, <span class="math inline">\(A\mathbf x = \mathbf b\)</span> and <span class="math inline">\(A(\mathbf x + \delta\mathbf x) = \mathbf b + \delta\mathbf b\)</span>. For any vector norm and the matrix norm it induces, <span class="math display">\[ \frac{\|\delta \mathbf x\|}{\|\mathbf x\|} \le \kappa(A)\, \frac{\|\delta \mathbf b\|}{\|\mathbf b\|}. \]</span> The bound is sharp: for every nonsingular <span class="math inline">\(A\)</span> there are <span class="math inline">\(\mathbf b \ne \mathbf 0\)</span> and <span class="math inline">\(\delta\mathbf b \ne \mathbf 0\)</span> that make it an equality.</p>
+</div>
+<details class="proof">
+<summary>
+Proof
+</summary>
+<p>Since <span class="math inline">\(\mathbf b \ne \mathbf 0\)</span>, also <span class="math inline">\(\mathbf x \ne \mathbf 0\)</span>. Subtracting the two systems gives <span class="math inline">\(A\,\delta\mathbf x = \delta\mathbf b\)</span>, so <span class="math inline">\(\|\delta\mathbf x\| = \|A^{-1}\delta\mathbf b\| \le \|A^{-1}\|\,\|\delta\mathbf b\|\)</span>. From <span class="math inline">\(\mathbf b = A\mathbf x\)</span>, <span class="math inline">\(\|\mathbf b\| \le \|A\|\,\|\mathbf x\|\)</span>, so <span class="math inline">\(1/\|\mathbf x\| \le \|A\|/\|\mathbf b\|\)</span>. Multiplying the two inequalities gives the bound.</p>
+<p><em>Sharp.</em> The maximum that defines a matrix norm is attained, because <span class="math inline">\(\|A\mathbf x\|\)</span> is continuous and the unit sphere is closed and bounded. Choose <span class="math inline">\(\mathbf x\)</span> with <span class="math inline">\(\|A\mathbf x\| = \|A\|\,\|\mathbf x\|\)</span> and set <span class="math inline">\(\mathbf b = A\mathbf x\)</span>. Choose <span class="math inline">\(\delta\mathbf b\)</span> with <span class="math inline">\(\|A^{-1}\delta\mathbf b\| = \|A^{-1}\|\,\|\delta\mathbf b\|\)</span>. Then both inequalities above are equalities.</p>
+</details>
+<p>The same argument handles rounding errors. If the computed <span class="math inline">\(\hat{\mathbf x}\)</span> solves <span class="math inline">\((A + \delta A)\hat{\mathbf x} = \mathbf b\)</span>, as in <a href="#thm-ch5-backward">Theorem 5.2</a>, then <span class="math inline">\(\mathbf x - \hat{\mathbf x} = A^{-1}\delta A\,\hat{\mathbf x}\)</span>, so</p>
+<p><span class="math display">\[ \frac{\|\mathbf x - \hat{\mathbf x}\|}{\|\hat{\mathbf x}\|} \le \kappa(A)\,\frac{\|\delta A\|}{\|A\|}. \]</span></p>
+<p>Backward error times condition number bounds the forward error. With a modest growth factor, the backward error is a modest multiple of <span class="math inline">\(u \approx 10^{-16}\)</span>, which is where the rule of thumb comes from.</p>
+<div id="fig-conditioning" class="figure">
+<img src="figures/conditioning.svg" alt="What two matrices do to the unit circle. The condition number is the ratio of the longest to the shortest radius of the ellipse. A thin ellipse means that some directions are nearly lost, and recovering them amplifies errors." loading="lazy">
+<p><strong>Figure 5.3.</strong> What two matrices do to the unit circle. The condition number is the ratio of the longest to the shortest radius of the ellipse. A thin ellipse means that some directions are nearly lost, and recovering them amplifies errors.</p>
+</div>
+<p>In two dimensions, each equation is a line and the solution is where they cross. Nearly parallel lines are ill-conditioned:</p>
+<pre class="python live"><code>gap = 0.05   #@ slider 0.01 1 0.01
+A = np.array([[1.0, 1.0], [1.0, 1.0 + gap]])
+b = np.array([2.0, 2.0 + gap])                     # solution (1, 1)
+x1 = np.linalg.solve(A, b)
+x2 = np.linalg.solve(A, b + [0, 0.02])             # change b by about 0.7%
+
+s = np.linspace(-1, 3, 50)
+plt.figure()
+plt.plot(s, b[0] - s, label=&quot;equation 1&quot;)
+plt.plot(s, (b[1] - s) / (1 + gap), label=&quot;equation 2&quot;)
+plt.plot(*x1, &quot;ko&quot;, label=&quot;solution&quot;); plt.plot(*x2, &quot;r^&quot;, label=&quot;after a small change in b&quot;)
+plt.xlim(-1, 3); plt.ylim(-1, 3); plt.xlabel(&quot;$x_1$&quot;); plt.ylabel(&quot;$x_2$&quot;)
+plt.legend(); plt.tight_layout(); plt.show()
+print(f&quot;condition number {np.linalg.cond(A):.0f},  solution moved by {np.linalg.norm(x2 - x1):.3f}&quot;)</code></pre><div class="saved"><img src="outputs/05-linear-6-0.png" alt="Plot produced by the code above" loading="lazy"><pre>condition number 82,  solution moved by 0.566
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<h3 id="a-small-residual-does-not-prove-a-small-error">A small residual does not prove a small error</h3>
+<p>The Hilbert matrix, <span class="math inline">\(H_{ij} = 1/(i+j-1)\)</span>, is a famous example. We choose the solution <span class="math inline">\(\mathbf x = (1, \ldots, 1)\)</span> and build <span class="math inline">\(\mathbf b\)</span> from it, so that we know the truth:</p>
+<pre class="python live"><code>print(&quot;  n    condition     residual      error&quot;)
+for n in [4, 8, 12]:
+    H = sla.hilbert(n)
+    x = np.linalg.solve(H, H @ np.ones(n))
+    print(f&quot;{n:3d}   {np.linalg.cond(H):.1e}    {np.linalg.norm(H @ x - H @ np.ones(n)):.1e}    {np.linalg.norm(x - 1):.1e}&quot;)</code></pre><div class="saved"><pre>  n    condition     residual      error
+  4   1.6e+04    1.1e-16    7.7e-13
+  8   1.5e+10    4.4e-16    6.4e-07
+ 12   1.8e+16    7.7e-16    6.3e-01
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<p>The residual is tiny every time, and by <span class="math inline">\(n = 12\)</span> the answer has almost no correct digits. Always look at the condition number as well as the residual.</p>
+<div class="callout quiz"><p class="callout-title">Check yourself</p><ol type="1">
+<li><span class="math inline">\(\kappa(A) = 10^8\)</span>, and <span class="math inline">\(\mathbf b\)</span> is known to a relative accuracy of <span class="math inline">\(10^{-12}\)</span>. How many correct digits does <a href="#thm-ch5-perturbation">Theorem 5.4</a> guarantee in <span class="math inline">\(\mathbf x\)</span>?</li>
+<li>The residual is <span class="math inline">\(\mathbf r = \mathbf b - A\hat{\mathbf x}\)</span>. Show that <span class="math inline">\(\|\mathbf x - \hat{\mathbf x}\|/\|\mathbf x\| \le \kappa(A)\,\|\mathbf r\|/\|\mathbf b\|\)</span>. What does this say about the Hilbert matrix table?</li>
+<li>Is the determinant a good measure of how close <span class="math inline">\(A\)</span> is to singular? Compare <span class="math inline">\(\kappa(cA)\)</span> and <span class="math inline">\(\det(cA)\)</span> for a number <span class="math inline">\(c \ne 0\)</span>.</li>
+</ol>
+<details>
+<summary>
+Answers
+</summary>
+<ol type="1">
+<li>The relative error is at most <span class="math inline">\(10^8 \times 10^{-12} = 10^{-4}\)</span>, so about 4 digits. Rounding in the solve adds roughly <span class="math inline">\(\kappa u \approx 10^{-8}\)</span>, which is smaller.</li>
+<li><span class="math inline">\(A(\mathbf x - \hat{\mathbf x}) = \mathbf r\)</span>, which is <a href="#thm-ch5-perturbation">Theorem 5.4</a> with <span class="math inline">\(\delta\mathbf b = \mathbf r\)</span>. With <span class="math inline">\(\kappa(H_{12}) \approx 10^{16}\)</span>, a residual of <span class="math inline">\(10^{-16}\)</span> relative to <span class="math inline">\(\|\mathbf b\|\)</span> allows a relative error of order 1, which is consistent with the table.</li>
+<li>No. <span class="math inline">\(\kappa(cA) = |c|\,\|A\|\cdot|c|^{-1}\|A^{-1}\| = \kappa(A)\)</span>, but <span class="math inline">\(\det(cA) = c^n\det A\)</span>. The matrix <span class="math inline">\(10^{-3}I\)</span> of size 10 has determinant <span class="math inline">\(10^{-30}\)</span> and condition number 1.</li>
+</ol>
+</details>
+</div>
+<h2 id="inverse">Data-driven: recovering a hidden cause</h2>
+<p>A blurred signal is a weighted average of the true one: <span class="math inline">\(\mathbf b = A\mathbf x\)</span>. Given the blurred measurements, can we recover <span class="math inline">\(\mathbf x\)</span>? Here we simulate the blur and the noise, so that we know the true signal. This <strong>inverse problem</strong> appears in medical imaging, astronomy and seismology.</p>
+<pre class="python live"><code>noise = 0.001   #@ slider 0 0.01 0.0005
+n = 60
+s = np.linspace(0, 1, n)
+A = np.exp(-((s[:, None] - s[None, :]) / 0.03)**2)
+A /= A.sum(axis=1, keepdims=True)                             # each row averages nearby values
+x_true = ((s &gt; 0.2) &amp; (s &lt; 0.4)) + np.exp(-((s - 0.7) / 0.06)**2)
+b = A @ x_true + noise * np.random.default_rng(0).normal(size=n)
+
+naive = np.linalg.solve(A, b)
+lam = 1e-3                                                    # penalize large solutions
+regular = np.linalg.solve(A.T @ A + lam * np.eye(n), A.T @ b)
+
+plt.figure()
+plt.plot(s, x_true, &quot;k--&quot;, label=&quot;true signal&quot;); plt.plot(s, b, label=&quot;blurred data&quot;)
+plt.plot(s, np.clip(naive, -3, 3), lw=0.7, label=&quot;direct solve (clipped)&quot;)
+plt.plot(s, regular, label=&quot;regularized&quot;)
+plt.ylim(-1.5, 2.5); plt.xlabel(&quot;position&quot;); plt.legend(); plt.tight_layout(); plt.show()
+print(f&quot;condition number: {np.linalg.cond(A):.1e}&quot;)
+print(f&quot;error: direct {np.linalg.norm(naive - x_true):.3g}, regularized {np.linalg.norm(regular - x_true):.3g}&quot;)</code></pre><div class="saved"><img src="outputs/05-linear-8-0.png" alt="Plot produced by the code above" loading="lazy"><pre>condition number: 1.1e+03
+error: direct 1.91, regularized 0.409
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<p>Solving exactly amplifies the noise by up to the condition number. <strong>Regularization</strong> adds an assumption, here that the solution is not too large, by minimizing <span class="math inline">\(\|A\mathbf x - \mathbf b\|^2 + \lambda\|\mathbf x\|^2\)</span>.</p>
+<p>Setting its gradient to zero, as for the normal equations in <a href="03-fitting.html#eq-normal">(3.9)</a>, gives</p>
+<p><span id="eq-ridge"></span><span class="math display">\[ (A^{\mathsf T}A + \lambda I)\,\mathbf x = A^{\mathsf T}\mathbf b. \tag{5.5}
+\]</span></p>
+<p>It accepts a small bias in exchange for much less noise. The data alone could not settle the question, and an assumption from outside the data made it solvable.</p>
+<h2 id="sparse">Sparse matrices</h2>
+<p>In most large models, each unknown interacts with only a few others, so nearly all of <span class="math inline">\(A\)</span> is zero. The steady temperature <span class="math inline">\(u\)</span> in a rod with heat source <span class="math inline">\(f\)</span> satisfies <span class="math inline">\(-u&#39;&#39; = f\)</span>. With the second-difference formula of <a href="04-calculus.html#derivatives">Chapter 4</a>, this becomes</p>
+<p><span class="math display">\[ \frac{-u_{i-1} + 2u_i - u_{i+1}}{h^2} = f_i, \]</span></p>
+<p>a <strong>tridiagonal</strong> matrix with only <span class="math inline">\(3n - 2\)</span> nonzero entries.</p>
+<div id="fig-sparsity" class="figure">
+<img src="figures/sparsity.svg" alt="Nonzero entries of three matrices. Left: a rod, with three diagonals. Middle: a square plate, where each point has four neighbors. Right: the factor L of the plate matrix. Elimination fills in zeros." loading="lazy">
+<p><strong>Figure 5.4.</strong> Nonzero entries of three matrices. Left: a rod, with three diagonals. Middle: a square plate, where each point has four neighbors. Right: the factor <span class="math inline">\(L\)</span> of the plate matrix. Elimination fills in zeros.</p>
+</div>
+<p>For a tridiagonal system, elimination has only one entry to clear in each column, so the whole solution takes two short loops. This is the <strong>Thomas algorithm</strong>:</p>
+<div id="alg-thomas" class="algorithm">
+<p><span class="alg-title"><strong>Algorithm 5.4</strong> Tridiagonal solve (Thomas algorithm)</span></p>
+<p><strong>Input:</strong> a tridiagonal matrix that is strictly diagonally dominant or symmetric positive definite (so no pivoting is needed), given by its lower diagonal <span class="math inline">\(l_2, \ldots, l_n\)</span>, diagonal <span class="math inline">\(d_1, \ldots, d_n\)</span>, upper diagonal <span class="math inline">\(u_1, \ldots, u_{n-1}\)</span>, and <span class="math inline">\(b_1, \ldots, b_n\)</span><br />
+<strong>Output:</strong> <span class="math inline">\(\mathbf x\)</span></p>
+<ol type="1">
+<li><span class="lv0"><strong>for</strong> <span class="math inline">\(i = 2, \ldots, n\)</span> <strong>do</strong></span> <span class="note">eliminate</span></li>
+<li><span class="lv1"><span class="math inline">\(w \gets l_i/d_{i-1}\)</span></span></li>
+<li><span class="lv1"><span class="math inline">\(d_i \gets d_i - w\,u_{i-1}\)</span></span></li>
+<li><span class="lv1"><span class="math inline">\(b_i \gets b_i - w\,b_{i-1}\)</span></span></li>
+<li><span class="lv0"><span class="math inline">\(x_n \gets b_n/d_n\)</span></span></li>
+<li><span class="lv0"><strong>for</strong> <span class="math inline">\(i = n-1\)</span> <strong>down to</strong> <span class="math inline">\(1\)</span> <strong>do</strong> <span class="math inline">\(x_i \gets (b_i - u_i\,x_{i+1})/d_i\)</span></span> <span class="note">back substitution</span></li>
+<li><span class="lv0"><strong>return</strong> <span class="math inline">\(\mathbf x\)</span></span> <span class="note">about <span class="math inline">\(8n\)</span> operations</span></li>
+</ol>
+</div>
+<pre class="python live setup"><code>def rod(n):
+    &quot;&quot;&quot;Sparse matrix for -u&#39;&#39; on (0, 1) with u = 0 at both ends and n inner points.&quot;&quot;&quot;
+    h = 1 / (n + 1)
+    return sp.diags([-np.ones(n - 1), 2 * np.ones(n), -np.ones(n - 1)],
+                    offsets=[-1, 0, 1], format=&quot;csc&quot;) / h**2</code></pre>
+<pre class="python live"><code>n = 100_000
+A = rod(n)
+x = np.linspace(0, 1, n + 2)[1:-1]
+u = spla.spsolve(A, np.pi**2 * np.sin(np.pi * x))            # exact solution: sin(pi x)
+print(&quot;largest error:&quot;, np.max(np.abs(u - np.sin(np.pi * x))))
+print(f&quot;memory: sparse {(A.data.nbytes + A.indices.nbytes + A.indptr.nbytes) / 1e6:.1f} MB, dense {8 * n**2 / 1e9:.0f} GB&quot;)</code></pre><div class="saved"><pre>largest error: 2.7947288927521186e-10
+memory: sparse 4.0 MB, dense 80 GB
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<p>A tridiagonal system takes <span class="math inline">\(O(n)\)</span> time. Using the structure turned an impossible problem into an instant one.</p>
+<h2 id="iterative">Iterative methods</h2>
+<p>For very large problems in two or three dimensions, even sparse factorization can fill in too many zeros. Iterative methods start from a guess and improve it, and need only products with <span class="math inline">\(A\)</span>.</p>
+<p><strong>Jacobi’s method</strong> solves equation <span class="math inline">\(i\)</span> for <span class="math inline">\(x_i\)</span>, using the old values of all the others:</p>
+<p><span id="eq-jacobi"></span><span class="math display">\[ x_i^{\text{new}} = \frac{1}{a_{ii}}\Big(b_i - \sum_{j\neq i} a_{ij}x_j^{\text{old}}\Big). \tag{5.6}
+\]</span></p>
+<p><strong>Gauss–Seidel</strong> uses each new value as soon as it is available.</p>
+<div id="alg-jacobi" class="algorithm">
+<p><span class="alg-title"><strong>Algorithm 5.5</strong> Jacobi and Gauss–Seidel iteration</span></p>
+<p><strong>Input:</strong> <span class="math inline">\(A\)</span> with nonzero diagonal, <span class="math inline">\(\mathbf b\)</span>, a starting guess <span class="math inline">\(\mathbf x\)</span>, a tolerance <span class="math inline">\(\delta\)</span>, and a limit <span class="math inline">\(k_{\max}\)</span><br />
+<strong>Output:</strong> an approximate solution of <span class="math inline">\(A\mathbf x = \mathbf b\)</span></p>
+<ol type="1">
+<li><span class="lv0"><strong>for</strong> <span class="math inline">\(k = 1, \ldots, k_{\max}\)</span> <strong>do</strong></span></li>
+<li><span class="lv1"><strong>for</strong> <span class="math inline">\(i = 1, \ldots, n\)</span> <strong>do</strong></span></li>
+<li><span class="lv2"><span class="math inline">\(z_i \gets \big(b_i - \sum_{j\ne i} a_{ij}\,x_j\big)/a_{ii}\)</span></span></li>
+<li><span class="lv2">Gauss–Seidel only: <span class="math inline">\(x_i \gets z_i\)</span></span> <span class="note">use it immediately</span></li>
+<li><span class="lv1"><span class="math inline">\(\mathbf x \gets \mathbf z\)</span></span></li>
+<li><span class="lv1"><strong>if</strong> <span class="math inline">\(\|\mathbf b - A\mathbf x\| &lt; \delta\,\|\mathbf b\|\)</span> <strong>then</strong> <strong>return</strong> <span class="math inline">\(\mathbf x\)</span></span></li>
+<li><span class="lv0"><strong>fail</strong>: no convergence after <span class="math inline">\(k_{\max}\)</span> sweeps</span></li>
+</ol>
+</div>
+<div id="fig-jacobi-gs" class="figure">
+<div class="player" data-src="figures/jacobi-gs.anim.svg" data-caps="[&quot;Both start at \\((0, 0)\\). The solution \\((1, 2)\\) is where the two lines cross. Solving equation 1 for \\(x_1\\) moves horizontally onto its line; solving equation 2 for \\(x_2\\) moves vertically onto its line.&quot;, &quot;Sweep 1: Jacobi updates both from the old values, to \\((1.6667, 2.5000)\\), error 8.3e-01. Gauss–Seidel uses the new \\(x_1 = 1.6667\\) at once, to \\((1.6667, 1.6667)\\), error 7.5e-01.&quot;, &quot;Sweep 2: Jacobi updates both from the old values, to \\((0.8333, 1.6667)\\), error 3.7e-01. Gauss–Seidel uses the new \\(x_1 = 1.1111\\) at once, to \\((1.1111, 1.9444)\\), error 1.2e-01.&quot;, &quot;Sweep 3: Jacobi updates both from the old values, to \\((1.1111, 2.0833)\\), error 1.4e-01. Gauss–Seidel uses the new \\(x_1 = 1.0185\\) at once, to \\((1.0185, 1.9907)\\), error 2.1e-02.&quot;, &quot;Sweep 4: Jacobi updates both from the old values, to \\((0.9722, 1.9444)\\), error 6.2e-02. Gauss–Seidel uses the new \\(x_1 = 1.0031\\) at once, to \\((1.0031, 1.9985)\\), error 3.5e-03.&quot;, &quot;Sweep 5: Jacobi updates both from the old values, to \\((1.0185, 2.0139)\\), error 2.3e-02. Gauss–Seidel uses the new \\(x_1 = 1.0005\\) at once, to \\((1.0005, 1.9997)\\), error 5.8e-04.&quot;, &quot;Sweep 6: Jacobi updates both from the old values, to \\((0.9954, 1.9907)\\), error 1.0e-02. Gauss–Seidel uses the new \\(x_1 = 1.0001\\) at once, to \\((1.0001, 2.0000)\\), error 9.6e-05. The errors shrink by about \\(1/\\sqrt6 \\approx 0.41\\) and \\(1/6 \\approx 0.17\\) per sweep, the spectral radii of the two iteration matrices.&quot;]"><div class="stage"><img src="figures/jacobi-gs.svg" alt="Jacobi and Gauss–Seidel on the small system 3x_1 + x_2 = 5, x_1 + 2x_2 = 5, whose solution is (1, 2). Step through the sweeps. Each equation is a line, and solving it for one unknown moves onto that line. Gauss–Seidel moves along one axis at a time, using each new value at once, and converges faster." loading="lazy"></div><div class="controls" role="group" aria-label="Animation controls"><button type="button" data-act="first" aria-label="First step">&#x23EE;</button><button type="button" data-act="prev" aria-label="Previous step">&#x25C0;</button><button type="button" data-act="play" class="primary">Play</button><button type="button" data-act="next" aria-label="Next step">&#x25B6;</button><input type="range" min="1" max="7" value="7" aria-label="Step"><span class="count">7 / 7</span></div><p class="cap" aria-live="polite">Sweep 6: Jacobi updates both from the old values, to \((0.9954, 1.9907)\), error 1.0e-02. Gauss–Seidel uses the new \(x_1 = 1.0001\) at once, to \((1.0001, 2.0000)\), error 9.6e-05. The errors shrink by about \(1/\sqrt6 \approx 0.41\) and \(1/6 \approx 0.17\) per sweep, the spectral radii of the two iteration matrices.</p><template class="anim-svg"><svg xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 475.2 288" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.6.3, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="jacobi-gs--figure_1">
+  <g id="jacobi-gs--patch_1">
+   <path d="M 0 288 
+L 475.2 288 
+L 475.2 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="jacobi-gs--axes_1">
+   <g id="jacobi-gs--patch_2">
+    <path d="M 49.07 210.585164 
+L 198.364016 210.585164 
+L 198.364016 26.838682 
+L 49.07 26.838682 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="jacobi-gs--matplotlib.axis_1">
+    <g id="jacobi-gs--xtick_1">
+     <g id="jacobi-gs--line2d_1">
+      <defs>
+       <path id="jacobi-gs--m50141c9a89" d="M 0 0 
+L 0 3.5 
+" style="stroke: #4a5560; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#jacobi-gs--m50141c9a89" x="66.296233" y="210.585164" style="fill: #4a5560; stroke: #4a5560; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="jacobi-gs--text_1">
+      <!-- 0 -->
+      <g style="fill: #4a5560" transform="translate(62.95592 225.563523) scale(0.105 -0.105)">
+       <defs>
+        <path id="jacobi-gs--DejaVuSans-30" d="M 2034 4250 
+Q 1547 4250 1301 3770 
+Q 1056 3291 1056 2328 
+Q 1056 1369 1301 889 
+Q 1547 409 2034 409 
+Q 2525 409 2770 889 
+Q 3016 1369 3016 2328 
+Q 3016 3291 2770 3770 
+Q 2525 4250 2034 4250 
+z
+M 2034 4750 
+Q 2819 4750 3233 4129 
+Q 3647 3509 3647 2328 
+Q 3647 1150 3233 529 
+Q 2819 -91 2034 -91 
+Q 1250 -91 836 529 
+Q 422 1150 422 2328 
+Q 422 3509 836 4129 
+Q 1250 4750 2034 4750 
+z
+" transform="scale(0.015625)"/>
+       </defs>
+       <use xlink:href="#jacobi-gs--DejaVuSans-30"/>
+      </g>
+     </g>
+    </g>
+    <g id="jacobi-gs--xtick_2">
+     <g id="jacobi-gs--line2d_2">
+      <g>
+       <use xlink:href="#jacobi-gs--m50141c9a89" x="123.717008" y="210.585164" style="fill: #4a5560; stroke: #4a5560; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="jacobi-gs--text_2">
+      <!-- 1 -->
+      <g style="fill: #4a5560" transform="translate(120.376696 225.563523) scale(0.105 -0.105)">
+       <defs>
+        <path id="jacobi-gs--DejaVuSans-31" d="M 794 531 
+L 1825 531 
+L 1825 4091 
+L 703 3866 
+L 703 4441 
+L 1819 4666 
+L 2450 4666 
+L 2450 531 
+L 3481 531 
+L 3481 0 
+L 794 0 
+L 794 531 
+z
+" transform="scale(0.015625)"/>
+       </defs>
+       <use xlink:href="#jacobi-gs--DejaVuSans-31"/>
+      </g>
+     </g>
+    </g>
+    <g id="jacobi-gs--xtick_3">
+     <g id="jacobi-gs--line2d_3">
+      <g>
+       <use xlink:href="#jacobi-gs--m50141c9a89" x="181.137784" y="210.585164" style="fill: #4a5560; stroke: #4a5560; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="jacobi-gs--text_3">
+      <!-- 2 -->
+      <g style="fill: #4a5560" transform="translate(177.797471 225.563523) scale(0.105 -0.105)">
+       <defs>
+        <path id="jacobi-gs--DejaVuSans-32" d="M 1228 531 
+L 3431 531 
+L 3431 0 
+L 469 0 
+L 469 531 
+Q 828 903 1448 1529 
+Q 2069 2156 2228 2338 
+Q 2531 2678 2651 2914 
+Q 2772 3150 2772 3378 
+Q 2772 3750 2511 3984 
+Q 2250 4219 1831 4219 
+Q 1534 4219 1204 4116 
+Q 875 4013 500 3803 
+L 500 4441 
+Q 881 4594 1212 4672 
+Q 1544 4750 1819 4750 
+Q 2544 4750 2975 4387 
+Q 3406 4025 3406 3419 
+Q 3406 3131 3298 2873 
+Q 3191 2616 2906 2266 
+Q 2828 2175 2409 1742 
+Q 1991 1309 1228 531 
+z
+" transform="scale(0.015625)"/>
+       </defs>
+       <use xlink:href="#jacobi-gs--DejaVuSans-32"/>
+      </g>
+     </g>
+    </g>
+    <g id="jacobi-gs--text_4">
+     <!-- $x_1$ -->
+     <g transform="translate(118.519508 239.725555) scale(0.105 -0.105)">
+      <defs>
+       <path id="jacobi-gs--Cmmi10-78" d="M 500 184 
+Q 613 97 819 97 
+Q 1019 97 1172 289 
+Q 1325 481 1381 709 
+L 1672 1844 
+Q 1741 2153 1741 2266 
+Q 1741 2425 1652 2544 
+Q 1563 2663 1403 2663 
+Q 1200 2663 1022 2536 
+Q 844 2409 722 2214 
+Q 600 2019 550 1819 
+Q 538 1778 500 1778 
+L 422 1778 
+Q 372 1778 372 1838 
+L 372 1856 
+Q 434 2094 584 2320 
+Q 734 2547 951 2687 
+Q 1169 2828 1416 2828 
+Q 1650 2828 1839 2703 
+Q 2028 2578 2106 2363 
+Q 2216 2559 2386 2693 
+Q 2556 2828 2759 2828 
+Q 2897 2828 3040 2779 
+Q 3184 2731 3275 2631 
+Q 3366 2531 3366 2381 
+Q 3366 2219 3261 2101 
+Q 3156 1984 2994 1984 
+Q 2891 1984 2822 2050 
+Q 2753 2116 2753 2216 
+Q 2753 2350 2845 2451 
+Q 2938 2553 3066 2572 
+Q 2950 2663 2747 2663 
+Q 2541 2663 2389 2472 
+Q 2238 2281 2175 2047 
+L 1894 916 
+Q 1825 659 1825 494 
+Q 1825 331 1917 214 
+Q 2009 97 2163 97 
+Q 2463 97 2698 361 
+Q 2934 625 3009 941 
+Q 3022 978 3059 978 
+L 3138 978 
+Q 3163 978 3178 961 
+Q 3194 944 3194 922 
+Q 3194 916 3188 903 
+Q 3097 522 2806 225 
+Q 2516 -72 2150 -72 
+Q 1916 -72 1727 54 
+Q 1538 181 1459 397 
+Q 1359 209 1182 68 
+Q 1006 -72 806 -72 
+Q 669 -72 523 -23 
+Q 378 25 287 125 
+Q 197 225 197 378 
+Q 197 528 301 651 
+Q 406 775 563 775 
+Q 669 775 741 711 
+Q 813 647 813 544 
+Q 813 409 723 309 
+Q 634 209 500 184 
+z
+" transform="scale(0.015625)"/>
+       <path id="jacobi-gs--Cmr10-31" d="M 594 0 
+L 594 225 
+Q 1394 225 1394 428 
+L 1394 3788 
+Q 1063 3628 556 3628 
+L 556 3853 
+Q 1341 3853 1741 4263 
+L 1831 4263 
+Q 1853 4263 1873 4245 
+Q 1894 4228 1894 4206 
+L 1894 428 
+Q 1894 225 2694 225 
+L 2694 0 
+L 594 0 
+z
+" transform="scale(0.015625)"/>
+      </defs>
+      <use xlink:href="#jacobi-gs--Cmmi10-78" transform="translate(0 0.8125)"/>
+      <use xlink:href="#jacobi-gs--Cmr10-31" transform="translate(57.080078 -16.19375) scale(0.7)"/>
+     </g>
+    </g>
+   </g>
+   <g id="jacobi-gs--matplotlib.axis_2">
+    <g id="jacobi-gs--ytick_1">
+     <g id="jacobi-gs--line2d_4">
+      <defs>
+       <path id="jacobi-gs--m6f8b8645c6" d="M 0 0 
+L -3.5 0 
+" style="stroke: #4a5560; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#jacobi-gs--m6f8b8645c6" x="49.07" y="193.358931" style="fill: #4a5560; stroke: #4a5560; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="jacobi-gs--text_5">
+      <!-- 0.0 -->
+      <g style="fill: #4a5560" transform="translate(25.371719 197.348111) scale(0.105 -0.105)">
+       <defs>
+        <path id="jacobi-gs--DejaVuSans-2e" d="M 684 794 
+L 1344 794 
+L 1344 0 
+L 684 0 
+L 684 794 
+z
+" transform="scale(0.015625)"/>
+       </defs>
+       <use xlink:href="#jacobi-gs--DejaVuSans-30"/>
+       <use xlink:href="#jacobi-gs--DejaVuSans-2e" x="63.623047"/>
+       <use xlink:href="#jacobi-gs--DejaVuSans-30" x="95.410156"/>
+      </g>
+     </g>
+    </g>
+    <g id="jacobi-gs--ytick_2">
+     <g id="jacobi-gs--line2d_5">
+      <g>
+       <use xlink:href="#jacobi-gs--m6f8b8645c6" x="49.07" y="164.648543" style="fill: #4a5560; stroke: #4a5560; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="jacobi-gs--text_6">
+      <!-- 0.5 -->
+      <g style="fill: #4a5560" transform="translate(25.371719 168.637723) scale(0.105 -0.105)">
+       <defs>
+        <path id="jacobi-gs--DejaVuSans-35" d="M 691 4666 
+L 3169 4666 
+L 3169 4134 
+L 1269 4134 
+L 1269 2991 
+Q 1406 3038 1543 3061 
+Q 1681 3084 1819 3084 
+Q 2600 3084 3056 2656 
+Q 3513 2228 3513 1497 
+Q 3513 744 3044 326 
+Q 2575 -91 1722 -91 
+Q 1428 -91 1123 -41 
+Q 819 9 494 109 
+L 494 744 
+Q 775 591 1075 516 
+Q 1375 441 1709 441 
+Q 2250 441 2565 725 
+Q 2881 1009 2881 1497 
+Q 2881 1984 2565 2268 
+Q 2250 2553 1709 2553 
+Q 1456 2553 1204 2497 
+Q 953 2441 691 2322 
+L 691 4666 
+z
+" transform="scale(0.015625)"/>
+       </defs>
+       <use xlink:href="#jacobi-gs--DejaVuSans-30"/>
+       <use xlink:href="#jacobi-gs--DejaVuSans-2e" x="63.623047"/>
+       <use xlink:href="#jacobi-gs--DejaVuSans-35" x="95.410156"/>
+      </g>
+     </g>
+    </g>
+    <g id="jacobi-gs--ytick_3">
+     <g id="jacobi-gs--line2d_6">
+      <g>
+       <use xlink:href="#jacobi-gs--m6f8b8645c6" x="49.07" y="135.938156" style="fill: #4a5560; stroke: #4a5560; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="jacobi-gs--text_7">
+      <!-- 1.0 -->
+      <g style="fill: #4a5560" transform="translate(25.371719 139.927335) scale(0.105 -0.105)">
+       <use xlink:href="#jacobi-gs--DejaVuSans-31"/>
+       <use xlink:href="#jacobi-gs--DejaVuSans-2e" x="63.623047"/>
+       <use xlink:href="#jacobi-gs--DejaVuSans-30" x="95.410156"/>
+      </g>
+     </g>
+    </g>
+    <g id="jacobi-gs--ytick_4">
+     <g id="jacobi-gs--line2d_7">
+      <g>
+       <use xlink:href="#jacobi-gs--m6f8b8645c6" x="49.07" y="107.227768" style="fill: #4a5560; stroke: #4a5560; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="jacobi-gs--text_8">
+      <!-- 1.5 -->
+      <g style="fill: #4a5560" transform="translate(25.371719 111.216948) scale(0.105 -0.105)">
+       <use xlink:href="#jacobi-gs--DejaVuSans-31"/>
+       <use xlink:href="#jacobi-gs--DejaVuSans-2e" x="63.623047"/>
+       <use xlink:href="#jacobi-gs--DejaVuSans-35" x="95.410156"/>
+      </g>
+     </g>
+    </g>
+    <g id="jacobi-gs--ytick_5">
+     <g id="jacobi-gs--line2d_8">
+      <g>
+       <use xlink:href="#jacobi-gs--m6f8b8645c6" x="49.07" y="78.51738" style="fill: #4a5560; stroke: #4a5560; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="jacobi-gs--text_9">
+      <!-- 2.0 -->
+      <g style="fill: #4a5560" transform="translate(25.371719 82.50656) scale(0.105 -0.105)">
+       <use xlink:href="#jacobi-gs--DejaVuSans-32"/>
+       <use xlink:href="#jacobi-gs--DejaVuSans-2e" x="63.623047"/>
+       <use xlink:href="#jacobi-gs--DejaVuSans-30" x="95.410156"/>
+      </g>
+     </g>
+    </g>
+    <g id="jacobi-gs--ytick_6">
+     <g id="jacobi-gs--line2d_9">
+      <g>
+       <use xlink:href="#jacobi-gs--m6f8b8645c6" x="49.07" y="49.806992" style="fill: #4a5560; stroke: #4a5560; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="jacobi-gs--text_10">
+      <!-- 2.5 -->
+      <g style="fill: #4a5560" transform="translate(25.371719 53.796172) scale(0.105 -0.105)">
+       <use xlink:href="#jacobi-gs--DejaVuSans-32"/>
+       <use xlink:href="#jacobi-gs--DejaVuSans-2e" x="63.623047"/>
+       <use xlink:href="#jacobi-gs--DejaVuSans-35" x="95.410156"/>
+      </g>
+     </g>
+    </g>
+    <g id="jacobi-gs--text_11">
+     <!-- $x_2$ -->
+     <g transform="translate(19.188047 123.909423) rotate(-90) scale(0.105 -0.105)">
+      <defs>
+       <path id="jacobi-gs--Cmr10-32" d="M 319 0 
+L 319 172 
+Q 319 188 331 206 
+L 1325 1306 
+Q 1550 1550 1690 1715 
+Q 1831 1881 1968 2097 
+Q 2106 2313 2186 2536 
+Q 2266 2759 2266 3009 
+Q 2266 3272 2169 3511 
+Q 2072 3750 1880 3894 
+Q 1688 4038 1416 4038 
+Q 1138 4038 916 3870 
+Q 694 3703 603 3438 
+Q 628 3444 672 3444 
+Q 816 3444 917 3347 
+Q 1019 3250 1019 3097 
+Q 1019 2950 917 2848 
+Q 816 2747 672 2747 
+Q 522 2747 420 2851 
+Q 319 2956 319 3097 
+Q 319 3338 409 3548 
+Q 500 3759 670 3923 
+Q 841 4088 1055 4175 
+Q 1269 4263 1509 4263 
+Q 1875 4263 2190 4108 
+Q 2506 3953 2690 3670 
+Q 2875 3388 2875 3009 
+Q 2875 2731 2753 2481 
+Q 2631 2231 2440 2026 
+Q 2250 1822 1953 1562 
+Q 1656 1303 1563 1216 
+L 838 519 
+L 1453 519 
+Q 1906 519 2211 526 
+Q 2516 534 2534 550 
+Q 2609 631 2688 1141 
+L 2875 1141 
+L 2694 0 
+L 319 0 
+z
+" transform="scale(0.015625)"/>
+      </defs>
+      <use xlink:href="#jacobi-gs--Cmmi10-78" transform="translate(0 0.8125)"/>
+      <use xlink:href="#jacobi-gs--Cmr10-32" transform="translate(57.080078 -16.19375) scale(0.7)"/>
+     </g>
+    </g>
+   </g>
+   <g id="jacobi-gs--line2d_10">
+    <path d="M 97.211215 -1 
+L 193.877881 289 
+" clip-path="url(#jacobi-gs--p2cb3f68b55)" style="fill: none; stroke: #257de0; stroke-width: 1.6; stroke-linecap: square"/>
+   </g>
+   <g id="jacobi-gs--line2d_11">
+    <path d="M 49.07 41.193876 
+L 198.364016 115.840884 
+" clip-path="url(#jacobi-gs--p2cb3f68b55)" style="fill: none; stroke: #6a4ce2; stroke-width: 1.6; stroke-linecap: square"/>
+   </g>
+   <g id="jacobi-gs--anim-0-0-0">
+    <defs>
+     <path id="jacobi-gs--m63cf660699" d="M 0 4 
+C 1.060812 4 2.078319 3.578535 2.828427 2.828427 
+C 3.578535 2.078319 4 1.060812 4 0 
+C 4 -1.060812 3.578535 -2.078319 2.828427 -2.828427 
+C 2.078319 -3.578535 1.060812 -4 0 -4 
+C -1.060812 -4 -2.078319 -3.578535 -2.828427 -2.828427 
+C -3.578535 -2.078319 -4 -1.060812 -4 0 
+C -4 1.060812 -3.578535 2.078319 -2.828427 2.828427 
+C -2.078319 3.578535 -1.060812 4 0 4 
+z
+" style="stroke: #ffffff"/>
+    </defs>
+    <g clip-path="url(#jacobi-gs--p2cb3f68b55)">
+     <use xlink:href="#jacobi-gs--m63cf660699" x="66.296233" y="193.358931" style="fill: #f47230; stroke: #ffffff"/>
+    </g>
+   </g>
+   <g id="jacobi-gs--anim-1-6-2">
+    <path d="M 66.296233 193.358931 
+L 161.997525 49.806992 
+" clip-path="url(#jacobi-gs--p2cb3f68b55)" style="fill: none; stroke: #f47230; stroke-width: 1.4; stroke-linecap: square"/>
+   </g>
+   <g id="jacobi-gs--anim-1-1-4">
+    <g clip-path="url(#jacobi-gs--p2cb3f68b55)">
+     <use xlink:href="#jacobi-gs--m63cf660699" x="161.997525" y="49.806992" style="fill: #f47230; stroke: #ffffff"/>
+    </g>
+   </g>
+   <g id="jacobi-gs--anim-2-6-6">
+    <path d="M 161.997525 49.806992 
+L 114.146879 97.657639 
+" clip-path="url(#jacobi-gs--p2cb3f68b55)" style="fill: none; stroke: #f47230; stroke-width: 1.4; stroke-linecap: square"/>
+   </g>
+   <g id="jacobi-gs--anim-2-2-8">
+    <g clip-path="url(#jacobi-gs--p2cb3f68b55)">
+     <use xlink:href="#jacobi-gs--m63cf660699" x="114.146879" y="97.657639" style="fill: #f47230; stroke: #ffffff"/>
+    </g>
+   </g>
+   <g id="jacobi-gs--anim-3-6-10">
+    <path d="M 114.146879 97.657639 
+L 130.097094 73.732316 
+" clip-path="url(#jacobi-gs--p2cb3f68b55)" style="fill: none; stroke: #f47230; stroke-width: 1.4; stroke-linecap: square"/>
+   </g>
+   <g id="jacobi-gs--anim-3-3-12">
+    <g clip-path="url(#jacobi-gs--p2cb3f68b55)">
+     <use xlink:href="#jacobi-gs--m63cf660699" x="130.097094" y="73.732316" style="fill: #f47230; stroke: #ffffff"/>
+    </g>
+   </g>
+   <g id="jacobi-gs--anim-4-6-14">
+    <path d="M 130.097094 73.732316 
+L 122.121987 81.707423 
+" clip-path="url(#jacobi-gs--p2cb3f68b55)" style="fill: none; stroke: #f47230; stroke-width: 1.4; stroke-linecap: square"/>
+   </g>
+   <g id="jacobi-gs--anim-4-4-16">
+    <g clip-path="url(#jacobi-gs--p2cb3f68b55)">
+     <use xlink:href="#jacobi-gs--m63cf660699" x="122.121987" y="81.707423" style="fill: #f47230; stroke: #ffffff"/>
+    </g>
+   </g>
+   <g id="jacobi-gs--anim-5-6-18">
+    <path d="M 122.121987 81.707423 
+L 124.780356 77.719869 
+" clip-path="url(#jacobi-gs--p2cb3f68b55)" style="fill: none; stroke: #f47230; stroke-width: 1.4; stroke-linecap: square"/>
+   </g>
+   <g id="jacobi-gs--anim-5-5-20">
+    <g clip-path="url(#jacobi-gs--p2cb3f68b55)">
+     <use xlink:href="#jacobi-gs--m63cf660699" x="124.780356" y="77.719869" style="fill: #f47230; stroke: #ffffff"/>
+    </g>
+   </g>
+   <g id="jacobi-gs--anim-6-6-22">
+    <path d="M 124.780356 77.719869 
+L 123.451171 79.049054 
+" clip-path="url(#jacobi-gs--p2cb3f68b55)" style="fill: none; stroke: #f47230; stroke-width: 1.4; stroke-linecap: square"/>
+   </g>
+   <g id="jacobi-gs--anim-6-6-24">
+    <g clip-path="url(#jacobi-gs--p2cb3f68b55)">
+     <use xlink:href="#jacobi-gs--m63cf660699" x="123.451171" y="79.049054" style="fill: #f47230; stroke: #ffffff"/>
+    </g>
+   </g>
+   <g id="jacobi-gs--patch_3">
+    <path d="M 49.07 210.585164 
+L 49.07 26.838682 
+" style="fill: none; stroke: #9aa5b0; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="jacobi-gs--patch_4">
+    <path d="M 49.07 210.585164 
+L 198.364016 210.585164 
+" style="fill: none; stroke: #9aa5b0; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="jacobi-gs--text_12">
+    <!-- Jacobi -->
+    <g transform="translate(108.806071 20.838682) scale(0.1 -0.1)">
+     <defs>
+      <path id="jacobi-gs--DejaVuSans-4a" d="M 628 4666 
+L 1259 4666 
+L 1259 325 
+Q 1259 -519 939 -900 
+Q 619 -1281 -91 -1281 
+L -331 -1281 
+L -331 -750 
+L -134 -750 
+Q 284 -750 456 -515 
+Q 628 -281 628 325 
+L 628 4666 
+z
+" transform="scale(0.015625)"/>
+      <path id="jacobi-gs--DejaVuSans-61" d="M 2194 1759 
+Q 1497 1759 1228 1600 
+Q 959 1441 959 1056 
+Q 959 750 1161 570 
+Q 1363 391 1709 391 
+Q 2188 391 2477 730 
+Q 2766 1069 2766 1631 
+L 2766 1759 
+L 2194 1759 
+z
+M 3341 1997 
+L 3341 0 
+L 2766 0 
+L 2766 531 
+Q 2569 213 2275 61 
+Q 1981 -91 1556 -91 
+Q 1019 -91 701 211 
+Q 384 513 384 1019 
+Q 384 1609 779 1909 
+Q 1175 2209 1959 2209 
+L 2766 2209 
+L 2766 2266 
+Q 2766 2663 2505 2880 
+Q 2244 3097 1772 3097 
+Q 1472 3097 1187 3025 
+Q 903 2953 641 2809 
+L 641 3341 
+Q 956 3463 1253 3523 
+Q 1550 3584 1831 3584 
+Q 2591 3584 2966 3190 
+Q 3341 2797 3341 1997 
+z
+" transform="scale(0.015625)"/>
+      <path id="jacobi-gs--DejaVuSans-63" d="M 3122 3366 
+L 3122 2828 
+Q 2878 2963 2633 3030 
+Q 2388 3097 2138 3097 
+Q 1578 3097 1268 2742 
+Q 959 2388 959 1747 
+Q 959 1106 1268 751 
+Q 1578 397 2138 397 
+Q 2388 397 2633 464 
+Q 2878 531 3122 666 
+L 3122 134 
+Q 2881 22 2623 -34 
+Q 2366 -91 2075 -91 
+Q 1284 -91 818 406 
+Q 353 903 353 1747 
+Q 353 2603 823 3093 
+Q 1294 3584 2113 3584 
+Q 2378 3584 2631 3529 
+Q 2884 3475 3122 3366 
+z
+" transform="scale(0.015625)"/>
+      <path id="jacobi-gs--DejaVuSans-6f" d="M 1959 3097 
+Q 1497 3097 1228 2736 
+Q 959 2375 959 1747 
+Q 959 1119 1226 758 
+Q 1494 397 1959 397 
+Q 2419 397 2687 759 
+Q 2956 1122 2956 1747 
+Q 2956 2369 2687 2733 
+Q 2419 3097 1959 3097 
+z
+M 1959 3584 
+Q 2709 3584 3137 3096 
+Q 3566 2609 3566 1747 
+Q 3566 888 3137 398 
+Q 2709 -91 1959 -91 
+Q 1206 -91 779 398 
+Q 353 888 353 1747 
+Q 353 2609 779 3096 
+Q 1206 3584 1959 3584 
+z
+" transform="scale(0.015625)"/>
+      <path id="jacobi-gs--DejaVuSans-62" d="M 3116 1747 
+Q 3116 2381 2855 2742 
+Q 2594 3103 2138 3103 
+Q 1681 3103 1420 2742 
+Q 1159 2381 1159 1747 
+Q 1159 1113 1420 752 
+Q 1681 391 2138 391 
+Q 2594 391 2855 752 
+Q 3116 1113 3116 1747 
+z
+M 1159 2969 
+Q 1341 3281 1617 3432 
+Q 1894 3584 2278 3584 
+Q 2916 3584 3314 3078 
+Q 3713 2572 3713 1747 
+Q 3713 922 3314 415 
+Q 2916 -91 2278 -91 
+Q 1894 -91 1617 61 
+Q 1341 213 1159 525 
+L 1159 0 
+L 581 0 
+L 581 4863 
+L 1159 4863 
+L 1159 2969 
+z
+" transform="scale(0.015625)"/>
+      <path id="jacobi-gs--DejaVuSans-69" d="M 603 3500 
+L 1178 3500 
+L 1178 0 
+L 603 0 
+L 603 3500 
+z
+M 603 4863 
+L 1178 4863 
+L 1178 4134 
+L 603 4134 
+L 603 4863 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#jacobi-gs--DejaVuSans-4a"/>
+     <use xlink:href="#jacobi-gs--DejaVuSans-61" x="29.492188"/>
+     <use xlink:href="#jacobi-gs--DejaVuSans-63" x="90.771484"/>
+     <use xlink:href="#jacobi-gs--DejaVuSans-6f" x="145.751953"/>
+     <use xlink:href="#jacobi-gs--DejaVuSans-62" x="206.933594"/>
+     <use xlink:href="#jacobi-gs--DejaVuSans-69" x="270.410156"/>
+    </g>
+   </g>
+   <g id="jacobi-gs--line2d_12">
+    <defs>
+     <path id="jacobi-gs--m6ccb421e1d" d="M 0 -6.5 
+L -1.459341 -2.00861 
+L -6.181867 -2.00861 
+L -2.361263 0.767221 
+L -3.820604 5.25861 
+L -0 2.482779 
+L 3.820604 5.25861 
+L 2.361263 0.767221 
+L 6.181867 -2.00861 
+L 1.459341 -2.00861 
+z
+" style="stroke: #24303c; stroke-linejoin: bevel"/>
+    </defs>
+    <g clip-path="url(#jacobi-gs--p2cb3f68b55)">
+     <use xlink:href="#jacobi-gs--m6ccb421e1d" x="123.717008" y="78.51738" style="fill: #24303c; stroke: #24303c; stroke-linejoin: bevel"/>
+    </g>
+   </g>
+   <g id="jacobi-gs--legend_1">
+    <g id="jacobi-gs--line2d_13">
+     <path d="M 56.72 258.46946 
+L 65.22 258.46946 
+L 73.72 258.46946 
+" style="fill: none; stroke: #257de0; stroke-width: 1.6; stroke-linecap: square"/>
+    </g>
+    <g id="jacobi-gs--text_13">
+     <!-- equation 1: $3x_1 + x_2 = 5$ -->
+     <g transform="translate(80.52 261.44446) scale(0.085 -0.085)">
+      <defs>
+       <path id="jacobi-gs--DejaVuSans-65" d="M 3597 1894 
+L 3597 1613 
+L 953 1613 
+Q 991 1019 1311 708 
+Q 1631 397 2203 397 
+Q 2534 397 2845 478 
+Q 3156 559 3463 722 
+L 3463 178 
+Q 3153 47 2828 -22 
+Q 2503 -91 2169 -91 
+Q 1331 -91 842 396 
+Q 353 884 353 1716 
+Q 353 2575 817 3079 
+Q 1281 3584 2069 3584 
+Q 2775 3584 3186 3129 
+Q 3597 2675 3597 1894 
+z
+M 3022 2063 
+Q 3016 2534 2758 2815 
+Q 2500 3097 2075 3097 
+Q 1594 3097 1305 2825 
+Q 1016 2553 972 2059 
+L 3022 2063 
+z
+" transform="scale(0.015625)"/>
+       <path id="jacobi-gs--DejaVuSans-71" d="M 947 1747 
+Q 947 1113 1208 752 
+Q 1469 391 1925 391 
+Q 2381 391 2643 752 
+Q 2906 1113 2906 1747 
+Q 2906 2381 2643 2742 
+Q 2381 3103 1925 3103 
+Q 1469 3103 1208 2742 
+Q 947 2381 947 1747 
+z
+M 2906 525 
+Q 2725 213 2448 61 
+Q 2172 -91 1784 -91 
+Q 1150 -91 751 415 
+Q 353 922 353 1747 
+Q 353 2572 751 3078 
+Q 1150 3584 1784 3584 
+Q 2172 3584 2448 3432 
+Q 2725 3281 2906 2969 
+L 2906 3500 
+L 3481 3500 
+L 3481 -1331 
+L 2906 -1331 
+L 2906 525 
+z
+" transform="scale(0.015625)"/>
+       <path id="jacobi-gs--DejaVuSans-75" d="M 544 1381 
+L 544 3500 
+L 1119 3500 
+L 1119 1403 
+Q 1119 906 1312 657 
+Q 1506 409 1894 409 
+Q 2359 409 2629 706 
+Q 2900 1003 2900 1516 
+L 2900 3500 
+L 3475 3500 
+L 3475 0 
+L 2900 0 
+L 2900 538 
+Q 2691 219 2414 64 
+Q 2138 -91 1772 -91 
+Q 1169 -91 856 284 
+Q 544 659 544 1381 
+z
+M 1991 3584 
+L 1991 3584 
+z
+" transform="scale(0.015625)"/>
+       <path id="jacobi-gs--DejaVuSans-74" d="M 1172 4494 
+L 1172 3500 
+L 2356 3500 
+L 2356 3053 
+L 1172 3053 
+L 1172 1153 
+Q 1172 725 1289 603 
+Q 1406 481 1766 481 
+L 2356 481 
+L 2356 0 
+L 1766 0 
+Q 1100 0 847 248 
+Q 594 497 594 1153 
+L 594 3053 
+L 172 3053 
+L 172 3500 
+L 594 3500 
+L 594 4494 
+L 1172 4494 
+z
+" transform="scale(0.015625)"/>
+       <path id="jacobi-gs--DejaVuSans-6e" d="M 3513 2113 
+L 3513 0 
+L 2938 0 
+L 2938 2094 
+Q 2938 2591 2744 2837 
+Q 2550 3084 2163 3084 
+Q 1697 3084 1428 2787 
+Q 1159 2491 1159 1978 
+L 1159 0 
+L 581 0 
+L 581 3500 
+L 1159 3500 
+L 1159 2956 
+Q 1366 3272 1645 3428 
+Q 1925 3584 2291 3584 
+Q 2894 3584 3203 3211 
+Q 3513 2838 3513 2113 
+z
+" transform="scale(0.015625)"/>
+       <path id="jacobi-gs--DejaVuSans-20" transform="scale(0.015625)"/>
+       <path id="jacobi-gs--DejaVuSans-3a" d="M 750 794 
+L 1409 794 
+L 1409 0 
+L 750 0 
+L 750 794 
+z
+M 750 3309 
+L 1409 3309 
+L 1409 2516 
+L 750 2516 
+L 750 3309 
+z
+" transform="scale(0.015625)"/>
+       <path id="jacobi-gs--Cmr10-33" d="M 609 494 
+Q 759 275 1012 169 
+Q 1266 63 1556 63 
+Q 1928 63 2084 380 
+Q 2241 697 2241 1100 
+Q 2241 1281 2208 1462 
+Q 2175 1644 2097 1800 
+Q 2019 1956 1883 2050 
+Q 1747 2144 1550 2144 
+L 1125 2144 
+Q 1069 2144 1069 2203 
+L 1069 2259 
+Q 1069 2309 1125 2309 
+L 1478 2338 
+Q 1703 2338 1851 2506 
+Q 2000 2675 2069 2917 
+Q 2138 3159 2138 3378 
+Q 2138 3684 1994 3881 
+Q 1850 4078 1556 4078 
+Q 1313 4078 1091 3986 
+Q 869 3894 738 3706 
+Q 750 3709 759 3711 
+Q 769 3713 781 3713 
+Q 925 3713 1022 3613 
+Q 1119 3513 1119 3372 
+Q 1119 3234 1022 3134 
+Q 925 3034 781 3034 
+Q 641 3034 541 3134 
+Q 441 3234 441 3372 
+Q 441 3647 606 3850 
+Q 772 4053 1033 4158 
+Q 1294 4263 1556 4263 
+Q 1750 4263 1965 4205 
+Q 2181 4147 2356 4039 
+Q 2531 3931 2642 3762 
+Q 2753 3594 2753 3378 
+Q 2753 3109 2633 2881 
+Q 2513 2653 2303 2487 
+Q 2094 2322 1844 2241 
+Q 2122 2188 2372 2031 
+Q 2622 1875 2773 1631 
+Q 2925 1388 2925 1106 
+Q 2925 753 2731 467 
+Q 2538 181 2222 20 
+Q 1906 -141 1556 -141 
+Q 1256 -141 954 -26 
+Q 653 88 461 316 
+Q 269 544 269 863 
+Q 269 1022 375 1128 
+Q 481 1234 641 1234 
+Q 744 1234 830 1186 
+Q 916 1138 964 1050 
+Q 1013 963 1013 863 
+Q 1013 706 903 600 
+Q 794 494 641 494 
+L 609 494 
+z
+" transform="scale(0.015625)"/>
+       <path id="jacobi-gs--Cmr10-2b" d="M 481 1472 
+Q 428 1472 393 1512 
+Q 359 1553 359 1600 
+Q 359 1647 393 1687 
+Q 428 1728 481 1728 
+L 2363 1728 
+L 2363 3616 
+Q 2363 3666 2400 3698 
+Q 2438 3731 2491 3731 
+Q 2538 3731 2578 3698 
+Q 2619 3666 2619 3616 
+L 2619 1728 
+L 4500 1728 
+Q 4547 1728 4581 1687 
+Q 4616 1647 4616 1600 
+Q 4616 1553 4581 1512 
+Q 4547 1472 4500 1472 
+L 2619 1472 
+L 2619 -416 
+Q 2619 -466 2578 -498 
+Q 2538 -531 2491 -531 
+Q 2438 -531 2400 -498 
+Q 2363 -466 2363 -416 
+L 2363 1472 
+L 481 1472 
+z
+" transform="scale(0.015625)"/>
+       <path id="jacobi-gs--Cmr10-3d" d="M 481 850 
+Q 428 850 393 890 
+Q 359 931 359 978 
+Q 359 1031 393 1068 
+Q 428 1106 481 1106 
+L 4500 1106 
+Q 4547 1106 4581 1068 
+Q 4616 1031 4616 978 
+Q 4616 931 4581 890 
+Q 4547 850 4500 850 
+L 481 850 
+z
+M 481 2094 
+Q 428 2094 393 2131 
+Q 359 2169 359 2222 
+Q 359 2269 393 2309 
+Q 428 2350 481 2350 
+L 4500 2350 
+Q 4547 2350 4581 2309 
+Q 4616 2269 4616 2222 
+Q 4616 2169 4581 2131 
+Q 4547 2094 4500 2094 
+L 481 2094 
+z
+" transform="scale(0.015625)"/>
+       <path id="jacobi-gs--Cmr10-35" d="M 556 728 
+Q 622 541 758 387 
+Q 894 234 1080 148 
+Q 1266 63 1466 63 
+Q 1928 63 2103 422 
+Q 2278 781 2278 1294 
+Q 2278 1516 2270 1667 
+Q 2263 1819 2228 1959 
+Q 2169 2184 2020 2353 
+Q 1872 2522 1656 2522 
+Q 1441 2522 1286 2456 
+Q 1131 2391 1034 2303 
+Q 938 2216 863 2119 
+Q 788 2022 769 2016 
+L 697 2016 
+Q 681 2016 657 2036 
+Q 634 2056 634 2075 
+L 634 4213 
+Q 634 4228 654 4245 
+Q 675 4263 697 4263 
+L 716 4263 
+Q 1147 4056 1631 4056 
+Q 2106 4056 2547 4263 
+L 2566 4263 
+Q 2588 4263 2606 4247 
+Q 2625 4231 2625 4213 
+L 2625 4153 
+Q 2625 4122 2613 4122 
+Q 2394 3831 2064 3668 
+Q 1734 3506 1381 3506 
+Q 1125 3506 856 3578 
+L 856 2369 
+Q 1069 2541 1236 2614 
+Q 1403 2688 1663 2688 
+Q 2016 2688 2295 2484 
+Q 2575 2281 2725 1954 
+Q 2875 1628 2875 1288 
+Q 2875 903 2686 575 
+Q 2497 247 2172 53 
+Q 1847 -141 1466 -141 
+Q 1150 -141 886 21 
+Q 622 184 470 459 
+Q 319 734 319 1044 
+Q 319 1188 412 1278 
+Q 506 1369 647 1369 
+Q 788 1369 883 1276 
+Q 978 1184 978 1044 
+Q 978 906 883 811 
+Q 788 716 647 716 
+Q 625 716 597 720 
+Q 569 725 556 728 
+z
+" transform="scale(0.015625)"/>
+      </defs>
+      <use xlink:href="#jacobi-gs--DejaVuSans-65" transform="translate(0 0.015625)"/>
+      <use xlink:href="#jacobi-gs--DejaVuSans-71" transform="translate(61.523438 0.015625)"/>
+      <use xlink:href="#jacobi-gs--DejaVuSans-75" transform="translate(125 0.015625)"/>
+      <use xlink:href="#jacobi-gs--DejaVuSans-61" transform="translate(188.378906 0.015625)"/>
+      <use xlink:href="#jacobi-gs--DejaVuSans-74" transform="translate(249.658203 0.015625)"/>
+      <use xlink:href="#jacobi-gs--DejaVuSans-69" transform="translate(288.867188 0.015625)"/>
+      <use xlink:href="#jacobi-gs--DejaVuSans-6f" transform="translate(316.650391 0.015625)"/>
+      <use xlink:href="#jacobi-gs--DejaVuSans-6e" transform="translate(377.832031 0.015625)"/>
+      <use xlink:href="#jacobi-gs--DejaVuSans-20" transform="translate(441.210938 0.015625)"/>
+      <use xlink:href="#jacobi-gs--DejaVuSans-31" transform="translate(472.998047 0.015625)"/>
+      <use xlink:href="#jacobi-gs--DejaVuSans-3a" transform="translate(536.621094 0.015625)"/>
+      <use xlink:href="#jacobi-gs--DejaVuSans-20" transform="translate(570.3125 0.015625)"/>
+      <use xlink:href="#jacobi-gs--Cmr10-33" transform="translate(602.099609 0.015625)"/>
+      <use xlink:href="#jacobi-gs--Cmmi10-78" transform="translate(652.099609 0.015625)"/>
+      <use xlink:href="#jacobi-gs--Cmr10-31" transform="translate(709.179688 -16.990625) scale(0.7)"/>
+      <use xlink:href="#jacobi-gs--Cmr10-2b" transform="translate(768.115625 0.015625)"/>
+      <use xlink:href="#jacobi-gs--Cmmi10-78" transform="translate(863.359766 0.015625)"/>
+      <use xlink:href="#jacobi-gs--Cmr10-32" transform="translate(920.439844 -16.990625) scale(0.7)"/>
+      <use xlink:href="#jacobi-gs--Cmr10-3d" transform="translate(979.375781 0.015625)"/>
+      <use xlink:href="#jacobi-gs--Cmr10-35" transform="translate(1074.619922 0.015625)"/>
+     </g>
+    </g>
+    <g id="jacobi-gs--line2d_14">
+     <path d="M 193.145 258.46946 
+L 201.645 258.46946 
+L 210.145 258.46946 
+" style="fill: none; stroke: #6a4ce2; stroke-width: 1.6; stroke-linecap: square"/>
+    </g>
+    <g id="jacobi-gs--text_14">
+     <!-- equation 2: $x_1 + 2x_2 = 5$ -->
+     <g transform="translate(216.945 261.44446) scale(0.085 -0.085)">
+      <use xlink:href="#jacobi-gs--DejaVuSans-65" transform="translate(0 0.015625)"/>
+      <use xlink:href="#jacobi-gs--DejaVuSans-71" transform="translate(61.523438 0.015625)"/>
+      <use xlink:href="#jacobi-gs--DejaVuSans-75" transform="translate(125 0.015625)"/>
+      <use xlink:href="#jacobi-gs--DejaVuSans-61" transform="translate(188.378906 0.015625)"/>
+      <use xlink:href="#jacobi-gs--DejaVuSans-74" transform="translate(249.658203 0.015625)"/>
+      <use xlink:href="#jacobi-gs--DejaVuSans-69" transform="translate(288.867188 0.015625)"/>
+      <use xlink:href="#jacobi-gs--DejaVuSans-6f" transform="translate(316.650391 0.015625)"/>
+      <use xlink:href="#jacobi-gs--DejaVuSans-6e" transform="translate(377.832031 0.015625)"/>
+      <use xlink:href="#jacobi-gs--DejaVuSans-20" transform="translate(441.210938 0.015625)"/>
+      <use xlink:href="#jacobi-gs--DejaVuSans-32" transform="translate(472.998047 0.015625)"/>
+      <use xlink:href="#jacobi-gs--DejaVuSans-3a" transform="translate(536.621094 0.015625)"/>
+      <use xlink:href="#jacobi-gs--DejaVuSans-20" transform="translate(570.3125 0.015625)"/>
+      <use xlink:href="#jacobi-gs--Cmmi10-78" transform="translate(602.099609 0.015625)"/>
+      <use xlink:href="#jacobi-gs--Cmr10-31" transform="translate(659.179688 -16.990625) scale(0.7)"/>
+      <use xlink:href="#jacobi-gs--Cmr10-2b" transform="translate(718.115625 0.015625)"/>
+      <use xlink:href="#jacobi-gs--Cmr10-32" transform="translate(813.359766 0.015625)"/>
+      <use xlink:href="#jacobi-gs--Cmmi10-78" transform="translate(863.359766 0.015625)"/>
+      <use xlink:href="#jacobi-gs--Cmr10-32" transform="translate(920.439844 -16.990625) scale(0.7)"/>
+      <use xlink:href="#jacobi-gs--Cmr10-3d" transform="translate(979.375781 0.015625)"/>
+      <use xlink:href="#jacobi-gs--Cmr10-35" transform="translate(1074.619922 0.015625)"/>
+     </g>
+    </g>
+   </g>
+  </g>
+  <g id="jacobi-gs--axes_2">
+   <g id="jacobi-gs--patch_5">
+    <path d="M 314.565984 210.585164 
+L 463.86 210.585164 
+L 463.86 26.838682 
+L 314.565984 26.838682 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="jacobi-gs--matplotlib.axis_3">
+    <g id="jacobi-gs--xtick_4">
+     <g id="jacobi-gs--line2d_15">
+      <g>
+       <use xlink:href="#jacobi-gs--m50141c9a89" x="331.792216" y="210.585164" style="fill: #4a5560; stroke: #4a5560; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="jacobi-gs--text_15">
+      <!-- 0 -->
+      <g style="fill: #4a5560" transform="translate(328.451904 225.563523) scale(0.105 -0.105)">
+       <use xlink:href="#jacobi-gs--DejaVuSans-30"/>
+      </g>
+     </g>
+    </g>
+    <g id="jacobi-gs--xtick_5">
+     <g id="jacobi-gs--line2d_16">
+      <g>
+       <use xlink:href="#jacobi-gs--m50141c9a89" x="389.212992" y="210.585164" style="fill: #4a5560; stroke: #4a5560; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="jacobi-gs--text_16">
+      <!-- 1 -->
+      <g style="fill: #4a5560" transform="translate(385.872679 225.563523) scale(0.105 -0.105)">
+       <use xlink:href="#jacobi-gs--DejaVuSans-31"/>
+      </g>
+     </g>
+    </g>
+    <g id="jacobi-gs--xtick_6">
+     <g id="jacobi-gs--line2d_17">
+      <g>
+       <use xlink:href="#jacobi-gs--m50141c9a89" x="446.633767" y="210.585164" style="fill: #4a5560; stroke: #4a5560; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="jacobi-gs--text_17">
+      <!-- 2 -->
+      <g style="fill: #4a5560" transform="translate(443.293455 225.563523) scale(0.105 -0.105)">
+       <use xlink:href="#jacobi-gs--DejaVuSans-32"/>
+      </g>
+     </g>
+    </g>
+    <g id="jacobi-gs--text_18">
+     <!-- $x_1$ -->
+     <g transform="translate(384.015492 239.725555) scale(0.105 -0.105)">
+      <use xlink:href="#jacobi-gs--Cmmi10-78" transform="translate(0 0.8125)"/>
+      <use xlink:href="#jacobi-gs--Cmr10-31" transform="translate(57.080078 -16.19375) scale(0.7)"/>
+     </g>
+    </g>
+   </g>
+   <g id="jacobi-gs--matplotlib.axis_4">
+    <g id="jacobi-gs--ytick_7">
+     <g id="jacobi-gs--line2d_18">
+      <g>
+       <use xlink:href="#jacobi-gs--m6f8b8645c6" x="314.565984" y="193.358931" style="fill: #4a5560; stroke: #4a5560; stroke-width: 0.8"/>
+      </g>
+     </g>
+    </g>
+    <g id="jacobi-gs--ytick_8">
+     <g id="jacobi-gs--line2d_19">
+      <g>
+       <use xlink:href="#jacobi-gs--m6f8b8645c6" x="314.565984" y="164.648543" style="fill: #4a5560; stroke: #4a5560; stroke-width: 0.8"/>
+      </g>
+     </g>
+    </g>
+    <g id="jacobi-gs--ytick_9">
+     <g id="jacobi-gs--line2d_20">
+      <g>
+       <use xlink:href="#jacobi-gs--m6f8b8645c6" x="314.565984" y="135.938156" style="fill: #4a5560; stroke: #4a5560; stroke-width: 0.8"/>
+      </g>
+     </g>
+    </g>
+    <g id="jacobi-gs--ytick_10">
+     <g id="jacobi-gs--line2d_21">
+      <g>
+       <use xlink:href="#jacobi-gs--m6f8b8645c6" x="314.565984" y="107.227768" style="fill: #4a5560; stroke: #4a5560; stroke-width: 0.8"/>
+      </g>
+     </g>
+    </g>
+    <g id="jacobi-gs--ytick_11">
+     <g id="jacobi-gs--line2d_22">
+      <g>
+       <use xlink:href="#jacobi-gs--m6f8b8645c6" x="314.565984" y="78.51738" style="fill: #4a5560; stroke: #4a5560; stroke-width: 0.8"/>
+      </g>
+     </g>
+    </g>
+    <g id="jacobi-gs--ytick_12">
+     <g id="jacobi-gs--line2d_23">
+      <g>
+       <use xlink:href="#jacobi-gs--m6f8b8645c6" x="314.565984" y="49.806992" style="fill: #4a5560; stroke: #4a5560; stroke-width: 0.8"/>
+      </g>
+     </g>
+    </g>
+   </g>
+   <g id="jacobi-gs--line2d_24">
+    <path d="M 362.707198 -1 
+L 459.373865 289 
+" clip-path="url(#jacobi-gs--p9555a2570c)" style="fill: none; stroke: #257de0; stroke-width: 1.6; stroke-linecap: square"/>
+   </g>
+   <g id="jacobi-gs--line2d_25">
+    <path d="M 314.565984 41.193876 
+L 463.86 115.840884 
+" clip-path="url(#jacobi-gs--p9555a2570c)" style="fill: none; stroke: #6a4ce2; stroke-width: 1.6; stroke-linecap: square"/>
+   </g>
+   <g id="jacobi-gs--anim-0-0-1">
+    <g clip-path="url(#jacobi-gs--p9555a2570c)">
+     <use xlink:href="#jacobi-gs--m63cf660699" x="331.792216" y="193.358931" style="fill: #f47230; stroke: #ffffff"/>
+    </g>
+   </g>
+   <g id="jacobi-gs--anim-1-6-3">
+    <path d="M 331.792216 193.358931 
+L 427.493509 193.358931 
+L 427.493509 97.657639 
+" clip-path="url(#jacobi-gs--p9555a2570c)" style="fill: none; stroke: #f47230; stroke-width: 1.4; stroke-linecap: square"/>
+   </g>
+   <g id="jacobi-gs--anim-1-1-5">
+    <g clip-path="url(#jacobi-gs--p9555a2570c)">
+     <use xlink:href="#jacobi-gs--m63cf660699" x="427.493509" y="97.657639" style="fill: #f47230; stroke: #ffffff"/>
+    </g>
+   </g>
+   <g id="jacobi-gs--anim-2-6-7">
+    <path d="M 427.493509 97.657639 
+L 395.593078 97.657639 
+L 395.593078 81.707423 
+" clip-path="url(#jacobi-gs--p9555a2570c)" style="fill: none; stroke: #f47230; stroke-width: 1.4; stroke-linecap: square"/>
+   </g>
+   <g id="jacobi-gs--anim-2-2-9">
+    <g clip-path="url(#jacobi-gs--p9555a2570c)">
+     <use xlink:href="#jacobi-gs--m63cf660699" x="395.593078" y="81.707423" style="fill: #f47230; stroke: #ffffff"/>
+    </g>
+   </g>
+   <g id="jacobi-gs--anim-3-6-11">
+    <path d="M 395.593078 81.707423 
+L 390.27634 81.707423 
+L 390.27634 79.049054 
+" clip-path="url(#jacobi-gs--p9555a2570c)" style="fill: none; stroke: #f47230; stroke-width: 1.4; stroke-linecap: square"/>
+   </g>
+   <g id="jacobi-gs--anim-3-3-13">
+    <g clip-path="url(#jacobi-gs--p9555a2570c)">
+     <use xlink:href="#jacobi-gs--m63cf660699" x="390.27634" y="79.049054" style="fill: #f47230; stroke: #ffffff"/>
+    </g>
+   </g>
+   <g id="jacobi-gs--anim-4-6-15">
+    <path d="M 390.27634 79.049054 
+L 389.390216 79.049054 
+L 389.390216 78.605993 
+" clip-path="url(#jacobi-gs--p9555a2570c)" style="fill: none; stroke: #f47230; stroke-width: 1.4; stroke-linecap: square"/>
+   </g>
+   <g id="jacobi-gs--anim-4-4-17">
+    <g clip-path="url(#jacobi-gs--p9555a2570c)">
+     <use xlink:href="#jacobi-gs--m63cf660699" x="389.390216" y="78.605993" style="fill: #f47230; stroke: #ffffff"/>
+    </g>
+   </g>
+   <g id="jacobi-gs--anim-5-6-19">
+    <path d="M 389.390216 78.605993 
+L 389.242529 78.605993 
+L 389.242529 78.532149 
+" clip-path="url(#jacobi-gs--p9555a2570c)" style="fill: none; stroke: #f47230; stroke-width: 1.4; stroke-linecap: square"/>
+   </g>
+   <g id="jacobi-gs--anim-5-5-21">
+    <g clip-path="url(#jacobi-gs--p9555a2570c)">
+     <use xlink:href="#jacobi-gs--m63cf660699" x="389.242529" y="78.532149" style="fill: #f47230; stroke: #ffffff"/>
+    </g>
+   </g>
+   <g id="jacobi-gs--anim-6-6-23">
+    <path d="M 389.242529 78.532149 
+L 389.217915 78.532149 
+L 389.217915 78.519842 
+" clip-path="url(#jacobi-gs--p9555a2570c)" style="fill: none; stroke: #f47230; stroke-width: 1.4; stroke-linecap: square"/>
+   </g>
+   <g id="jacobi-gs--anim-6-6-25">
+    <g clip-path="url(#jacobi-gs--p9555a2570c)">
+     <use xlink:href="#jacobi-gs--m63cf660699" x="389.217915" y="78.519842" style="fill: #f47230; stroke: #ffffff"/>
+    </g>
+   </g>
+   <g id="jacobi-gs--patch_6">
+    <path d="M 314.565984 210.585164 
+L 314.565984 26.838682 
+" style="fill: none; stroke: #9aa5b0; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="jacobi-gs--patch_7">
+    <path d="M 314.565984 210.585164 
+L 463.86 210.585164 
+" style="fill: none; stroke: #9aa5b0; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="jacobi-gs--text_19">
+    <!-- Gauss–Seidel -->
+    <g transform="translate(356.116898 20.838682) scale(0.1 -0.1)">
+     <defs>
+      <path id="jacobi-gs--DejaVuSans-47" d="M 3809 666 
+L 3809 1919 
+L 2778 1919 
+L 2778 2438 
+L 4434 2438 
+L 4434 434 
+Q 4069 175 3628 42 
+Q 3188 -91 2688 -91 
+Q 1594 -91 976 548 
+Q 359 1188 359 2328 
+Q 359 3472 976 4111 
+Q 1594 4750 2688 4750 
+Q 3144 4750 3555 4637 
+Q 3966 4525 4313 4306 
+L 4313 3634 
+Q 3963 3931 3569 4081 
+Q 3175 4231 2741 4231 
+Q 1884 4231 1454 3753 
+Q 1025 3275 1025 2328 
+Q 1025 1384 1454 906 
+Q 1884 428 2741 428 
+Q 3075 428 3337 486 
+Q 3600 544 3809 666 
+z
+" transform="scale(0.015625)"/>
+      <path id="jacobi-gs--DejaVuSans-73" d="M 2834 3397 
+L 2834 2853 
+Q 2591 2978 2328 3040 
+Q 2066 3103 1784 3103 
+Q 1356 3103 1142 2972 
+Q 928 2841 928 2578 
+Q 928 2378 1081 2264 
+Q 1234 2150 1697 2047 
+L 1894 2003 
+Q 2506 1872 2764 1633 
+Q 3022 1394 3022 966 
+Q 3022 478 2636 193 
+Q 2250 -91 1575 -91 
+Q 1294 -91 989 -36 
+Q 684 19 347 128 
+L 347 722 
+Q 666 556 975 473 
+Q 1284 391 1588 391 
+Q 1994 391 2212 530 
+Q 2431 669 2431 922 
+Q 2431 1156 2273 1281 
+Q 2116 1406 1581 1522 
+L 1381 1569 
+Q 847 1681 609 1914 
+Q 372 2147 372 2553 
+Q 372 3047 722 3315 
+Q 1072 3584 1716 3584 
+Q 2034 3584 2315 3537 
+Q 2597 3491 2834 3397 
+z
+" transform="scale(0.015625)"/>
+      <path id="jacobi-gs--DejaVuSans-2013" d="M 313 1978 
+L 2888 1978 
+L 2888 1528 
+L 313 1528 
+L 313 1978 
+z
+" transform="scale(0.015625)"/>
+      <path id="jacobi-gs--DejaVuSans-53" d="M 3425 4513 
+L 3425 3897 
+Q 3066 4069 2747 4153 
+Q 2428 4238 2131 4238 
+Q 1616 4238 1336 4038 
+Q 1056 3838 1056 3469 
+Q 1056 3159 1242 3001 
+Q 1428 2844 1947 2747 
+L 2328 2669 
+Q 3034 2534 3370 2195 
+Q 3706 1856 3706 1288 
+Q 3706 609 3251 259 
+Q 2797 -91 1919 -91 
+Q 1588 -91 1214 -16 
+Q 841 59 441 206 
+L 441 856 
+Q 825 641 1194 531 
+Q 1563 422 1919 422 
+Q 2459 422 2753 634 
+Q 3047 847 3047 1241 
+Q 3047 1584 2836 1778 
+Q 2625 1972 2144 2069 
+L 1759 2144 
+Q 1053 2284 737 2584 
+Q 422 2884 422 3419 
+Q 422 4038 858 4394 
+Q 1294 4750 2059 4750 
+Q 2388 4750 2728 4690 
+Q 3069 4631 3425 4513 
+z
+" transform="scale(0.015625)"/>
+      <path id="jacobi-gs--DejaVuSans-64" d="M 2906 2969 
+L 2906 4863 
+L 3481 4863 
+L 3481 0 
+L 2906 0 
+L 2906 525 
+Q 2725 213 2448 61 
+Q 2172 -91 1784 -91 
+Q 1150 -91 751 415 
+Q 353 922 353 1747 
+Q 353 2572 751 3078 
+Q 1150 3584 1784 3584 
+Q 2172 3584 2448 3432 
+Q 2725 3281 2906 2969 
+z
+M 947 1747 
+Q 947 1113 1208 752 
+Q 1469 391 1925 391 
+Q 2381 391 2643 752 
+Q 2906 1113 2906 1747 
+Q 2906 2381 2643 2742 
+Q 2381 3103 1925 3103 
+Q 1469 3103 1208 2742 
+Q 947 2381 947 1747 
+z
+" transform="scale(0.015625)"/>
+      <path id="jacobi-gs--DejaVuSans-6c" d="M 603 4863 
+L 1178 4863 
+L 1178 0 
+L 603 0 
+L 603 4863 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#jacobi-gs--DejaVuSans-47"/>
+     <use xlink:href="#jacobi-gs--DejaVuSans-61" x="77.490234"/>
+     <use xlink:href="#jacobi-gs--DejaVuSans-75" x="138.769531"/>
+     <use xlink:href="#jacobi-gs--DejaVuSans-73" x="202.148438"/>
+     <use xlink:href="#jacobi-gs--DejaVuSans-73" x="254.248047"/>
+     <use xlink:href="#jacobi-gs--DejaVuSans-2013" x="306.347656"/>
+     <use xlink:href="#jacobi-gs--DejaVuSans-53" x="356.347656"/>
+     <use xlink:href="#jacobi-gs--DejaVuSans-65" x="419.824219"/>
+     <use xlink:href="#jacobi-gs--DejaVuSans-69" x="481.347656"/>
+     <use xlink:href="#jacobi-gs--DejaVuSans-64" x="509.130859"/>
+     <use xlink:href="#jacobi-gs--DejaVuSans-65" x="572.607422"/>
+     <use xlink:href="#jacobi-gs--DejaVuSans-6c" x="634.130859"/>
+    </g>
+   </g>
+   <g id="jacobi-gs--line2d_26">
+    <g clip-path="url(#jacobi-gs--p9555a2570c)">
+     <use xlink:href="#jacobi-gs--m6ccb421e1d" x="389.212992" y="78.51738" style="fill: #24303c; stroke: #24303c; stroke-linejoin: bevel"/>
+    </g>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="jacobi-gs--p2cb3f68b55">
+   <rect x="49.07" y="26.838682" width="149.294016" height="183.746482"/>
+  </clipPath>
+  <clipPath id="jacobi-gs--p9555a2570c">
+   <rect x="314.565984" y="26.838682" width="149.294016" height="183.746482"/>
+  </clipPath>
+ </defs>
+</svg>
+</template></div>
+<p><strong>Figure 5.5 (animation).</strong> Jacobi and Gauss–Seidel on the small system <span class="math inline">\(3x_1 + x_2 = 5\)</span>, <span class="math inline">\(x_1 + 2x_2 = 5\)</span>, whose solution is <span class="math inline">\((1, 2)\)</span>. Step through the sweeps. Each equation is a line, and solving it for one unknown moves onto that line. Gauss–Seidel moves along one axis at a time, using each new value at once, and converges faster.</p>
+</div>
+<p><strong>When do they converge?</strong> Split <span class="math inline">\(A = D + R\)</span> into its diagonal and the rest. Jacobi is <span class="math inline">\(\mathbf x^{\text{new}} = D^{-1}(\mathbf b - R\mathbf x^{\text{old}})\)</span>. The true solution satisfies the same equation, so the error obeys</p>
+<p><span id="eq-jacobi-error"></span><span class="math display">\[ \mathbf e^{\text{new}} = M\mathbf e^{\text{old}}, \qquad M = -D^{-1}R. \tag{5.7}
+\]</span></p>
+<p>This is the fixed-point iteration of <a href="02-roots.html">Chapter 2</a> with a matrix in place of <span class="math inline">\(g&#39;(r)\)</span>. It converges from every start exactly when every eigenvalue of <span class="math inline">\(M\)</span> is smaller than 1 in size. A simple condition that guarantees it is <strong>strict diagonal dominance</strong>: in each row, <span class="math inline">\(|a_{ii}| &gt; \sum_{j\ne i}|a_{ij}|\)</span>. It is sufficient, not necessary: the rod matrix has <span class="math inline">\(2 = 1 + 1\)</span> in its inner rows, only <em>weakly</em> dominant, yet Jacobi converges on it, because every eigenvalue of <span class="math inline">\(M\)</span> is at most <span class="math inline">\(\cos\big(\pi/(n+1)\big) &lt; 1\)</span> in size (these eigenvalues are worked out in <a href="06-eigen.html#eq-rod-eigenvalues">(6.4)</a> of Chapter 6).</p>
+<p>Jacobi and Gauss–Seidel are both <strong>stationary iterations</strong> <span class="math inline">\(\mathbf x_{k+1} = M\mathbf x_k + \mathbf c\)</span>, with a fixed matrix <span class="math inline">\(M\)</span>. For Jacobi, <span class="math inline">\(M = -D^{-1}R\)</span> and <span class="math inline">\(\mathbf c = D^{-1}\mathbf b\)</span>. The spectral radius <span class="math inline">\(\rho(M)\)</span> is the largest size <span class="math inline">\(|\lambda|\)</span> of an eigenvalue of <span class="math inline">\(M\)</span>.</p>
+<div id="thm-ch5-stationary" class="theorem">
+<p><span class="thm-title"><strong>Theorem 5.5</strong> (Convergence of a stationary iteration).</span> Let <span class="math inline">\(M\)</span> be a real <span class="math inline">\(n \times n\)</span> matrix and <span class="math inline">\(\mathbf c \in \mathbb R^n\)</span>, and suppose that <span class="math inline">\(\mathbf x^* = M\mathbf x^* + \mathbf c\)</span>. The iteration <span class="math inline">\(\mathbf x_{k+1} = M\mathbf x_k + \mathbf c\)</span> converges to <span class="math inline">\(\mathbf x^*\)</span> from every starting vector <span class="math inline">\(\mathbf x_0\)</span> exactly when <span class="math inline">\(\rho(M) &lt; 1\)</span>. If <span class="math inline">\(\|M\| &lt; 1\)</span> in some induced matrix norm, then <span class="math inline">\(\rho(M) &lt; 1\)</span> and <span class="math inline">\(\|\mathbf x_k - \mathbf x^*\| \le \|M\|^k\,\|\mathbf x_0 - \mathbf x^*\|\)</span>.</p>
+</div>
+<details class="proof">
+<summary>
+Proof (complete except for one case, marked)
+</summary>
+<p>The error <span class="math inline">\(\mathbf e_k = \mathbf x_k - \mathbf x^*\)</span> obeys <span class="math inline">\(\mathbf e_{k+1} = M\mathbf e_k\)</span>, so <span class="math inline">\(\mathbf e_k = M^k\mathbf e_0\)</span>, as in <a href="#eq-jacobi-error">(5.7)</a>.</p>
+<p><em>Convergence needs <span class="math inline">\(\rho(M) &lt; 1\)</span>.</em> Suppose that <span class="math inline">\(M\mathbf v = \lambda\mathbf v\)</span> with <span class="math inline">\(|\lambda| \ge 1\)</span> and <span class="math inline">\(\mathbf v \ne \mathbf 0\)</span>, possibly complex. Write <span class="math inline">\(\mathbf v = \mathbf p + i\mathbf q\)</span> with <span class="math inline">\(\mathbf p\)</span> and <span class="math inline">\(\mathbf q\)</span> real, and start from <span class="math inline">\(\mathbf e_0 = \mathbf p\)</span> and from <span class="math inline">\(\mathbf e_0 = \mathbf q\)</span>. Since <span class="math inline">\(M\)</span> is real, <span class="math inline">\(M^k\mathbf p + iM^k\mathbf q = M^k\mathbf v = \lambda^k\mathbf v\)</span>, and so <span class="math inline">\(\|M^k\mathbf p\|_2^2 + \|M^k\mathbf q\|_2^2 = |\lambda|^{2k}\|\mathbf v\|_2^2 \ge \|\mathbf v\|_2^2 &gt; 0\)</span>. The two errors cannot both tend to zero.</p>
+<p><em>If <span class="math inline">\(\|M\| &lt; 1\)</span>.</em> Then <span class="math inline">\(\|\mathbf e_k\| \le \|M\|^k\|\mathbf e_0\| \to 0\)</span> for every start, so <span class="math inline">\(\rho(M) &lt; 1\)</span> by the previous paragraph.</p>
+<p><em>If <span class="math inline">\(\rho(M) &lt; 1\)</span> and <span class="math inline">\(M\)</span> is diagonalizable.</em> Then <span class="math inline">\(M^k = V\Lambda^kV^{-1}\)</span> (complex if necessary), and <span class="math inline">\(\Lambda^k \to 0\)</span> because every <span class="math inline">\(|\lambda_i| &lt; 1\)</span>. So <span class="math inline">\(\mathbf e_k \to \mathbf 0\)</span>.</p>
+<p><em>If <span class="math inline">\(\rho(M) &lt; 1\)</span> and <span class="math inline">\(M\)</span> is defective (not proved here).</em> The entries of <span class="math inline">\(M^k\)</span> are then combinations of terms <span class="math inline">\(k^j\lambda^k\)</span> with <span class="math inline">\(j &lt; n\)</span>, from the Jordan form, as in <a href="C-linear-algebra.html#eq-defective">(A.3.4)</a>. Each tends to zero when <span class="math inline">\(|\lambda| &lt; 1\)</span>. See Horn and Johnson, <em>Matrix Analysis</em>, for the Jordan form.</p>
+</details>
+<p>For the rod, <span class="math inline">\(M = I - \tfrac12K\)</span>, where <span class="math inline">\(K\)</span> is the matrix with <span class="math inline">\(2\)</span> on the diagonal and <span class="math inline">\(-1\)</span> beside it. It is symmetric, hence diagonalizable, with <span class="math inline">\(\rho(M) = \cos\frac{\pi}{n+1} &lt; 1\)</span> by <a href="06-eigen.html#eq-rod-eigenvalues">(6.4)</a>, so the proved case of the theorem applies. Strict diagonal dominance gives a bound in a norm, with no eigenvalues needed:</p>
+<div id="thm-ch5-jacobi" class="theorem">
+<p><span class="thm-title"><strong>Theorem 5.6</strong> (Jacobi converges for strictly diagonally dominant matrices).</span> Suppose that <span class="math inline">\(|a_{ii}| &gt; \sum_{j \ne i}|a_{ij}|\)</span> for every row <span class="math inline">\(i\)</span>, and let <span class="math inline">\(q = \max_i \sum_{j\ne i}|a_{ij}|/|a_{ii}|\)</span>, so that <span class="math inline">\(q &lt; 1\)</span>. Then <span class="math inline">\(A\)</span> is nonsingular, and for every <span class="math inline">\(\mathbf b\)</span> and every starting guess, Jacobi’s iteration <a href="#eq-jacobi">(5.6)</a> converges to the solution of <span class="math inline">\(A\mathbf x = \mathbf b\)</span>, with <span class="math display">\[ \|\mathbf e^{\text{new}}\|_\infty \le q\,\|\mathbf e^{\text{old}}\|_\infty. \]</span></p>
+</div>
+<details class="proof">
+<summary>
+Proof
+</summary>
+<p>The Jacobi matrix <span class="math inline">\(M = -D^{-1}R\)</span> has zeros on its diagonal and entries <span class="math inline">\(-a_{ij}/a_{ii}\)</span> elsewhere. Its <span class="math inline">\(\infty\)</span>-norm is its largest absolute row sum (<a href="C-linear-algebra.html#norms">Appendix A.3</a>), which is <span class="math inline">\(q\)</span>.</p>
+<p><em>Nonsingular.</em> If <span class="math inline">\(A\mathbf z = \mathbf 0\)</span>, then <span class="math inline">\(D\mathbf z = -R\mathbf z\)</span>, so <span class="math inline">\(\mathbf z = M\mathbf z\)</span> and <span class="math inline">\(\|\mathbf z\|_\infty \le q\|\mathbf z\|_\infty\)</span>. Since <span class="math inline">\(q &lt; 1\)</span>, <span class="math inline">\(\mathbf z = \mathbf 0\)</span>.</p>
+<p><em>Convergence.</em> So <span class="math inline">\(A\mathbf x = \mathbf b\)</span> has a solution, and by <a href="#eq-jacobi-error">(5.7)</a>, <span class="math inline">\(\|\mathbf e^{\text{new}}\|_\infty = \|M\mathbf e^{\text{old}}\|_\infty \le q\|\mathbf e^{\text{old}}\|_\infty\)</span>.</p>
+</details>
+<div id="fig-iterative" class="figure">
+<img src="figures/iterative.svg" alt="Relative residual against step for the rod with 30 points. Gauss–Seidel needs half as many steps as Jacobi. The conjugate gradient method finishes in at most 30." loading="lazy">
+<p><strong>Figure 5.6.</strong> Relative residual against step for the rod with 30 points. Gauss–Seidel needs half as many steps as Jacobi. The conjugate gradient method finishes in at most 30.</p>
+</div>
+<pre class="python live setup"><code>def jacobi(A, b, steps):
+    &quot;&quot;&quot;Jacobi iteration from x = 0. Returns the solution and the residual norm at each step.&quot;&quot;&quot;
+    D = A.diagonal()
+    x, history = np.zeros_like(b), []
+    for _ in range(steps):
+        r = b - A @ x
+        history.append(np.linalg.norm(r))
+        x = x + r / D
+    return x, np.array(history)</code></pre>
+<pre class="python live"><code>plt.figure()
+for n in [10, 20, 40]:
+    _, hist = jacobi(rod(n), np.ones(n), 2000)
+    plt.semilogy(hist / hist[0], label=f&quot;n = {n}&quot;)
+plt.xlabel(&quot;step&quot;); plt.ylabel(&quot;relative residual&quot;); plt.legend(); plt.tight_layout(); plt.show()</code></pre><div class="saved"><img src="outputs/05-linear-12-0.png" alt="Plot produced by the code above" loading="lazy"><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<p>Doubling <span class="math inline">\(n\)</span> makes Jacobi about four times slower, because its error factor for this matrix is <span class="math inline">\(\cos\frac{\pi}{n+1} \approx 1 - \frac{\pi^2}{2(n+1)^2}\)</span>. Better methods exist. For symmetric positive definite matrices, the <strong>conjugate gradient</strong> method is the standard choice. It minimizes the energy <span class="math inline">\(\tfrac12\mathbf x^{\mathsf T}A\mathbf x - \mathbf b^{\mathsf T}\mathbf x\)</span>, whose gradient is <span class="math inline">\(A\mathbf x - \mathbf b\)</span>, and it chooses each direction so that earlier progress is not undone:</p>
+<div id="alg-cg" class="algorithm">
+<p><span class="alg-title"><strong>Algorithm 5.6</strong> Conjugate gradient method</span></p>
+<p><strong>Input:</strong> a symmetric positive definite <span class="math inline">\(A\)</span>, <span class="math inline">\(\mathbf b\)</span>, and a tolerance <span class="math inline">\(\delta\)</span><br />
+<strong>Output:</strong> an approximate solution of <span class="math inline">\(A\mathbf x = \mathbf b\)</span></p>
+<ol type="1">
+<li><span class="lv0"><span class="math inline">\(\mathbf x \gets \mathbf 0\)</span>, <span class="math inline">\(\mathbf r \gets \mathbf b\)</span>, <span class="math inline">\(\mathbf p \gets \mathbf r\)</span></span></li>
+<li><span class="lv0"><strong>while</strong> <span class="math inline">\(\|\mathbf r\| \ge \delta\,\|\mathbf b\|\)</span> <strong>do</strong></span></li>
+<li><span class="lv1"><span class="math inline">\(\mathbf q \gets A\mathbf p\)</span></span> <span class="note">the only product with <span class="math inline">\(A\)</span></span></li>
+<li><span class="lv1"><span class="math inline">\(\alpha \gets \mathbf r^{\mathsf T}\mathbf r/(\mathbf p^{\mathsf T}\mathbf q)\)</span></span></li>
+<li><span class="lv1"><span class="math inline">\(\mathbf x \gets \mathbf x + \alpha\mathbf p\)</span></span></li>
+<li><span class="lv1"><span class="math inline">\(\mathbf r_{\text{new}} \gets \mathbf r - \alpha\mathbf q\)</span></span></li>
+<li><span class="lv1"><span class="math inline">\(\beta \gets \mathbf r_{\text{new}}^{\mathsf T}\mathbf r_{\text{new}}/(\mathbf r^{\mathsf T}\mathbf r)\)</span></span></li>
+<li><span class="lv1"><span class="math inline">\(\mathbf p \gets \mathbf r_{\text{new}} + \beta\mathbf p\)</span>, <span class="math inline">\(\mathbf r \gets \mathbf r_{\text{new}}\)</span></span></li>
+<li><span class="lv0"><strong>return</strong> <span class="math inline">\(\mathbf x\)</span></span></li>
+</ol>
+</div>
+<p>In exact arithmetic it finishes in at most <span class="math inline">\(n\)</span> steps. Its error bound shrinks by a factor of about <span class="math inline">\((\sqrt\kappa - 1)/(\sqrt\kappa + 1)\)</span> per step, so a good condition number helps here as well. The rod below has <span class="math inline">\(\kappa \approx 1.6\times10^4\)</span>, so that bound is slow, and conjugate gradient instead shows its other property: it stops after <span class="math inline">\(n\)</span> steps.</p>
+<pre class="python live"><code>n = 200
+A, b = rod(n), np.random.default_rng(0).normal(size=n)
+steps = []
+x, info = spla.cg(A, b, maxiter=5000, atol=0.0, callback=lambda xk: steps.append(1))
+print(&quot;conjugate gradient:&quot;, len(steps), &quot;steps, relative residual&quot;, np.linalg.norm(A @ x - b) / np.linalg.norm(b))
+_, hist = jacobi(A, b, 5000)
+print(&quot;Jacobi:            &quot;, 5000, &quot;steps, relative residual&quot;, hist[-1] / hist[0])</code></pre><div class="saved"><pre>conjugate gradient: 200 steps, relative residual 2.6070578236422495e-13
+Jacobi:             5000 steps, relative residual 0.04179714053973171
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<div class="callout quiz"><p class="callout-title">Check yourself</p><ol type="1">
+<li>Apply Jacobi to <span class="math inline">\(\begin{pmatrix} 1 &amp; 2\\ 2 &amp; 1\end{pmatrix}\mathbf x = \mathbf b\)</span>. What is <span class="math inline">\(M\)</span>, what are its eigenvalues, and what happens to the error?</li>
+<li>For the rod matrix, the inner rows of the Jacobi matrix have absolute row sum <span class="math inline">\(\tfrac12 + \tfrac12 = 1\)</span>, so <span class="math inline">\(\|M\|_\infty = 1\)</span>. Yet Jacobi converges. Which part of <a href="#thm-ch5-stationary">Theorem 5.5</a> explains this?</li>
+<li>What must be true of <span class="math inline">\(A\)</span> for the conjugate gradient method, and at most how many steps does it take in exact arithmetic?</li>
+</ol>
+<details>
+<summary>
+Answers
+</summary>
+<ol type="1">
+<li><span class="math inline">\(M = -D^{-1}R = \begin{pmatrix} 0 &amp; -2\\ -2 &amp; 0\end{pmatrix}\)</span>, with eigenvalues <span class="math inline">\(\pm2\)</span>. Every nonzero error doubles in size at every step, so Jacobi diverges from every start except the exact solution.</li>
+<li>A norm below 1 is sufficient, not necessary. The condition that decides is <span class="math inline">\(\rho(M) &lt; 1\)</span>, and here <span class="math inline">\(\rho(M) = \cos\frac{\pi}{n+1} &lt; 1\)</span>.</li>
+<li><span class="math inline">\(A\)</span> must be symmetric positive definite. In exact arithmetic it stops after at most <span class="math inline">\(n\)</span> steps.</li>
+</ol>
+</details>
+</div>
+<div class="callout next"><p class="callout-title">Where this leads</p><p>Jacobi and Gauss–Seidel are the simplest stationary methods. Large problems are solved with Krylov methods, such as conjugate gradient and GMRES, together with preconditioning and multigrid. Their convergence theory is built on the eigenvalues and condition numbers of this chapter. The rounding-error analysis of elimination, and the puzzle of why large growth factors are so rare, are treated in Higham’s <em>Accuracy and Stability of Numerical Algorithms</em> and in Trefethen and Bau’s <em>Numerical Linear Algebra</em>. In this course, each step of Newton’s method in <a href="07-optimization.html">Chapter 7</a> solves a linear system, and the finite differences of <a href="08-odes.html#bvp">Chapter 8</a> produce the sparse systems of this chapter.</p>
+</div>
+<h2 id="summary">Summary</h2>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Matrix</th>
+<th style="text-align: left;">Method</th>
+<th style="text-align: left;">Cost</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">General, small or medium</td>
+<td style="text-align: left;">LU with partial pivoting: <code>np.linalg.solve</code></td>
+<td style="text-align: left;"><span class="math inline">\(\tfrac23 n^3\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Symmetric positive definite</td>
+<td style="text-align: left;">Cholesky: <code>scipy.linalg.cho_factor</code></td>
+<td style="text-align: left;"><span class="math inline">\(\tfrac13 n^3\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Tridiagonal or banded</td>
+<td style="text-align: left;">sparse or banded solve</td>
+<td style="text-align: left;"><span class="math inline">\(O(n)\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Very large and sparse</td>
+<td style="text-align: left;">conjugate gradient and relatives</td>
+<td style="text-align: left;">products with <span class="math inline">\(A\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Ill-conditioned, noisy data</td>
+<td style="text-align: left;">regularize, or use the SVD</td>
+<td style="text-align: left;">see <a href="06-eigen.html">Chapter 6</a></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>References and further reading</strong> (optional; full details in <a href="L-references.html">Appendix C.5</a>): <a href="L-references.html#brown">Brown</a>, 15.1–15.5; <a href="L-references.html#stanescu">Stanescu and Lee</a>, 2.4, 2.6 and 5.1; <a href="L-references.html#mitsotakis">Mitsotakis</a>, Ch. 9; <a href="L-references.html#smith">Smith</a>, 5.4 and 5.7–5.10; <a href="L-references.html#kutz">Kutz</a>, 2.1–2.2.</p>
+<h2 id="practice">Practice problems</h2>
+<p>These problems are similar in scope to exam questions: about 10–15 minutes each, by hand with a calculator, without a computer. A solution is hidden under each one.</p>
+<p><span id="problem-1"></span><strong>Problem 1 (Engineering: a three-story frame).</strong> A three-story building is modelled as three floors joined by columns that resist sideways motion like springs. Story <span class="math inline">\(i\)</span> has stiffness <span class="math inline">\(k_i\)</span>, and a sideways load <span class="math inline">\(f_i\)</span> acts on floor <span class="math inline">\(i\)</span>. The floor displacements <span class="math inline">\(\mathbf u\)</span> satisfy <span class="math inline">\(K\mathbf u = \mathbf f\)</span> with</p>
+<p><span class="math display">\[ K = \begin{pmatrix} k_1 + k_2 &amp; -k_2 &amp; 0\\ -k_2 &amp; k_2 + k_3 &amp; -k_3\\ 0 &amp; -k_3 &amp; k_3 \end{pmatrix}. \]</span></p>
+<p>Use the hypothetical values <span class="math inline">\(k_1 = 6\)</span>, <span class="math inline">\(k_2 = 3\)</span>, <span class="math inline">\(k_3 = 2\)</span> (in kN/mm) and <span class="math inline">\(\mathbf f = (6, 6, 6)\)</span> kN.</p>
+<ol type="a">
+<li><p>Show that <span class="math inline">\(\mathbf u^{\mathsf T}K\mathbf u = k_1u_1^2 + k_2(u_2 - u_1)^2 + k_3(u_3 - u_2)^2\)</span>, and conclude that <span class="math inline">\(K\)</span> is positive definite whenever every <span class="math inline">\(k_i &gt; 0\)</span>.</p></li>
+<li><p>Compute the Cholesky factor <span class="math inline">\(L\)</span> of <span class="math inline">\(K\)</span> by hand, following <a href="#alg-cholesky">Algorithm 5.3</a>.</p></li>
+<li><p>Use <span class="math inline">\(L\)</span> to find the displacements. Check your answer in one row of <span class="math inline">\(K\mathbf u = \mathbf f\)</span>.</p></li>
+</ol>
+<details>
+<summary>
+Solution
+</summary>
+<ol type="a">
+<li><p>Expand the right side: <span class="math inline">\(k_1u_1^2 + k_2(u_1^2 - 2u_1u_2 + u_2^2) + k_3(u_2^2 - 2u_2u_3 + u_3^2)\)</span>. The coefficients of <span class="math inline">\(u_1^2\)</span>, <span class="math inline">\(u_2^2\)</span> and <span class="math inline">\(u_3^2\)</span> are <span class="math inline">\(k_1 + k_2\)</span>, <span class="math inline">\(k_2 + k_3\)</span> and <span class="math inline">\(k_3\)</span>, the diagonal of <span class="math inline">\(K\)</span>. The cross terms <span class="math inline">\(-2k_2u_1u_2\)</span> and <span class="math inline">\(-2k_3u_2u_3\)</span> match the off-diagonal entries <span class="math inline">\(-k_2\)</span> and <span class="math inline">\(-k_3\)</span>, each counted twice. With every <span class="math inline">\(k_i &gt; 0\)</span> the sum is <span class="math inline">\(\ge 0\)</span>, and it is <span class="math inline">\(0\)</span> only if <span class="math inline">\(u_1 = 0\)</span>, <span class="math inline">\(u_2 = u_1\)</span> and <span class="math inline">\(u_3 = u_2\)</span>, that is, <span class="math inline">\(\mathbf u = \mathbf 0\)</span>. (The quantity <span class="math inline">\(\tfrac12\mathbf u^{\mathsf T}K\mathbf u\)</span> is the stored elastic energy.)</p></li>
+<li><p><span class="math inline">\(K = \begin{pmatrix} 9 &amp; -3 &amp; 0\\ -3 &amp; 5 &amp; -2\\ 0 &amp; -2 &amp; 2\end{pmatrix}\)</span>. Column 1: <span class="math inline">\(L_{11} = \sqrt9 = 3\)</span>, <span class="math inline">\(L_{21} = -3/3 = -1\)</span>, <span class="math inline">\(L_{31} = 0\)</span>. Column 2: <span class="math inline">\(d = 5 - 1 = 4\)</span>, so <span class="math inline">\(L_{22} = 2\)</span>, and <span class="math inline">\(L_{32} = (-2 - 0)/2 = -1\)</span>. Column 3: <span class="math inline">\(d = 2 - 0 - 1 = 1\)</span>, so <span class="math inline">\(L_{33} = 1\)</span>:</p></li>
+</ol>
+<p><span class="math display">\[ L = \begin{pmatrix} 3 &amp; 0 &amp; 0\\ -1 &amp; 2 &amp; 0\\ 0 &amp; -1 &amp; 1\end{pmatrix}. \]</span></p>
+<ol start="3" type="a">
+<li><span class="math inline">\(L\mathbf y = \mathbf f\)</span>: <span class="math inline">\(y_1 = 6/3 = 2\)</span>, <span class="math inline">\(y_2 = (6 + 2)/2 = 4\)</span>, <span class="math inline">\(y_3 = 6 + 4 = 10\)</span>. Then <span class="math inline">\(L^{\mathsf T}\mathbf u = \mathbf y\)</span>: <span class="math inline">\(u_3 = 10\)</span>, <span class="math inline">\(u_2 = (4 + 10)/2 = 7\)</span>, <span class="math inline">\(u_1 = (2 + 7)/3 = 3\)</span>. So <span class="math inline">\(\mathbf u = (3, 7, 10)\)</span> mm. Check, row 1: <span class="math inline">\(9\cdot3 - 3\cdot7 = 6\)</span>.</li>
+</ol>
+</details>
+<p><span id="problem-2"></span><strong>Problem 2 (Chemical engineering: reactors with recycle).</strong> A feed of <span class="math inline">\(3\)</span> L/min with concentration <span class="math inline">\(50\)</span> mg/L enters tank 1 of three well-mixed tanks in series. A flow of <span class="math inline">\(4\)</span> L/min passes from tank 1 to tank 2 to tank 3. From tank 3, <span class="math inline">\(1\)</span> L/min is pumped back to tank 1 and the rest leaves. In each tank the substance decays at a rate of <span class="math inline">\((2\text{ L/min})\cdot c_i\)</span>, where <span class="math inline">\(c_i\)</span> is the concentration in that tank. All numbers are hypothetical.</p>
+<ol type="a">
+<li><p>Write the steady-state mass balance (mass in = mass out + mass decayed) for each tank, and show that it is <span class="math inline">\(A\mathbf c = \mathbf b\)</span> with <span class="math inline">\(A = \begin{pmatrix} 6 &amp; 0 &amp; -1\\ -4 &amp; 6 &amp; 0\\ 0 &amp; -4 &amp; 6\end{pmatrix}\)</span> and <span class="math inline">\(\mathbf b = (150, 0, 0)\)</span>. Is <span class="math inline">\(A\)</span> strictly diagonally dominant? What is <span class="math inline">\(q\)</span> in <a href="#thm-ch5-jacobi">Theorem 5.6</a>?</p></li>
+<li><p>Do two Jacobi steps by hand from <span class="math inline">\(\mathbf c = \mathbf 0\)</span>. Check that the exact solution is <span class="math inline">\((27, 18, 12)\)</span>. How many steps does <a href="#thm-ch5-jacobi">Theorem 5.6</a> guarantee are enough to make every entry of the error smaller than <span class="math inline">\(0.01\)</span> mg/L?</p></li>
+<li><p>A student writes:</p></li>
+</ol>
+<pre class="python"><code>def jacobi(A, b, x, steps):
+    D = np.diag(A)
+    for _ in range(steps):
+        x = (b - A @ x) / D
+    return x</code></pre>
+<p>After one step from <code>x = np.zeros(3)</code> it returns the same vector as your first step. After 30 steps the entries are in the thousands and growing. Find the bug and correct the line. Why is the first step right anyway?</p>
+<details>
+<summary>
+Solution
+</summary>
+<ol type="a">
+<li><p>Tank 1: in <span class="math inline">\(3\cdot50 + 1\cdot c_3\)</span>, out <span class="math inline">\(4c_1\)</span>, decay <span class="math inline">\(2c_1\)</span>, so <span class="math inline">\(6c_1 - c_3 = 150\)</span>. Tank 2: <span class="math inline">\(4c_1 = 4c_2 + 2c_2\)</span>, so <span class="math inline">\(-4c_1 + 6c_2 = 0\)</span>. Tank 3: <span class="math inline">\(4c_2 = 4c_3 + 2c_3\)</span>, so <span class="math inline">\(-4c_2 + 6c_3 = 0\)</span>. Each row has <span class="math inline">\(6 &gt; 1\)</span> or <span class="math inline">\(6 &gt; 4\)</span>, so <span class="math inline">\(A\)</span> is strictly diagonally dominant, with <span class="math inline">\(q = \max(1/6, 4/6, 4/6) = 2/3\)</span>.</p></li>
+<li><p>Step 1: <span class="math inline">\(c_1 = (150 + 0)/6 = 25\)</span>, <span class="math inline">\(c_2 = 0\)</span>, <span class="math inline">\(c_3 = 0\)</span>. Step 2: <span class="math inline">\(c_1 = (150 + 0)/6 = 25\)</span>, <span class="math inline">\(c_2 = 4\cdot25/6 \approx 16.67\)</span>, <span class="math inline">\(c_3 = 0\)</span>. Check: <span class="math inline">\(6\cdot27 - 12 = 150\)</span>, <span class="math inline">\(-4\cdot27 + 6\cdot18 = 0\)</span> and <span class="math inline">\(-4\cdot18 + 6\cdot12 = 0\)</span>. The first error is <span class="math inline">\(\|\mathbf e_0\|_\infty = 27\)</span>, and <span class="math inline">\(27(2/3)^k &lt; 0.01\)</span> needs <span class="math inline">\(k &gt; \ln 2700/\ln 1.5 \approx 19.5\)</span>, so 20 steps are enough. (In fact 10 steps suffice here. The theorem gives a guarantee, not the exact count.)</p></li>
+<li><p><code>A @ x</code> includes the diagonal term <span class="math inline">\(a_{ii}x_i\)</span>, so the line must add the old value back: <code>x = x + (b - A @ x) / D</code>. From <span class="math inline">\(\mathbf x = \mathbf 0\)</span> both versions give <span class="math inline">\(\mathbf b/D\)</span>, so the first step cannot show the bug. The buggy line is <span class="math inline">\(\mathbf x_{k+1} = (M - I)\mathbf x_k + D^{-1}\mathbf b\)</span>. Its fixed point solves <span class="math inline">\((A + D)\mathbf x = \mathbf b\)</span>, the wrong system, and here <span class="math inline">\(\rho(M - I) \approx 1.26 &gt; 1\)</span>, so it diverges by <a href="#thm-ch5-stationary">Theorem 5.5</a>.</p></li>
+</ol>
+</details>
+<p><span id="problem-3"></span><strong>Problem 3 (Geology: travel times through two layers).</strong> A seismic wave that crosses two rock layers takes time <span class="math inline">\(t = \ell_1s_1 + \ell_2s_2\)</span>, where <span class="math inline">\(\ell_j\)</span> is the length of its path in layer <span class="math inline">\(j\)</span> and <span class="math inline">\(s_j\)</span> is the <strong>slowness</strong> of layer <span class="math inline">\(j\)</span> (s/km, one over the speed). Two rays give the system <span class="math inline">\(A\mathbf s = \mathbf t\)</span> with</p>
+<p><span class="math display">\[ A = \begin{pmatrix} 2 &amp; 1\\ 2 &amp; 1.1\end{pmatrix} \text{ km}. \]</span></p>
+<p>Take the hypothetical true slownesses <span class="math inline">\(\mathbf s = (0.25, 0.5)\)</span> s/km, that is, speeds of 4 and 2 km/s.</p>
+<ol type="a">
+<li><p>Compute <span class="math inline">\(\mathbf t\)</span>, <span class="math inline">\(A^{-1}\)</span> and <span class="math inline">\(\kappa_\infty(A)\)</span>.</p></li>
+<li><p>The second travel time is measured <span class="math inline">\(0.01\)</span> s too long. Find the slownesses that the data now give, and the speeds. Compare the relative change in <span class="math inline">\(\mathbf s\)</span> with the bound of <a href="#thm-ch5-perturbation">Theorem 5.4</a>, in the <span class="math inline">\(\infty\)</span>-norm.</p></li>
+<li><p>Explain in terms of the two rays why this system is ill-conditioned. What kind of third ray would help, and how would you then solve the system?</p></li>
+</ol>
+<details>
+<summary>
+Solution
+</summary>
+<ol type="a">
+<li><p><span class="math inline">\(\mathbf t = (2\cdot0.25 + 0.5,\ 2\cdot0.25 + 1.1\cdot0.5) = (1.0, 1.05)\)</span> s. <span class="math inline">\(\det A = 2.2 - 2 = 0.2\)</span>, so <span class="math inline">\(A^{-1} = \frac{1}{0.2}\begin{pmatrix} 1.1 &amp; -1\\ -2 &amp; 2\end{pmatrix} = \begin{pmatrix} 5.5 &amp; -5\\ -10 &amp; 10\end{pmatrix}\)</span>. The largest row sums are <span class="math inline">\(\|A\|_\infty = 3.1\)</span> and <span class="math inline">\(\|A^{-1}\|_\infty = 20\)</span>, so <span class="math inline">\(\kappa_\infty(A) = 62\)</span>.</p></li>
+<li><p><span class="math inline">\(\delta\mathbf s = A^{-1}(0, 0.01) = (-0.05, 0.1)\)</span>, so the data give <span class="math inline">\(\mathbf s = (0.20, 0.60)\)</span> s/km: speeds of 5 and about 1.67 km/s instead of 4 and 2. The relative change is <span class="math inline">\(\|\delta\mathbf s\|_\infty/\|\mathbf s\|_\infty = 0.1/0.5 = 0.2\)</span>, from a relative data error of <span class="math inline">\(0.01/1.05 \approx 0.0095\)</span>: an amplification of 21. The bound allows <span class="math inline">\(62 \times 0.0095 \approx 0.59\)</span>, so it holds.</p></li>
+<li><p>Both rays spend nearly the same fraction of their path in each layer, so the rows of <span class="math inline">\(A\)</span> are nearly parallel. The two times measure nearly the same combination <span class="math inline">\(2s_1 + s_2\)</span>, and the difference between the layers is hidden in a small difference of two times. A ray with a very different split helps, for example one that travels only in layer 2, with row <span class="math inline">\((0, 3)\)</span>. With three equations and two unknowns, solve by least squares (<a href="03-fitting.html#least-squares">Chapter 3</a>). For that <span class="math inline">\(3 \times 2\)</span> matrix, <span class="math inline">\(\kappa_2 \approx 1.7\)</span> instead of <span class="math inline">\(51\)</span> for the <span class="math inline">\(2 \times 2\)</span> system.</p></li>
+</ol>
+</details>
+<p><span id="problem-4"></span><strong>Problem 4 (Physics: steady heat in a rod).</strong> The steady temperature in a rod leads to the matrix with <span class="math inline">\(2\)</span> on the diagonal and <span class="math inline">\(-1\)</span> beside it, as in <a href="#sparse">the section on sparse matrices</a> (the factor <span class="math inline">\(1/h^2\)</span> does not change Jacobi). This code counts the Jacobi steps needed to reduce the residual by a factor of <span class="math inline">\(10^6\)</span>:</p>
+<pre class="python"><code>import numpy as np
+
+for n in [5, 10, 20, 40]:
+    A = 2 * np.eye(n) - np.eye(n, k=1) - np.eye(n, k=-1)
+    b = np.ones(n)
+    x, k = np.zeros(n), 0
+    while np.linalg.norm(b - A @ x) &gt; 1e-6 * np.linalg.norm(b):
+        x = x + (b - A @ x) / 2
+        k += 1
+    print(f&quot;n = {n:2d}   steps = {k:5d}   cos(pi/(n+1)) = {np.cos(np.pi / (n + 1)):.4f}&quot;)</code></pre>
+<p>It prints</p>
+<pre><code>n =  5   steps =    96   cos(pi/(n+1)) = 0.8660
+n = 10   steps =   333   cos(pi/(n+1)) = 0.9595
+n = 20   steps =  1223   cos(pi/(n+1)) = 0.9888
+n = 40   steps =  4670   cos(pi/(n+1)) = 0.9971</code></pre>
+<ol type="a">
+<li><p>By what factor does the number of steps grow each time <span class="math inline">\(n\)</span> doubles? Explain it with <span class="math inline">\(\rho(M) = \cos\frac{\pi}{n+1}\)</span>: estimate the number of steps <span class="math inline">\(k\)</span> from <span class="math inline">\(\rho(M)^k = 10^{-6}\)</span>, and use <span class="math inline">\(\ln\cos\theta \approx -\theta^2/2\)</span>.</p></li>
+<li><p>Predict the number of steps for <span class="math inline">\(n = 80\)</span>.</p></li>
+<li><p>This matrix is not strictly diagonally dominant, so <a href="#thm-ch5-jacobi">Theorem 5.6</a> does not apply. Which theorem does guarantee convergence, and why do its hypotheses hold?</p></li>
+</ol>
+<details>
+<summary>
+Solution
+</summary>
+<ol type="a">
+<li><p><span class="math inline">\(333/96 \approx 3.5\)</span>, <span class="math inline">\(1223/333 \approx 3.7\)</span> and <span class="math inline">\(4670/1223 \approx 3.8\)</span>: close to 4, and approaching it. From <span class="math inline">\(\rho^k = 10^{-6}\)</span>, <span class="math inline">\(k = \ln 10^6/(-\ln\cos\frac{\pi}{n+1}) \approx 2(n+1)^2\ln(10^6)/\pi^2 \approx 2.8\,(n+1)^2\)</span>. Doubling <span class="math inline">\(n\)</span> multiplies this by about 4. For <span class="math inline">\(n = 10\)</span> the formula gives <span class="math inline">\(334\)</span> (using the exact logarithm), against 333 observed.</p></li>
+<li><p>About <span class="math inline">\(4 \times 4670 \approx 19\,000\)</span>. The formula gives <span class="math inline">\(\ln 10^6/(-\ln\cos\frac{\pi}{81}) \approx 18\,400\)</span>. (Running the code gives 18 233.)</p></li>
+<li><p><a href="#thm-ch5-stationary">Theorem 5.5</a>. Jacobi here is <span class="math inline">\(\mathbf x_{k+1} = M\mathbf x_k + \mathbf b/2\)</span> with <span class="math inline">\(M = I - \tfrac12A\)</span>, which is symmetric, hence diagonalizable, and has <span class="math inline">\(\rho(M) = \cos\frac{\pi}{n+1} &lt; 1\)</span>. The proved case of the theorem covers it.</p></li>
+</ol>
+</details>
+<p><span id="problem-5"></span><strong>Problem 5 (Biology: fish in two connected lakes).</strong> In a hypothetical model, each year 50% of the fish in lake 1 survive and stay, and 30% survive and swim to lake 2. In lake 2, 60% survive and stay, and 20% swim to lake 1. The rest die. Each year, 100 fish are stocked in lake 1 and 80 in lake 2. So <span class="math inline">\(\mathbf x_{k+1} = M\mathbf x_k + \mathbf c\)</span> with</p>
+<p><span class="math display">\[ M = \begin{pmatrix} 0.5 &amp; 0.2\\ 0.3 &amp; 0.6\end{pmatrix}, \qquad \mathbf c = \begin{pmatrix} 100\\ 80\end{pmatrix}. \]</span></p>
+<ol type="a">
+<li><p>What does each column sum of <span class="math inline">\(M\)</span> mean? Compute <span class="math inline">\(\|M\|_1\)</span> and use <a href="#thm-ch5-stationary">Theorem 5.5</a> to show that the populations settle down from any start.</p></li>
+<li><p>Find the steady state by hand. Find the eigenvalues of <span class="math inline">\(M\)</span>, and estimate how many years it takes for the error to shrink by a factor of 1000.</p></li>
+<li><p>Suppose instead that no fish die, so that each column of <span class="math inline">\(M\)</span> sums to 1. Show that <span class="math inline">\(I - M\)</span> is singular, and that the total number of fish grows by 180 every year. Which hypothesis of <a href="#thm-ch5-stationary">Theorem 5.5</a> fails?</p></li>
+</ol>
+<details>
+<summary>
+Solution
+</summary>
+<ol type="a">
+<li><p>Column <span class="math inline">\(j\)</span> adds the fractions of the fish in lake <span class="math inline">\(j\)</span> that are alive somewhere next year: <span class="math inline">\(0.8\)</span> for both lakes. <span class="math inline">\(\|M\|_1\)</span> is the largest absolute column sum, <span class="math inline">\(0.8 &lt; 1\)</span>, so the iteration converges from every start, with <span class="math inline">\(\|\mathbf x_k - \mathbf x^*\|_1 \le 0.8^k\,\|\mathbf x_0 - \mathbf x^*\|_1\)</span>.</p></li>
+<li><p><span class="math inline">\((I - M)\mathbf x = \mathbf c\)</span> is <span class="math inline">\(\begin{pmatrix} 0.5 &amp; -0.2\\ -0.3 &amp; 0.4\end{pmatrix}\mathbf x = \begin{pmatrix} 100\\ 80\end{pmatrix}\)</span>, with determinant <span class="math inline">\(0.2 - 0.06 = 0.14\)</span>. So <span class="math inline">\(\mathbf x = \frac{1}{0.14}\begin{pmatrix} 0.4\cdot100 + 0.2\cdot80\\ 0.3\cdot100 + 0.5\cdot80\end{pmatrix} = \frac{1}{0.14}\begin{pmatrix} 56\\ 70\end{pmatrix} = \begin{pmatrix} 400\\ 500\end{pmatrix}\)</span>. The eigenvalues solve <span class="math inline">\(\lambda^2 - 1.1\lambda + 0.24 = 0\)</span>, so <span class="math inline">\(\lambda = (1.1 \pm 0.5)/2 = 0.8\)</span> and <span class="math inline">\(0.3\)</span>. The error shrinks like <span class="math inline">\(0.8^k\)</span>, and <span class="math inline">\(0.8^k = 10^{-3}\)</span> at <span class="math inline">\(k = \ln 10^{-3}/\ln 0.8 \approx 31\)</span> years.</p></li>
+<li><p>With columns that sum to 1, <span class="math inline">\(\mathbf 1^{\mathsf T}M = \mathbf 1^{\mathsf T}\)</span>, so <span class="math inline">\(\mathbf 1^{\mathsf T}(I - M) = \mathbf 0^{\mathsf T}\)</span>: the rows of <span class="math inline">\(I - M\)</span> add to zero, and it is singular. The total <span class="math inline">\(T_k = \mathbf 1^{\mathsf T}\mathbf x_k\)</span> obeys <span class="math inline">\(T_{k+1} = \mathbf 1^{\mathsf T}M\mathbf x_k + \mathbf 1^{\mathsf T}\mathbf c = T_k + 180\)</span>. The theorem assumes a fixed point <span class="math inline">\(\mathbf x^*\)</span>, and there is none: <span class="math inline">\(\mathbf 1^{\mathsf T}(I - M)\mathbf x^* = 0 \ne 180 = \mathbf 1^{\mathsf T}\mathbf c\)</span>. Also <span class="math inline">\(\rho(M) \ge 1\)</span>, since <span class="math inline">\(1\)</span> is an eigenvalue of <span class="math inline">\(M^{\mathsf T}\)</span> and so of <span class="math inline">\(M\)</span>.</p></li>
+</ol>
+</details>
+<p><span id="problem-6"></span><strong>Problem 6 (Chemistry: balancing a reaction).</strong> Copper reacts with dilute nitric acid:</p>
+<p><span class="math display">\[ a\,\mathrm{Cu} + b\,\mathrm{HNO_3} \to c\,\mathrm{Cu(NO_3)_2} + d\,\mathrm{NO} + e\,\mathrm{H_2O}. \]</span></p>
+<ol type="a">
+<li>Write one equation for each element (Cu, H, N, O). Set <span class="math inline">\(c = 3\)</span>, and show that <span class="math inline">\((b, d, e)\)</span> then solve</li>
+</ol>
+<p><span class="math display">\[ \begin{pmatrix} 1 &amp; 0 &amp; -2\\ 1 &amp; -1 &amp; 0\\ 3 &amp; -1 &amp; -1\end{pmatrix}\begin{pmatrix} b\\ d\\ e\end{pmatrix} = \begin{pmatrix} 0\\ 6\\ 18\end{pmatrix}, \]</span></p>
+<p>with the rows in the order H, N, O.</p>
+<ol start="2" type="a">
+<li><p>Solve the system by Gaussian elimination with partial pivoting, by hand. Give <span class="math inline">\(P\)</span>, <span class="math inline">\(L\)</span> and <span class="math inline">\(U\)</span>, and the balanced equation.</p></li>
+<li><p>A classmate orders the unknowns as <span class="math inline">\((d, e, b)\)</span>, keeps the rows in the order H, N, O, and runs the chapter’s <code>lu_no_pivot</code>:</p></li>
+</ol>
+<pre class="python"><code>A = np.array([[0, -2, 1], [-1, 0, 1], [-1, -1, 3]])   # unknowns (d, e, b); rows H, N, O
+L, U = lu_no_pivot(A)
+print(U)</code></pre>
+<p>NumPy warns about division by zero and prints</p>
+<pre><code>[[  0.  -2.   1.]
+ [  0. -inf  inf]
+ [  0.   0.  nan]]</code></pre>
+<p>Explain this output with <a href="#thm-ch5-lu">Theorem 5.1</a>. Why does <code>np.linalg.solve(A, [0, 6, 18])</code> have no trouble?</p>
+<details>
+<summary>
+Solution
+</summary>
+<ol type="a">
+<li><p>Cu: <span class="math inline">\(a = c\)</span>. H: <span class="math inline">\(b = 2e\)</span>. N: <span class="math inline">\(b = 2c + d\)</span>. O: <span class="math inline">\(3b = 6c + d + e\)</span>. With <span class="math inline">\(c = 3\)</span> (so <span class="math inline">\(a = 3\)</span>): <span class="math inline">\(b - 2e = 0\)</span>, <span class="math inline">\(b - d = 6\)</span> and <span class="math inline">\(3b - d - e = 18\)</span>.</p></li>
+<li><p>Column 1: the largest entry is the 3 in the O row, so exchange it to the top, giving the order O, N, H. The multipliers are <span class="math inline">\(1/3\)</span> and <span class="math inline">\(1/3\)</span>. The N row becomes <span class="math inline">\((0, -\tfrac23, \tfrac13 \mid 0)\)</span> and the H row becomes <span class="math inline">\((0, \tfrac13, -\tfrac53 \mid -6)\)</span>. Column 2: <span class="math inline">\(|-\tfrac23| &gt; |\tfrac13|\)</span>, so no exchange, and the multiplier is <span class="math inline">\(\tfrac13/(-\tfrac23) = -\tfrac12\)</span>. The H row becomes <span class="math inline">\((0, 0, -\tfrac32 \mid -6)\)</span>. So</p></li>
+</ol>
+<p><span class="math display">\[ P = \begin{pmatrix} 0 &amp; 0 &amp; 1\\ 0 &amp; 1 &amp; 0\\ 1 &amp; 0 &amp; 0\end{pmatrix}, \quad L = \begin{pmatrix} 1 &amp; 0 &amp; 0\\ \tfrac13 &amp; 1 &amp; 0\\ \tfrac13 &amp; -\tfrac12 &amp; 1\end{pmatrix}, \quad U = \begin{pmatrix} 3 &amp; -1 &amp; -1\\ 0 &amp; -\tfrac23 &amp; \tfrac13\\ 0 &amp; 0 &amp; -\tfrac32\end{pmatrix}. \]</span></p>
+<p>Back substitution: <span class="math inline">\(e = 4\)</span>, then <span class="math inline">\(-\tfrac23d + \tfrac43 = 0\)</span> gives <span class="math inline">\(d = 2\)</span>, then <span class="math inline">\(3b - 2 - 4 = 18\)</span> gives <span class="math inline">\(b = 8\)</span>. The balanced equation is <span class="math inline">\(3\,\mathrm{Cu} + 8\,\mathrm{HNO_3} \to 3\,\mathrm{Cu(NO_3)_2} + 2\,\mathrm{NO} + 4\,\mathrm{H_2O}\)</span>. Check, oxygen: <span class="math inline">\(24 = 18 + 2 + 4\)</span>.</p>
+<ol start="3" type="a">
+<li>The H equation does not contain <span class="math inline">\(d\)</span>, so <span class="math inline">\(a_{11} = 0\)</span> and <span class="math inline">\(\det A_1 = 0\)</span>. By <a href="#thm-ch5-lu">Theorem 5.1</a>(a) this matrix has no LU factorization without exchanges. The code divides by the zero pivot: both multipliers in column 1 are <span class="math inline">\(-1/0 = -\infty\)</span>, so rows 2 and 3 pick up <span class="math inline">\(\pm\infty\)</span> (the products <span class="math inline">\(-\infty\cdot0\)</span> in column 1 are <code>nan</code>, but the code then overwrites those entries with 0). In column 2 the next multiplier is <span class="math inline">\(-\infty/-\infty\)</span>, which is <code>nan</code>, and it spreads through row 3. The matrix itself is nonsingular (<span class="math inline">\(\det A = -3\)</span>), so by <a href="#thm-ch5-lu">Theorem 5.1</a>(b) partial pivoting always finds a nonzero pivot, and <code>np.linalg.solve</code>, which pivots, returns <span class="math inline">\((d, e, b) = (2, 4, 8)\)</span>.</li>
+</ol>
+</details>
+<h2 id="assignment">Assignment 5</h2>
+<p>The assignment for this chapter is on its own page: <strong><a href="assignment-5.html">Assignment 5</a></strong>. It covers Chapters 5 and 6 in one notebook.</p>
+<nav class="pager" aria-label="Previous and next page">
+<a href="assignment-4.html">← Assignment 4: Numerical Differentiation and Integration</a>
+<a href="06-eigen.html">Eigenvalues, QR and the SVD →</a>
+</nav>
+<footer>Some material adapted with permission from MATH 3350 materials by Dr. Yi Jiang, Georgia State University (Spring 2026).</footer>
+</main>
+<aside class="toc"><p class="group">On this page</p><ul>
+<li><a href="#where-linear-systems-come-from" id="toc-where-linear-systems-come-from">Where linear systems come from</a>
+<ul>
+<li><a href="#circuit" id="toc-circuit">Model-driven: a circuit</a></li>
+</ul></li>
+<li><a href="#lu" id="toc-lu">Gaussian elimination and LU</a>
+<ul>
+<li><a href="#pivoting" id="toc-pivoting">Pivoting</a></li>
+</ul></li>
+<li><a href="#conditioning" id="toc-conditioning">Conditioning</a>
+<ul>
+<li><a href="#a-small-residual-does-not-prove-a-small-error" id="toc-a-small-residual-does-not-prove-a-small-error">A small residual does not prove a small error</a></li>
+</ul></li>
+<li><a href="#inverse" id="toc-inverse">Data-driven: recovering a hidden cause</a></li>
+<li><a href="#sparse" id="toc-sparse">Sparse matrices</a></li>
+<li><a href="#iterative" id="toc-iterative">Iterative methods</a></li>
+<li><a href="#summary" id="toc-summary">Summary</a></li>
+<li><a href="#practice" id="toc-practice">Practice problems</a></li>
+<li><a href="#assignment" id="toc-assignment">Assignment 5</a></li>
+</ul></aside>
+</div>
+<script src="static/vendor/codemirror.js"></script><script src="static/vendor/python.js"></script>
+<script src="static/live.js"></script>
+<script src="static/anim.js"></script>
+</body></html>

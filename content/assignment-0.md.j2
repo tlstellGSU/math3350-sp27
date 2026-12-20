@@ -1,0 +1,89 @@
+---
+title: "Assignment 0: Setting Up and Working Together"
+---
+
+::: {.callout .objectives title="After this assignment you can"}
+- Run a course notebook in Google Colab, save it, and submit it with its output.
+- Keep your work in a private GitHub repository, and record changes as commits.
+- Work on shared code with a partner: branches, pull requests, reviews and merges.
+- Fix a merge conflict.
+:::
+
+Assignment 0 is **ungraded**. It prepares you for the assignments and, above all, for the team project, where two to four people edit the same code. It has two parts with two deadlines.
+
+| Part | What | Due | Counts for |
+|:---|:---|:---|:---|
+| A | Setup Check in Google Colab (or on your own computer) | << day(c.setup_check_due) >>, 11:59 PM | roll verification |
+| B | GitHub and working with a partner | << day(c.assignment0_due) >>, 11:59 PM | preparation for the project |
+
+Part A is required for roll verification: if you do not attend a class in your first week *or* do not submit Part A, you may be withdrawn for "never attended" ([syllabus](syllabus.html#participation)). Late days do not apply to Assignment 0, and it does not count toward the assignment minimum. Submit Part B even if it is late, because the project depends on it.
+
+## Part A. Setup Check {#part-a}
+
+1. Follow [Appendix B.3](I-colab.html#start) to open Google Colab with any Google account.
+2. Open the [Setup Check notebook](notebooks/00-setup.ipynb) in Colab: download it, then in Colab choose **File → Upload notebook**. (If you prefer your own computer, follow [Appendix B.2](F-vscode.html) instead.)
+3. Choose **Runtime → Run all**. Every cell should finish without an error, and the last code cell prints `Setup complete.`
+4. Answer the questions in the last cell.
+5. Choose **File → Download → Download .ipynb**, and upload that file to "Assignment 0, Part A" in iCollege.
+
+If a cell fails, do not stop. Submit the notebook with the error showing, and tell me in class. Submitting it with an error still counts for roll verification.
+
+## Part B. GitHub and working with a partner {#part-b}
+
+You need a partner for Part B. Find one in class on << day(c.schedule[1].d) >> or << day(c.schedule[2].d) >>, or ask me to pair you. [Appendix B.4](J-github.html) explains every step below, with the web interface only. You do not need to install anything.
+
+**1. An account and a repository.**
+
+- Create a free account at [github.com](https://github.com). You may choose a username that does not show your name. Do not reuse your GSU password.
+- Create a **private** repository named `math3350`, with a README ([Appendix B.4](J-github.html#repository)).
+- Invite your partner **and the instructor** (GitHub username: **<< c.instructor_github >>**) as collaborators ([Appendix B.4](J-github.html#collaborators)).
+
+**2. Your first commits.**
+
+- Edit `README.md` on GitHub: write one line about what you hope to compute this semester. Commit it with a clear message.
+- Upload your Setup Check notebook from Part A ([Appendix B.4](J-github.html#upload)).
+- Add a file named `.gitignore` with the lines below, so that Python's temporary files never end up in the repository:
+
+```text
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+```
+
+**3. Open a notebook from GitHub in Colab.** Open your uploaded notebook in Colab from the repository ([Appendix B.3](I-colab.html#github)). Add a text cell at the top with today's date, download the notebook, and upload it back to the repository as a new commit.
+
+**4. Review your partner's code.** In *your partner's* repository:
+
+- Create a branch named `add-function`.
+- On that branch, add a file `tools.py` with a short Python function of your choice and a docstring, for example a conversion between units. Commit it.
+- Open a **pull request** from `add-function` into `main` ([Appendix B.4](J-github.html#pull-request)). Describe what the function does and how you tested it.
+
+Then, in *your* repository, review the pull request your partner opened: leave at least one comment on a specific line, then **merge** it.
+
+**5. Make and fix a merge conflict.** Both partners, in the same repository (yours):
+
+- Each create your own branch from `main`.
+- Each change the **same line** of `README.md` in a different way, and commit.
+- Open both pull requests. Merge the first. The second now has a conflict.
+- Fix the conflict in the web editor ([Appendix B.4](J-github.html#conflicts)), keeping something from both versions, and merge.
+
+**6. Submit.** Upload to "Assignment 0, Part B" in iCollege a short text file or PDF with:
+
+1. the link to your repository (it stays private; you have invited me);
+2. the link to the pull request you reviewed and merged, and the link to the one that had the conflict;
+3. two or three sentences: what was confusing, and how your team will use GitHub for the project.
+
+::: {.callout .note title="Privacy"}
+Your repository is private, and only the people you invite can see it. Do not make course repositories public while the course is running, and do not put grades, other students' personal information, or passwords in any repository. Your GitHub account is your own: you may keep using it after the course.
+
+If you would rather not create a GitHub account, tell me in the first week. You will do the same steps with Git on your own computer ([Appendix B.4](J-github.html#local)) and submit the repository as a zip file instead.
+:::
+
+## Other ways to work together {#other-tools}
+
+GitHub is where the team's code and report live. For writing code *at the same time*, two other tools help:
+
+- **Colab sharing.** The **Share** button gives others access to one notebook, like a shared document. Comments work well for questions. Two people editing the same notebook at once can overwrite each other's cells, so take turns, or each work in a copy and merge through GitHub ([Appendix B.3](I-colab.html#share)).
+- **VS Code Live Share.** The Live Share extension lets a partner edit and run code in your VS Code session from their own computer. It is good for pair programming and for debugging together ([Appendix B.4](J-github.html#live-share)).
+
+The AI policy applies to all of these: if a tool's built-in AI assistant helps you, say so in your AI Acknowledgement ([syllabus](syllabus.html#ai)).

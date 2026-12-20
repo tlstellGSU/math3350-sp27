@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assignment 1: Foundations of Scientific Computing – MATH 3350</title>
+<link rel="stylesheet" href="static/vendor/codemirror.css">
+<link rel="stylesheet" href="static/style.css">
+<script>window.MathJax={tex:{tags:'ams'}}</script>
+<script defer src="static/vendor/mathjax/tex-chtml.js"></script>
+</head>
+<body data-pyodide="314.0.8">
+<a class="skip" href="#main">Skip to main content</a>
+<header class="topbar">
+  <button id="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="sidebar">☰</button>
+  <a class="brand" href="index.html">MATH 3350 – Scientific Computing</a>
+  <span class="term">Spring 2027</span>
+  <nav class="toplinks"><a href="files/Math3350_S27_Syllabus.pdf">Syllabus PDF</a><a href="https://github.com/tlstellGSU/math3350-sp27">GitHub</a></nav>
+</header>
+<div class="layout">
+<nav id="sidebar" aria-label="Course pages">
+<p class="group">Course</p><ul>
+<li><a href="index.html">Home</a></li>
+<li><a href="syllabus.html">Syllabus</a></li>
+<li><a href="schedule.html">Schedule</a></li>
+</ul><p class="group">Part I: Foundations</p><ul>
+<li><a href="01-foundations.html">1  Foundations of Scientific Computing</a></li>
+</ul><p class="group">Part II: Numerical Recipes</p><ul>
+<li><a href="02-roots.html">2  Root-Finding and Nonlinear Systems</a></li>
+<li><a href="03-fitting.html">3  Interpolation and Least Squares</a></li>
+<li><a href="04-calculus.html">4  Numerical Differentiation and Integration</a></li>
+<li><a href="05-linear.html">5  Linear Systems</a></li>
+<li><a href="06-eigen.html">6  Eigenvalues, QR and the SVD</a></li>
+<li><a href="07-optimization.html">7  Optimization</a></li>
+</ul><p class="group">Part III: Models in Time and Chance</p><ul>
+<li><a href="08-odes.html">8  Solving Differential Equations</a></li>
+<li><a href="09-dynamics.html">9  Oscillations, Chaos and Neurons</a></li>
+<li><a href="10-markov.html">10  Markov Chains and Probability</a></li>
+</ul><p class="group">Assignments</p><ul>
+<li><a href="assignment-0.html">Assignment 0</a></li>
+<li><a href="assignment-1.html" aria-current="page">Assignment 1  (Ch. 1)</a></li>
+<li><a href="assignment-2.html">Assignment 2  (Ch. 2)</a></li>
+<li><a href="assignment-3.html">Assignment 3  (Ch. 3)</a></li>
+<li><a href="assignment-4.html">Assignment 4  (Ch. 4)</a></li>
+<li><a href="assignment-5.html">Assignment 5  (Ch. 5–6)</a></li>
+<li><a href="assignment-6.html">Assignment 6  (Ch. 7–8)</a></li>
+<li><a href="assignment-7.html">Assignment 7  (Ch. 9)</a></li>
+</ul><p class="group">Project</p><ul>
+<li><a href="project.html">Instructions</a></li>
+<li><a href="rubric.html">Q&amp;A Rubric</a></li>
+</ul><p class="group">Appendix A: Mathematical Background</p><ul>
+<li><a href="A-calculus.html">A.1  Calculus of One Variable</a></li>
+<li><a href="B-multivariable.html">A.2  Calculus of Several Variables</a></li>
+<li><a href="C-linear-algebra.html">A.3  Linear Algebra</a></li>
+<li><a href="D-odes.html">A.4  Differential Equations</a></li>
+<li><a href="Q-probability.html">A.5  Probability</a></li>
+<li><a href="N-error-analysis.html">A.6  Error Analysis and Conditioning</a></li>
+</ul><p class="group">Appendix B: Computing Tools</p><ul>
+<li><a href="E-terminal.html">B.1  The Terminal</a></li>
+<li><a href="F-vscode.html">B.2  Setting Up Python and VS Code</a></li>
+<li><a href="I-colab.html">B.3  Google Colab</a></li>
+<li><a href="J-github.html">B.4  Git and GitHub</a></li>
+<li><a href="G-coding.html">B.5  Coding Tutorials</a></li>
+<li><a href="O-numpy.html">B.6  From Mathematics to NumPy</a></li>
+<li><a href="H-debugging.html">B.7  Debugging</a></li>
+</ul><p class="group">Appendix C: Course Resources</p><ul>
+<li><a href="M-readiness.html">C.1  Readiness Check</a></li>
+<li><a href="P-notation.html">C.2  Notation and Symbols</a></li>
+<li><a href="X-examples.html">C.3  Index of Worked Examples</a></li>
+<li><a href="K-figures.html">C.4  How the Figures Are Made</a></li>
+<li><a href="L-references.html">C.5  References</a></li>
+</ul>
+</nav>
+<main id="main">
+<h1>Assignment 1: Foundations of Scientific Computing</h1>
+
+<div class="toolbar">
+<button id="run-all">Run all examples</button>
+
+
+<span id="py-status" role="status">Python starts when you run a box.</span></div>
+
+<p><strong>Due</strong> Tue, Jan 26, at the start of class. <strong>Covers</strong> <a href="01-foundations.html">Chapter 1</a>. Submit your <code>.ipynb</code> file in iCollege.</p>
+<p>This assignment goes with Chapter 1, <em>Foundations of Scientific Computing</em>. Do it in a <strong>new notebook of your own</strong>, not in the chapter notebook. <a href="I-colab.html#own-notebook">Appendix B.3</a> shows how to set it up and name it. Start your notebook with the cell below. It loads the libraries and the parts of <a href="01-foundations.html">Chapter 1</a> that the assignment uses, so your notebook runs on its own.</p>
+<pre class="python live start"><code># Start of the notebook: libraries and code from Chapter 1
+import numpy as np
+import matplotlib.pyplot as plt
+import time
+
+def seconds(f, min_time=0.05):
+    &quot;&quot;&quot;Average time for one call of f(), repeated until the clock is reliable.&quot;&quot;&quot;
+    repeats = 1
+    while True:
+        start = time.perf_counter()
+        for _ in range(repeats):
+            f()
+        elapsed = time.perf_counter() - start
+        if elapsed &gt;= min_time:
+            return elapsed / repeats
+        repeats *= 2</code></pre>
+<p>For each part, add a heading, copy any starter code and check cell shown with it, and write your answer. Submit your <code>.ipynb</code> file in iCollege. You can try everything on this page first, but the page does not save or submit your work.</p>
+<p><strong>Part 1. Framework.</strong> Choose a scientific question that interests you. In a few sentences, describe a model-driven way to approach it, a data-driven way, and how you would verify or validate the answer.</p>
+<p><strong>Part 2. A function with a test.</strong> Write <code>relative_error(a, b)</code>, which returns <span class="math inline">\(|a-b|/|b|\)</span>. Raise a <code>ValueError</code> if <code>b</code> is zero: the line <code>raise ValueError("b must be nonzero")</code> stops the function with that error (<a href="G-coding.html">Appendix B.5</a> shows more).</p>
+<pre class="python live exercise"><code>def relative_error(a, b):
+    &quot;&quot;&quot;Return |a - b| / |b|. Raise ValueError if b == 0.&quot;&quot;&quot;
+    # TODO
+    raise NotImplementedError</code></pre>
+<pre class="python live check"><code>assert abs(relative_error(1.1, 1.0) - 0.1) &lt; 1e-12
+assert abs(relative_error(-3.0, -2.0) - 0.5) &lt; 1e-12
+try:
+    relative_error(1.0, 0.0)
+except ValueError:
+    pass
+else:
+    raise AssertionError(&quot;expected a ValueError when b is 0&quot;)
+print(&quot;All checks passed.&quot;)</code></pre>
+<p><strong>Part 3. Cancellation.</strong> The formula <span class="math inline">\(x = (-b \pm \sqrt{b^2 - 4ac})/(2a)\)</span> loses accuracy when <span class="math inline">\(b^2 \gg |4ac|\)</span>. Write <code>stable_roots(a, b, c)</code> for real roots with <span class="math inline">\(b \ne 0\)</span>. Compute the root that does not involve a subtraction first, then get the other from the product of the roots, <span class="math inline">\(x_1 x_2 = c/a\)</span>. Return the two roots in order of increasing absolute value.</p>
+<pre class="python live exercise"><code>def stable_roots(a, b, c):
+    &quot;&quot;&quot;Return the real roots of a x^2 + b x + c, smaller magnitude first.&quot;&quot;&quot;
+    # TODO
+    raise NotImplementedError</code></pre>
+<pre class="python live check"><code>for coeffs, expected in [((1, -3, 2), (1, 2)), ((1, 1e8, 1), (-1e-8, -1e8)), ((1, -1e8, 1), (1e-8, 1e8))]:
+    roots = stable_roots(*coeffs)
+    for r, e in zip(roots, expected):
+        assert abs(r - e) &lt;= 1e-12 * abs(e), f&quot;{coeffs}: got {roots}, expected {expected}&quot;
+print(&quot;All checks passed.&quot;)</code></pre>
+<p><strong>Part 4. Convergence.</strong> For <span class="math inline">\(\sum 1/k^2\)</span>, plot the shortfall <span class="math inline">\(\pi^2/6 - \sum_{k=1}^n 1/k^2\)</span> against <span class="math inline">\(n\)</span> for <span class="math inline">\(n = 10, 100, 1000, 10000\)</span> on log–log axes. Estimate the slope, and say what it means.</p>
+<pre class="python live exercise"><code># Part 4: your code</code></pre>
+<p><strong>Part 5. Time and memory.</strong></p>
+<ol type="a">
+<li><p>Use <code>seconds</code> to time <code>A @ B</code> for random <span class="math inline">\(n \times n\)</span> matrices with <span class="math inline">\(n = 100, 200, 400\)</span>. Estimate the exponent and compare it with the theory. Expect a value between about 2 and 3, not exactly 3: at these sizes the library uses several cores and the cache, so small products are relatively slow. Say which you see.</p></li>
+<li><p>A weather model stores 10 variables on a <span class="math inline">\(1000 \times 1000 \times 50\)</span> grid in double precision. How much memory does one snapshot need? How much for hourly snapshots over 10 days? Suggest two ways to reduce it.</p></li>
+</ol>
+<pre class="python live exercise"><code># Part 5: your code</code></pre>
+<p><strong>Part 6. Theory.</strong> <a href="01-foundations.html#thm-recursive-sum">Theorem 1.3</a> bounds the error of adding <span class="math inline">\(n\)</span> numbers from left to right by about <span class="math inline">\((n-1)u\sum|x_i|\)</span>. The chapter says that adding in pairs does much better. Prove it when <span class="math inline">\(n = 2^k\)</span>. <strong>Pairwise summation</strong> adds <span class="math inline">\(x_1 + x_2\)</span>, <span class="math inline">\(x_3 + x_4\)</span>, and so on, which leaves <span class="math inline">\(2^{k-1}\)</span> partial sums; it then adds those in pairs in the same way, and repeats until one number is left. Assume that no partial sum overflows, so that every addition satisfies <span class="math inline">\(\operatorname{fl}(a + b) = (a + b)(1 + \delta)\)</span> with <span class="math inline">\(|\delta| \le u\)</span>.</p>
+<ol type="a">
+<li><p>Show that pairwise summation uses <span class="math inline">\(n - 1\)</span> additions in all, the same number as adding from left to right.</p></li>
+<li><p>Show that each <span class="math inline">\(x_i\)</span> passes through exactly <span class="math inline">\(k\)</span> additions, and that the computed sum is <span class="math inline">\(\hat s = \sum_{i=1}^n x_i P_i\)</span>, where each <span class="math inline">\(P_i\)</span> is a product of <span class="math inline">\(k\)</span> factors of the form <span class="math inline">\(1 + \delta\)</span> with <span class="math inline">\(|\delta| \le u\)</span>.</p></li>
+<li><p>Prove that if <span class="math inline">\(ku &lt; 1\)</span>, then <span class="math inline">\(|\hat s - s| \le \gamma_k\sum_{i=1}^n |x_i|\)</span>, with <span class="math inline">\(\gamma_k = ku/(1 - ku)\)</span>. You may use the claim inside the proof of <a href="01-foundations.html#thm-recursive-sum">Theorem 1.3</a>.</p></li>
+<li><p>For <span class="math inline">\(n = 2^{20}\)</span> positive numbers, compare the two first-order bounds on the relative error, <span class="math inline">\((n-1)u\)</span> and <span class="math inline">\(ku\)</span>, with <span class="math inline">\(u = 2^{-53} \approx 1.1\times10^{-16}\)</span>. How many correct decimal digits does each one guarantee?</p></li>
+</ol>
+<p>Write your answer in a Markdown cell of your notebook; math works between <code>$</code> signs.</p>
+<p><strong>Part 7. AI Acknowledgement.</strong> State which AI tools you used, what they assisted with, and how you verified the result. If you used none, write “AI Acknowledgement: none.”</p>
+<nav class="pager" aria-label="Previous and next page">
+<a href="01-foundations.html">← Foundations of Scientific Computing</a>
+<a href="02-roots.html">Root-Finding and Nonlinear Systems →</a>
+</nav>
+<footer>Some material adapted with permission from MATH 3350 materials by Dr. Yi Jiang, Georgia State University (Spring 2026).</footer>
+</main>
+<aside class="toc"></aside>
+</div>
+<script src="static/vendor/codemirror.js"></script><script src="static/vendor/python.js"></script>
+<script src="static/live.js"></script>
+
+</body></html>

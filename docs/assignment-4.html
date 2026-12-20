@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assignment 4: Numerical Differentiation and Integration – MATH 3350</title>
+<link rel="stylesheet" href="static/vendor/codemirror.css">
+<link rel="stylesheet" href="static/style.css">
+<script>window.MathJax={tex:{tags:'ams'}}</script>
+<script defer src="static/vendor/mathjax/tex-chtml.js"></script>
+</head>
+<body data-pyodide="314.0.8">
+<a class="skip" href="#main">Skip to main content</a>
+<header class="topbar">
+  <button id="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="sidebar">☰</button>
+  <a class="brand" href="index.html">MATH 3350 – Scientific Computing</a>
+  <span class="term">Spring 2027</span>
+  <nav class="toplinks"><a href="files/Math3350_S27_Syllabus.pdf">Syllabus PDF</a><a href="https://github.com/tlstellGSU/math3350-sp27">GitHub</a></nav>
+</header>
+<div class="layout">
+<nav id="sidebar" aria-label="Course pages">
+<p class="group">Course</p><ul>
+<li><a href="index.html">Home</a></li>
+<li><a href="syllabus.html">Syllabus</a></li>
+<li><a href="schedule.html">Schedule</a></li>
+</ul><p class="group">Part I: Foundations</p><ul>
+<li><a href="01-foundations.html">1  Foundations of Scientific Computing</a></li>
+</ul><p class="group">Part II: Numerical Recipes</p><ul>
+<li><a href="02-roots.html">2  Root-Finding and Nonlinear Systems</a></li>
+<li><a href="03-fitting.html">3  Interpolation and Least Squares</a></li>
+<li><a href="04-calculus.html">4  Numerical Differentiation and Integration</a></li>
+<li><a href="05-linear.html">5  Linear Systems</a></li>
+<li><a href="06-eigen.html">6  Eigenvalues, QR and the SVD</a></li>
+<li><a href="07-optimization.html">7  Optimization</a></li>
+</ul><p class="group">Part III: Models in Time and Chance</p><ul>
+<li><a href="08-odes.html">8  Solving Differential Equations</a></li>
+<li><a href="09-dynamics.html">9  Oscillations, Chaos and Neurons</a></li>
+<li><a href="10-markov.html">10  Markov Chains and Probability</a></li>
+</ul><p class="group">Assignments</p><ul>
+<li><a href="assignment-0.html">Assignment 0</a></li>
+<li><a href="assignment-1.html">Assignment 1  (Ch. 1)</a></li>
+<li><a href="assignment-2.html">Assignment 2  (Ch. 2)</a></li>
+<li><a href="assignment-3.html">Assignment 3  (Ch. 3)</a></li>
+<li><a href="assignment-4.html" aria-current="page">Assignment 4  (Ch. 4)</a></li>
+<li><a href="assignment-5.html">Assignment 5  (Ch. 5–6)</a></li>
+<li><a href="assignment-6.html">Assignment 6  (Ch. 7–8)</a></li>
+<li><a href="assignment-7.html">Assignment 7  (Ch. 9)</a></li>
+</ul><p class="group">Project</p><ul>
+<li><a href="project.html">Instructions</a></li>
+<li><a href="rubric.html">Q&amp;A Rubric</a></li>
+</ul><p class="group">Appendix A: Mathematical Background</p><ul>
+<li><a href="A-calculus.html">A.1  Calculus of One Variable</a></li>
+<li><a href="B-multivariable.html">A.2  Calculus of Several Variables</a></li>
+<li><a href="C-linear-algebra.html">A.3  Linear Algebra</a></li>
+<li><a href="D-odes.html">A.4  Differential Equations</a></li>
+<li><a href="Q-probability.html">A.5  Probability</a></li>
+<li><a href="N-error-analysis.html">A.6  Error Analysis and Conditioning</a></li>
+</ul><p class="group">Appendix B: Computing Tools</p><ul>
+<li><a href="E-terminal.html">B.1  The Terminal</a></li>
+<li><a href="F-vscode.html">B.2  Setting Up Python and VS Code</a></li>
+<li><a href="I-colab.html">B.3  Google Colab</a></li>
+<li><a href="J-github.html">B.4  Git and GitHub</a></li>
+<li><a href="G-coding.html">B.5  Coding Tutorials</a></li>
+<li><a href="O-numpy.html">B.6  From Mathematics to NumPy</a></li>
+<li><a href="H-debugging.html">B.7  Debugging</a></li>
+</ul><p class="group">Appendix C: Course Resources</p><ul>
+<li><a href="M-readiness.html">C.1  Readiness Check</a></li>
+<li><a href="P-notation.html">C.2  Notation and Symbols</a></li>
+<li><a href="X-examples.html">C.3  Index of Worked Examples</a></li>
+<li><a href="K-figures.html">C.4  How the Figures Are Made</a></li>
+<li><a href="L-references.html">C.5  References</a></li>
+</ul>
+</nav>
+<main id="main">
+<h1>Assignment 4: Numerical Differentiation and Integration</h1>
+
+<div class="toolbar">
+<button id="run-all">Run all examples</button>
+
+
+<span id="py-status" role="status">Python starts when you run a box.</span></div>
+
+<p><strong>Due</strong> Tue, Feb 16, at the start of class. <strong>Covers</strong> <a href="04-calculus.html">Chapter 4</a>. Submit your <code>.ipynb</code> file in iCollege.</p>
+<p>This assignment goes with Chapter 4, <em>Numerical Differentiation and Integration</em>. Do it in a <strong>new notebook of your own</strong>, not in the chapter notebook. <a href="I-colab.html#own-notebook">Appendix B.3</a> shows how to set it up and name it. Start your notebook with the cell below. It loads the libraries and the parts of <a href="04-calculus.html">Chapter 4</a> that the assignment uses, so your notebook runs on its own.</p>
+<pre class="python live start"><code># Start of the notebook: libraries and code from Chapter 4
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.integrate import quad
+from scipy.special import i0           # the exact integral is 2 pi I_0(1)
+from scipy.integrate import trapezoid, cumulative_trapezoid
+from scipy.special import gamma
+
+def centered(f, x, h):
+    return (f(x + h) - f(x - h)) / (2 * h)
+rng = np.random.default_rng(4)
+t = np.arange(0, 20.05, 0.1)
+speed = lambda t: 6 + 2 * np.sin(0.6 * t)                              # m/s, the truth
+position = lambda t: 6 * t + (2 / 0.6) * (1 - np.cos(0.6 * t))         # its integral
+x_obs = position(t) + rng.normal(0, 0.02, t.size)</code></pre>
+<p>For each part, add a heading, copy any starter code and check cell shown with it, and write your answer. Submit your <code>.ipynb</code> file in iCollege.</p>
+<p><strong>Part 1. Two rules.</strong> Complete <code>trapezoid_rule</code> and <code>simpson_rule</code> from <a href="04-calculus.html#eq-trapezoid">(4.6)</a> and <a href="04-calculus.html#eq-simpson">(4.7)</a>. The starter code computes the points and the values of <span class="math inline">\(f\)</span>. Fill in the <code># TODO</code> lines. Simpson’s rule must raise a <code>ValueError</code> if <code>n</code> is odd.</p>
+<pre class="python live exercise"><code>def trapezoid_rule(f, a, b, n):
+    &quot;&quot;&quot;Composite trapezoid rule with n intervals.&quot;&quot;&quot;
+    h = (b - a) / n
+    y = f(np.linspace(a, b, n + 1))             # y[0], ..., y[n]
+    # TODO: return h * (half of the two end values + all the inner values)
+    raise NotImplementedError
+
+def simpson_rule(f, a, b, n):
+    &quot;&quot;&quot;Composite Simpson rule with n intervals, n even.&quot;&quot;&quot;
+    # TODO: raise a ValueError if n is odd
+    h = (b - a) / n
+    y = f(np.linspace(a, b, n + 1))
+    # TODO: return h/3 * (ends + 4 * odd-numbered values + 2 * inner even-numbered values)
+    #       hint: y[1:-1:2] are the odd-numbered values, y[2:-1:2] the inner even-numbered ones
+    raise NotImplementedError</code></pre>
+<pre class="python live check"><code>for rule, p in [(trapezoid_rule, 2), (simpson_rule, 4)]:
+    e1, e2 = [abs(rule(np.exp, 0, 1, n) - (np.e - 1)) for n in (16, 32)]
+    assert abs(np.log2(e1 / e2) - p) &lt; 0.05, f&quot;{rule.__name__}: observed order {np.log2(e1 / e2):.2f}, expected {p}&quot;
+assert abs(simpson_rule(lambda x: x**3, 0, 2, 2) - 4) &lt; 1e-12, &quot;Simpson should be exact for cubics&quot;
+try:
+    simpson_rule(np.exp, 0, 1, 5)
+except ValueError:
+    pass
+else:
+    raise AssertionError(&quot;expected a ValueError for odd n&quot;)
+print(&quot;All checks passed.&quot;)</code></pre>
+<p><strong>Part 2. A better derivative by Richardson extrapolation.</strong> The centered difference has error <span class="math inline">\(Ch^2 + O(h^4)\)</span>. Applying <a href="04-calculus.html#eq-richardson">(4.8)</a> with <span class="math inline">\(p = 2\)</span> to the steps <span class="math inline">\(2h\)</span> and <span class="math inline">\(h\)</span> gives the better estimate <span class="math display">\[ \frac{4\,C(h) - C(2h)}{3}, \]</span> where <span class="math inline">\(C(h)\)</span> is <code>centered(f, x, h)</code>. Fill in the <code># TODO</code> line, and run the loop for <span class="math inline">\(f = \sin\)</span> at <span class="math inline">\(x = 1\)</span>. You should find observed orders close to 4.00 for every pair of rows, and an error near <span class="math inline">\(1.8\times10^{-6}\)</span> at <span class="math inline">\(h = 0.1\)</span>, against <span class="math inline">\(9.0\times10^{-4}\)</span> for <code>centered</code>.</p>
+<p>Which term of the error of the centered difference does the extrapolation remove?</p>
+<pre class="python live exercise"><code>def richardson_centered(f, x, h):
+    &quot;&quot;&quot;Centered difference improved by one step of Richardson extrapolation.&quot;&quot;&quot;
+    # TODO: return (4 C(h) - C(2h)) / 3, using centered from the start cell
+    raise NotImplementedError
+
+hs = 0.1 / 2.0 ** np.arange(6)                  # 0.1, 0.05, ..., 0.003125
+errors = np.array([abs(richardson_centered(np.sin, 1.0, h) - np.cos(1.0)) for h in hs])
+print(&quot;     h         error    observed order&quot;)
+for i, h in enumerate(hs):
+    order = &quot;&quot; if i == 0 else f&quot;{np.log2(errors[i - 1] / errors[i]):8.2f}&quot;
+    print(f&quot;{h:9.6f}  {errors[i]:10.3e}   {order}&quot;)</code></pre>
+<p><strong>Part 3. Model-driven: the period of a pendulum.</strong> A pendulum made of a point mass on a light rigid rod of length <span class="math inline">\(L\)</span>, released from rest at angle <span class="math inline">\(\theta_0\)</span>, has period (a full swing out and back) <span class="math display">\[ T = 4\sqrt{\frac Lg} \int_0^{\pi/2} \frac{d\phi}{\sqrt{1 - k^2\sin^2\phi}}, \qquad k = \sin\frac{\theta_0}{2}. \]</span> For small swings, <span class="math inline">\(T \approx T_0 = 2\pi\sqrt{L/g}\)</span>. Take <span class="math inline">\(L = 1\)</span> m and <span class="math inline">\(g = 9.81\)</span> m/s². Fill in the two <code># TODO</code> lines: compute <span class="math inline">\(T\)</span> with your <code>simpson_rule</code> and 200 intervals, and the relative error <span class="math inline">\((T - T_0)/T\)</span> of the small-angle formula. The code also prints the difference from SciPy’s <code>quad</code>, which should be below <span class="math inline">\(10^{-14}\)</span>. That is far better than Simpson’s <span class="math inline">\(O(h^4)\)</span> error estimate suggests: like the periodic functions in <a href="04-calculus.html#integration">Chapter 4</a>, this integrand is smooth and symmetric about both ends of the interval, so the error terms that set the order cancel. You should find <span class="math inline">\(T \approx 2.010\)</span> s at <span class="math inline">\(10^\circ\)</span> and <span class="math inline">\(T \approx 3.535\)</span> s at <span class="math inline">\(150^\circ\)</span>, with small-angle errors of about 0.2%, 3.8%, 15% and 43%.</p>
+<p>Why does the small-angle formula get worse as <span class="math inline">\(\theta_0\)</span> grows? (Look at the integrand when <span class="math inline">\(k\)</span> is small.)</p>
+<pre class="python live exercise"><code>L, g = 1.0, 9.81
+T0 = 2 * np.pi * np.sqrt(L / g)
+print(&quot;angle      T (s)    differs from quad by   small-angle error&quot;)
+for degrees in [10, 45, 90, 150]:
+    k = np.sin(np.radians(degrees) / 2)
+    integrand = lambda phi: 1 / np.sqrt(1 - k**2 * np.sin(phi)**2)
+    T = None            # TODO: 4 sqrt(L/g) times simpson_rule of the integrand on [0, pi/2], n = 200
+    rel_error = None    # TODO: (T - T0) / T
+    T_quad = 4 * np.sqrt(L / g) * quad(integrand, 0, np.pi / 2)[0]
+    print(f&quot;{degrees:5d}   {T:8.4f}   {abs(T - T_quad):12.1e}   {100 * rel_error:14.1f}%&quot;)</code></pre>
+<p><strong>Part 4. Data-driven: the skier’s speed.</strong> The start cell loads the skier’s simulated noisy positions <code>x_obs</code>, one every 0.1 s, and the true <code>speed</code>. The centered difference with step <span class="math inline">\(h = 0.1k\)</span> s uses the points <span class="math inline">\(k\)</span> places to the left and right. Fill in the two <code># TODO</code> lines for <span class="math inline">\(k = 1, \ldots, 20\)</span>. The code then plots the RMS error against <span class="math inline">\(h\)</span>. You should find an RMS error of about 0.14 m/s at <span class="math inline">\(h = 0.1\)</span> s, falling to a smallest value of about 0.035 m/s at <span class="math inline">\(h = 0.5\)</span> s, and rising again for larger <span class="math inline">\(h\)</span>.</p>
+<p>Why does the RMS error rise both when <span class="math inline">\(h\)</span> is small and when <span class="math inline">\(h\)</span> is large?</p>
+<pre class="python live exercise"><code>ks = np.arange(1, 21)
+rms_errors = []
+for k in ks:
+    v = None            # TODO: (x_obs[2k:] - x_obs[:-2k]) / (t[2k:] - t[:-2k])
+    true = speed(t[k:-k])                       # true speed at the same times
+    rms_errors.append(None)                     # TODO: the RMS of v - true
+print(f&quot;h = 0.1 s: RMS error {rms_errors[0]:.3f} m/s&quot;)
+print(f&quot;smallest:  RMS error {min(rms_errors):.3f} m/s at h = {0.1 * ks[np.argmin(rms_errors)]:.1f} s&quot;)
+
+plt.figure()
+plt.plot(0.1 * ks, rms_errors, &quot;o-&quot;); plt.xlabel(&quot;step h (s)&quot;); plt.ylabel(&quot;RMS error in speed (m/s)&quot;)
+plt.tight_layout(); plt.show()</code></pre>
+<p><strong>Part 5. Theory.</strong> <a href="04-calculus.html#thm-quad-composite">Theorem 4.3</a> proves the trapezoid row of the table of rules. This part proves the midpoint row in the same way. Let <span class="math inline">\(f\)</span> be twice continuously differentiable on <span class="math inline">\([\alpha, \beta]\)</span>, with <span class="math inline">\(h = \beta - \alpha\)</span> and midpoint <span class="math inline">\(m\)</span>, and let</p>
+<p><span class="math display">\[ K(x) = \begin{cases} \tfrac12(x - \alpha)^2, &amp; \alpha \le x \le m, \\ \tfrac12(x - \beta)^2, &amp; m \le x \le \beta. \end{cases} \]</span></p>
+<ol type="a">
+<li><p>On the left half, two integrations by parts (with <span class="math inline">\(K(\alpha) = 0\)</span>, <span class="math inline">\(K(m) = h^2/8\)</span> and <span class="math inline">\(K&#39; = x - \alpha\)</span>) give <span class="math display">\[ \int_\alpha^m K f&#39;&#39;\,dx = \frac{h^2}{8}f&#39;(m) - \frac h2 f(m) + \int_\alpha^m f\,dx. \]</span> Do the same on the right half <span class="math inline">\([m, \beta]\)</span>, where <span class="math inline">\(K&#39; = x - \beta\)</span>. Add the two results to show that <span class="math inline">\(\int_\alpha^\beta K f&#39;&#39;\,dx = \int_\alpha^\beta f\,dx - h f(m)\)</span>.</p></li>
+<li><p>Prove that <span class="math inline">\(\int_\alpha^\beta f\,dx - hf(m) = \tfrac{h^3}{24}f&#39;&#39;(\zeta)\)</span> for some <span class="math inline">\(\zeta\)</span> in <span class="math inline">\([\alpha, \beta]\)</span>. <em>Hint.</em> <span class="math inline">\(K \ge 0\)</span> on <span class="math inline">\([\alpha, \beta]\)</span>, so the mean value theorem for integrals gives <span class="math inline">\(\int_\alpha^\beta K f&#39;&#39;\,dx = f&#39;&#39;(\zeta)\int_\alpha^\beta K\,dx\)</span>. It remains to compute <span class="math inline">\(\int_\alpha^\beta K\,dx\)</span>.</p></li>
+<li><p>Adding (b) over <span class="math inline">\(n\)</span> intervals of width <span class="math inline">\(h = (b - a)/n\)</span>, as in the proof of <a href="04-calculus.html#thm-quad-composite">Theorem 4.3</a>, gives the error of the composite midpoint rule <span class="math inline">\(M_n\)</span>: <span class="math display">\[ \int_a^b f\,dx - M_n = \frac{b-a}{24}h^2 f&#39;&#39;(\xi) \quad \text{for some } \xi \text{ in } [a, b]. \]</span> For <span class="math inline">\(\int_0^1 x^2\,dx\)</span> with <span class="math inline">\(n = 2\)</span>, compute <span class="math inline">\(M_2\)</span> by hand, and check that the actual error equals what this formula gives.</p></li>
+</ol>
+<p>Write your answer in a Markdown cell of your notebook; math works between <code>$</code> signs.</p>
+<p><strong>Part 6. AI Acknowledgement.</strong> State which AI tools you used, what they assisted with, and how you verified the result. If you used none, write “AI Acknowledgement: none.”</p>
+<nav class="pager" aria-label="Previous and next page">
+<a href="04-calculus.html">← Numerical Differentiation and Integration</a>
+<a href="05-linear.html">Linear Systems →</a>
+</nav>
+<footer>Some material adapted with permission from MATH 3350 materials by Dr. Yi Jiang, Georgia State University (Spring 2026).</footer>
+</main>
+<aside class="toc"></aside>
+</div>
+<script src="static/vendor/codemirror.js"></script><script src="static/vendor/python.js"></script>
+<script src="static/live.js"></script>
+
+</body></html>

@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Probability – MATH 3350</title>
+<link rel="stylesheet" href="static/vendor/codemirror.css">
+<link rel="stylesheet" href="static/style.css">
+<script>window.MathJax={tex:{tags:'ams'}}</script>
+<script defer src="static/vendor/mathjax/tex-chtml.js"></script>
+</head>
+<body data-pyodide="314.0.8">
+<a class="skip" href="#main">Skip to main content</a>
+<header class="topbar">
+  <button id="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="sidebar">☰</button>
+  <a class="brand" href="index.html">MATH 3350 – Scientific Computing</a>
+  <span class="term">Spring 2027</span>
+  <nav class="toplinks"><a href="files/Math3350_S27_Syllabus.pdf">Syllabus PDF</a><a href="https://github.com/tlstellGSU/math3350-sp27">GitHub</a></nav>
+</header>
+<div class="layout">
+<nav id="sidebar" aria-label="Course pages">
+<p class="group">Course</p><ul>
+<li><a href="index.html">Home</a></li>
+<li><a href="syllabus.html">Syllabus</a></li>
+<li><a href="schedule.html">Schedule</a></li>
+</ul><p class="group">Part I: Foundations</p><ul>
+<li><a href="01-foundations.html">1  Foundations of Scientific Computing</a></li>
+</ul><p class="group">Part II: Numerical Recipes</p><ul>
+<li><a href="02-roots.html">2  Root-Finding and Nonlinear Systems</a></li>
+<li><a href="03-fitting.html">3  Interpolation and Least Squares</a></li>
+<li><a href="04-calculus.html">4  Numerical Differentiation and Integration</a></li>
+<li><a href="05-linear.html">5  Linear Systems</a></li>
+<li><a href="06-eigen.html">6  Eigenvalues, QR and the SVD</a></li>
+<li><a href="07-optimization.html">7  Optimization</a></li>
+</ul><p class="group">Part III: Models in Time and Chance</p><ul>
+<li><a href="08-odes.html">8  Solving Differential Equations</a></li>
+<li><a href="09-dynamics.html">9  Oscillations, Chaos and Neurons</a></li>
+<li><a href="10-markov.html">10  Markov Chains and Probability</a></li>
+</ul><p class="group">Assignments</p><ul>
+<li><a href="assignment-0.html">Assignment 0</a></li>
+<li><a href="assignment-1.html">Assignment 1  (Ch. 1)</a></li>
+<li><a href="assignment-2.html">Assignment 2  (Ch. 2)</a></li>
+<li><a href="assignment-3.html">Assignment 3  (Ch. 3)</a></li>
+<li><a href="assignment-4.html">Assignment 4  (Ch. 4)</a></li>
+<li><a href="assignment-5.html">Assignment 5  (Ch. 5–6)</a></li>
+<li><a href="assignment-6.html">Assignment 6  (Ch. 7–8)</a></li>
+<li><a href="assignment-7.html">Assignment 7  (Ch. 9)</a></li>
+</ul><p class="group">Project</p><ul>
+<li><a href="project.html">Instructions</a></li>
+<li><a href="rubric.html">Q&amp;A Rubric</a></li>
+</ul><p class="group">Appendix A: Mathematical Background</p><ul>
+<li><a href="A-calculus.html">A.1  Calculus of One Variable</a></li>
+<li><a href="B-multivariable.html">A.2  Calculus of Several Variables</a></li>
+<li><a href="C-linear-algebra.html">A.3  Linear Algebra</a></li>
+<li><a href="D-odes.html">A.4  Differential Equations</a></li>
+<li><a href="Q-probability.html" aria-current="page">A.5  Probability</a></li>
+<li><a href="N-error-analysis.html">A.6  Error Analysis and Conditioning</a></li>
+</ul><p class="group">Appendix B: Computing Tools</p><ul>
+<li><a href="E-terminal.html">B.1  The Terminal</a></li>
+<li><a href="F-vscode.html">B.2  Setting Up Python and VS Code</a></li>
+<li><a href="I-colab.html">B.3  Google Colab</a></li>
+<li><a href="J-github.html">B.4  Git and GitHub</a></li>
+<li><a href="G-coding.html">B.5  Coding Tutorials</a></li>
+<li><a href="O-numpy.html">B.6  From Mathematics to NumPy</a></li>
+<li><a href="H-debugging.html">B.7  Debugging</a></li>
+</ul><p class="group">Appendix C: Course Resources</p><ul>
+<li><a href="M-readiness.html">C.1  Readiness Check</a></li>
+<li><a href="P-notation.html">C.2  Notation and Symbols</a></li>
+<li><a href="X-examples.html">C.3  Index of Worked Examples</a></li>
+<li><a href="K-figures.html">C.4  How the Figures Are Made</a></li>
+<li><a href="L-references.html">C.5  References</a></li>
+</ul>
+</nav>
+<main id="main">
+<h1><span class="num">A.5</span> Probability</h1>
+
+<div class="toolbar">
+<button id="run-all">Run all examples</button>
+<a class="btn" href="notebooks/Q-probability.ipynb" download>Download notebook</a>
+<a class="btn" href="https://colab.research.google.com/github/tlstellGSU/math3350-sp27/blob/main/docs/notebooks/Q-probability.ipynb">Open in Colab</a>
+<span id="py-status" role="status">Python starts when you run a box.</span></div>
+
+<div class="callout objectives"><p class="callout-title">After this appendix you can</p><ul>
+<li>Compute conditional probabilities, and split a probability into cases with the law of total probability.</li>
+<li>Describe a random variable by its pmf, pdf or cdf, and compute its mean and variance.</li>
+<li>Prove that the variance of a mean of <span class="math inline">\(N\)</span> independent samples is <span class="math inline">\(\sigma^2/N\)</span>, and state what the law of large numbers and the central limit theorem add.</li>
+<li>Explain what a standard error and a 95% interval mean for a Monte Carlo estimate.</li>
+<li>Recognize the uniform, Bernoulli, binomial, geometric, Poisson, normal and exponential distributions in a scientific setting.</li>
+<li>Prove that the exponential distribution is memoryless, and that the first of several independent exponential events is again exponential.</li>
+</ul>
+</div>
+<p>Monte Carlo integration (<a href="04-calculus.html#monte-carlo">Chapter 4</a>) and Markov chains (<a href="10-markov.html">Chapter 10</a>) both rest on a small amount of probability. This appendix collects it, with the hypotheses stated in full and short proofs where they are short. No earlier course in probability is assumed. A free textbook for more is Grinstead and Snell’s <em>Introduction to Probability</em> (American Mathematical Society).</p>
+<pre class="python live setup"><code>import numpy as np
+import matplotlib.pyplot as plt
+rng = np.random.default_rng(1)</code></pre>
+<h2 id="events">Events and conditional probability</h2>
+<p>An experiment with a random outcome has a <strong>sample space</strong> <span class="math inline">\(\Omega\)</span>, the set of all possible outcomes. An <strong>event</strong> is a set of outcomes. A <strong>probability</strong> assigns a number <span class="math inline">\(\Pr(A)\)</span> to each event so that</p>
+<ol type="1">
+<li><span class="math inline">\(\Pr(A) \ge 0\)</span> for every event <span class="math inline">\(A\)</span>;</li>
+<li><span class="math inline">\(\Pr(\Omega) = 1\)</span>;</li>
+<li>if <span class="math inline">\(A_1, A_2, \ldots\)</span> are <strong>disjoint</strong> (no two share an outcome), then <span class="math inline">\(\Pr(A_1 \cup A_2 \cup \cdots) = \Pr(A_1) + \Pr(A_2) + \cdots\)</span>.</li>
+</ol>
+<p>Everything else follows from these three axioms. For example, <span class="math inline">\(A\)</span> and its complement <span class="math inline">\(A^c\)</span> are disjoint with union <span class="math inline">\(\Omega\)</span>, so <span class="math inline">\(\Pr(A^c) = 1 - \Pr(A)\)</span>. And <span class="math inline">\(\Pr(A \cup B) = \Pr(A) + \Pr(B) - \Pr(A \cap B)\)</span>, since the overlap is otherwise counted twice. This page writes <span class="math inline">\(\Pr\)</span> rather than <span class="math inline">\(P\)</span>, because <span class="math inline">\(P\)</span> is the transition matrix in Chapters 6 and 10.</p>
+<p><strong>Conditional probability.</strong> If <span class="math inline">\(\Pr(B) &gt; 0\)</span>, the probability of <span class="math inline">\(A\)</span> given that <span class="math inline">\(B\)</span> happened is</p>
+<p><span id="eq-prob-conditional"></span><span class="math display">\[ \Pr(A \mid B) = \frac{\Pr(A \cap B)}{\Pr(B)}. \tag{A.5.1}
+\]</span></p>
+<p>It is the share of <span class="math inline">\(B\)</span> that also lies in <span class="math inline">\(A\)</span>. Read backwards, it is the <strong>multiplication rule</strong> <span class="math inline">\(\Pr(A \cap B) = \Pr(A \mid B)\Pr(B)\)</span>. Two carriers of a recessive allele (<span class="math inline">\(Aa \times Aa\)</span>) have a child with genotype <span class="math inline">\(aa\)</span> with probability <span class="math inline">\(1/4\)</span>. Given that the child is not <span class="math inline">\(aa\)</span>, the probability that it is a carrier <span class="math inline">\(Aa\)</span> is <span class="math inline">\((1/2)/(3/4) = 2/3\)</span>, not <span class="math inline">\(1/2\)</span>.</p>
+<p><strong>Independence.</strong> Events <span class="math inline">\(A\)</span> and <span class="math inline">\(B\)</span> are <strong>independent</strong> if <span class="math inline">\(\Pr(A \cap B) = \Pr(A)\Pr(B)\)</span>. When <span class="math inline">\(\Pr(B) &gt; 0\)</span>, this says <span class="math inline">\(\Pr(A \mid B) = \Pr(A)\)</span>: knowing <span class="math inline">\(B\)</span> does not change the chance of <span class="math inline">\(A\)</span>. Several events are independent if this product rule holds for every subcollection of them. Independent is not the same as disjoint. Disjoint events with positive probabilities are never independent, since <span class="math inline">\(\Pr(A \cap B) = 0 &lt; \Pr(A)\Pr(B)\)</span>.</p>
+<div class="callout note"><p class="callout-title">The law of total probability</p><p>Let <span class="math inline">\(B_1, \ldots, B_n\)</span> be disjoint events whose union is <span class="math inline">\(\Omega\)</span>, with every <span class="math inline">\(\Pr(B_i) &gt; 0\)</span>. Then for every event <span class="math inline">\(A\)</span>, <span class="math display">\[ \Pr(A) = \sum_{i=1}^n \Pr(A \mid B_i)\,\Pr(B_i). \]</span></p>
+</div>
+<p><strong>Proof.</strong> The sets <span class="math inline">\(A \cap B_i\)</span> are disjoint, and their union is <span class="math inline">\(A\)</span>. By axiom 3 and the multiplication rule, <span class="math inline">\(\Pr(A) = \sum_i \Pr(A \cap B_i) = \sum_i \Pr(A \mid B_i)\Pr(B_i)\)</span>.</p>
+<p>The law splits a hard probability into cases that are each easy. Combined with <a href="#eq-prob-conditional">(A.5.1)</a>, it gives <strong>Bayes’ rule</strong>, <span class="math inline">\(\Pr(B_j \mid A) = \Pr(A \mid B_j)\Pr(B_j)\big/\sum_i \Pr(A \mid B_i)\Pr(B_i)\)</span>, which reverses a condition.</p>
+<p><strong>This is one step of a Markov chain.</strong> Let <span class="math inline">\(X_k\)</span> be the state of a chain at step <span class="math inline">\(k\)</span>. Split on where the chain is now: <span class="math display">\[ \Pr(X_{k+1} = j) = \sum_i \Pr(X_{k+1} = j \mid X_k = i)\,\Pr(X_k = i). \]</span> With the column-stochastic matrix of <a href="06-eigen.html#markov">Chapter 6</a>, whose entry <span class="math inline">\(P_{ji}\)</span> is the probability of moving from state <span class="math inline">\(i\)</span> to state <span class="math inline">\(j\)</span>, this sum is the <span class="math inline">\(j\)</span>th entry of <span class="math inline">\(P\mathbf p_k\)</span>. So <span class="math inline">\(\mathbf p_{k+1} = P\mathbf p_k\)</span> is the law of total probability, written as a matrix–vector product.</p>
+<h2 id="random-variables">Random variables</h2>
+<p>A <strong>random variable</strong> <span class="math inline">\(X\)</span> is a number determined by the outcome of an experiment: the number of decays a detector counts in one second, or the time until a molecule reacts.</p>
+<ul>
+<li><span class="math inline">\(X\)</span> is <strong>discrete</strong> if it takes finitely many or countably many values <span class="math inline">\(x_1, x_2, \ldots\)</span>. Its <strong>probability mass function</strong> (pmf) is <span class="math inline">\(p(x) = \Pr(X = x)\)</span>. It satisfies <span class="math inline">\(p(x) \ge 0\)</span> and <span class="math inline">\(\sum_x p(x) = 1\)</span>.</li>
+<li><span class="math inline">\(X\)</span> is <strong>continuous</strong> if it has a <strong>probability density function</strong> (pdf) <span class="math inline">\(f \ge 0\)</span> with <span class="math inline">\(\int_{-\infty}^\infty f(x)\,dx = 1\)</span> and <span class="math display">\[ \Pr(a \le X \le b) = \int_a^b f(x)\,dx \quad \text{for all } a \le b. \]</span> Then <span class="math inline">\(\Pr(X = x) = 0\)</span> for every single value <span class="math inline">\(x\)</span>, and <span class="math inline">\(f(x)\)</span> is not a probability: it can exceed 1. For small <span class="math inline">\(h\)</span>, <span class="math inline">\(\Pr(x \le X \le x + h) \approx f(x)\,h\)</span> wherever <span class="math inline">\(f\)</span> is continuous.</li>
+</ul>
+<p>Both kinds have a <strong>cumulative distribution function</strong> (cdf) <span class="math inline">\(F(x) = \Pr(X \le x)\)</span>. It is nondecreasing, continuous from the right, tends to <span class="math inline">\(0\)</span> as <span class="math inline">\(x \to -\infty\)</span> and to <span class="math inline">\(1\)</span> as <span class="math inline">\(x \to \infty\)</span>, and gives <span class="math inline">\(\Pr(a &lt; X \le b) = F(b) - F(a)\)</span>. For a discrete variable, <span class="math inline">\(F\)</span> is a staircase that jumps by <span class="math inline">\(p(x_i)\)</span> at each <span class="math inline">\(x_i\)</span>. For a continuous one, <span class="math inline">\(F(x) = \int_{-\infty}^x f(t)\,dt\)</span>, so <span class="math inline">\(F&#39; = f\)</span> wherever <span class="math inline">\(f\)</span> is continuous (the fundamental theorem of calculus, <a href="A-calculus.html#integrals">Appendix A.1</a>).</p>
+<div class="callout note"><p class="callout-title">Sampling with the inverse cdf</p><p>Let <span class="math inline">\(F\)</span> be a cdf that is continuous and strictly increasing on an interval <span class="math inline">\(I\)</span>, with <span class="math inline">\(F\)</span> rising from <span class="math inline">\(0\)</span> to <span class="math inline">\(1\)</span> across <span class="math inline">\(I\)</span>, and let <span class="math inline">\(U\)</span> be uniform on <span class="math inline">\((0, 1)\)</span>. Then <span class="math inline">\(X = F^{-1}(U)\)</span> has cdf <span class="math inline">\(F\)</span>.</p>
+</div>
+<p><strong>Proof.</strong> <span class="math inline">\(F^{-1}\)</span> is increasing, so <span class="math inline">\(X \le x\)</span> exactly when <span class="math inline">\(U \le F(x)\)</span>. Hence <span class="math inline">\(\Pr(X \le x) = \Pr(U \le F(x)) = F(x)\)</span>, since <span class="math inline">\(\Pr(U \le u) = u\)</span> for <span class="math inline">\(0 \le u \le 1\)</span>.</p>
+<p>This is how a program turns uniform random numbers into samples of another distribution. For the exponential cdf <span class="math inline">\(F(t) = 1 - e^{-\lambda t}\)</span> of the <a href="#exponential">last section</a>, <span class="math inline">\(F^{-1}(u) = -\ln(1 - u)/\lambda\)</span>. <a href="10-markov.html">Chapter 10</a> uses this method, and its discrete version with cumulative sums.</p>
+<h2 id="expectation">Expectation and variance</h2>
+<p>The <strong>expectation</strong> (mean) of <span class="math inline">\(X\)</span> is its probability-weighted average,</p>
+<p><span class="math display">\[ \operatorname{E}[X] = \sum_x x\,p(x) \quad \text{(discrete)}, \qquad \operatorname{E}[X] = \int_{-\infty}^\infty x\,f(x)\,dx \quad \text{(continuous)}, \]</span></p>
+<p>provided the sum or integral converges absolutely. Otherwise <span class="math inline">\(X\)</span> has no mean. A function of <span class="math inline">\(X\)</span> has <span class="math inline">\(\operatorname{E}[g(X)] = \sum_x g(x)\,p(x)\)</span>, or <span class="math inline">\(\int g(x) f(x)\,dx\)</span>, under the same proviso. The mean is often written <span class="math inline">\(\mu\)</span>. For an event <span class="math inline">\(A\)</span>, the <strong>indicator</strong> <span class="math inline">\(\mathbf 1_A\)</span> is <span class="math inline">\(1\)</span> if <span class="math inline">\(A\)</span> happens and <span class="math inline">\(0\)</span> if not, and <span class="math inline">\(\operatorname{E}[\mathbf 1_A] = \Pr(A)\)</span>.</p>
+<div class="callout note"><p class="callout-title">Linearity of expectation</p><p>If <span class="math inline">\(X\)</span> and <span class="math inline">\(Y\)</span> have finite means and <span class="math inline">\(a, b\)</span> are constants, then <span class="math display">\[ \operatorname{E}[aX + bY] = a\operatorname{E}[X] + b\operatorname{E}[Y]. \]</span> This holds whether or not <span class="math inline">\(X\)</span> and <span class="math inline">\(Y\)</span> are independent.</p>
+</div>
+<p><strong>Proof (discrete case).</strong> Let <span class="math inline">\(p(x, y) = \Pr(X = x, Y = y)\)</span> be the joint pmf. Summing it over <span class="math inline">\(y\)</span> gives <span class="math inline">\(\Pr(X = x)\)</span>, and summing over <span class="math inline">\(x\)</span> gives <span class="math inline">\(\Pr(Y = y)\)</span>. The sums converge absolutely, so they may be rearranged: <span class="math display">\[ \operatorname{E}[aX + bY] = \sum_{x, y}(ax + by)\,p(x, y) = a\sum_x x\sum_y p(x, y) + b\sum_y y\sum_x p(x, y) = a\operatorname{E}[X] + b\operatorname{E}[Y]. \]</span> The continuous case is the same argument with integrals.</p>
+<p>The <strong>variance</strong> measures spread about the mean <span class="math inline">\(\mu\)</span>:</p>
+<p><span id="eq-prob-variance"></span><span class="math display">\[ \operatorname{Var}(X) = \operatorname{E}\big[(X - \mu)^2\big] = \operatorname{E}[X^2] - \mu^2. \tag{A.5.2}
+\]</span></p>
+<p>The second form follows by expanding the square and using linearity. The <strong>standard deviation</strong> <span class="math inline">\(\operatorname{sd}(X) = \sqrt{\operatorname{Var}(X)}\)</span> has the units of <span class="math inline">\(X\)</span>. By linearity, <span class="math inline">\(\operatorname{E}[aX + b] = a\mu + b\)</span> and <span class="math inline">\(\operatorname{Var}(aX + b) = a^2\operatorname{Var}(X)\)</span>: a shift does not change the spread.</p>
+<p><strong>Independent random variables.</strong> <span class="math inline">\(X\)</span> and <span class="math inline">\(Y\)</span> are <strong>independent</strong> if every event about <span class="math inline">\(X\)</span> is independent of every event about <span class="math inline">\(Y\)</span>: <span class="math inline">\(\Pr(X \in A, Y \in B) = \Pr(X \in A)\Pr(Y \in B)\)</span> for all sets <span class="math inline">\(A\)</span>, <span class="math inline">\(B\)</span>. For discrete variables it is enough that the joint pmf factors, <span class="math inline">\(p(x, y) = p_X(x)\,p_Y(y)\)</span>. Several variables are independent if this holds for every subcollection, and then functions <span class="math inline">\(g(X)\)</span>, <span class="math inline">\(h(Y)\)</span> of independent variables are again independent. Independent variables with finite means satisfy</p>
+<p><span class="math display">\[ \operatorname{E}[XY] = \operatorname{E}[X]\,\operatorname{E}[Y]. \]</span></p>
+<p>In the discrete case, <span class="math inline">\(\sum_{x, y} xy\,p_X(x)p_Y(y) = \big(\sum_x x\,p_X(x)\big)\big(\sum_y y\,p_Y(y)\big)\)</span>. Without independence this fails: if <span class="math inline">\(X\)</span> is <span class="math inline">\(\pm 1\)</span> with probability <span class="math inline">\(1/2\)</span> each, then <span class="math inline">\(\operatorname{E}[X\cdot X] = 1\)</span> but <span class="math inline">\(\operatorname{E}[X]^2 = 0\)</span>.</p>
+<div class="callout note"><p class="callout-title">Variance of a sum of independent variables</p><p>If <span class="math inline">\(X_1, \ldots, X_n\)</span> are independent with finite variances, then <span class="math display">\[ \operatorname{Var}(X_1 + \cdots + X_n) = \operatorname{Var}(X_1) + \cdots + \operatorname{Var}(X_n). \]</span></p>
+</div>
+<p><strong>Proof.</strong> Let <span class="math inline">\(\mu_i = \operatorname{E}[X_i]\)</span> and <span class="math inline">\(Y_i = X_i - \mu_i\)</span>, so <span class="math inline">\(\operatorname{E}[Y_i] = 0\)</span>. By linearity the sum has mean <span class="math inline">\(\sum\mu_i\)</span>, so <span class="math display">\[ \operatorname{Var}\Big(\sum_i X_i\Big) = \operatorname{E}\Big[\Big(\sum_i Y_i\Big)^2\Big] = \sum_i \operatorname{E}[Y_i^2] + \sum_{i \ne j}\operatorname{E}[Y_iY_j]. \]</span> For <span class="math inline">\(i \ne j\)</span>, <span class="math inline">\(Y_i\)</span> and <span class="math inline">\(Y_j\)</span> are independent, so <span class="math inline">\(\operatorname{E}[Y_iY_j] = \operatorname{E}[Y_i]\operatorname{E}[Y_j] = 0\)</span>. (The products have finite means because <span class="math inline">\(\lvert Y_iY_j\rvert \le \tfrac12(Y_i^2 + Y_j^2)\)</span>.) What is left is <span class="math inline">\(\sum_i \operatorname{E}[Y_i^2] = \sum_i\operatorname{Var}(X_i)\)</span>.</p>
+<p>The proof used independence only through <span class="math inline">\(\operatorname{E}[Y_iY_j] = 0\)</span> for each pair, so pairwise independence is enough. Some independence is needed: <span class="math inline">\(\operatorname{Var}(X + X) = \operatorname{Var}(2X) = 4\operatorname{Var}(X)\)</span>, not <span class="math inline">\(2\operatorname{Var}(X)\)</span>. Standard deviations do <strong>not</strong> add. The standard deviation of a sum of <span class="math inline">\(n\)</span> independent copies of <span class="math inline">\(X\)</span> is <span class="math inline">\(\sqrt n\,\operatorname{sd}(X)\)</span>, not <span class="math inline">\(n\,\operatorname{sd}(X)\)</span>.</p>
+<pre class="python live"><code>M = 1_000_000
+X = rng.integers(1, 7, M)            # a fair die: mean 3.5
+Y = X**2                             # depends on X completely
+print(&quot;E[2X + 3Y] =&quot;, (2*X + 3*Y).mean(), &quot;  linearity:&quot;, 2*3.5 + 3*91/6)
+
+A = rng.exponential(1.0, M)          # variance 1
+B = rng.uniform(0, 1, M)             # variance 1/12, independent of A
+print(&quot;Var(A + B) =&quot;, (A + B).var(), &quot;  sum of variances:&quot;, 1 + 1/12)
+print(&quot;Var(A + A) =&quot;, (A + A).var(), &quot;  four times Var(A), not twice&quot;)</code></pre><div class="saved"><pre>E[2X + 3Y] = 52.489482   linearity: 52.5
+Var(A + B) = 1.0833994948196117   sum of variances: 1.0833333333333333
+Var(A + A) = 3.9965649590155277   four times Var(A), not twice
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<h2 id="mean">Means of many samples</h2>
+<p>Let <span class="math inline">\(X_1, \ldots, X_N\)</span> be independent, each with mean <span class="math inline">\(\mu\)</span> and variance <span class="math inline">\(\sigma^2 &lt; \infty\)</span>. A common case is <span class="math inline">\(N\)</span> independent repeats of one measurement, or <span class="math inline">\(N\)</span> independent samples from one distribution (<strong>independent and identically distributed</strong>, iid). Their <strong>sample mean</strong> is</p>
+<p><span class="math display">\[ \bar X_N = \frac1N\sum_{i=1}^N X_i. \]</span></p>
+<div class="callout note"><p class="callout-title">Mean and variance of a sample mean</p><p>Under these hypotheses, <span class="math display">\[ \operatorname{E}[\bar X_N] = \mu, \qquad \operatorname{Var}(\bar X_N) = \frac{\sigma^2}{N}, \qquad \operatorname{sd}(\bar X_N) = \frac{\sigma}{\sqrt N}. \]</span></p>
+</div>
+<p><strong>Proof.</strong> By linearity, <span class="math inline">\(\operatorname{E}[\bar X_N] = \tfrac1N\cdot N\mu = \mu\)</span>. By the variance of a sum of independent variables and <span class="math inline">\(\operatorname{Var}(aX) = a^2\operatorname{Var}(X)\)</span>, <span class="math inline">\(\operatorname{Var}(\bar X_N) = \tfrac{1}{N^2}\cdot N\sigma^2 = \sigma^2/N\)</span>.</p>
+<p>The standard deviation of the mean shrinks like <span class="math inline">\(1/\sqrt N\)</span>. This is the <span class="math inline">\(1/\sqrt N\)</span> of Monte Carlo: a hundred times more samples buy one more digit.</p>
+<div class="callout note"><p class="callout-title">Chebyshev&#39;s inequality</p><p>If <span class="math inline">\(X\)</span> has mean <span class="math inline">\(\mu\)</span> and finite variance <span class="math inline">\(\sigma^2\)</span>, then for every <span class="math inline">\(\varepsilon &gt; 0\)</span>, <span class="math display">\[ \Pr\big(\lvert X - \mu\rvert \ge \varepsilon\big) \le \frac{\sigma^2}{\varepsilon^2}. \]</span></p>
+</div>
+<p><strong>Proof.</strong> Let <span class="math inline">\(A\)</span> be the event <span class="math inline">\(\lvert X - \mu\rvert \ge \varepsilon\)</span>. At every outcome, <span class="math inline">\((X - \mu)^2 \ge \varepsilon^2\,\mathbf 1_A\)</span>: on <span class="math inline">\(A\)</span> the left side is at least <span class="math inline">\(\varepsilon^2\)</span>, and off <span class="math inline">\(A\)</span> the right side is <span class="math inline">\(0\)</span>. Take expectations of both sides: <span class="math inline">\(\sigma^2 \ge \varepsilon^2\operatorname{E}[\mathbf 1_A] = \varepsilon^2\Pr(A)\)</span>.</p>
+<p>If <span class="math inline">\(\sigma &gt; 0\)</span>, take <span class="math inline">\(\varepsilon = k\sigma\)</span>: a variable is <span class="math inline">\(k\)</span> or more standard deviations from its mean with probability at most <span class="math inline">\(1/k^2\)</span>, whatever its distribution. The bound is often far from sharp: for <span class="math inline">\(k = 2\)</span> it gives <span class="math inline">\(1/4\)</span>, while for a normal variable the probability is about <span class="math inline">\(0.046\)</span>.</p>
+<div class="callout note"><p class="callout-title">The weak law of large numbers</p><p>Let <span class="math inline">\(X_1, X_2, \ldots\)</span> be independent, each with mean <span class="math inline">\(\mu\)</span> and variance <span class="math inline">\(\sigma^2 &lt; \infty\)</span>. Then for every <span class="math inline">\(\varepsilon &gt; 0\)</span>, <span class="math display">\[ \Pr\big(\lvert\bar X_N - \mu\rvert \ge \varepsilon\big) \le \frac{\sigma^2}{N\varepsilon^2} \longrightarrow 0 \quad \text{as } N \to \infty. \]</span></p>
+</div>
+<p><strong>Proof.</strong> Apply Chebyshev’s inequality to <span class="math inline">\(\bar X_N\)</span>, which has mean <span class="math inline">\(\mu\)</span> and variance <span class="math inline">\(\sigma^2/N\)</span>.</p>
+<p>So the sample mean settles on the true mean. (For iid variables the law still holds if only the mean is finite, but that proof is longer.) The law of large numbers says the error goes to zero. It does not say how the error is distributed. The next theorem does.</p>
+<div class="callout note"><p class="callout-title">The central limit theorem</p><p>Let <span class="math inline">\(X_1, X_2, \ldots\)</span> be iid with mean <span class="math inline">\(\mu\)</span> and variance <span class="math inline">\(\sigma^2\)</span>, with <span class="math inline">\(0 &lt; \sigma^2 &lt; \infty\)</span>. Then for every real <span class="math inline">\(z\)</span>, <span class="math display">\[ \Pr\bigg(\frac{\bar X_N - \mu}{\sigma/\sqrt N} \le z\bigg) \longrightarrow \Phi(z) = \frac{1}{\sqrt{2\pi}}\int_{-\infty}^z e^{-t^2/2}\,dt \quad \text{as } N \to \infty, \]</span> where <span class="math inline">\(\Phi\)</span> is the cdf of the standard normal distribution.</p>
+</div>
+<p>This is stated without proof. A proof is in Durrett, <em>Probability: Theory and Examples</em>, 5th edition (Cambridge University Press, 2019), Section 3.4, and Grinstead and Snell discuss it in their Chapter 9. Note the hypotheses: independence, identical distributions and a finite, nonzero variance. The theorem is a limit, and it does not say how large <span class="math inline">\(N\)</span> must be. For a skewed distribution, <span class="math inline">\(N\)</span> in the tens may not be enough.</p>
+<p><strong>Standard error and 95% intervals.</strong> The <strong>standard error</strong> of an estimate is its standard deviation as a random variable. For a sample mean it is <span class="math inline">\(\sigma/\sqrt N\)</span>. In practice <span class="math inline">\(\sigma\)</span> is unknown, and the sample standard deviation <span class="math inline">\(s\)</span>, with <span class="math inline">\(s^2 = \tfrac{1}{N-1}\sum_i(X_i - \bar X_N)^2\)</span>, replaces it, so <span class="math inline">\(\operatorname{se} = s/\sqrt N\)</span>. For the standard normal, <span class="math inline">\(\Pr(\lvert Z\rvert \le 1.96) \approx 0.950\)</span>, so by the central limit theorem, for large <span class="math inline">\(N\)</span>, <span class="math display">\[ \Pr\big(\lvert\bar X_N - \mu\rvert \le 1.96\,\operatorname{se}\big) \approx 0.95. \]</span> The interval <span class="math inline">\(\bar X_N \pm 1.96\,\operatorname{se}\)</span> is an approximate <strong>95% interval</strong>. Its meaning is about the procedure: if the experiment were repeated many times, about 95% of the intervals computed this way would contain <span class="math inline">\(\mu\)</span>. The value <span class="math inline">\(\mu\)</span> is fixed, and any one interval either contains it or does not. “Within two standard errors” (<span class="math inline">\(\Pr(\lvert Z\rvert \le 2) \approx 0.954\)</span>) is the usual rounded form.</p>
+<p><strong>Monte Carlo integration is a sample mean.</strong> In <a href="04-calculus.html#thm-quad-mc">Theorem 4.5</a>, the points <span class="math inline">\(\mathbf x_i\)</span> are independent and uniform on <span class="math inline">\(\Omega\)</span>, so the values <span class="math inline">\(Y_i = f(\mathbf x_i)\)</span> are iid with mean <span class="math inline">\(\mu_f = I/V\)</span> and variance <span class="math inline">\(\sigma_f^2\)</span>, and the estimate is <span class="math inline">\(\hat I = V\bar Y_N\)</span>. Each part of the theorem is a result of this section:</p>
+<ul>
+<li><span class="math inline">\(\operatorname{E}[\hat I] = I\)</span> and <span class="math inline">\(\operatorname{sd}(\hat I) = V\sigma_f/\sqrt N\)</span> are the mean and variance of a sample mean, scaled by <span class="math inline">\(V\)</span>.</li>
+<li>The law of large numbers says <span class="math inline">\(\hat I \to I\)</span>: for every <span class="math inline">\(\varepsilon &gt; 0\)</span>, <span class="math inline">\(\Pr(\lvert\hat I - I\rvert \ge \varepsilon) \to 0\)</span>.</li>
+<li>The central limit theorem gives the statement that <span class="math inline">\(\hat I\)</span> is within two standard errors of <span class="math inline">\(I\)</span> about 95% of the time, for large <span class="math inline">\(N\)</span>.</li>
+<li>Chebyshev’s inequality gives a guarantee for every <span class="math inline">\(N\)</span>, with no limit: if <span class="math inline">\(\sigma_f &gt; 0\)</span>, then <span class="math inline">\(\Pr(\lvert\hat I - I\rvert \ge 2\,V\sigma_f/\sqrt N) \le 1/4\)</span>. It is weaker, but it is not an approximation.</li>
+</ul>
+<p>Run the box below. It repeats a sample mean of <span class="math inline">\(N\)</span> exponential values (a skewed distribution with <span class="math inline">\(\mu = \sigma = 1\)</span>) many times. The spread matches <span class="math inline">\(\sigma/\sqrt N\)</span> for every <span class="math inline">\(N\)</span>. The 95% intervals built from <span class="math inline">\(s\)</span> cover the true mean noticeably less often than 95% for small <span class="math inline">\(N\)</span> (about 87% of the time at <span class="math inline">\(N = 10\)</span>), and close to 95% by <span class="math inline">\(N = 200\)</span>. The central limit theorem is a statement about large <span class="math inline">\(N\)</span>.</p>
+<pre class="python live"><code>N = 10   #@ slider 2 200 2
+reps = 20_000
+X = rng.exponential(1.0, (reps, N))  # mu = 1, sigma = 1
+xbar = X.mean(axis=1)
+se = X.std(axis=1, ddof=1) / np.sqrt(N)
+print(f&quot;sd of the sample means {xbar.std():.4f},  sigma/sqrt(N) = {1/np.sqrt(N):.4f}&quot;)
+print(f&quot;intervals xbar +- 1.96 se that contain mu: {np.mean(np.abs(xbar - 1) &lt;= 1.96*se):.3f}&quot;)
+
+z = (xbar - 1) / (1 / np.sqrt(N))
+t = np.linspace(-4, 4, 200)
+plt.figure()
+plt.hist(z, bins=80, range=(-4, 4), density=True, label=&quot;standardized sample means&quot;)
+plt.plot(t, np.exp(-t**2 / 2) / np.sqrt(2*np.pi), label=&quot;standard normal pdf&quot;)
+plt.xlabel(&quot;z&quot;); plt.legend(); plt.tight_layout(); plt.show()</code></pre><div class="saved"><pre>sd of the sample means 0.3141,  sigma/sqrt(N) = 0.3162
+intervals xbar +- 1.96 se that contain mu: 0.874
+</pre><img src="outputs/Q-probability-2-1.png" alt="Plot produced by the code above" loading="lazy"><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<h2 id="distributions">Common distributions</h2>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Distribution</th>
+<th style="text-align: left;">Values</th>
+<th style="text-align: left;">pmf or pdf</th>
+<th style="text-align: left;">Mean</th>
+<th style="text-align: left;">Variance</th>
+<th style="text-align: left;">An example from science</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Uniform<span class="math inline">\((a, b)\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(a \le x \le b\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(f(x) = \dfrac{1}{b - a}\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(\dfrac{a + b}{2}\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(\dfrac{(b - a)^2}{12}\)</span></td>
+<td style="text-align: left;">The error of a reading rounded to the nearest unit is often modeled as uniform on <span class="math inline">\([-\tfrac12, \tfrac12]\)</span>.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Bernoulli<span class="math inline">\((p)\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(0, 1\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(p(1) = p\)</span>, <span class="math inline">\(p(0) = 1 - p\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(p\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(p(1 - p)\)</span></td>
+<td style="text-align: left;">Whether a child of two carriers of a recessive allele is affected, with <span class="math inline">\(p = 1/4\)</span>.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Binomial<span class="math inline">\((n, p)\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(0, 1, \ldots, n\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(\dbinom nk p^k(1 - p)^{n-k}\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(np\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(np(1 - p)\)</span></td>
+<td style="text-align: left;">The number of affected children among <span class="math inline">\(n\)</span> children of two carriers.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Geometric<span class="math inline">\((p)\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(1, 2, 3, \ldots\)</span></td>
+<td style="text-align: left;"><span class="math inline">\((1 - p)^{k-1}p\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(\dfrac1p\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(\dfrac{1 - p}{p^2}\)</span></td>
+<td style="text-align: left;">The number of steps a Markov chain spends in a state that it leaves with probability <span class="math inline">\(p\)</span> at each step.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Poisson<span class="math inline">\((\lambda)\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(0, 1, 2, \ldots\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(e^{-\lambda}\dfrac{\lambda^k}{k!}\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(\lambda\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(\lambda\)</span></td>
+<td style="text-align: left;">The number of decays a Geiger counter records in a fixed time.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Normal<span class="math inline">\((\mu, \sigma^2)\)</span></td>
+<td style="text-align: left;">all real <span class="math inline">\(x\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(\dfrac{1}{\sigma\sqrt{2\pi}}e^{-(x - \mu)^2/(2\sigma^2)}\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(\mu\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(\sigma^2\)</span></td>
+<td style="text-align: left;">Each velocity component of a molecule in a gas at temperature <span class="math inline">\(T\)</span>, with <span class="math inline">\(\mu = 0\)</span> and <span class="math inline">\(\sigma^2 = k_BT/m\)</span>.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Some notes on the table:</p>
+<ul>
+<li>A <strong>Bernoulli</strong> variable is the indicator of one event that has probability <span class="math inline">\(p\)</span>. Its mean is <span class="math inline">\(p\)</span>, and since <span class="math inline">\(X^2 = X\)</span>, its variance is <span class="math inline">\(p - p^2\)</span>.</li>
+<li>A <strong>binomial</strong> variable counts the successes in <span class="math inline">\(n\)</span> independent Bernoulli<span class="math inline">\((p)\)</span> trials, so it is a sum <span class="math inline">\(X_1 + \cdots + X_n\)</span> of independent Bernoulli variables. Linearity gives the mean <span class="math inline">\(np\)</span>, and the variance of a sum of independent variables gives <span class="math inline">\(np(1 - p)\)</span>, with no algebra on the pmf.</li>
+<li>A <strong>geometric</strong> variable counts the trials up to and including the first success: <span class="math inline">\(k - 1\)</span> failures and then a success. Some books count only the failures, <span class="math inline">\(0, 1, 2, \ldots\)</span>, which lowers the mean by <span class="math inline">\(1\)</span> to <span class="math inline">\((1 - p)/p\)</span> and leaves the variance unchanged. The mean follows from the series <span class="math inline">\(\sum_{k \ge 1} k q^{k-1} = 1/(1 - q)^2\)</span> for <span class="math inline">\(\lvert q\rvert &lt; 1\)</span> (<a href="A-calculus.html#series">Appendix A.1</a>), with <span class="math inline">\(q = 1 - p\)</span>.</li>
+<li>A <strong>Poisson</strong> variable has mean <span class="math inline">\(\sum_{k \ge 1} k e^{-\lambda}\lambda^k/k! = \lambda e^{-\lambda}\sum_{k \ge 1}\lambda^{k-1}/(k-1)! = \lambda\)</span>. It is the limit of the binomial for many trials with a small chance each: if <span class="math inline">\(n \to \infty\)</span> with <span class="math inline">\(np = \lambda\)</span> fixed, the Binomial<span class="math inline">\((n, p)\)</span> pmf tends to the Poisson<span class="math inline">\((\lambda)\)</span> pmf at each <span class="math inline">\(k\)</span>. That is why counts of rare independent events, such as decays among a huge number of nuclei, photons from a faint star, or spikes from a neuron modeled as firing at a constant rate, are modeled as Poisson. Its standard deviation is <span class="math inline">\(\sqrt\lambda\)</span>, so a count of about <span class="math inline">\(\lambda\)</span> has a relative uncertainty of about <span class="math inline">\(1/\sqrt\lambda\)</span>.</li>
+<li>The <strong>normal</strong> distribution is the limit in the central limit theorem. If <span class="math inline">\(X\)</span> is Normal<span class="math inline">\((\mu, \sigma^2)\)</span>, then <span class="math inline">\(Z = (X - \mu)/\sigma\)</span> is standard normal. About 68% of its probability lies within one standard deviation of the mean, 95% within <span class="math inline">\(1.96\)</span>, and 99.7% within three.</li>
+</ul>
+<p>The box below checks the means and variances in the table by simulation.</p>
+<pre class="python live"><code>M = 1_000_000
+p, n, lam, mu, sigma = 0.25, 10, 3.7, 2.0, 3.0
+samples = {
+    &quot;uniform(-1/2, 1/2)&quot;: (rng.uniform(-0.5, 0.5, M), 0.0, 1/12),
+    &quot;Bernoulli(p)&quot;:       (rng.random(M) &lt; p, p, p*(1 - p)),
+    &quot;binomial(n, p)&quot;:     (rng.binomial(n, p, M), n*p, n*p*(1 - p)),
+    &quot;geometric(p)&quot;:       (rng.geometric(p, M), 1/p, (1 - p)/p**2),   # counts trials, 1, 2, ...
+    &quot;Poisson(lam)&quot;:       (rng.poisson(lam, M), lam, lam),
+    &quot;normal(mu, sigma^2)&quot;: (rng.normal(mu, sigma, M), mu, sigma**2),
+}
+print(f&quot;{&#39;&#39;:22s}{&#39;mean&#39;:&gt;9s}{&#39;table&#39;:&gt;9s}{&#39;variance&#39;:&gt;10s}{&#39;table&#39;:&gt;9s}&quot;)
+for name, (x, m, v) in samples.items():
+    print(f&quot;{name:22s}{x.mean():9.4f}{m:9.4f}{x.var():10.4f}{v:9.4f}&quot;)</code></pre><div class="saved"><pre>                           mean    table  variance    table
+uniform(-1/2, 1/2)       0.0004   0.0000    0.0834   0.0833
+Bernoulli(p)             0.2502   0.2500    0.1876   0.1875
+binomial(n, p)           2.4998   2.5000    1.8737   1.8750
+geometric(p)             3.9971   4.0000   11.9815  12.0000
+Poisson(lam)             3.7001   3.7000    3.7017   3.7000
+normal(mu, sigma^2)      1.9956   2.0000    9.0022   9.0000
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<h2 id="exponential">The exponential distribution</h2>
+<p>A continuous waiting time <span class="math inline">\(T \ge 0\)</span> is <strong>exponential</strong> with rate <span class="math inline">\(\lambda &gt; 0\)</span> if</p>
+<p><span id="eq-prob-exponential"></span><span class="math display">\[ f(t) = \lambda e^{-\lambda t}, \qquad \Pr(T &gt; t) = e^{-\lambda t} \qquad (t \ge 0). \tag{A.5.3}
+\]</span></p>
+<p>Its mean is <span class="math inline">\(1/\lambda\)</span>, its variance is <span class="math inline">\(1/\lambda^2\)</span>, and its median is <span class="math inline">\(\ln 2/\lambda\)</span>. The lifetime of a radioactive nucleus is exponential with the decay constant as its rate, and its median is the half-life. If events happen at random at a constant rate <span class="math inline">\(\lambda\)</span> (a <strong>Poisson process</strong>), the waiting times between events are independent and exponential with rate <span class="math inline">\(\lambda\)</span>, and the number of events in a time <span class="math inline">\(t\)</span> is Poisson with mean <span class="math inline">\(\lambda t\)</span>. The geometric distribution is its discrete analog.</p>
+<div class="callout note"><p class="callout-title">Memorylessness</p><p>If <span class="math inline">\(T\)</span> is exponential with rate <span class="math inline">\(\lambda\)</span>, then for all <span class="math inline">\(s, t \ge 0\)</span>, <span class="math display">\[ \Pr(T &gt; s + t \mid T &gt; s) = \Pr(T &gt; t). \]</span></p>
+</div>
+<p><strong>Proof.</strong> The event <span class="math inline">\(T &gt; s + t\)</span> lies inside <span class="math inline">\(T &gt; s\)</span>, so by <a href="#eq-prob-conditional">(A.5.1)</a>, <span class="math display">\[ \Pr(T &gt; s + t \mid T &gt; s) = \frac{\Pr(T &gt; s + t)}{\Pr(T &gt; s)} = \frac{e^{-\lambda(s + t)}}{e^{-\lambda s}} = e^{-\lambda t} = \Pr(T &gt; t). \]</span></p>
+<p>A nucleus that has survived for a million years is no more likely to decay in the next second than a new one. Conversely, one can show that the exponential is the only continuous distribution on <span class="math inline">\([0, \infty)\)</span> with this property. Memorylessness is what makes a continuous-time Markov chain Markov: the time already spent in a state says nothing about how much longer the chain stays there.</p>
+<div class="callout note"><p class="callout-title">The first of several exponential events</p><p>Let <span class="math inline">\(T_1, \ldots, T_n\)</span> be independent, with <span class="math inline">\(T_i\)</span> exponential with rate <span class="math inline">\(\lambda_i &gt; 0\)</span>, and let <span class="math inline">\(\Lambda = \lambda_1 + \cdots + \lambda_n\)</span>. Let <span class="math inline">\(T = \min(T_1, \ldots, T_n)\)</span> be the time of the first event. Then</p>
+<ol type="1">
+<li><span class="math inline">\(T\)</span> is exponential with rate <span class="math inline">\(\Lambda\)</span>;</li>
+<li>the probability that the first event is event <span class="math inline">\(i\)</span>, that is, <span class="math inline">\(T = T_i\)</span>, is <span class="math inline">\(\lambda_i/\Lambda\)</span>;</li>
+<li>which event comes first is independent of when it comes: <span class="math inline">\(\Pr(T = T_i \text{ and } T &gt; t) = \dfrac{\lambda_i}{\Lambda}\,e^{-\Lambda t}\)</span> for all <span class="math inline">\(t \ge 0\)</span>.</li>
+</ol>
+</div>
+<p><strong>Proof.</strong> (1) <span class="math inline">\(T &gt; t\)</span> exactly when every <span class="math inline">\(T_j &gt; t\)</span>. By independence, <span class="math display">\[ \Pr(T &gt; t) = \prod_j \Pr(T_j &gt; t) = \prod_j e^{-\lambda_jt} = e^{-\Lambda t}, \]</span> which is <a href="#eq-prob-exponential">(A.5.3)</a> with rate <span class="math inline">\(\Lambda\)</span>.</p>
+<ol start="3" type="1">
+<li><p>Fix <span class="math inline">\(i\)</span>, and split on the value <span class="math inline">\(s\)</span> of <span class="math inline">\(T_i\)</span>, which has density <span class="math inline">\(\lambda_ie^{-\lambda_is}\)</span>. This is the law of total probability with an integral in place of the sum. Given <span class="math inline">\(T_i = s\)</span>, event <span class="math inline">\(i\)</span> is first exactly when every other <span class="math inline">\(T_j &gt; s\)</span>, and by independence that has probability <span class="math inline">\(\prod_{j \ne i}e^{-\lambda_js} = e^{-(\Lambda - \lambda_i)s}\)</span>. So <span class="math display">\[ \Pr(T = T_i \text{ and } T &gt; t) = \int_t^\infty \lambda_ie^{-\lambda_is}\,e^{-(\Lambda - \lambda_i)s}\,ds = \lambda_i\int_t^\infty e^{-\Lambda s}\,ds = \frac{\lambda_i}{\Lambda}\,e^{-\Lambda t}. \]</span> Two of the <span class="math inline">\(T_j\)</span> are equal with probability <span class="math inline">\(0\)</span>, so ties do not matter.</p></li>
+<li><p>Setting <span class="math inline">\(t = 0\)</span> in the last display gives <span class="math inline">\(\Pr(T = T_i) = \lambda_i/\Lambda\)</span>. With (1), the display then reads <span class="math inline">\(\Pr(T = T_i \text{ and } T &gt; t) = \Pr(T = T_i)\Pr(T &gt; t)\)</span>, which is the independence claimed in (3).</p></li>
+</ol>
+<p><strong>This is Gillespie’s algorithm.</strong> In a chemical system, suppose each possible reaction <span class="math inline">\(i\)</span> fires at rate <span class="math inline">\(a_i\)</span>, given the current numbers of molecules. Then the waiting time to the next reaction is exponential with rate <span class="math inline">\(a_1 + \cdots + a_m\)</span>, the next reaction is reaction <span class="math inline">\(i\)</span> with probability <span class="math inline">\(a_i/(a_1 + \cdots + a_m)\)</span>, and the two can be drawn independently. Draw both, update the molecule counts, recompute the rates, and repeat. <a href="10-markov.html">Chapter 10</a> develops the algorithm, and these three facts are what make it exact. The same reasoning describes a system with several independent failure modes, or a nucleus with several decay channels.</p>
+<pre class="python live"><code>M = 1_000_000
+rates = np.array([1.0, 2.0, 3.0])
+T = rng.exponential(1 / rates, (M, 3))     # column i has rate rates[i]
+first, which = T.min(axis=1), T.argmin(axis=1)
+print(f&quot;mean of the minimum {first.mean():.4f},  1/sum(rates) = {1/rates.sum():.4f}&quot;)
+print(&quot;how often each is first:&quot;, np.bincount(which) / M, &quot;  rates/sum:&quot;, rates / rates.sum())
+late = first &gt; 0.3
+print(&quot;the same, among late firsts:&quot;, np.bincount(which[late]) / late.sum())
+
+S = rng.exponential(2.0, M)                # rate 1/2
+print(f&quot;P(S &gt; 3 | S &gt; 1) = {np.mean(S[S &gt; 1] &gt; 3):.4f},  P(S &gt; 2) = {np.mean(S &gt; 2):.4f},  exact {np.exp(-1):.4f}&quot;)</code></pre><div class="saved"><pre>mean of the minimum 0.1667,  1/sum(rates) = 0.1667
+how often each is first: [0.166388 0.333592 0.50002 ]   rates/sum: [0.16666667 0.33333333 0.5       ]
+the same, among late firsts: [0.16516547 0.33395438 0.50088015]
+P(S &gt; 3 | S &gt; 1) = 0.3664,  P(S &gt; 2) = 0.3669,  exact 0.3679
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<h2 id="practice">Practice problems</h2>
+<p><span id="problem-1"></span><strong>1. (Genetics.)</strong> Two parents are both carriers (<span class="math inline">\(Aa\)</span>) of a recessive allele <span class="math inline">\(a\)</span>. Each child independently receives one allele from each parent, each allele with probability <span class="math inline">\(1/2\)</span>, and is affected if it is <span class="math inline">\(aa\)</span>.</p>
+<ol type="a">
+<li><p>A child is not affected. What is the probability that it is a carrier?</p></li>
+<li><p>The parents have four children. What is the probability that at least one is affected? That exactly one is?</p></li>
+<li><p>What are the mean and variance of the number of affected children among the four?</p></li>
+</ol>
+<details>
+<summary>
+Answer
+</summary>
+<ol type="a">
+<li><p>The genotypes <span class="math inline">\(AA\)</span>, <span class="math inline">\(Aa\)</span>, <span class="math inline">\(aa\)</span> have probabilities <span class="math inline">\(1/4\)</span>, <span class="math inline">\(1/2\)</span>, <span class="math inline">\(1/4\)</span>. By <a href="#eq-prob-conditional">(A.5.1)</a>, <span class="math inline">\(\Pr(Aa \mid \text{not } aa) = (1/2)/(3/4) = 2/3\)</span>.</p></li>
+<li><p>The number affected is Binomial<span class="math inline">\((4, 1/4)\)</span>. <span class="math inline">\(\Pr(\text{none}) = (3/4)^4 = 81/256\)</span>, so <span class="math inline">\(\Pr(\text{at least one}) = 175/256 \approx 0.684\)</span>. <span class="math inline">\(\Pr(\text{exactly one}) = 4\cdot\tfrac14\cdot(3/4)^3 = 108/256 \approx 0.422\)</span>.</p></li>
+<li><p>Mean <span class="math inline">\(np = 1\)</span>, variance <span class="math inline">\(np(1 - p) = 4\cdot\tfrac14\cdot\tfrac34 = 0.75\)</span>.</p></li>
+</ol>
+</details>
+<p><span id="problem-2"></span><strong>2. (Physics.)</strong> A Geiger counter near a weak source records decays at an average of <span class="math inline">\(2\)</span> per <span class="math inline">\(10\)</span> seconds. Model the counts as Poisson. (The numbers are hypothetical. Use <span class="math inline">\(e^{-2} \approx 0.135\)</span> and <span class="math inline">\(\sqrt{20} \approx 4.47\)</span>.)</p>
+<ol type="a">
+<li><p>What is the probability of no counts in a 10-second window? Of at least <span class="math inline">\(3\)</span>?</p></li>
+<li><p>In a 100-second window the counter records <span class="math inline">\(30\)</span> decays. How many standard deviations is that above the mean? Is it surprising?</p></li>
+</ol>
+<details>
+<summary>
+Answer
+</summary>
+<ol type="a">
+<li><p>With <span class="math inline">\(\lambda = 2\)</span>, <span class="math inline">\(\Pr(0) = e^{-2} \approx 0.135\)</span>. <span class="math inline">\(\Pr(\ge 3) = 1 - e^{-2}(1 + 2 + 2^2/2) = 1 - 5e^{-2} \approx 0.32\)</span>.</p></li>
+<li><p>In 100 s the count is Poisson with mean <span class="math inline">\(20\)</span> and standard deviation <span class="math inline">\(\sqrt{20} \approx 4.47\)</span>. The excess <span class="math inline">\(10\)</span> is <span class="math inline">\(10/4.47 \approx 2.2\)</span> standard deviations. The exact Poisson probability of <span class="math inline">\(30\)</span> or more is about <span class="math inline">\(0.022\)</span>, so it is unusual but not impossible: in about 1 window in 46 it happens by chance. Record more windows before concluding that the rate changed.</p></li>
+</ol>
+</details>
+<p><span id="problem-3"></span><strong>3. (Neuroscience.)</strong> A neuron is modeled as firing at random at a constant rate of <span class="math inline">\(20\)</span> spikes per second, so that its spikes form a Poisson process (a common simplification; the rate is hypothetical).</p>
+<p>(Use <span class="math inline">\(e^{-1} \approx 0.368\)</span> and <span class="math inline">\(\sqrt{0.8} \approx 0.894\)</span>.)</p>
+<ol type="a">
+<li><p>What is the probability that there is no spike in a 50 ms window?</p></li>
+<li><p>There has been no spike for 50 ms. What is the probability that there is none in the next 50 ms either?</p></li>
+<li><p>The spike count in 1 s is recorded on <span class="math inline">\(25\)</span> independent trials. What are the mean and variance of one trial’s count? What is the standard error of the average count over the 25 trials?</p></li>
+</ol>
+<details>
+<summary>
+Answer
+</summary>
+<ol type="a">
+<li><p>The wait for the first spike is exponential with rate <span class="math inline">\(20\)</span>/s, so <span class="math inline">\(\Pr(T &gt; 0.05) = e^{-20\cdot 0.05} = e^{-1} \approx 0.368\)</span>.</p></li>
+<li><p>The same, <span class="math inline">\(e^{-1} \approx 0.368\)</span>, by memorylessness. The neuron in this model does not “build up” to a spike.</p></li>
+<li><p>The count is Poisson with mean <span class="math inline">\(20\)</span> and variance <span class="math inline">\(20\)</span>. The average of 25 independent counts has standard error <span class="math inline">\(\sqrt{20/25} \approx 0.894\)</span> spikes. (A real neuron’s count variance often differs from its mean, which is one way to test the Poisson model.)</p></li>
+</ol>
+</details>
+<p><span id="problem-4"></span><strong>4. (Chemistry.)</strong> A molecule A can react by two independent first-order channels, <span class="math inline">\(\mathrm A \to \mathrm B\)</span> with rate constant <span class="math inline">\(k_1 = 0.3\)</span> s⁻¹ and <span class="math inline">\(\mathrm A \to \mathrm C\)</span> with <span class="math inline">\(k_2 = 0.1\)</span> s⁻¹. Treat the time to each reaction as exponential. (The rate constants are hypothetical.)</p>
+<ol type="a">
+<li><p>What is the distribution of the lifetime of one molecule of A? Find its mean and its half-life.</p></li>
+<li><p>What fraction of the molecules become B?</p></li>
+<li><p>Does a molecule that has lasted 5 s have a different chance of becoming B than a new one?</p></li>
+</ol>
+<p>(Use <span class="math inline">\(\ln 2 \approx 0.693\)</span>.)</p>
+<details>
+<summary>
+Answer
+</summary>
+<ol type="a">
+<li><p>The lifetime is the minimum of the two channel times, so it is exponential with rate <span class="math inline">\(k_1 + k_2 = 0.4\)</span> s⁻¹. The mean is <span class="math inline">\(1/0.4 = 2.5\)</span> s and the half-life is <span class="math inline">\(\ln 2/0.4 \approx 1.73\)</span> s.</p></li>
+<li><p><span class="math inline">\(k_1/(k_1 + k_2) = 0.3/0.4 = 0.75\)</span>.</p></li>
+<li><p>No. By part 3 of the theorem on the first of several exponential events, which channel fires is independent of when it fires, so the probability is <span class="math inline">\(0.75\)</span> at every age.</p></li>
+</ol>
+</details>
+<p><span id="problem-5"></span><strong>5. (Engineering reliability.)</strong> Two identical pumps fail independently, each after an exponential time with rate <span class="math inline">\(\lambda = 10^{-3}\)</span> per hour.</p>
+<ol type="a">
+<li><p>A system that needs <strong>both</strong> pumps (in series) fails at the first failure. What is the distribution of its lifetime? What is its mean, and its probability of running 500 hours?</p></li>
+<li><p>A system that needs <strong>either</strong> pump (in parallel) fails at the second failure. What is its probability of running 500 hours?</p></li>
+<li><p>Use memorylessness to find the mean lifetime of the parallel system.</p></li>
+</ol>
+<p>(Use <span class="math inline">\(e^{-1/2} \approx 0.607\)</span> and <span class="math inline">\(e^{-1} \approx 0.368\)</span>.)</p>
+<details>
+<summary>
+Answer
+</summary>
+<ol type="a">
+<li><p>Exponential with rate <span class="math inline">\(2\lambda = 2\times10^{-3}\)</span> per hour, so the mean is <span class="math inline">\(500\)</span> hours. <span class="math inline">\(\Pr(T &gt; 500) = e^{-1} \approx 0.368\)</span>.</p></li>
+<li><p>One pump survives 500 h with probability <span class="math inline">\(R = e^{-0.5} \approx 0.607\)</span>. Both fail with probability <span class="math inline">\((1 - R)^2\)</span>, by independence, so the system survives with probability <span class="math inline">\(1 - (1 - R)^2 \approx 0.845\)</span>.</p></li>
+<li><p>The first failure comes after a mean of <span class="math inline">\(1/(2\lambda) = 500\)</span> h. At that moment the other pump is, by memorylessness, as good as new, so it lasts a further <span class="math inline">\(1/\lambda = 1000\)</span> h on average. By linearity the mean lifetime is <span class="math inline">\(1500\)</span> h.</p></li>
+</ol>
+</details>
+<p><span id="problem-6"></span><strong>6. (Astronomy.)</strong> A camera collects photons from a faint star. In one exposure the count is Poisson with mean <span class="math inline">\(400\)</span>.</p>
+<ol type="a">
+<li><p>What is the standard deviation of one count, and its relative uncertainty?</p></li>
+<li><p>Give an approximate 95% range for one count.</p></li>
+<li><p>How many independent exposures must be averaged for a relative standard error of 1%?</p></li>
+</ol>
+<details>
+<summary>
+Answer
+</summary>
+<ol type="a">
+<li><p><span class="math inline">\(\sqrt{400} = 20\)</span> photons, or <span class="math inline">\(20/400 = 5\%\)</span>.</p></li>
+<li><p>A Poisson count with a large mean is close to normal (it is a sum of many independent counts, so the central limit theorem applies). So <span class="math inline">\(400 \pm 1.96\cdot 20\)</span>, about <span class="math inline">\(361\)</span> to <span class="math inline">\(439\)</span>; with “two standard errors”, <span class="math inline">\(360\)</span> to <span class="math inline">\(440\)</span>. The exact Poisson probability of <span class="math inline">\(360\)</span> to <span class="math inline">\(440\)</span> is about <span class="math inline">\(0.957\)</span>.</p></li>
+<li><p>The average of <span class="math inline">\(N\)</span> exposures has standard error <span class="math inline">\(20/\sqrt N\)</span>, so the relative standard error is <span class="math inline">\(0.05/\sqrt N = 0.01\)</span> when <span class="math inline">\(\sqrt N = 5\)</span>, that is, <span class="math inline">\(N = 25\)</span>. This is the same as one exposure 25 times as long, with mean <span class="math inline">\(10^4\)</span> and relative uncertainty <span class="math inline">\(1/\sqrt{10^4} = 1\%\)</span>.</p></li>
+</ol>
+</details>
+<p><span id="problem-7"></span><strong>7. (Monte Carlo.)</strong> Estimate <span class="math inline">\(I = \int_0^1 x^2\,dx\)</span> by Monte Carlo with <span class="math inline">\(N = 1125\)</span> uniform points, as in <a href="04-calculus.html#thm-quad-mc">Theorem 4.5</a>.</p>
+<ol type="a">
+<li><p>Find <span class="math inline">\(\sigma_f^2\)</span> for <span class="math inline">\(f(x) = x^2\)</span> on <span class="math inline">\([0, 1]\)</span>, and the standard error of the estimate.</p></li>
+<li><p>Use Chebyshev’s inequality to bound the probability that the estimate is off by <span class="math inline">\(0.05\)</span> or more.</p></li>
+<li><p>How many points give a standard error of <span class="math inline">\(0.001\)</span>?</p></li>
+</ol>
+<details>
+<summary>
+Answer
+</summary>
+<ol type="a">
+<li><p><span class="math inline">\(V = 1\)</span> and <span class="math inline">\(\mu_f = 1/3\)</span>. By <a href="#eq-prob-variance">(A.5.2)</a>, <span class="math inline">\(\sigma_f^2 = \int_0^1 x^4\,dx - (1/3)^2 = 1/5 - 1/9 = 4/45 \approx 0.0889\)</span>. The standard error is <span class="math inline">\(\sqrt{4/(45\cdot 1125)} = 2/225 \approx 0.0089\)</span>, since <span class="math inline">\(45\cdot 1125 = 225^2\)</span>.</p></li>
+<li><p><span class="math inline">\(\Pr(\lvert\hat I - I\rvert \ge 0.05) \le \sigma_f^2/(N\cdot 0.05^2) = \dfrac{4/45}{1125/400} = \dfrac{1600}{50625} \approx 0.032\)</span>. That is a guarantee. The central limit theorem suggests far less: <span class="math inline">\(0.05\)</span> is <span class="math inline">\(5.6\)</span> standard errors, and a normal variable is that far out with probability about <span class="math inline">\(2\times10^{-8}\)</span>.</p></li>
+<li><p><span class="math inline">\(\sigma_f/\sqrt N = 0.001\)</span> gives <span class="math inline">\(N = \sigma_f^2/10^{-6} \approx 8.9\times10^4\)</span>.</p></li>
+</ol>
+</details>
+<p><span id="problem-8"></span><strong>8. (Ecology.)</strong> In a study area, <span class="math inline">\(60\%\)</span> of a bird species’ nests are in forest and <span class="math inline">\(40\%\)</span> in grassland. A forest nest succeeds (fledges at least one chick) with probability <span class="math inline">\(0.5\)</span>, a grassland nest with probability <span class="math inline">\(0.3\)</span>. (The numbers are hypothetical.)</p>
+<ol type="a">
+<li><p>What fraction of nests succeed?</p></li>
+<li><p>A nest succeeded. What is the probability that it was in forest?</p></li>
+</ol>
+<details>
+<summary>
+Answer
+</summary>
+<ol type="a">
+<li><p>By the law of total probability, <span class="math inline">\(0.5\cdot 0.6 + 0.3\cdot 0.4 = 0.30 + 0.12 = 0.42\)</span>.</p></li>
+<li><p>By Bayes’ rule, <span class="math inline">\(0.30/0.42 = 5/7 \approx 0.714\)</span>. Forest nests are 60% of all nests but about 71% of successful ones.</p></li>
+</ol>
+</details>
+<nav class="pager" aria-label="Previous and next page">
+<a href="D-odes.html">← Differential Equations</a>
+<a href="N-error-analysis.html">Error Analysis and Conditioning →</a>
+</nav>
+<footer>Some material adapted with permission from MATH 3350 materials by Dr. Yi Jiang, Georgia State University (Spring 2026).</footer>
+</main>
+<aside class="toc"><p class="group">On this page</p><ul>
+<li><a href="#events" id="toc-events">Events and conditional probability</a></li>
+<li><a href="#random-variables" id="toc-random-variables">Random variables</a></li>
+<li><a href="#expectation" id="toc-expectation">Expectation and variance</a></li>
+<li><a href="#mean" id="toc-mean">Means of many samples</a></li>
+<li><a href="#distributions" id="toc-distributions">Common distributions</a></li>
+<li><a href="#exponential" id="toc-exponential">The exponential distribution</a></li>
+<li><a href="#practice" id="toc-practice">Practice problems</a></li>
+</ul></aside>
+</div>
+<script src="static/vendor/codemirror.js"></script><script src="static/vendor/python.js"></script>
+<script src="static/live.js"></script>
+
+</body></html>

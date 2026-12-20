@@ -1,0 +1,18 @@
+name: scicomp-python
+channels:
+  - conda-forge
+dependencies:
+  - python>=3.12
+  - numpy
+  - scipy
+  - matplotlib
+  - pandas
+  - jupyterlab
+  - ipykernel
+  - statsmodels
+  - sympy
+  - pytest
+  - pip
+  - pip:
+      - nbformat
+      - nbval

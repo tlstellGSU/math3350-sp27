@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Debugging – MATH 3350</title>
+<link rel="stylesheet" href="static/vendor/codemirror.css">
+<link rel="stylesheet" href="static/style.css">
+<script>window.MathJax={tex:{tags:'ams'}}</script>
+<script defer src="static/vendor/mathjax/tex-chtml.js"></script>
+</head>
+<body data-pyodide="314.0.8">
+<a class="skip" href="#main">Skip to main content</a>
+<header class="topbar">
+  <button id="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="sidebar">☰</button>
+  <a class="brand" href="index.html">MATH 3350 – Scientific Computing</a>
+  <span class="term">Spring 2027</span>
+  <nav class="toplinks"><a href="files/Math3350_S27_Syllabus.pdf">Syllabus PDF</a><a href="https://github.com/tlstellGSU/math3350-sp27">GitHub</a></nav>
+</header>
+<div class="layout">
+<nav id="sidebar" aria-label="Course pages">
+<p class="group">Course</p><ul>
+<li><a href="index.html">Home</a></li>
+<li><a href="syllabus.html">Syllabus</a></li>
+<li><a href="schedule.html">Schedule</a></li>
+</ul><p class="group">Part I: Foundations</p><ul>
+<li><a href="01-foundations.html">1  Foundations of Scientific Computing</a></li>
+</ul><p class="group">Part II: Numerical Recipes</p><ul>
+<li><a href="02-roots.html">2  Root-Finding and Nonlinear Systems</a></li>
+<li><a href="03-fitting.html">3  Interpolation and Least Squares</a></li>
+<li><a href="04-calculus.html">4  Numerical Differentiation and Integration</a></li>
+<li><a href="05-linear.html">5  Linear Systems</a></li>
+<li><a href="06-eigen.html">6  Eigenvalues, QR and the SVD</a></li>
+<li><a href="07-optimization.html">7  Optimization</a></li>
+</ul><p class="group">Part III: Models in Time and Chance</p><ul>
+<li><a href="08-odes.html">8  Solving Differential Equations</a></li>
+<li><a href="09-dynamics.html">9  Oscillations, Chaos and Neurons</a></li>
+<li><a href="10-markov.html">10  Markov Chains and Probability</a></li>
+</ul><p class="group">Assignments</p><ul>
+<li><a href="assignment-0.html">Assignment 0</a></li>
+<li><a href="assignment-1.html">Assignment 1  (Ch. 1)</a></li>
+<li><a href="assignment-2.html">Assignment 2  (Ch. 2)</a></li>
+<li><a href="assignment-3.html">Assignment 3  (Ch. 3)</a></li>
+<li><a href="assignment-4.html">Assignment 4  (Ch. 4)</a></li>
+<li><a href="assignment-5.html">Assignment 5  (Ch. 5–6)</a></li>
+<li><a href="assignment-6.html">Assignment 6  (Ch. 7–8)</a></li>
+<li><a href="assignment-7.html">Assignment 7  (Ch. 9)</a></li>
+</ul><p class="group">Project</p><ul>
+<li><a href="project.html">Instructions</a></li>
+<li><a href="rubric.html">Q&amp;A Rubric</a></li>
+</ul><p class="group">Appendix A: Mathematical Background</p><ul>
+<li><a href="A-calculus.html">A.1  Calculus of One Variable</a></li>
+<li><a href="B-multivariable.html">A.2  Calculus of Several Variables</a></li>
+<li><a href="C-linear-algebra.html">A.3  Linear Algebra</a></li>
+<li><a href="D-odes.html">A.4  Differential Equations</a></li>
+<li><a href="Q-probability.html">A.5  Probability</a></li>
+<li><a href="N-error-analysis.html">A.6  Error Analysis and Conditioning</a></li>
+</ul><p class="group">Appendix B: Computing Tools</p><ul>
+<li><a href="E-terminal.html">B.1  The Terminal</a></li>
+<li><a href="F-vscode.html">B.2  Setting Up Python and VS Code</a></li>
+<li><a href="I-colab.html">B.3  Google Colab</a></li>
+<li><a href="J-github.html">B.4  Git and GitHub</a></li>
+<li><a href="G-coding.html">B.5  Coding Tutorials</a></li>
+<li><a href="O-numpy.html">B.6  From Mathematics to NumPy</a></li>
+<li><a href="H-debugging.html" aria-current="page">B.7  Debugging</a></li>
+</ul><p class="group">Appendix C: Course Resources</p><ul>
+<li><a href="M-readiness.html">C.1  Readiness Check</a></li>
+<li><a href="P-notation.html">C.2  Notation and Symbols</a></li>
+<li><a href="X-examples.html">C.3  Index of Worked Examples</a></li>
+<li><a href="K-figures.html">C.4  How the Figures Are Made</a></li>
+<li><a href="L-references.html">C.5  References</a></li>
+</ul>
+</nav>
+<main id="main">
+<h1><span class="num">B.7</span> Debugging</h1>
+
+<div class="toolbar">
+<button id="run-all">Run all examples</button>
+<a class="btn" href="notebooks/H-debugging.ipynb" download>Download notebook</a>
+<a class="btn" href="https://colab.research.google.com/github/tlstellGSU/math3350-sp27/blob/main/docs/notebooks/H-debugging.ipynb">Open in Colab</a>
+<span id="py-status" role="status">Python starts when you run a box.</span></div>
+
+<div class="callout objectives"><p class="callout-title">After this appendix you can</p><ul>
+<li>Read a traceback from the bottom up, and find the line in <em>your</em> code that failed.</li>
+<li>Recognize the ten errors that cause most failures in this course, and fix each one.</li>
+<li>Find bugs that raise no error at all, using tests, plots and the order of accuracy.</li>
+<li>Use <code>print</code>, <code>assert</code>, <code>breakpoint()</code> and the VS Code debugger to watch a program run.</li>
+</ul>
+</div>
+<p>Every program of any size has bugs at first. Debugging is not a sign of failure. It is a skill with a method, and it gets faster with practice.</p>
+<h2 id="method">The method</h2>
+<ol type="1">
+<li><strong>Reproduce.</strong> Make the failure happen on demand, with the smallest input you can.</li>
+<li><strong>Read.</strong> Read the whole error message, starting from the last line.</li>
+<li><strong>Locate.</strong> Find the first place where the program’s state differs from what you expect. Print or inspect values on either side of a suspect line.</li>
+<li><strong>Explain.</strong> State the cause in one sentence before you change anything. “The loop stops one step early because <code>range(n)</code> ends at <code>n - 1</code>.”</li>
+<li><strong>Fix, then guard.</strong> Make the fix, and add a test that would have caught the bug, so it cannot return unnoticed.</li>
+</ol>
+<p>The common mistake is to skip steps 3 and 4 and change code at random until the error goes away. That often trades a loud bug for a quiet one.</p>
+<pre class="python live setup"><code>import numpy as np
+import matplotlib.pyplot as plt</code></pre>
+<h2 id="traceback">Reading a traceback</h2>
+<p>When Python stops with an error, it prints a <strong>traceback</strong>: the chain of function calls that led to the failure, oldest first. Run this:</p>
+<pre class="python live error"><code>def total_energy(masses, speeds):
+    return sum(kinetic(m, v) for m, v in zip(masses, speeds))
+
+def kinetic(m, v):
+    return 0.5 * m * v**2
+
+print(total_energy([1.0, 2.0], [3.0, &quot;4.0&quot;]))</code></pre>
+<p>Read it from the bottom:</p>
+<ul>
+<li><strong>The last line</strong> names the error and says what was wrong: <code>TypeError: unsupported operand type(s) for ** or pow(): 'str' and 'int'</code>. A string reached arithmetic.</li>
+<li><strong>The lines above</strong> show where. The last frame is <code>kinetic</code>, at <code>v**2</code>. The frame above it is the call inside <code>total_energy</code>, and the top one is your call with <code>"4.0"</code>.</li>
+<li><strong>The bug is usually in your code, not in a library.</strong> If the bottom frames are inside NumPy or SciPy, go up to the last frame in your own code. That is where the bad value went in.</li>
+</ul>
+<h2 id="common">The ten common errors</h2>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Error</th>
+<th style="text-align: left;">What it usually means here</th>
+<th style="text-align: left;">First thing to check</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>NameError: name 'x' is not defined</code></td>
+<td style="text-align: left;">A cell or box that defines <code>x</code> was not run, or the name is misspelled</td>
+<td style="text-align: left;">Run the earlier cells, top to bottom</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>TypeError: 'float' object is not callable</code> (or <code>'int'</code>, <code>'numpy.float64'</code>)</td>
+<td style="text-align: left;">A variable has replaced a function, for example <code>f = f(2)</code></td>
+<td style="text-align: left;">Names: do not reuse <code>f</code>, <code>sum</code>, <code>max</code>, <code>list</code> for values</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>TypeError: f() missing 1 required positional argument</code></td>
+<td style="text-align: left;">Called with too few arguments, or <code>args=</code> forgotten in <code>solve_ivp</code></td>
+<td style="text-align: left;">The function’s definition and the call</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>IndexError: index 10 is out of bounds for axis 0 with size 10</code></td>
+<td style="text-align: left;">Off by one: indices run from 0 to <code>n - 1</code></td>
+<td style="text-align: left;">Loop bounds, <code>range(n)</code> versus <code>range(n + 1)</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>ValueError: operands could not be broadcast together with shapes (50,) (49,)</code>, or in a plot, <code>x and y must have same first dimension</code></td>
+<td style="text-align: left;">Arrays of different lengths, often after <code>np.diff</code></td>
+<td style="text-align: left;">Print <code>x.shape</code> for each array in the line</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>ValueError: setting an array element with a sequence</code></td>
+<td style="text-align: left;">A function returned an array where a number was expected</td>
+<td style="text-align: left;">What each part of the function returns</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>AttributeError: 'list' object has no attribute 'shape'</code></td>
+<td style="text-align: left;">A list where an array was expected</td>
+<td style="text-align: left;">Wrap it: <code>np.asarray(x)</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>ZeroDivisionError</code></td>
+<td style="text-align: left;">Division by zero in plain Python</td>
+<td style="text-align: left;">Why the divisor is zero</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>IndentationError</code></td>
+<td style="text-align: left;">Spaces and tabs mixed, or a block not indented</td>
+<td style="text-align: left;">Turn on visible whitespace (<a href="F-vscode.html#settings">Appendix B.2</a>)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>ModuleNotFoundError</code></td>
+<td style="text-align: left;">The package is not in the Python that runs the code</td>
+<td style="text-align: left;">The interpreter or kernel (<a href="F-vscode.html#interpreter">Appendix B.2</a>)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Try a few. Each of these boxes fails on purpose. Read the message, then fix the code and run it again.</p>
+<pre class="python live error"><code>t = np.linspace(0, 1, 50)
+y = t**2
+slope = np.diff(y) / np.diff(t)
+plt.plot(t, slope)                     # 50 times, 49 slopes</code></pre>
+<pre class="python live error"><code>def f(x):
+    return x**2 - 2
+f = f(1.5)                             # the name now holds a number
+print(f(1.4))</code></pre>
+<pre class="python live error"><code>x = np.linspace(0, 1, 10)
+for i in range(len(x)):
+    print(x[i + 1] - x[i])             # the last i has no i + 1</code></pre>
+<h2 id="silent">Bugs without an error message</h2>
+<p>The dangerous bugs are the quiet ones: the program runs, prints a number, and the number is wrong. Numerical code has four classic sources of them.</p>
+<p><strong>1. Integer arrays.</strong> Assigning a fraction into an integer array drops the fraction without a word:</p>
+<pre class="python live"><code>T = np.array([90, 80, 70])             # integers
+T[0] = T[0] * 0.95                     # 85.5 becomes 85
+print(T, T.dtype)</code></pre><div class="saved"><pre>[85 80 70] int64
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<p><strong>2. NaN spreads.</strong> Once a <code>nan</code> appears, every result computed from it is <code>nan</code>, and comparisons with it are always false, so a loop such as <code>while err &gt; tol</code> may stop immediately:</p>
+<pre class="python live"><code>x = np.array([1.0, 4.0, -1.0])
+r = np.sqrt(x)                         # a warning, not an error
+print(r, r.sum())
+err = np.nan
+print(&quot;err &gt; 1e-8 is&quot;, err &gt; 1e-8, &quot;   err &lt; 1e-8 is&quot;, err &lt; 1e-8)
+print(&quot;check with np.isfinite:&quot;, np.isfinite(r))</code></pre><div class="saved"><pre>[ 1.  2. nan] nan
+err &gt; 1e-8 is False    err &lt; 1e-8 is False
+check with np.isfinite: [ True  True False]
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<p>Make NumPy stop at the first bad value while you hunt for it: <code>np.seterr(all="raise")</code> turns these warnings into errors with a traceback.</p>
+<p><strong>3. Units and conventions.</strong> <code>np.sin</code> expects radians. A rate per hour used with times in minutes is off by 60. A model that is right in the wrong units still gives the wrong answer. Write units into names and comments: <code>k_per_min</code>, <code>t_hours</code>.</p>
+<p><strong>4. Stopping too early.</strong> A loop that reaches its iteration limit, or a solver that reports <code>success=False</code>, still returns a number. Always check <code>res.success</code> and look at the last few steps (<a href="02-roots.html">Chapter 2</a>).</p>
+<h3 id="tests-that-catch-quiet-bugs">Tests that catch quiet bugs</h3>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Test</th>
+<th style="text-align: left;">Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">A case you can solve by hand</td>
+<td style="text-align: left;">the trapezoid rule is exact for straight lines</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">A trusted library</td>
+<td style="text-align: left;">compare with <code>quad</code>, <code>solve_ivp</code>, <code>np.linalg.solve</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">A property that must hold</td>
+<td style="text-align: left;">conservation of <span class="math inline">\(S + I + R\)</span>, symmetry, positivity</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">The predicted order of accuracy</td>
+<td style="text-align: left;">halving <span class="math inline">\(h\)</span> divides the error by <span class="math inline">\(2^p\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">A plot</td>
+<td style="text-align: left;">residuals with a pattern, a curve with a kink</td>
+</tr>
+</tbody>
+</table></div>
+<p>The order of accuracy is the strongest of these. Here is a midpoint rule with a bug that is easy to miss. It gives sensible-looking answers:</p>
+<pre class="python live setup"><code>def midpoint_buggy(f, a, b, n):
+    h = (b - a) / n
+    x = np.linspace(a + h / 2, b - h / 2, n - 1)     # bug: n - 1 points instead of n
+    return h * np.sum(f(x))
+
+for n in [10, 20, 40, 80]:
+    print(n, midpoint_buggy(np.sin, 0, np.pi, n))     # the exact value is 2</code></pre><div class="saved"><pre>10 1.786719879895775
+20 1.8968909255939268
+40 1.949244577175812
+80 1.9748136457835281
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<p>The answers look close to 2, and they improve as <span class="math inline">\(n\)</span> grows. Now measure the order, as in <a href="04-calculus.html">Chapter 4</a>:</p>
+<pre class="python live"><code>errors = [abs(midpoint_buggy(np.sin, 0, np.pi, n) - 2) for n in [10, 20, 40, 80, 160]]
+print(&quot;observed orders:&quot;, np.round(np.log2(np.array(errors[:-1]) / errors[1:]), 2))</code></pre><div class="saved"><pre>observed orders: [1.05 1.02 1.01 1.01]
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<p>The midpoint rule is second order, but this one shows order 1, so something is wrong. With <code>n - 1</code> points that still start at <span class="math inline">\(a + h/2\)</span> and end at <span class="math inline">\(b - h/2\)</span>, the spacing is no longer <span class="math inline">\(h\)</span>. Change <code>n - 1</code> to <code>n</code>, and the observed order becomes 2.00. The answers had looked fine. Only the order revealed the bug.</p>
+<h2 id="tools">Tools</h2>
+<h3 id="print-and-assert"><code>print</code> and <code>assert</code></h3>
+<p>Print the values <em>and</em> their shapes and types near the suspect line. The <code>=</code> form saves typing:</p>
+<pre class="python"><code>print(f&quot;{x.shape=}, {y.shape=}, {x.dtype=}&quot;)
+print(f&quot;step {k}: {x=:.6f}, {f(x)=:.2e}&quot;)</code></pre>
+<p>An <code>assert</code> states what you believe at that point. If it is false, the program stops there, with your message:</p>
+<pre class="python"><code>assert x.shape == y.shape, (x.shape, y.shape)
+assert np.all(np.isfinite(T)), &quot;temperature became nan or inf&quot;
+assert a &lt; b, f&quot;empty interval [{a}, {b}]&quot;</code></pre>
+<p>Leave useful asserts in the code. They document what each function expects and catch the next bug early.</p>
+<h3 id="breakpoint"><code>breakpoint()</code></h3>
+<p>A call to <code>breakpoint()</code> pauses the program and opens the Python debugger (<code>pdb</code>) in the terminal, where you can inspect variables and step through the code. Type these commands at the <code>(Pdb)</code> prompt:</p>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Command</th>
+<th style="text-align: left;">Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>p x</code></td>
+<td style="text-align: left;">print <code>x</code> (any expression works)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>n</code></td>
+<td style="text-align: left;">run the next line</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>s</code></td>
+<td style="text-align: left;">step into the function called on this line</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>c</code></td>
+<td style="text-align: left;">continue until the next breakpoint</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>l</code></td>
+<td style="text-align: left;">list the code around the current line</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>w</code></td>
+<td style="text-align: left;">show where you are in the chain of calls</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>q</code></td>
+<td style="text-align: left;">quit</td>
+</tr>
+</tbody>
+</table></div>
+<p>In a notebook, after an error, run <code>%debug</code> in a new cell to open the debugger at the place where it failed.</p>
+<h3 id="vscode">The VS Code debugger</h3>
+<p>The debugger does the same with a mouse, and shows everything at once.</p>
+<ol type="1">
+<li>Click left of a line number to set a <strong>breakpoint</strong>, a red dot.</li>
+<li>Press F5 and choose <strong>Python File</strong>, or for a notebook cell use <strong>Debug Cell</strong> from the menu next to the cell’s run button.</li>
+<li>The program stops at the breakpoint. The <strong>Variables</strong> panel shows every variable, and arrays can be expanded.</li>
+<li>Step with F10 (next line), F11 (into a function) and Shift+F11 (out of it). Continue with F5.</li>
+<li>Right-click a breakpoint to add a <strong>condition</strong>, such as <code>k == 37</code> or <code>not np.isfinite(err)</code>. The program then stops only when it matters, which is invaluable in a loop of 10,000 steps.</li>
+</ol>
+<p>Add expressions to the <strong>Watch</strong> panel, such as <code>x.shape</code> or <code>abs(f(x))</code>, to see them update as you step.</p>
+<h2 id="notebooks">Notebooks keep hidden state</h2>
+<p>A notebook remembers every variable from every cell you have run, in the order you ran them. Deleted and edited cells leave their variables behind. So a notebook can work for you and fail for someone else, or the reverse. Two rules prevent this:</p>
+<ul>
+<li>Run cells from top to bottom. If you go back and change an early cell, run everything after it again.</li>
+<li>Before you submit, use <strong>Restart</strong> and <strong>Run All</strong> (<a href="F-vscode.html#run">Appendix B.2</a>).</li>
+</ul>
+<h2 id="help">Asking for help</h2>
+<p>When you are stuck, write a <strong>minimal example</strong>: the shortest code that still shows the problem, with its exact output. Making it often reveals the bug. If not, it lets someone else help quickly. Include:</p>
+<ol type="1">
+<li>what you expected and what happened instead,</li>
+<li>the full error message, or the wrong number and the right one,</li>
+<li>the versions: <code>python --version</code> and <code>numpy.__version__</code>.</li>
+</ol>
+<p>The course allows AI assistance on coursework at the level stated in the <a href="syllabus.html#ai">syllabus</a>. If an AI tool helps you find a bug, say so in your AI Acknowledgement, and check the fix yourself with a test. AI tools often propose changes that silence an error without fixing its cause.</p>
+<h2 id="practice">Practice</h2>
+<p><strong>1.</strong> This function should return the error of Euler’s method for <span class="math inline">\(y&#39; = -y\)</span>, <span class="math inline">\(y(0) = 1\)</span>, at <span class="math inline">\(t = 1\)</span>. Its observed order is 1, exactly as expected for Euler’s method, and yet it has a bug. Find it, and explain why the order test did not catch it.</p>
+<pre class="python"><code>def euler_error(n):
+    h = 1 / n
+    y = 1.0
+    for k in range(n - 1):
+        y = y + h * (-y)
+    return abs(y - np.exp(-1))</code></pre>
+<details>
+<summary>
+Answer
+</summary>
+The loop takes <code>n - 1</code> steps, so it stops at <span class="math inline">\(t = 1 - h\)</span> and compares with the exact value at the wrong time. Stopping one step early changes the result by about <span class="math inline">\(e^{-1}h\)</span>, which is itself first order, so the order test cannot see it. The two errors even have nearly the same size: for <span class="math inline">\(n = 10\)</span> the buggy and the correct versions give <span class="math inline">\(0.0195\)</span> and <span class="math inline">\(0.0192\)</span>. An order test only catches bugs that change the order. The guard here is to track the time, <code>t += h</code> in the loop, and <code>assert np.isclose(t, 1.0)</code> at the end.
+</details>
+<p><strong>2.</strong> A student writes <code>x = np.zeros(5); x[2] = np.sqrt(-1)</code>, and later finds <code>np.mean(x)</code> is <code>nan</code>. Where did the <code>nan</code> come from, and how could they have found it at once?</p>
+<details>
+<summary>
+Answer
+</summary>
+<code>np.sqrt(-1)</code> is <code>nan</code> with a warning. With <code>np.seterr(all="raise")</code> the line itself would have raised a <code>FloatingPointError</code>. Alternatively <code>assert np.all(np.isfinite(x))</code> after filling the array.
+</details>
+<p><strong>3.</strong> A loop <code>while abs(x_new - x) &gt; tol:</code> never ends. Name two possible causes, and a way to make the loop safe.</p>
+<details>
+<summary>
+Answer
+</summary>
+The iteration may diverge or cycle, or <code>tol</code> may be smaller than rounding allows (for example <code>1e-20</code> for numbers near 1). Make it safe with a maximum number of iterations that raises an error when reached, as the algorithms in <a href="02-roots.html">Chapter 2</a> do.
+</details>
+<nav class="pager" aria-label="Previous and next page">
+<a href="O-numpy.html">← From Mathematics to NumPy</a>
+<a href="M-readiness.html">Readiness Check →</a>
+</nav>
+<footer>Some material adapted with permission from MATH 3350 materials by Dr. Yi Jiang, Georgia State University (Spring 2026).</footer>
+</main>
+<aside class="toc"><p class="group">On this page</p><ul>
+<li><a href="#method" id="toc-method">The method</a></li>
+<li><a href="#traceback" id="toc-traceback">Reading a traceback</a></li>
+<li><a href="#common" id="toc-common">The ten common errors</a></li>
+<li><a href="#silent" id="toc-silent">Bugs without an error message</a>
+<ul>
+<li><a href="#tests-that-catch-quiet-bugs" id="toc-tests-that-catch-quiet-bugs">Tests that catch quiet bugs</a></li>
+</ul></li>
+<li><a href="#tools" id="toc-tools">Tools</a>
+<ul>
+<li><a href="#print-and-assert" id="toc-print-and-assert"><code>print</code> and <code>assert</code></a></li>
+<li><a href="#breakpoint" id="toc-breakpoint"><code>breakpoint()</code></a></li>
+<li><a href="#vscode" id="toc-vscode">The VS Code debugger</a></li>
+</ul></li>
+<li><a href="#notebooks" id="toc-notebooks">Notebooks keep hidden state</a></li>
+<li><a href="#help" id="toc-help">Asking for help</a></li>
+<li><a href="#practice" id="toc-practice">Practice</a></li>
+</ul></aside>
+</div>
+<script src="static/vendor/codemirror.js"></script><script src="static/vendor/python.js"></script>
+<script src="static/live.js"></script>
+
+</body></html>

@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Readiness Check – MATH 3350</title>
+<link rel="stylesheet" href="static/vendor/codemirror.css">
+<link rel="stylesheet" href="static/style.css">
+<script>window.MathJax={tex:{tags:'ams'}}</script>
+<script defer src="static/vendor/mathjax/tex-chtml.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="topbar">
+  <button id="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="sidebar">☰</button>
+  <a class="brand" href="index.html">MATH 3350 – Scientific Computing</a>
+  <span class="term">Spring 2027</span>
+  <nav class="toplinks"><a href="files/Math3350_S27_Syllabus.pdf">Syllabus PDF</a><a href="https://github.com/tlstellGSU/math3350-sp27">GitHub</a></nav>
+</header>
+<div class="layout">
+<nav id="sidebar" aria-label="Course pages">
+<p class="group">Course</p><ul>
+<li><a href="index.html">Home</a></li>
+<li><a href="syllabus.html">Syllabus</a></li>
+<li><a href="schedule.html">Schedule</a></li>
+</ul><p class="group">Part I: Foundations</p><ul>
+<li><a href="01-foundations.html">1  Foundations of Scientific Computing</a></li>
+</ul><p class="group">Part II: Numerical Recipes</p><ul>
+<li><a href="02-roots.html">2  Root-Finding and Nonlinear Systems</a></li>
+<li><a href="03-fitting.html">3  Interpolation and Least Squares</a></li>
+<li><a href="04-calculus.html">4  Numerical Differentiation and Integration</a></li>
+<li><a href="05-linear.html">5  Linear Systems</a></li>
+<li><a href="06-eigen.html">6  Eigenvalues, QR and the SVD</a></li>
+<li><a href="07-optimization.html">7  Optimization</a></li>
+</ul><p class="group">Part III: Models in Time and Chance</p><ul>
+<li><a href="08-odes.html">8  Solving Differential Equations</a></li>
+<li><a href="09-dynamics.html">9  Oscillations, Chaos and Neurons</a></li>
+<li><a href="10-markov.html">10  Markov Chains and Probability</a></li>
+</ul><p class="group">Assignments</p><ul>
+<li><a href="assignment-0.html">Assignment 0</a></li>
+<li><a href="assignment-1.html">Assignment 1  (Ch. 1)</a></li>
+<li><a href="assignment-2.html">Assignment 2  (Ch. 2)</a></li>
+<li><a href="assignment-3.html">Assignment 3  (Ch. 3)</a></li>
+<li><a href="assignment-4.html">Assignment 4  (Ch. 4)</a></li>
+<li><a href="assignment-5.html">Assignment 5  (Ch. 5–6)</a></li>
+<li><a href="assignment-6.html">Assignment 6  (Ch. 7–8)</a></li>
+<li><a href="assignment-7.html">Assignment 7  (Ch. 9)</a></li>
+</ul><p class="group">Project</p><ul>
+<li><a href="project.html">Instructions</a></li>
+<li><a href="rubric.html">Q&amp;A Rubric</a></li>
+</ul><p class="group">Appendix A: Mathematical Background</p><ul>
+<li><a href="A-calculus.html">A.1  Calculus of One Variable</a></li>
+<li><a href="B-multivariable.html">A.2  Calculus of Several Variables</a></li>
+<li><a href="C-linear-algebra.html">A.3  Linear Algebra</a></li>
+<li><a href="D-odes.html">A.4  Differential Equations</a></li>
+<li><a href="Q-probability.html">A.5  Probability</a></li>
+<li><a href="N-error-analysis.html">A.6  Error Analysis and Conditioning</a></li>
+</ul><p class="group">Appendix B: Computing Tools</p><ul>
+<li><a href="E-terminal.html">B.1  The Terminal</a></li>
+<li><a href="F-vscode.html">B.2  Setting Up Python and VS Code</a></li>
+<li><a href="I-colab.html">B.3  Google Colab</a></li>
+<li><a href="J-github.html">B.4  Git and GitHub</a></li>
+<li><a href="G-coding.html">B.5  Coding Tutorials</a></li>
+<li><a href="O-numpy.html">B.6  From Mathematics to NumPy</a></li>
+<li><a href="H-debugging.html">B.7  Debugging</a></li>
+</ul><p class="group">Appendix C: Course Resources</p><ul>
+<li><a href="M-readiness.html" aria-current="page">C.1  Readiness Check</a></li>
+<li><a href="P-notation.html">C.2  Notation and Symbols</a></li>
+<li><a href="X-examples.html">C.3  Index of Worked Examples</a></li>
+<li><a href="K-figures.html">C.4  How the Figures Are Made</a></li>
+<li><a href="L-references.html">C.5  References</a></li>
+</ul>
+</nav>
+<main id="main">
+<h1><span class="num">C.1</span> Readiness Check</h1>
+
+
+
+<p>This is an ungraded self-check for the first week. Nothing is submitted, and it counts toward nothing. Students arrive with different courses behind them, so most will find a topic or two to review. That is expected. Each answer links to the appendix section that covers the topic, and says which chapters use it, so you know what to read and by when.</p>
+<h2 id="how">How to use this</h2>
+<ul>
+<li>Set aside about an hour, or two sittings of 30–45 minutes. Use pencil and paper, and no computer or calculator: the exams are taken the same way.</li>
+<li>Answer each question before you open its answer. Then check your work against the worked answer.</li>
+<li>For every question you miss, read the linked appendix section before the chapter that needs it. The table at the end lists those chapters by topic.</li>
+<li>Skip a section if it is new to you, and come back to it with the appendix open.</li>
+</ul>
+<h2 id="calculus">Calculus of one variable</h2>
+<p><strong>1.</strong> Show that <span class="math inline">\(f(x) = x^3 - 2x - 5\)</span> has a root in <span class="math inline">\([2, 3]\)</span>. Which hypothesis on <span class="math inline">\(f\)</span> does your argument need?</p>
+<details>
+<summary>
+Answer
+</summary>
+<p><span class="math inline">\(f(2) = 8 - 4 - 5 = -1 &lt; 0\)</span> and <span class="math inline">\(f(3) = 27 - 6 - 5 = 16 &gt; 0\)</span>. Since <span class="math inline">\(f\)</span> is a polynomial, it is continuous, so the intermediate value theorem gives a root in <span class="math inline">\((2, 3)\)</span>. The argument needs <strong>continuity</strong> on <span class="math inline">\([2, 3]\)</span>.</p>
+If you missed this: read <a href="A-calculus.html#limits">Appendix A.1, Limits and continuity</a>. Used in Chapter 2 (bisection and <code>brentq</code>) and Chapter 4.
+</details>
+<p><strong>2.</strong> Differentiate <span class="math inline">\(f(x) = x\,e^{-x^2}\)</span>, and find where <span class="math inline">\(f&#39;(x) = 0\)</span>.</p>
+<details>
+<summary>
+Answer
+</summary>
+<p>By the product and chain rules, <span class="math inline">\(f&#39;(x) = e^{-x^2} + x\cdot(-2x)e^{-x^2} = (1 - 2x^2)\,e^{-x^2}\)</span>. Since <span class="math inline">\(e^{-x^2} &gt; 0\)</span>, <span class="math inline">\(f&#39;(x) = 0\)</span> exactly when <span class="math inline">\(x = \pm 1/\sqrt2\)</span>.</p>
+If you missed this: the product and chain rules are Calculus I, reviewed in any calculus text; <a href="A-calculus.html#derivative">Appendix A.1, The derivative</a> covers how the course uses derivatives. Used in Chapters 1, 2, 3, 4, 7 and 8.
+</details>
+<p><strong>3.</strong> State the mean value theorem. For <span class="math inline">\(f(x) = \sqrt x\)</span> on <span class="math inline">\([1, 4]\)</span>, find the point <span class="math inline">\(\xi\)</span> that it promises.</p>
+<details>
+<summary>
+Answer
+</summary>
+<p>If <span class="math inline">\(f\)</span> is continuous on <span class="math inline">\([a, b]\)</span> and differentiable on <span class="math inline">\((a, b)\)</span>, then <span class="math inline">\(f(b) - f(a) = f&#39;(\xi)(b - a)\)</span> for some <span class="math inline">\(\xi\)</span> in <span class="math inline">\((a, b)\)</span>. Here the chord slope is <span class="math inline">\((2 - 1)/3 = 1/3\)</span>, and <span class="math inline">\(f&#39;(\xi) = 1/(2\sqrt\xi) = 1/3\)</span> gives <span class="math inline">\(\xi = 9/4\)</span>, which is in <span class="math inline">\((1, 4)\)</span>.</p>
+If you missed this: read <a href="A-calculus.html#derivative">Appendix A.1, The derivative</a>. Used in Chapter 2 (the fixed-point error and the contraction theorem).
+</details>
+<p><strong>4.</strong> Use the mean value theorem to show that <span class="math inline">\(\lvert\sin a - \sin b\rvert \le \lvert a - b\rvert\)</span> for all real <span class="math inline">\(a\)</span> and <span class="math inline">\(b\)</span>.</p>
+<details>
+<summary>
+Answer
+</summary>
+<p>For <span class="math inline">\(a \ne b\)</span>, the theorem gives <span class="math inline">\(\sin a - \sin b = \cos(\xi)\,(a - b)\)</span> for some <span class="math inline">\(\xi\)</span> between them, and <span class="math inline">\(\lvert\cos\xi\rvert \le 1\)</span>. (For <span class="math inline">\(a = b\)</span> both sides are <span class="math inline">\(0\)</span>.) So <span class="math inline">\(\sin\)</span> is Lipschitz with constant <span class="math inline">\(1\)</span>.</p>
+If you missed this: read <a href="A-calculus.html#derivative">Appendix A.1, The derivative</a>. Used in Chapters 2 and 8 (Lipschitz constants).
+</details>
+<p><strong>5.</strong> Write the Taylor polynomial <span class="math inline">\(p_2\)</span> of <span class="math inline">\(\ln(1 + x)\)</span> about <span class="math inline">\(0\)</span>. Use the Lagrange remainder to bound <span class="math inline">\(\lvert\ln(1.1) - p_2(0.1)\rvert\)</span>.</p>
+<details>
+<summary>
+Answer
+</summary>
+<p><span class="math inline">\(f&#39; = (1 + x)^{-1}\)</span>, <span class="math inline">\(f&#39;&#39; = -(1 + x)^{-2}\)</span>, <span class="math inline">\(f&#39;&#39;&#39; = 2(1 + x)^{-3}\)</span>, so <span class="math inline">\(p_2(x) = x - x^2/2\)</span> and <span class="math inline">\(p_2(0.1) = 0.095\)</span>. The remainder is <span class="math inline">\(f&#39;&#39;&#39;(\xi)\,x^3/3!\)</span> with <span class="math inline">\(0 &lt; \xi &lt; 0.1\)</span>, and <span class="math inline">\(\lvert f&#39;&#39;&#39;(\xi)\rvert \le 2\)</span> there. So the error is at most <span class="math inline">\(2(0.1)^3/6 \approx 3.33\times10^{-4}\)</span>. (The true error is <span class="math inline">\(\ln 1.1 - 0.095 \approx 3.10\times10^{-4}\)</span>.)</p>
+If you missed this: read <a href="A-calculus.html#taylor">Appendix A.1, Taylor’s theorem</a>. Used in Chapters 1, 2, 3, 4, 7 and 8.
+</details>
+<p><strong>6.</strong> Compute <span class="math inline">\(\displaystyle\int_0^1 x\,e^x\,dx\)</span>.</p>
+<details>
+<summary>
+Answer
+</summary>
+<p>By parts, with <span class="math inline">\(u = x\)</span> and <span class="math inline">\(dv = e^x\,dx\)</span>: <span class="math inline">\(\int_0^1 xe^x\,dx = \big[xe^x\big]_0^1 - \int_0^1 e^x\,dx = e - (e - 1) = 1\)</span>.</p>
+If you missed this: read <a href="A-calculus.html#integrals">Appendix A.1, Integrals</a>. Used in Chapters 3, 4 and 8 (integration by parts is how Chapter 3 proves the spline’s minimum property).
+</details>
+<p><strong>7.</strong> Find <span class="math inline">\(\sum_{k=0}^\infty (2/3)^k\)</span>. If you stop after the terms <span class="math inline">\(k = 0, \ldots, n - 1\)</span>, what is the error? How large must <span class="math inline">\(n\)</span> be for an error below <span class="math inline">\(0.01\)</span>?</p>
+<details>
+<summary>
+Answer
+</summary>
+<p>It is a geometric series with ratio <span class="math inline">\(r = 2/3\)</span>, so the sum is <span class="math inline">\(1/(1 - 2/3) = 3\)</span>. The omitted terms are <span class="math inline">\(\sum_{k \ge n} (2/3)^k = (2/3)^n\cdot 3\)</span>. This is below <span class="math inline">\(0.01\)</span> when <span class="math inline">\((3/2)^n &gt; 300\)</span>. Since <span class="math inline">\((3/2)^{14} \approx 292\)</span> and <span class="math inline">\((3/2)^{15} \approx 438\)</span>, the answer is <span class="math inline">\(n = 15\)</span> (<span class="math inline">\(3(2/3)^{15} \approx 0.0069\)</span>, while <span class="math inline">\(3(2/3)^{14} \approx 0.0103\)</span>).</p>
+If you missed this: read <a href="A-calculus.html#series">Appendix A.1, Sequences and series</a>. Used in Chapters 1, 2 and 4 (an error that shrinks by a fixed factor per step, and error expansions).
+</details>
+<p><strong>8.</strong> Which of these converge? (a) <span class="math inline">\(\sum_{k\ge1} 1/k\)</span> (b) <span class="math inline">\(\sum_{k\ge1} 1/k^2\)</span> (c) <span class="math inline">\(\sum_{k\ge1} k/2^k\)</span>.</p>
+<details>
+<summary>
+Answer
+</summary>
+<ol type="a">
+<li>Diverges, by the integral test: <span class="math inline">\(\int_1^\infty dx/x = \infty\)</span>. (b) Converges, by the integral test with <span class="math inline">\(p = 2 &gt; 1\)</span>. (c) Converges, by the ratio test: <span class="math inline">\(\dfrac{(k+1)/2^{k+1}}{k/2^k} = \dfrac{k+1}{2k} \to \tfrac12 &lt; 1\)</span>. (Its sum is <span class="math inline">\(2\)</span>.)</li>
+</ol>
+If you missed this: read <a href="A-calculus.html#series">Appendix A.1, Sequences and series</a>. Used in Chapter 1 (how many terms a sum needs).
+</details>
+<h2 id="multivariable">Several variables</h2>
+<p><strong>1.</strong> Find <span class="math inline">\(\partial f/\partial x\)</span> and <span class="math inline">\(\partial f/\partial y\)</span> for <span class="math inline">\(f(x, y) = x^2y + \sin(xy)\)</span>.</p>
+<details>
+<summary>
+Answer
+</summary>
+<p><span class="math inline">\(\partial f/\partial x = 2xy + y\cos(xy)\)</span> and <span class="math inline">\(\partial f/\partial y = x^2 + x\cos(xy)\)</span>.</p>
+If you missed this: read <a href="B-multivariable.html#gradient">Appendix A.2, Partial derivatives and the gradient</a>. Used in Chapters 3, 5 and 7.
+</details>
+<p><strong>2.</strong> For <span class="math inline">\(f(x, y) = x^2 + 3y^2\)</span> at <span class="math inline">\((1, 1)\)</span>: in which unit direction does <span class="math inline">\(f\)</span> increase fastest, and at what rate? In which direction does it decrease fastest?</p>
+<details>
+<summary>
+Answer
+</summary>
+<p><span class="math inline">\(\nabla f = (2x, 6y) = (2, 6)\)</span>. The fastest increase is along <span class="math inline">\(\nabla f/\lVert\nabla f\rVert = (2, 6)/\sqrt{40} \approx (0.316, 0.949)\)</span>, at the rate <span class="math inline">\(\lVert\nabla f\rVert = \sqrt{40} \approx 6.32\)</span>. The fastest decrease is along the opposite direction, <span class="math inline">\(-(2, 6)/\sqrt{40}\)</span>, which is the step direction of gradient descent.</p>
+If you missed this: read <a href="B-multivariable.html#gradient">Appendix A.2, Partial derivatives and the gradient</a>. Used in Chapter 7.
+</details>
+<p><strong>3.</strong> Find the critical points of <span class="math inline">\(f(x, y) = x^3 + xy + y^2\)</span> and classify each with the Hessian.</p>
+<details>
+<summary>
+Answer
+</summary>
+<p><span class="math inline">\(\nabla f = (3x^2 + y,\ x + 2y) = \mathbf 0\)</span> gives <span class="math inline">\(x = -2y\)</span> and then <span class="math inline">\(12y^2 + y = 0\)</span>, so the critical points are <span class="math inline">\((0, 0)\)</span> and <span class="math inline">\((1/6, -1/12)\)</span>. The Hessian is <span class="math inline">\(H = \begin{pmatrix} 6x &amp; 1\\ 1 &amp; 2\end{pmatrix}\)</span>. At <span class="math inline">\((0, 0)\)</span>, <span class="math inline">\(D = \det H = -1 &lt; 0\)</span>: a saddle. At <span class="math inline">\((1/6, -1/12)\)</span>, <span class="math inline">\(H = \begin{pmatrix} 1 &amp; 1\\ 1 &amp; 2\end{pmatrix}\)</span>, with <span class="math inline">\(D = 1 &gt; 0\)</span> and <span class="math inline">\(f_{xx} = 1 &gt; 0\)</span>: a strict local minimum.</p>
+If you missed this: read <a href="B-multivariable.html#taylor">Appendix A.2, The Hessian and Taylor’s theorem</a> and <a href="B-multivariable.html#critical">Critical points</a>. Used in Chapters 3 and 7.
+</details>
+<p><strong>4.</strong> Let <span class="math inline">\(f(x, y) = x^2 + y^2\)</span>, and follow the curve <span class="math inline">\(x = \cos t\)</span>, <span class="math inline">\(y = 2\sin t\)</span>. Find <span class="math inline">\(\frac{d}{dt}f(x(t), y(t))\)</span> with the chain rule, and check it by substituting first.</p>
+<details>
+<summary>
+Answer
+</summary>
+<p>Chain rule: <span class="math inline">\(\frac{d}{dt}f = f_x x&#39; + f_y y&#39; = 2\cos t\,(-\sin t) + 4\sin t\,(2\cos t) = 6\sin t\cos t = 3\sin 2t\)</span>. Check: <span class="math inline">\(f = \cos^2 t + 4\sin^2 t = 1 + 3\sin^2 t\)</span>, whose derivative is <span class="math inline">\(6\sin t\cos t\)</span>.</p>
+If you missed this: read <a href="B-multivariable.html#jacobian">Appendix A.2, The Jacobian and the chain rule</a>. Used in Chapter 7 (the gradient of a least-squares objective) and Chapter 8 (why Heun’s method is second order).
+</details>
+<p><strong>5.</strong> Find the Jacobian of <span class="math inline">\(\mathbf F(x, y) = (x^2 - y,\ xy)\)</span> at <span class="math inline">\((1, 2)\)</span>.</p>
+<details>
+<summary>
+Answer
+</summary>
+<p><span class="math inline">\(J = \begin{pmatrix} 2x &amp; -1\\ y &amp; x\end{pmatrix}\)</span>, which is <span class="math inline">\(\begin{pmatrix} 2 &amp; -1\\ 2 &amp; 1\end{pmatrix}\)</span> at <span class="math inline">\((1, 2)\)</span>. One row per component, one column per variable.</p>
+If you missed this: read <a href="B-multivariable.html#jacobian">Appendix A.2, The Jacobian and the chain rule</a>. Used in Chapters 2, 7, 8 and 9.
+</details>
+<p><strong>6.</strong> Compute <span class="math inline">\(\displaystyle\int_0^1\!\int_0^2 xy^2\,dy\,dx\)</span>.</p>
+<details>
+<summary>
+Answer
+</summary>
+<p>The inner integral is <span class="math inline">\(x\,[y^3/3]_0^2 = 8x/3\)</span>, and <span class="math inline">\(\int_0^1 8x/3\,dx = 4/3\)</span>.</p>
+If you missed this: read <a href="B-multivariable.html#integrals">Appendix A.2, Multiple integrals</a>. Used in Chapter 4 (Monte Carlo integration).
+</details>
+<h2 id="linear-algebra">Linear algebra</h2>
+<p><strong>1.</strong> For <span class="math inline">\(A = \begin{pmatrix} 1 &amp; 2\\ 3 &amp; 4\end{pmatrix}\)</span> and <span class="math inline">\(\mathbf x = (1, -1)\)</span>, compute <span class="math inline">\(A\mathbf x\)</span>, and write it as a combination of the columns of <span class="math inline">\(A\)</span>.</p>
+<details>
+<summary>
+Answer
+</summary>
+<p><span class="math inline">\(A\mathbf x = (1 - 2,\ 3 - 4) = (-1, -1)\)</span>, which is <span class="math inline">\(1\cdot(1, 3) + (-1)\cdot(2, 4)\)</span>.</p>
+If you missed this: read <a href="C-linear-algebra.html#maps">Appendix A.3, Matrices as maps</a>. Used in Chapters 1, 2, 3, 5, 6, 7, 8 and 10.
+</details>
+<p><strong>2.</strong> With <span class="math inline">\(A\)</span> as in question 1 and <span class="math inline">\(B = \begin{pmatrix} 0 &amp; 1\\ 1 &amp; 0\end{pmatrix}\)</span>, compute <span class="math inline">\(AB\)</span> and <span class="math inline">\(BA\)</span>.</p>
+<details>
+<summary>
+Answer
+</summary>
+<p><span class="math inline">\(AB = \begin{pmatrix} 2 &amp; 1\\ 4 &amp; 3\end{pmatrix}\)</span> (the columns of <span class="math inline">\(A\)</span> swapped) and <span class="math inline">\(BA = \begin{pmatrix} 3 &amp; 4\\ 1 &amp; 2\end{pmatrix}\)</span> (the rows swapped). So <span class="math inline">\(AB \ne BA\)</span>: the order of a product matters.</p>
+If you missed this: read <a href="C-linear-algebra.html#maps">Appendix A.3, Matrices as maps</a>. Used in Chapters 5 and 6.
+</details>
+<p><strong>3.</strong> Solve by elimination: <span class="math inline">\(x + y + z = 6\)</span>, <span class="math inline">\(2y + 5z = -4\)</span>, <span class="math inline">\(2x + 5y - z = 27\)</span>.</p>
+<details>
+<summary>
+Answer
+</summary>
+<p>Subtract twice the first equation from the third: <span class="math inline">\(3y - 3z = 15\)</span>, so <span class="math inline">\(y = z + 5\)</span>. Then the second gives <span class="math inline">\(2(z + 5) + 5z = -4\)</span>, so <span class="math inline">\(z = -2\)</span>, <span class="math inline">\(y = 3\)</span>, and <span class="math inline">\(x = 6 - 3 + 2 = 5\)</span>. Check in the third equation: <span class="math inline">\(10 + 15 + 2 = 27\)</span>.</p>
+If you missed this: read <a href="05-linear.html#lu">Chapter 5, Gaussian elimination and LU</a>, which does this procedure step by step; <a href="C-linear-algebra.html#maps">Appendix A.3, Matrices as maps</a> says when a solution exists. Used in Chapter 5.
+</details>
+<p><strong>4.</strong> Find the rank of <span class="math inline">\(A = \begin{pmatrix} 1 &amp; 2 &amp; 3\\ 4 &amp; 5 &amp; 6\\ 7 &amp; 8 &amp; 9\end{pmatrix}\)</span>. Is <span class="math inline">\(A\)</span> invertible? Find a nonzero <span class="math inline">\(\mathbf x\)</span> with <span class="math inline">\(A\mathbf x = \mathbf 0\)</span> if there is one.</p>
+<details>
+<summary>
+Answer
+</summary>
+<p>Row 3 minus row 2 equals row 2 minus row 1, so the rows are dependent, while the first two rows are independent: the rank is <span class="math inline">\(2\)</span>. So <span class="math inline">\(A\)</span> is not invertible. The vector <span class="math inline">\(\mathbf x = (1, -2, 1)\)</span> gives <span class="math inline">\(A\mathbf x = \mathbf 0\)</span> (the first column minus twice the second plus the third).</p>
+If you missed this: read <a href="C-linear-algebra.html#maps">Appendix A.3, Matrices as maps</a>. Used in Chapters 5 and 6.
+</details>
+<p><strong>5.</strong> Compute <span class="math inline">\(\det\begin{pmatrix} 2 &amp; 1 &amp; 0\\ 1 &amp; 3 &amp; 1\\ 0 &amp; 1 &amp; 2\end{pmatrix}\)</span>.</p>
+<details>
+<summary>
+Answer
+</summary>
+<p>Expanding along the first row: <span class="math inline">\(2(3\cdot2 - 1\cdot1) - 1(1\cdot2 - 1\cdot0) + 0 = 10 - 2 = 8\)</span>.</p>
+If you missed this: read <a href="C-linear-algebra.html#determinants">Appendix A.3, Determinants</a> for what a determinant means; cofactor expansion itself is in any linear algebra text. Used in Chapter 2 (Newton’s method for systems), Chapter 5 (the determinant of a triangular factor) and Chapters 6 and 9 (eigenvalues of a <span class="math inline">\(2 \times 2\)</span> matrix from the trace and determinant).
+</details>
+<p><strong>6.</strong> Find the eigenvalues and eigenvectors of <span class="math inline">\(\begin{pmatrix} 2 &amp; 1\\ 1 &amp; 2\end{pmatrix}\)</span>.</p>
+<details>
+<summary>
+Answer
+</summary>
+<p><span class="math inline">\(\det(A - \lambda I) = (2 - \lambda)^2 - 1 = 0\)</span> gives <span class="math inline">\(\lambda = 1\)</span> and <span class="math inline">\(\lambda = 3\)</span>. For <span class="math inline">\(\lambda = 3\)</span>, <span class="math inline">\(A - 3I = \begin{pmatrix} -1 &amp; 1\\ 1 &amp; -1\end{pmatrix}\)</span>, with eigenvector <span class="math inline">\((1, 1)\)</span>. For <span class="math inline">\(\lambda = 1\)</span>, the eigenvector is <span class="math inline">\((1, -1)\)</span>. The matrix is symmetric, and the two eigenvectors are orthogonal. Check: the eigenvalues add up to the trace, <span class="math inline">\(4\)</span>, and multiply to the determinant, <span class="math inline">\(3\)</span>.</p>
+If you missed this: read <a href="C-linear-algebra.html#eigen">Appendix A.3, Eigenvalues and diagonalization</a>. Used in Chapters 5, 6, 7, 8 (stiffness), 9 and 10.
+</details>
+<p><strong>7.</strong> Find the orthogonal projection of <span class="math inline">\(\mathbf b = (1, 2, 3)\)</span> onto the line through <span class="math inline">\(\mathbf a = (1, 1, 1)\)</span>, and check that the residual is orthogonal to <span class="math inline">\(\mathbf a\)</span>.</p>
+<details>
+<summary>
+Answer
+</summary>
+<p><span class="math inline">\(\mathbf p = \dfrac{\mathbf a^{\mathsf T}\mathbf b}{\mathbf a^{\mathsf T}\mathbf a}\,\mathbf a = \dfrac{6}{3}(1, 1, 1) = (2, 2, 2)\)</span>. The residual is <span class="math inline">\(\mathbf b - \mathbf p = (-1, 0, 1)\)</span>, and <span class="math inline">\(\mathbf a^{\mathsf T}(\mathbf b - \mathbf p) = -1 + 0 + 1 = 0\)</span>. This is least squares with one unknown: the best multiple of <span class="math inline">\(\mathbf a\)</span> is the mean of <span class="math inline">\(\mathbf b\)</span>.</p>
+If you missed this: read <a href="C-linear-algebra.html#orthogonal">Appendix A.3, Orthogonality and least squares</a>. Used in Chapters 3 and 6.
+</details>
+<p><strong>8.</strong> For <span class="math inline">\(\mathbf x = (3, -4, 0)\)</span>, compute <span class="math inline">\(\lVert\mathbf x\rVert_1\)</span>, <span class="math inline">\(\lVert\mathbf x\rVert_2\)</span> and <span class="math inline">\(\lVert\mathbf x\rVert_\infty\)</span>. For <span class="math inline">\(A = \begin{pmatrix} 1 &amp; -2\\ 3 &amp; 4\end{pmatrix}\)</span>, compute <span class="math inline">\(\lVert A\rVert_1\)</span> and <span class="math inline">\(\lVert A\rVert_\infty\)</span>.</p>
+<details>
+<summary>
+Answer
+</summary>
+<p><span class="math inline">\(\lVert\mathbf x\rVert_1 = 7\)</span>, <span class="math inline">\(\lVert\mathbf x\rVert_2 = 5\)</span>, <span class="math inline">\(\lVert\mathbf x\rVert_\infty = 4\)</span>. <span class="math inline">\(\lVert A\rVert_1\)</span> is the largest column sum of absolute values, <span class="math inline">\(\max(4, 6) = 6\)</span>. <span class="math inline">\(\lVert A\rVert_\infty\)</span> is the largest row sum, <span class="math inline">\(\max(3, 7) = 7\)</span>.</p>
+If you missed this: read <a href="C-linear-algebra.html#norms">Appendix A.3, Norms</a>. Used in Chapters 2, 3, 5, 6, 7 and 10, and in the stopping tests of Chapters 8 and 9.
+</details>
+<h2 id="odes">Differential equations</h2>
+<p><strong>1.</strong> Solve <span class="math inline">\(y&#39; = ky\)</span> with <span class="math inline">\(y(0) = y_0\)</span>. For <span class="math inline">\(k = -0.2\)</span> per hour, how long does it take <span class="math inline">\(y\)</span> to halve?</p>
+<details>
+<summary>
+Answer
+</summary>
+<p><span class="math inline">\(y(t) = y_0e^{kt}\)</span>. Halving needs <span class="math inline">\(e^{-0.2t} = 1/2\)</span>, so <span class="math inline">\(t = \ln 2/0.2 \approx 3.47\)</span> hours, whatever <span class="math inline">\(y_0\)</span> is.</p>
+If you missed this: read <a href="D-odes.html#exact">Appendix A.4, Equations you can solve by hand</a>. Used in Chapter 1 (Newton’s law of cooling) and Chapter 8 (the test equation for stability).
+</details>
+<p><strong>2.</strong> Check that <span class="math inline">\(y(t) = e^{-t} + t - 1\)</span> solves <span class="math inline">\(y&#39; = t - y\)</span> with <span class="math inline">\(y(0) = 0\)</span>.</p>
+<details>
+<summary>
+Answer
+</summary>
+<p><span class="math inline">\(y&#39; = -e^{-t} + 1\)</span>, and <span class="math inline">\(t - y = t - e^{-t} - t + 1 = 1 - e^{-t}\)</span>. They agree. Also <span class="math inline">\(y(0) = 1 + 0 - 1 = 0\)</span>.</p>
+If you missed this: read <a href="D-odes.html#exact">Appendix A.4, Equations you can solve by hand</a>. Used in Chapters 1 and 8, which test numerical answers against exact ones.
+</details>
+<p><strong>3.</strong> Find the equilibria of <span class="math inline">\(y&#39; = y(1 - y)\)</span> and decide whether each is stable.</p>
+<details>
+<summary>
+Answer
+</summary>
+<p><span class="math inline">\(f(y) = y(1 - y) = 0\)</span> at <span class="math inline">\(y = 0\)</span> and <span class="math inline">\(y = 1\)</span>. With <span class="math inline">\(f&#39;(y) = 1 - 2y\)</span>: <span class="math inline">\(f&#39;(0) = 1 &gt; 0\)</span>, so <span class="math inline">\(0\)</span> is unstable; <span class="math inline">\(f&#39;(1) = -1 &lt; 0\)</span>, so <span class="math inline">\(1\)</span> is asymptotically stable. (A sign chart agrees: <span class="math inline">\(f &gt; 0\)</span> between <span class="math inline">\(0\)</span> and <span class="math inline">\(1\)</span>, and <span class="math inline">\(f &lt; 0\)</span> above <span class="math inline">\(1\)</span>.)</p>
+If you missed this: read <a href="D-odes.html#stability">Appendix A.4, Equilibria and their stability</a>. Used in Chapters 8 and 9.
+</details>
+<p><strong>4.</strong> Write <span class="math inline">\(y&#39;&#39; + 3y&#39; + 2y = 0\)</span> as a first-order system. Find the eigenvalues of its matrix.</p>
+<details>
+<summary>
+Answer
+</summary>
+<p>With <span class="math inline">\(v = y&#39;\)</span>: <span class="math inline">\(y&#39; = v\)</span>, <span class="math inline">\(v&#39; = -2y - 3v\)</span>, that is, <span class="math inline">\(\begin{pmatrix} y\\ v\end{pmatrix}&#39; = \begin{pmatrix} 0 &amp; 1\\ -2 &amp; -3\end{pmatrix}\begin{pmatrix} y\\ v\end{pmatrix}\)</span>. The trace is <span class="math inline">\(-3\)</span> and the determinant is <span class="math inline">\(2\)</span>, so <span class="math inline">\(\lambda^2 + 3\lambda + 2 = 0\)</span> and <span class="math inline">\(\lambda = -1, -2\)</span>. Every solution decays.</p>
+If you missed this: read <a href="D-odes.html#vocabulary">Appendix A.4, Vocabulary</a> for the rewriting, and <a href="D-odes.html#exact">Equations you can solve by hand</a> and <a href="C-linear-algebra.html#eigen">Appendix A.3, Eigenvalues</a> for the eigenvalues. Used in Chapter 8 (solvers take first-order systems) and Chapter 9 (the pendulum).
+</details>
+<p><strong>5.</strong> Solve <span class="math inline">\(y&#39; = y^2\)</span> with <span class="math inline">\(y(0) = 1\)</span>. For which <span class="math inline">\(t \ge 0\)</span> does the solution exist?</p>
+<details>
+<summary>
+Answer
+</summary>
+<p>Separate: <span class="math inline">\(-1/y = t + C\)</span>, and <span class="math inline">\(y(0) = 1\)</span> gives <span class="math inline">\(C = -1\)</span>, so <span class="math inline">\(y = 1/(1 - t)\)</span>. It exists for <span class="math inline">\(0 \le t &lt; 1\)</span> and blows up as <span class="math inline">\(t \to 1\)</span>. A numerical solver run to <span class="math inline">\(t = 2\)</span> cannot succeed.</p>
+If you missed this: read <a href="D-odes.html#existence">Appendix A.4, Existence and uniqueness</a>. Used in Chapter 8.
+</details>
+<h2 id="code">Reading code</h2>
+<p>Predict what each snippet prints, then check.</p>
+<p><strong>1.</strong></p>
+<pre class="python"><code>x = [10, 20, 30, 40]
+print(x[1], x[-1], len(x))
+print(x[1:3])</code></pre>
+<details>
+<summary>
+Answer
+</summary>
+<pre><code>20 40 4
+[20, 30]</code></pre>
+<p>Indexing starts at <span class="math inline">\(0\)</span>, so <code>x[1]</code> is the second entry. <code>x[-1]</code> is the last. The slice <code>x[1:3]</code> includes index 1 and stops <em>before</em> index 3.</p>
+If you missed this: read <a href="01-foundations.html#arrays">Chapter 1, Arrays</a>, which covers zero-based indexing and slices, and <a href="G-coding.html#numpy">Appendix B.5, NumPy: think in arrays</a>. Used in every chapter.
+</details>
+<p><strong>2.</strong></p>
+<pre class="python"><code>for i in range(2, 8, 2):
+    print(i)
+print(list(range(4)))</code></pre>
+<details>
+<summary>
+Answer
+</summary>
+<pre><code>2
+4
+6
+[0, 1, 2, 3]</code></pre>
+<p><code>range(a, b, step)</code> starts at <code>a</code> and stops before <code>b</code>, so <span class="math inline">\(8\)</span> is not printed. <code>range(4)</code> has four numbers, starting at <span class="math inline">\(0\)</span>.</p>
+If you missed this: read <a href="01-foundations.html#loops">Chapter 1, Making decisions and repeating work</a>, which covers <code>range</code> and loops, and <a href="G-coding.html#python">Appendix B.5, Python that reads well</a>. Used in every chapter.
+</details>
+<p><strong>3.</strong></p>
+<pre class="python"><code>import numpy as np
+A = np.array([[1, 2], [3, 4]])
+v = np.array([1, 10])
+print(A @ v)
+print(A * v)</code></pre>
+<details>
+<summary>
+Answer
+</summary>
+<pre><code>[21 43]
+[[ 1 20]
+ [ 3 40]]</code></pre>
+<p><code>A @ v</code> is the matrix–vector product: <span class="math inline">\((1 + 20,\ 3 + 40)\)</span>. <code>A * v</code> multiplies entry by entry, with <code>v</code> used for every row (broadcasting), so the second column is multiplied by <span class="math inline">\(10\)</span>. Confusing the two is a common bug.</p>
+If you missed this: read <a href="G-coding.html#numpy">Appendix B.5, NumPy: think in arrays</a> and <a href="C-linear-algebra.html#maps">Appendix A.3, Matrices as maps</a>. <code>@</code> is used in Chapters 1, 3, 5, 6, 7 and 10.
+</details>
+<p><strong>4.</strong></p>
+<pre class="python"><code>total = 0
+for k in range(1, 5):
+    total += k**2
+print(total)</code></pre>
+<details>
+<summary>
+Answer
+</summary>
+<pre><code>30</code></pre>
+<p>The loop runs for <span class="math inline">\(k = 1, 2, 3, 4\)</span> and adds <span class="math inline">\(1 + 4 + 9 + 16\)</span>. To include <span class="math inline">\(k = 5\)</span>, the loop would need <code>range(1, 6)</code>.</p>
+If you missed this: read <a href="01-foundations.html#loops">Chapter 1, Making decisions and repeating work</a> and <a href="G-coding.html#python">Appendix B.5, Python that reads well</a>. Used in every chapter, starting with Chapter 1.
+</details>
+<h2 id="where-used">Where each topic is used</h2>
+<p>This list is built from the “What you need” box at the start of each chapter. The check above has no question on the last few rows of each appendix; those sections are short, so read them when the chapter that needs them comes up.</p>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Topic</th>
+<th style="text-align: left;">Appendix section</th>
+<th style="text-align: left;">Chapters</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Continuity, intermediate value theorem</td>
+<td style="text-align: left;"><a href="A-calculus.html#limits">A.1</a></td>
+<td style="text-align: left;">2, 4</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Derivative, mean value theorem, Lipschitz constants</td>
+<td style="text-align: left;"><a href="A-calculus.html#derivative">A.1</a></td>
+<td style="text-align: left;">1, 2, 3, 4, 7, 8</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Taylor’s theorem with remainder</td>
+<td style="text-align: left;"><a href="A-calculus.html#taylor">A.1</a></td>
+<td style="text-align: left;">1, 2, 3, 4, 7, 8</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Integrals, fundamental theorem, integration by parts</td>
+<td style="text-align: left;"><a href="A-calculus.html#integrals">A.1</a></td>
+<td style="text-align: left;">3, 4, 8</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Geometric and other series</td>
+<td style="text-align: left;"><a href="A-calculus.html#series">A.1</a></td>
+<td style="text-align: left;">1, 2, 4</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Partial derivatives, gradient</td>
+<td style="text-align: left;"><a href="B-multivariable.html#gradient">A.2</a></td>
+<td style="text-align: left;">3, 5, 7</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Jacobian, chain rule</td>
+<td style="text-align: left;"><a href="B-multivariable.html#jacobian">A.2</a></td>
+<td style="text-align: left;">2, 7, 8, 9</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Hessian, critical points</td>
+<td style="text-align: left;"><a href="B-multivariable.html#taylor">A.2</a>, <a href="B-multivariable.html#critical">A.2</a></td>
+<td style="text-align: left;">3, 7</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Double integrals</td>
+<td style="text-align: left;"><a href="B-multivariable.html#integrals">A.2</a></td>
+<td style="text-align: left;">4</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Matrix–vector products, solving systems</td>
+<td style="text-align: left;"><a href="C-linear-algebra.html#maps">A.3</a>, <a href="05-linear.html#lu">Chapter 5</a></td>
+<td style="text-align: left;">1, 2, 3, 5, 6, 7, 8, 10</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Rank and invertibility</td>
+<td style="text-align: left;"><a href="C-linear-algebra.html#maps">A.3</a></td>
+<td style="text-align: left;">5, 6</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Determinants</td>
+<td style="text-align: left;"><a href="C-linear-algebra.html#determinants">A.3</a></td>
+<td style="text-align: left;">2, 5, 6, 9</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Eigenvalues</td>
+<td style="text-align: left;"><a href="C-linear-algebra.html#eigen">A.3</a></td>
+<td style="text-align: left;">5, 6, 7, 8, 9, 10</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Orthogonality, projection</td>
+<td style="text-align: left;"><a href="C-linear-algebra.html#orthogonal">A.3</a></td>
+<td style="text-align: left;">3, 6</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Norms</td>
+<td style="text-align: left;"><a href="C-linear-algebra.html#norms">A.3</a></td>
+<td style="text-align: left;">2, 3, 5, 6, 7, 10; stopping tests in 8 and 9</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(y&#39; = ky\)</span> and exact solutions</td>
+<td style="text-align: left;"><a href="D-odes.html#exact">A.4</a></td>
+<td style="text-align: left;">1, 8</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Existence, uniqueness, blow-up</td>
+<td style="text-align: left;"><a href="D-odes.html#existence">A.4</a></td>
+<td style="text-align: left;">8</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Equilibria and stability</td>
+<td style="text-align: left;"><a href="D-odes.html#stability">A.4</a></td>
+<td style="text-align: left;">8, 9</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Second-order equation as a system</td>
+<td style="text-align: left;"><a href="D-odes.html#vocabulary">A.4</a></td>
+<td style="text-align: left;">8, 9</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Reading Python and NumPy</td>
+<td style="text-align: left;"><a href="01-foundations.html#arrays">Chapter 1</a>, <a href="G-coding.html#python">B.5</a>, <a href="G-coding.html#numpy">B.5</a></td>
+<td style="text-align: left;">all</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><em>No question above:</em></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Big-O and little-o notation</td>
+<td style="text-align: left;"><a href="A-calculus.html#big-o">A.1</a></td>
+<td style="text-align: left;">1, 2, 4</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Lagrange multipliers</td>
+<td style="text-align: left;"><a href="B-multivariable.html#lagrange">A.2</a></td>
+<td style="text-align: left;">7, 10</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Positive definite matrices</td>
+<td style="text-align: left;"><a href="C-linear-algebra.html#definite">A.3</a></td>
+<td style="text-align: left;">5, 7, 8</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">The spectral theorem</td>
+<td style="text-align: left;"><a href="C-linear-algebra.html#spectral">A.3</a></td>
+<td style="text-align: left;">6, 7</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Powers of a matrix and iterations</td>
+<td style="text-align: left;"><a href="C-linear-algebra.html#iterations">A.3</a></td>
+<td style="text-align: left;">5, 10</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Grönwall’s inequality, how errors grow</td>
+<td style="text-align: left;"><a href="D-odes.html#gronwall">A.4</a></td>
+<td style="text-align: left;">8, 9</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Conserved quantities</td>
+<td style="text-align: left;"><a href="D-odes.html#conserved">A.4</a></td>
+<td style="text-align: left;">9</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Boundary value problems</td>
+<td style="text-align: left;"><a href="D-odes.html#bvp">A.4</a></td>
+<td style="text-align: left;">8</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Conditional probability, total probability</td>
+<td style="text-align: left;"><a href="Q-probability.html#events">A.5</a></td>
+<td style="text-align: left;">10</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Random variables, expectation, variance</td>
+<td style="text-align: left;"><a href="Q-probability.html#random-variables">A.5</a>, <a href="Q-probability.html#expectation">A.5</a></td>
+<td style="text-align: left;">4, 10</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Variance of a mean, central limit theorem</td>
+<td style="text-align: left;"><a href="Q-probability.html#mean">A.5</a></td>
+<td style="text-align: left;">4, 10</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Common distributions; the exponential distribution</td>
+<td style="text-align: left;"><a href="Q-probability.html#distributions">A.5</a>, <a href="Q-probability.html#exponential">A.5</a></td>
+<td style="text-align: left;">10</td>
+</tr>
+</tbody>
+</table></div>
+<nav class="pager" aria-label="Previous and next page">
+<a href="H-debugging.html">← Debugging</a>
+<a href="P-notation.html">Notation and Symbols →</a>
+</nav>
+<footer>Some material adapted with permission from MATH 3350 materials by Dr. Yi Jiang, Georgia State University (Spring 2026).</footer>
+</main>
+<aside class="toc"><p class="group">On this page</p><ul>
+<li><a href="#how" id="toc-how">How to use this</a></li>
+<li><a href="#calculus" id="toc-calculus">Calculus of one variable</a></li>
+<li><a href="#multivariable" id="toc-multivariable">Several variables</a></li>
+<li><a href="#linear-algebra" id="toc-linear-algebra">Linear algebra</a></li>
+<li><a href="#odes" id="toc-odes">Differential equations</a></li>
+<li><a href="#code" id="toc-code">Reading code</a></li>
+<li><a href="#where-used" id="toc-where-used">Where each topic is used</a></li>
+</ul></aside>
+</div>
+
+<script src="static/live.js"></script>
+
+</body></html>

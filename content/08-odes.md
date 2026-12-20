@@ -1,0 +1,1060 @@
+---
+title: "Solving Differential Equations"
+---
+
+::: {.callout .objectives title="Learning objectives"}
+- Turn assumptions about rates of change into a system of differential equations.
+- Derive and implement Euler's method, and extend it to Heun's method and RK4.
+- Measure a method's order, use `solve_ivp` with chosen tolerances, and recognize stiffness.
+- Fit a differential equation to data, and test what the fitted model predicts.
+- Solve a boundary value problem by finite differences, and prove and measure its second-order accuracy.
+:::
+
+::: {.callout .prereq title="What you need"}
+- Solving $y' = \lambda y$ and other linear first-order equations by hand ([Appendix A.4](D-odes.html#exact)).
+- The Lipschitz condition, and existence and uniqueness of solutions ([Appendix A.4](D-odes.html#existence)).
+- Grönwall's inequality: how fast nearby solutions can separate ([Appendix A.4](D-odes.html#gronwall)).
+- Taylor's theorem with remainder ([Appendix A.1](A-calculus.html#taylor)) and the forward difference ([Chapter 4](04-calculus.html#derivatives)).
+- Eigenvalues of a Jacobian, including complex ones, and the stability of an equilibrium ([Appendix A.4](D-odes.html#stability)).
+- Newton's method ([Chapter 2](02-roots.html#newton)) and nonlinear least squares ([Chapter 7](07-optimization.html#nonlinear-fit)).
+- For the last section: boundary value problems, and why they can have no solution or many ([Appendix A.4](D-odes.html#bvp)); the centered second difference and its $O(h^2)$ error ([Chapter 4](04-calculus.html#derivatives)); tridiagonal systems and the Thomas algorithm ([Chapter 5](05-linear.html#sparse)); positive definite matrices ([Appendix A.3](C-linear-algebra.html#definite)) and the eigenvalues of the rod matrix ([Chapter 6](06-eigen.html#modes)).
+
+If any of these is unfamiliar, read that section first. [Appendix C.1](M-readiness.html) has a short self-check.
+:::
+
+::: {.callout .frame title="The question: how does an outbreak of influenza spread through a school?"}
+| | |
+|:--|:---------------|
+| **Model-driven** | The SIR equations describe infection and recovery |
+| **Data-driven** | Estimate the rates from daily counts of sick boys |
+| **Verification** | Order of accuracy, conservation, and an independent final-size equation |
+:::
+
+::: {.callout .plan title="One week"}
+1. Euler, Heun and RK4; measuring the order
+2. `solve_ivp` and stiffness; the SIR model meets data; finite differences for boundary value problems (the stability proof is for reading at home)
+:::
+
+## Initial value problems
+
+A first-order **initial value problem** gives a rate of change and a starting point:
+
+$$ \frac{dy}{dt} = f(t, y), \qquad y(t_0) = y_0. $$ {#eq:ivp}
+
+Here $y$ can be a single number or a vector. Higher-order equations fit the same form: $y'' = -y$ becomes the pair $y' = z$, $z' = -y$.
+
+Before computing a solution, it helps to know that there is exactly one. The condition that guarantees it is also the one that every error bound in this chapter uses.
+
+::: {.theorem #thm:ode-picard title="Existence and uniqueness (Picard–Lindelöf)"}
+Let $f(t, y)$ be continuous on the box $B = \{(t, y) : |t - t_0| \le a,\ \|y - y_0\| \le b\}$, and **Lipschitz in $y$** there: $\|f(t, u) - f(t, v)\| \le L\|u - v\|$ for all $(t, u)$ and $(t, v)$ in $B$. Let $F = \max_B\|f\|$. Then [[eq:ivp]] has exactly one solution on $|t - t_0| \le \min(a, b/F)$ (on $|t - t_0| \le a$ if $F = 0$). If $f$ is continuous on $[t_0, T] \times \mathbb R^n$ and Lipschitz in $y$ there with one constant $L$, the solution exists and is unique on all of $[t_0, T]$.
+:::
+
+<details class="proof"><summary>Idea of the proof</summary>
+
+Write the problem as $y(t) = y_0 + \int_{t_0}^t f(s, y(s))\,ds$ and iterate the right-hand side, starting from the constant $y_0$. The bound $F$ keeps the iterates inside $B$ for $|t - t_0| \le b/F$, and the Lipschitz condition makes the iteration a contraction in a suitable norm, so it has exactly one fixed point. [Appendix A.4](D-odes.html#existence) has a sketch and two examples where the hypotheses fail. A full proof is in Coddington and Levinson, *Theory of Ordinary Differential Equations*, Chapter 1.
+
+</details>
+
+Few nonlinear equations have a formula for the solution. **Logistic growth** does, which makes it a good test case:
+
+$$ \frac{dx}{dt} = \alpha x \left(1 - \frac{x}{K}\right), \qquad
+x(t) = \frac{K}{1 + \dfrac{K - x_0}{x_0}\, e^{-\alpha t}}. $$ {#eq:logistic}
+
+## Euler's method {#euler}
+
+Over a short step $h$, the solution is close to its tangent line. Starting at $(t_n, y_n)$ with slope $f(t_n, y_n)$:
+
+$$ y_{n+1} = y_n + h\, f(t_n, y_n). $$ {#eq:euler}
+
+![Euler's method with $h = 1$ on the logistic equation with $\alpha = 1$, $K = 10$, $x_0 = 1$, the example worked by hand below. Step through it. Each step follows the slope at its start. Errors carry forward, because each step starts from the previous estimate rather than from the true curve.](anim:euler)
+
+This is the forward difference of [Chapter 4](04-calculus.html#derivatives), solved for $y_{n+1}$.
+
+::: {.algorithm #alg:euler title="Euler's method"}
+Input: $f$, a start $(t_0, y_0)$, an end time $T$, and a number of steps $N$
+Output: approximations $y_n \approx y(t_n)$ at $t_n = t_0 + nh$
+$h \gets (T - t_0)/N$
+for $n = 0, \ldots, N-1$ do
+  $y_{n+1} \gets y_n + h\,f(t_n, y_n)$
+  $t_{n+1} \gets t_n + h$
+return $t_0, \ldots, t_N$ and $y_0, \ldots, y_N$
+:::
+
+**The error, step by step.** By Taylor's theorem the true solution satisfies
+
+$$ y(t_{n+1}) = y(t_n) + h\,f\big(t_n, y(t_n)\big) + \tfrac{h^2}{2}\,y''(\xi_n). $$ {#eq:euler-local}
+
+The last term is the **local error**, the error made in one step from a correct start. Now let $e_n = y(t_n) - y_n$. Subtract [[eq:euler]] from [[eq:euler-local]], and suppose that $|f(t, a) - f(t, b)| \le L|a - b|$. With $M = \max|y''|$,
+
+$$ |e_{n+1}| \le (1 + hL)\,|e_n| + \tfrac{M}{2}h^2. $$ {#eq:euler-recursion}
+
+Each step multiplies the old error by at most $1 + hL$ and adds a new one. Adding up the $N = (T - t_0)/h$ steps, and using $1 + hL \le e^{hL}$, gives
+
+$$ |e_n| \le \frac{Mh}{2L}\left(e^{L(t_n - t_0)} - 1\right). $$ {#eq:euler-global}
+
+The **global error** is proportional to $h$: one power of $h$ is lost because the local errors of $1/h$ steps add up. Euler's method is **first order**. The factor $e^{L(t_n - t_0)}$ is a warning too: in a problem that amplifies differences, errors grow even when every step is accurate.
+
+Here is the same result with every hypothesis stated.
+
+::: {.theorem #thm:ode-euler-global title="Global error of Euler's method"}
+Let $y$ solve [[eq:ivp]] on $[t_0, T]$, with $y$ twice continuously differentiable and $|y''(t)| \le M$ there. Let $D$ be an interval that contains every $y(t)$ and every Euler value $y_n$, and suppose $|f(t, u) - f(t, v)| \le L|u - v|$ for all $t \in [t_0, T]$ and $u, v \in D$, with $L > 0$. Then Euler's method with step $h$, started from $y_0 = y(t_0)$ and computed in exact arithmetic, satisfies
+$$ |y(t_n) - y_n| \le \frac{hM}{2L}\left(e^{L(t_n - t_0)} - 1\right) \qquad\text{for every } t_n \le T. $$
+:::
+
+<details class="proof"><summary>Proof</summary>
+
+Subtract [[eq:euler]] from [[eq:euler-local]]: $e_{n+1} = e_n + h\big(f(t_n, y(t_n)) - f(t_n, y_n)\big) + \tfrac{h^2}{2}y''(\xi_n)$. Both $y(t_n)$ and $y_n$ are in $D$, so the Lipschitz condition gives [[eq:euler-recursion]], $|e_{n+1}| \le (1 + hL)|e_n| + \tfrac M2h^2$.
+
+Since $e_0 = 0$, induction on $n$ gives
+$$ |e_n| \le \tfrac M2h^2\sum_{j=0}^{n-1}(1 + hL)^j = \tfrac M2h^2\,\frac{(1 + hL)^n - 1}{hL} = \frac{hM}{2L}\big((1 + hL)^n - 1\big). $$
+Finally $1 + hL \le e^{hL}$, so $(1 + hL)^n \le e^{nhL} = e^{L(t_n - t_0)}$.
+
+</details>
+
+For a system, the same proof works with norms, with $M$ a bound on $\|y''\|$. (Taylor's theorem with an integral remainder replaces the single point $\xi_n$.) For the logistic example of the figure, $L = \alpha = 1$ on $[0, K]$ and $M = \max|x''| \approx 0.962$; with $h = 0.1$ the actual error stays below 75% of the bound. The bound is often far more pessimistic than that, as [Problem 2](#practice) below shows.
+
+```{.python .live .setup}
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.integrate import solve_ivp
+from scipy.optimize import brentq, least_squares
+
+
+def time_grid(t0, t_end, h):
+    """Equally spaced times from t0 to exactly t_end, with spacing h."""
+    n_steps = round((t_end - t0) / h)
+    if n_steps < 1 or abs(n_steps * h - (t_end - t0)) > 1e-9 * abs(t_end - t0):
+        raise ValueError("t_end - t0 must be a positive whole number of steps h")
+    return np.linspace(t0, t_end, n_steps + 1)
+
+
+def euler(f, t0, t_end, y0, h, args=()):
+    """
+    Forward Euler for y' = f(t, y, *args).
+
+    y0 may be a number or a vector. Returns t with shape (n,) and
+    y with shape (n,) + y0.shape, so y[k] is the state at time t[k].
+    """
+    t = time_grid(t0, t_end, h)
+    y0 = np.asarray(y0, dtype=float)
+    y = np.zeros((len(t),) + y0.shape)
+    y[0] = y0
+    for k in range(len(t) - 1):
+        y[k + 1] = y[k] + h * np.asarray(f(t[k], y[k], *args))
+    return t, y
+
+
+def logistic(t, x, alpha, K):
+    return alpha * x * (1 - x / K)
+
+
+def logistic_exact(t, x0, alpha, K):
+    return K / (1 + (K - x0) / x0 * np.exp(-alpha * t))
+```
+
+```{.python .live}
+n_steps = 10   #@ slider 4 40 1
+h = 10 / n_steps
+alpha, K, x0 = 1.0, 10.0, 1.0
+
+t, x = euler(logistic, 0, 10, x0, h, args=(alpha, K))
+tt = np.linspace(0, 10, 400)
+
+plt.figure()
+plt.plot(tt, logistic_exact(tt, x0, alpha, K), "k--", label="exact")
+plt.plot(t, x, "o-", label=f"Euler, h = {h:.3g}")
+plt.xlabel("t"); plt.ylabel("x"); plt.legend(); plt.tight_layout()
+plt.show()
+print("largest error:", np.max(np.abs(x - logistic_exact(t, x0, alpha, K))))
+```
+
+Try four steps, which gives $h = 2.5$. The exact solution never exceeds $K$. Does the numerical one?
+
+**By hand.** With $\alpha = 1$, $K = 10$, $x_0 = 1$ and $h = 1$: the slope at the start is $1\cdot(1 - 0.1) = 0.9$, so $x_1 = 1.9$. The slope there is $1.9 \cdot 0.81 = 1.539$, so $x_2 = 3.439$. The exact values from [[eq:logistic]] are $x(1) = 2.320$ and $x(2) = 4.509$.
+
+## Better slopes: Heun and RK4 {#rk}
+
+Euler uses only the slope at the start of the step. Better methods sample more slopes.
+
+**Heun's method** averages the slopes at the start and at the predicted end. It is **second order**:
+
+$$
+\begin{aligned}
+k_1 &= f(t_n, y_n), \qquad k_2 = f(t_n + h,\; y_n + h k_1),\\
+y_{n+1} &= y_n + \tfrac{h}{2}\,(k_1 + k_2).
+\end{aligned}
+$$ {#eq:heun}
+
+The **classical Runge–Kutta method**, RK4, combines four slopes and is **fourth order**:
+
+$$
+\begin{aligned}
+k_1 &= f(t_n, y_n), & k_2 &= f\!\left(t_n + \tfrac h2,\; y_n + \tfrac h2 k_1\right),\\
+k_3 &= f\!\left(t_n + \tfrac h2,\; y_n + \tfrac h2 k_2\right), & k_4 &= f(t_n + h,\; y_n + h k_3),\\
+y_{n+1} &= y_n + \tfrac h6\,(k_1 + 2k_2 + 2k_3 + k_4).
+\end{aligned}
+$$ {#eq:rk4}
+
+![Where each method samples the slope in one step of size $h = 1$, for $y' = 1.2\cos(1.2t) - 0.3y$ with $y(0) = 1$. Step through the stages. Heun averages two slopes. RK4 takes a weighted average of four, two of them at the midpoint.](anim:stages)
+
+If $f$ depends only on $t$, the step is an integral, $y_{n+1} = y_n + \int_{t_n}^{t_n+h} f(t)\,dt$. Then Heun's method is the trapezoid rule, and RK4 is Simpson's rule, since its two middle slopes are equal and $\tfrac16(1 + 2 + 2 + 1)$ gives Simpson's weights $\tfrac16, \tfrac46, \tfrac16$.
+
+All of these are **explicit Runge–Kutta methods**. Each stage evaluates $f$ at a point built from the earlier stages, and the step is a weighted sum of the stages:
+
+::: {.algorithm #alg:runge-kutta title="One step of an explicit Runge–Kutta method"}
+Input: $f$, the state $(t_n, y_n)$, a step $h$, and coefficients $c_i$, $a_{ij}$ (for $j < i$) and $b_i$
+Output: $y_{n+1}$
+for $i = 1, \ldots, s$ do
+  $k_i \gets f\big(t_n + c_ih,\; y_n + h\sum_{j<i} a_{ij}k_j\big)$
+return $y_n + h\sum_i b_ik_i$
+:::
+
+The coefficients are usually written in a **Butcher table**, with $c_i$ on the left, $a_{ij}$ in the middle and $b_i$ along the bottom:
+
+$$ \text{Heun: } \begin{array}{c|cc} 0 & & \\ 1 & 1 & \\ \hline & \tfrac12 & \tfrac12 \end{array} \qquad\qquad \text{RK4: } \begin{array}{c|cccc} 0 & & & & \\ \tfrac12 & \tfrac12 & & & \\ \tfrac12 & 0 & \tfrac12 & & \\ 1 & 0 & 0 & 1 & \\ \hline & \tfrac16 & \tfrac13 & \tfrac13 & \tfrac16 \end{array} $$
+
+**Why Heun is second order.** Expand one step in powers of $h$. Since $y'' = f_t + f_yf$, the true solution gives $y(t + h) = y + hf + \tfrac{h^2}{2}(f_t + f_yf) + O(h^3)$. Heun's second slope is $k_2 = f(t + h, y + hf) = f + h(f_t + f_yf) + O(h^2)$, so its step is $y + \tfrac h2(f + k_2) = y + hf + \tfrac{h^2}{2}(f_t + f_yf) + O(h^3)$. The two agree up to $h^2$, so the local error is $O(h^3)$ and the global error is $O(h^2)$. The same bookkeeping, carried to $h^4$, gives the RK4 coefficients.
+
+**Why local order $p + 1$ gives global order $p$.** Every method in this chapter has the form $y_{n+1} = y_n + h\,\Psi(t_n, y_n; h)$, with an **increment function** $\Psi$. For Euler, $\Psi = f$. For Heun, $\Psi = \tfrac12(k_1 + k_2)$. The **local truncation error** is the error of one step started on the exact solution,
+$$ \tau_{n+1} = y(t_{n+1}) - y(t_n) - h\,\Psi\big(t_n, y(t_n); h\big), $$
+and the method is **consistent of order $p$** if $|\tau_{n+1}| \le Ch^{p+1}$ for every step in $[t_0, T]$ and every $0 < h \le h_0$.
+
+::: {.theorem #thm:ode-one-step title="Convergence of one-step methods"}
+Let $y$ solve [[eq:ivp]] on $[t_0, T]$. Suppose that, for $0 < h \le h_0$, the method is consistent of order $p$ with constant $C$, and its increment function is Lipschitz in $y$: $|\Psi(t, u; h) - \Psi(t, v; h)| \le \Lambda|u - v|$ for all $t \in [t_0, T]$ and all $u, v$, with $\Lambda > 0$. Then, in exact arithmetic and starting from $y_0 = y(t_0)$,
+$$ |y(t_n) - y_n| \le \frac{Ch^p}{\Lambda}\left(e^{\Lambda(t_n - t_0)} - 1\right) \qquad\text{for every } t_n \le T, $$
+so the global error is $O(h^p)$.
+:::
+
+<details class="proof"><summary>Proof</summary>
+
+Subtract $y_{n+1} = y_n + h\Psi(t_n, y_n; h)$ from $y(t_{n+1}) = y(t_n) + h\Psi(t_n, y(t_n); h) + \tau_{n+1}$. With $e_n = y(t_n) - y_n$,
+$$ |e_{n+1}| \le |e_n| + h\Lambda|e_n| + Ch^{p+1} = (1 + h\Lambda)|e_n| + Ch^{p+1}. $$
+This is [[eq:euler-recursion]] with $\Lambda$ for $L$ and $Ch^{p+1}$ for $\tfrac M2h^2$, and the rest of the proof of [[thm:ode-euler-global]] applies word for word.
+
+</details>
+
+Euler's method is the case $p = 1$, $\Psi = f$, $\Lambda = L$, $C = M/2$. For Heun's method and RK4, the expansion above (carried further for RK4) gives consistency of order 2 and 4 when $f$ is smooth enough, and $\Psi$ is Lipschitz whenever $f$ is (Part 7 of [Assignment 6](assignment-6.html#chapter-8) works this out for Heun). The full theory, including the order conditions for any Runge–Kutta method, is in Hairer, Nørsett and Wanner, *Solving Ordinary Differential Equations I*, Chapter II. The theorem explains the slopes in the convergence table below, and it says what a wrong slope means: either the method is not consistent of the order you think, or there is a bug.
+
+**By hand.** One step of size $h = 1$ on the logistic example from $x_0 = 1$, where the exact value is $x(1) = 2.3197$:
+
+| Method | Slopes | $x_1$ | Error |
+|:---|:---|:---|:---|
+| Euler | $k_1 = 0.9$ | 1.9 | 0.42 |
+| Heun | $k_1 = 0.9$, $k_2 = f(1.9) = 1.539$ | 2.2195 | 0.10 |
+| RK4 | $0.9$, $1.2398$, $1.3575$, $1.8017$ | 2.3160 | 0.0037 |
+
+You will write Heun's method and RK4 in the assignment.
+
+## Verify: measure the order {#order}
+
+If the error behaves like $E(h) \approx C h^p$, then halving $h$ divides it by $2^p$. The **observed order** is $p \approx \log_2 \big(E(h)/E(h/2)\big)$.
+
+```{.python .live .setup}
+def max_error(method, h, alpha=1.0, K=10.0, x0=1.0, t_end=10.0):
+    """Largest error of a method on the logistic test problem."""
+    t, x = method(logistic, 0, t_end, x0, h, args=(alpha, K))
+    return float(np.max(np.abs(x - logistic_exact(t, x0, alpha, K))))
+
+
+def convergence_table(method, hs=(0.5, 0.25, 0.125, 0.0625, 0.03125)):
+    """Print errors and observed orders for a decreasing sequence of steps."""
+    errors = [max_error(method, h) for h in hs]
+    print("      h        error     observed order")
+    for k, (h, e) in enumerate(zip(hs, errors)):
+        p = "" if k == 0 else f"{np.log(errors[k-1] / e) / np.log(hs[k-1] / h):8.2f}"
+        print(f"{h:9.5f}  {e:11.3e}  {p}")
+    return np.array(hs), np.array(errors)
+```
+
+```{.python .live}
+hs, errors = convergence_table(euler)
+```
+
+The last column should approach 1. If you implement a fourth-order method and measure order 1, there is a bug, even if the plot looks perfect. This is one of the best tests in scientific computing.
+
+![Error against step size on log–log axes, for the logistic example. The slopes are the orders. Each line ends where rounding starts to matter or where the step becomes too large.](fig:ode-order)
+
+::: {.callout .quiz title="Check yourself"}
+1. Halving the step divides a method's error by about 8. What is its order, and what is the order of its local truncation error?
+2. For $y' = -100y$ the Lipschitz constant is $L = 100$. Does the error of Euler's method really grow like $e^{100t}$, as [[thm:ode-euler-global]] allows?
+3. RK4 with step $h$ costs as many evaluations of $f$ as Euler with step $h/4$. On the logistic example with $h = 0.1$, which would you expect to be more accurate, and by roughly how much?
+
+<details><summary>Answers</summary>
+
+1. $2^p = 8$, so the order is $p = 3$, and the local truncation error is $O(h^4)$.
+2. Not if the step is small enough. The Lipschitz constant bounds $|\partial f/\partial y|$ and ignores its sign. Here $\partial f/\partial y = -100$, so nearby solutions approach each other, and Euler damps earlier errors by the factor $|1 - 100h| < 1$ per step when $h < 0.02$. (For larger steps the errors do grow, but for a different reason: see [the stiff problems](#stiff).) The theorem gives an upper bound, not a prediction ([Appendix A.4](D-odes.html#gronwall)).
+3. RK4. Its error behaves like $C_4h^4 = C_4 \cdot 10^{-4}$, and Euler's like $C_1h/4 = C_1 \cdot 0.025$, so with equal constants RK4 would win by a factor of 250. On this problem its constant is also smaller: the largest errors are about $1.2\times10^{-6}$ for RK4 and $0.032$ for Euler, a factor of about 27,000.
+
+</details>
+:::
+
+## Using `solve_ivp` {#solve-ivp}
+
+SciPy's `solve_ivp` chooses its own step size. At each step it estimates the local error, and it shrinks the step until the estimate is below roughly `atol + rtol * |y|`.
+
+**How it estimates the error.** An **embedded pair** computes two results from the same stages, one of order $p$ and one of order $p+1$. Their difference estimates the local error of the less accurate one. That error behaves like $Ch^{p+1}$, so the step that would just meet a tolerance $\delta$ satisfies $C h_{\text{new}}^{p+1} = \delta$, which gives
+
+$$ h_{\text{new}} = h\left(\frac{\delta}{\text{err}}\right)^{1/(p+1)}. $$ {#eq:step-control}
+
+::: {.algorithm #alg:adaptive-step title="Adaptive step-size control"}
+Input: $f$, $(t_0, y_0)$, an end time $T$, an embedded pair of orders $p$ and $p+1$, tolerances $\delta_r$ and $\delta_a$, and a first step $h$
+Output: the accepted times and values
+while $t < T$ do
+  $h \gets \min(h, T - t)$
+  compute $y^{(p)}$ and $y^{(p+1)}$ from the same stages
+  $\text{err} \gets |y^{(p+1)} - y^{(p)}|/(\delta_a + \delta_r|y|)$ // 1 means just acceptable
+  if $\text{err} \le 1$ then
+    $t \gets t + h$, $y \gets y^{(p+1)}$ // keep the more accurate value
+  $h \gets h\cdot\min\big(5,\ \max(0.2,\ 0.9\,\text{err}^{-1/(p+1)})\big)$ // grow or shrink, with limits
+return the accepted points
+:::
+
+The factor 0.9 aims a little below the tolerance, so that fewer steps are rejected.
+
+![The SIR model solved by RK45 at its default tolerances. The solver starts with a tiny trial step and lengthens it quickly, to 5–9 days through the peak and about 11 days in the tail. Only 27 steps cover 200 days. These default tolerances are loose: with `rtol=1e-8` and `atol=1e-8` the same run takes 220 steps.](fig:adaptive-steps)
+
+The defaults are `rtol=1e-3` and `atol=1e-6`, and the default method, `RK45`, is an explicit Runge–Kutta pair of orders 5 and 4.
+
+```python
+sol = solve_ivp(f, (t0, t_end), y0, args=(...), t_eval=times, rtol=..., atol=...)
+sol.t        # times, shape (n_times,)
+sol.y        # states, shape (n_variables, n_times)
+sol.success  # check this every time
+sol.nfev     # number of evaluations of f, a measure of cost
+```
+
+::: {.callout .warning title="Three easy mistakes"}
+- `solve_ivp` returns `sol.y` with shape (variables, times), which is the transpose of our `euler`.
+- `t_eval` only chooses where the answer is *reported*. It does not make the answer more accurate. The tolerances do that.
+- Older code uses `odeint`, which expects `f(y, t)` instead of `f(t, y)` unless you pass `tfirst=True`.
+:::
+
+### Stiff problems {#stiff}
+
+Consider $y' = -\lambda\,(y - \cos t)$ with a large $\lambda$. After a short transient, the solution follows $\cos t$ smoothly. Even so, Euler multiplies any deviation by $(1 - h\lambda)$ at each step, so it is stable only when $|1 - h\lambda| \le 1$, that is, $h \le 2/\lambda$. The step is limited by stability, not by accuracy. Such problems are called **stiff**.
+
+**The test equation.** Near any solution, small differences obey a linear equation, and each mode behaves like $y' = \lambda y$, where $\lambda$ may now be any real or complex number (the $\lambda$ of the example above appears here as $-\lambda$). One step of a method turns $y_n$ into $R(z)\,y_n$ with $z = h\lambda$:
+
+$$ R_{\text{Euler}}(z) = 1 + z, \qquad R_{\text{Heun}}(z) = 1 + z + \tfrac{z^2}{2}, \qquad R_{\text{RK4}}(z) = 1 + z + \tfrac{z^2}{2} + \tfrac{z^3}{6} + \tfrac{z^4}{24}. $$ {#eq:amplification}
+
+These are the first terms of $e^z$, as they should be. The method is **stable** when $|R(z)| \le 1$. For a real $\lambda < 0$, Euler needs $-2 \le h\lambda$, which is $h \le 2/|\lambda|$.
+
+![Stability regions in the complex plane of $z = h\lambda$. A method is stable where $|R(z)| \le 1$. The regions of explicit methods are bounded, so a large $|\lambda|$ forces a small step. Backward Euler is stable everywhere outside the orange disk.](fig:stability)
+
+```{.python .live .setup}
+def stiff(t, y, lam):
+    return -lam * (y - np.cos(t))
+```
+
+```{.python .live}
+n_steps = 22   #@ slider 10 80 1
+h = 1 / n_steps
+lam = 50.0
+t, y = euler(stiff, 0, 1, 0.0, h, args=(lam,))
+tt = np.linspace(0, 1, 300)
+plt.figure()
+plt.plot(tt, np.cos(tt), "k--", label="cos t")
+plt.plot(t, y, "o-", ms=3, label=f"Euler, h = {h:.4f} (limit {2 / lam})")
+plt.xlabel("t"); plt.ylabel("y"); plt.legend(); plt.tight_layout(); plt.show()
+```
+
+An **implicit** method has the unknown $y_{n+1}$ on both sides. Backward Euler is $y_{n+1} = y_n + h f(t_{n+1}, y_{n+1})$. Each step solves an equation, usually with Newton's method ([Chapter 2](02-roots.html#newton)), and in return the step limit disappears for problems like this one:
+
+```{.python .live}
+for method in ["RK45", "Radau", "BDF"]:
+    sol = solve_ivp(stiff, (0, 10), [0.0], args=(5000.0,), method=method)
+    print(f"{method:6s} steps: {len(sol.t) - 1:6d}   evaluations of f: {sol.nfev:6d}")
+```
+
+On the test equation, backward Euler gives $y_{n+1} = y_n + h\lambda y_{n+1}$, so
+
+$$ R_{\text{backward}}(z) = \frac{1}{1 - z}, $$ {#eq:backward-euler}
+
+and $|R| < 1$ for every $z$ with negative real part, however large the step.
+
+::: {.theorem #thm:ode-stability title="Stability on the test equation"}
+Apply a one-step method to $y' = \lambda y$, with $\lambda$ a complex number and step $h > 0$, and let $z = h\lambda$. If one step gives $y_{n+1} = R(z)\,y_n$, then $y_n = R(z)^n y_0$, and the values stay bounded for every $y_0$ exactly when $|R(z)| \le 1$.
+
+1. **Euler:** $|1 + z| \le 1$, the disk of radius 1 centered at $-1$. For real $\lambda < 0$, this is $h \le 2/|\lambda|$.
+2. **Backward Euler:** $|R(z)| \le 1$ exactly when $|1 - z| \ge 1$, the outside of the disk of radius 1 centered at $1$. This includes every $z$ with $\operatorname{Re} z \le 0$, so the method is stable for every $h > 0$ whenever $\operatorname{Re}\lambda \le 0$ (it is **A-stable**). If $\operatorname{Re} z < 0$, then $|R(z)| < 1$.
+:::
+
+<details class="proof"><summary>Proof</summary>
+
+If $|R| \le 1$, then $|y_n| = |R|^n|y_0| \le |y_0|$. If $|R| > 1$ and $y_0 \ne 0$, then $|y_n| = |R|^n|y_0| \to \infty$.
+
+1. Euler gives $y_{n+1} = (1 + h\lambda)y_n$, so $R = 1 + z$. For real $z = -h|\lambda|$, $|1 + z| \le 1$ means $-1 \le 1 - h|\lambda| \le 1$, that is, $h|\lambda| \le 2$.
+
+2. Backward Euler gives $(1 - z)y_{n+1} = y_n$, so $R = 1/(1 - z)$ (for $z \ne 1$), and $|R| \le 1$ exactly when $|1 - z| \ge 1$. For any complex $w$, $|w| \ge \operatorname{Re} w$, so $|1 - z| \ge 1 - \operatorname{Re} z$. This is at least 1 when $\operatorname{Re} z \le 0$, and greater than 1 when $\operatorname{Re} z < 0$.
+
+</details>
+
+In the example above, the test-equation $\lambda$ is $-50$, so Euler needs $h \le 2/50 = 0.04$. The theorem is about the linear test equation. For a nonlinear problem, it applies to the eigenvalues of the Jacobian $\partial f/\partial y$ near the solution, which is a good guide but not a proof of stability.
+
+::: {.algorithm #alg:backward-euler title="Backward Euler with Newton's method"}
+Input: $f$, its Jacobian $J = \partial f/\partial y$, a start $(t_0, y_0)$, a step $h$, a number of steps $N$, and a tolerance $\delta$
+Output: approximations $y_n \approx y(t_n)$
+for $n = 0, \ldots, N-1$ do
+  $t_{n+1} \gets t_n + h$, $z \gets y_n$ // first guess: the old value
+  repeat
+    $G \gets z - y_n - h\,f(t_{n+1}, z)$ // we want $G = 0$
+    solve $\big(I - h\,J(t_{n+1}, z)\big)\,\Delta = -G$
+    $z \gets z + \Delta$
+  until $\|\Delta\| < \delta$
+  $y_{n+1} \gets z$
+return $y_0, \ldots, y_N$
+:::
+
+Each step costs a linear solve, which explicit methods avoid. For a stiff problem it pays, because the steps can be thousands of times longer.
+
+Start with `RK45`. If it takes very many steps or fails, try `Radau`, `BDF` or `LSODA`.
+
+::: {.callout .quiz title="Check yourself"}
+1. What is the largest stable step for Euler's method on $y' = -1000y$?
+2. Backward Euler with $h = 1$ on $y' = -1000y$ gives $y_1 = y_0/1001$. The exact value is $e^{-1000}y_0$. Is the step stable? Is it accurate?
+3. Why does a step of backward Euler cost more than a step of forward Euler?
+
+<details><summary>Answers</summary>
+
+1. $\lambda = -1000$, so $h \le 2/1000 = 0.002$ by [[thm:ode-stability]].
+2. Stable, since $|R| = 1/1001 < 1$. Not accurate in relative terms ($1/1001$ is nothing like $e^{-1000} \approx 5\times10^{-435}$), but both are negligible, which is all that matters for a transient that has died out. Stability lets you take a long step; it does not make that step accurate.
+3. $y_{n+1}$ appears on both sides, so each step solves an equation, usually with Newton's method, which needs the Jacobian and a linear solve.
+
+</details>
+:::
+
+## Model-driven: the SIR equations {#sir}
+
+Divide a population of constant size $N$ into **susceptible** ($S$), **infected** ($I$) and **recovered** ($R$) people, with two assumptions:
+
+1. **Infection.** The population is well mixed. Each infected person transmits at rate $\beta$, and a fraction $S/N$ of those contacts are susceptible, so new infections occur at rate $\beta SI/N$.
+2. **Recovery.** Each infected person recovers at a constant rate $\gamma$, so the average infectious period is $1/\gamma$.
+
+![The SIR model as a flow between three compartments. The rates on the arrows give the equations.](fig:sir-flow)
+
+$$
+\frac{dS}{dt} = -\beta \frac{S I}{N},\qquad
+\frac{dI}{dt} = \beta \frac{S I}{N} - \gamma I,\qquad
+\frac{dR}{dt} = \gamma I.
+$$ {#eq:sir}
+
+```{.python .live .setup}
+def sir_rhs(t, y, beta, gamma, N):
+    """Right-hand side of the SIR model. y is [S, I, R]."""
+    S, I, R = y
+    new_infections = beta * S * I / N
+    recoveries = gamma * I
+    return np.array([-new_infections, new_infections - recoveries, recoveries])
+
+
+def simulate_sir(beta, gamma, N, I_init, t_eval, rtol=1e-8, atol=1e-8):
+    """Simulate the SIR model. Returns S, I, R at the times t_eval."""
+    sol = solve_ivp(sir_rhs, (t_eval[0], t_eval[-1]), [N - I_init, I_init, 0],
+                    args=(beta, gamma, N), t_eval=t_eval, rtol=rtol, atol=atol)
+    if not sol.success:
+        raise RuntimeError(sol.message)
+    return sol.y
+```
+
+```{.python .live}
+beta = 0.35     #@ slider 0.0 1.0 0.05
+gamma = 0.10    #@ slider 0.05 0.5 0.05
+N = 1_000_000
+t = np.linspace(0, 200, 2001)
+S, I, R = simulate_sir(beta, gamma, N, 100, t)
+
+plt.figure()
+for y, name in [(S, "susceptible"), (I, "infected"), (R, "recovered")]:
+    plt.plot(t, y, label=name)
+plt.xlabel("time (days)"); plt.ylabel("people"); plt.legend(); plt.tight_layout(); plt.show()
+k = np.argmax(I)
+print(f"R0 = {beta / gamma:.2f};  largest I = {I[k]:,.0f} at t = {t[k]:.1f} days")
+if beta > gamma:
+    print(f"S at the peak = {S[k]:,.0f};  N / R0 = {N * gamma / beta:,.0f}")
+```
+
+One infected person in a fully susceptible population infects $R_0 = \beta/\gamma$ others on average: rate $\beta$ for an average time $1/\gamma$. Rewriting $dI/dt = \gamma I\left(R_0 S/N - 1\right)$ shows that infections grow only while $S > N/R_0$, so an epidemic peaks when $S = N/R_0$.
+
+### Two checks on the solver
+
+**Conservation.** The three derivatives add to zero, so $S + I + R = N$ at all times.
+
+**Final size.** Dividing $dS/dt$ by $dR/dt$ gives $dS/dR = -R_0S/N$, so $S = S(0)e^{-R_0R/N}$ when $R(0) = 0$. As $t\to\infty$, $I \to 0$, and the number $S_\infty$ never infected solves
+
+$$ S_\infty = S(0)\, \exp\!\left(-R_0\, \frac{N - S_\infty}{N}\right). $$
+
+This comes from calculus and root-finding, not from our solver, so it is an independent test.
+
+Both checks, and the peak condition above, are consequences of the equations, and they can be proved without solving them.
+
+::: {.theorem #thm:ode-sir title="Conservation and final size in the SIR model"}
+Let $S$, $I$, $R$ solve [[eq:sir]] for $t \ge 0$, with $\beta, \gamma > 0$, $S(0) > 0$, $I(0) > 0$, $R(0) = 0$ and $S(0) + I(0) = N$. Let $R_0 = \beta/\gamma$. Then:
+
+1. $S + I + R = N$ for all $t$, with $S > 0$, $I > 0$ and $R \ge 0$.
+2. $I'(t) > 0$ exactly when $S(t) > N/R_0$.
+3. $S(t) = S(0)\,e^{-R_0R(t)/N}$ for all $t \ge 0$.
+4. As $t \to \infty$, $I(t) \to 0$, and $S(t)$ tends to a limit $S_\infty > 0$ that satisfies $S_\infty = S(0)\exp\big(-R_0(N - S_\infty)/N\big)$.
+:::
+
+<details class="proof"><summary>Proof</summary>
+
+1. The three right-hand sides add to zero, so $S + I + R$ is constant, and it equals $N$ at $t = 0$. Since $I' = I\,(\beta S/N - \gamma)$, $I(t) = I(0)\exp\int_0^t(\beta S/N - \gamma)\,ds > 0$. In the same way $S(t) = S(0)\exp\big(-\int_0^t\beta I/N\,ds\big) > 0$, and $R(t) = \int_0^t\gamma I\,ds \ge 0$.
+
+2. $I' = \gamma I\,(R_0S/N - 1)$ and $\gamma I > 0$, so $I'$ has the sign of $R_0S/N - 1$.
+
+3. $(\ln S)' = S'/S = -\beta I/N = -(R_0/N)\,\gamma I = -(R_0/N)\,R'$. Integrate from $0$ to $t$ and use $R(0) = 0$.
+
+4. $S$ is decreasing and positive, so it has a limit $S_\infty \ge 0$. $R$ is increasing and at most $N$, so it has a limit $R_\infty$. Then $I = N - S - R$ has a limit $I_\infty \ge 0$. If $I_\infty > 0$, then $R' = \gamma I > \gamma I_\infty/2$ for all large $t$, and $R$ would grow without bound. So $I_\infty = 0$ and $R_\infty = N - S_\infty$. Letting $t \to \infty$ in part 3 gives the equation, and its right side is positive, so $S_\infty > 0$.
+
+</details>
+
+Part 4 says that the epidemic ends before everyone has been infected: $S_\infty > 0$.
+
+![Solutions of the SIR model in the $(S, I)$ plane for four values of $R_0$. Each curve peaks where $S = N/R_0$, which is marked, and ends at the final size $S_\infty$.](fig:sir-phase)
+
+```{.python .live .setup}
+def final_susceptible(R0, N, I_init):
+    """Number never infected, from the final size equation (R0 > 1)."""
+    return brentq(lambda s: s - (N - I_init) * np.exp(-R0 * (N - s) / N), 0, N / R0)
+```
+
+```{.python .live}
+N = 1_000_000
+S, I, R = simulate_sir(0.35, 0.10, N, 100, np.linspace(0, 400, 401))
+print("conservation error:  ", np.max(np.abs(S + I + R - N)))
+print(f"final size equation:  {final_susceptible(3.5, N, 100):,.2f} never infected")
+print(f"simulation, t = 400:  {S[-1]:,.2f}")
+```
+
+::: {.callout .quiz title="Check yourself"}
+1. If $R_0 = 0.8$, can the number of infected people ever increase?
+2. For $R_0 = 3.5$, $N = 10^6$ and 100 people infected at the start, the final size equation gives $S_\infty \approx 34{,}011$. What fraction of the population is ever infected?
+3. Why is the final size equation a stronger test of the code than running `solve_ivp` twice with different tolerances and comparing?
+
+<details><summary>Answers</summary>
+
+1. No. By part 2 of [[thm:ode-sir]], $I$ grows only while $S > N/R_0 = 1.25N$, which is impossible since $S < N$.
+2. $1 - 34{,}011/10^6 \approx 0.966$, about 97%.
+3. Two runs of the same code share its bugs. A wrong sign or rate in `sir_rhs` changes both runs in the same way, so they still agree. The final size equation is derived from the correct model by hand, so such a bug shows up as a mismatch.
+
+</details>
+:::
+
+## Data-driven: a real outbreak {#influenza}
+
+In January 1978, influenza spread through an English boarding school with 763 boys. These are the numbers confined to bed each day, from 22 January to 4 February, reported in the *British Medical Journal* of March 4, 1978 ([reference](L-references.html#bmj1978)). The report gave them in a graph, so the exact values differ a little between sources. These come from the [`outbreaks` R package](https://www.reconverse.org/outbreaks/reference/influenza_england_1978_school.html). In total, 512 boys became ill.
+
+```{.python .live .setup}
+in_bed = np.array([3, 8, 26, 76, 225, 298, 258, 233, 189, 128, 68, 29, 14, 4])
+days = np.arange(14.0)
+N_school = 763
+```
+
+We treat the number in bed as $I(t)$, and choose $\beta$, $\gamma$ and $I(0)$ to minimize the sum of squares, as in [Chapter 7](07-optimization.html#nonlinear-fit). Every evaluation of the cost solves the differential equations once.
+
+::: {.algorithm #alg:fit-ode title="Fitting a differential equation to data"}
+Input: a model $y' = f(t, y; \mathbf p)$, data $(t_i, d_i)$, a map $g$ from the state to what was measured, and a first guess $\mathbf p$
+Output: estimated parameters, their uncertainties, and a check
+define $r_i(\mathbf p) = g\big(y(t_i; \mathbf p)\big) - d_i$ // each evaluation solves the equation
+make the solver tolerances much smaller than the noise in the data
+minimize $\|\mathbf r(\mathbf p)\|^2$ with Levenberg–Marquardt // Chapter 7
+estimate the covariance from $\hat\sigma^2(J^{\mathsf T}J)^{-1}$
+refit from several starting guesses, and refit simulated data with known $\mathbf p$
+compare one prediction that was not used in the fit with independent data
+return $\hat{\mathbf p}$, the uncertainties, and the result of the comparison
+:::
+
+The tolerances matter: the solver's error enters the residuals, and an error that changes as the parameters change makes the sum of squares rough, which confuses the optimizer.
+
+```{.python .live}
+def residuals(p, t, data):
+    beta, gamma, I_init = p
+    return simulate_sir(beta, gamma, N_school, I_init, t)[1] - data
+
+fit = least_squares(residuals, x0=[1.5, 0.5, 2.0], args=(days, in_bed), bounds=([0, 0.01, 0.01], [10, 5, 50]), x_scale=[1, 0.5, 2])
+beta, gamma, I_init = fit.x
+R0 = beta / gamma
+print(f"beta = {beta:.2f} per day, gamma = {gamma:.2f} per day, I(0) = {I_init:.1f}")
+print(f"R0 = {R0:.2f}, average time infected = {1 / gamma:.1f} days")
+print(f"typical residual = {np.sqrt(np.mean(fit.fun**2)):.0f} boys")
+
+tt = np.linspace(0, 13, 300)
+plt.figure()
+plt.plot(days, in_bed, "o", label="in bed (data)")
+plt.plot(tt, simulate_sir(beta, gamma, N_school, I_init, tt)[1], label="fitted SIR model")
+plt.xlabel("days after 22 January 1978"); plt.ylabel("boys"); plt.legend(); plt.tight_layout(); plt.show()
+```
+
+Two parameters and a starting value follow 14 measurements closely. Many reports would stop here.
+
+### Validate: test a prediction that was not fitted {#validate}
+
+We did not use the total number of boys who became ill. The model predicts it:
+
+```{.python .live}
+predicted = N_school - final_susceptible(R0, N_school, I_init)
+print(f"the model predicts {predicted:.0f} boys infected ({100 * predicted / N_school:.0f}%)")
+print(f"the report says 512 became ill ({100 * 512 / N_school:.0f}%)")
+```
+
+The fit is excellent, and this prediction is far off. Verification passed, so the solver is not the problem. Something in the *model*, or in how we connected it to the data, is wrong. Possible reasons include:
+
+- Boys in bed are isolated, so "in bed" is not the same as "infectious".
+- Some infected boys may not have felt ill, or were never counted.
+- Some may have been immune at the start, so that $S(0) < N$.
+
+All of these are testable, and each suggests the next model. Finding a failure like this is a success of the method: a good fit did not fool us.
+
+## Boundary value problems: finite differences {#bvp}
+
+An initial value problem gives everything at one point, and a solver marches away from it. A **boundary value problem** gives conditions at two ends. A bridge is fixed at both sides. A rod is held at a known temperature at each end. There is no single place to start from, and even a linear problem may have no solution, exactly one, or infinitely many ([Appendix A.4](D-odes.html#bvp)). The method of this section finds all the values at once, by solving one linear system.
+
+### The discretization {#finite-differences}
+
+Put $n$ points inside the interval, with spacing $h$, and replace each derivative by a difference. For the linear problem $-u'' = f$ with $u = 0$ at both ends,
+
+$$ \frac{-u_{i-1} + 2u_i - u_{i+1}}{h^2} = f_i, \qquad i = 1, \ldots, n, $$ {#eq:fd}
+
+which is the tridiagonal system of [Chapter 5](05-linear.html#sparse). From the table in [Chapter 4](04-calculus.html#derivatives), the second difference differs from $u''$ by $\tfrac{h^2}{12}u''''$ plus higher-order terms, so each row of [[eq:fd]] is off by $-\tfrac{h^2}{12}u''''$. Each equation is therefore wrong by $O(h^2)$. On $[0, 1]$ the system is also stable: the eigenvalues of [[eq:rod-eigenvalues]], divided by $h^2$, are all at least the smallest one, which is at least 8 and tends to $\pi^2$ as $h \to 0$. So the solution is wrong by $O(h^2)$ too, at least in the root-mean-square sense; the two theorems below make this precise and give the bound at every grid point.
+
+![The stencil. Each equation links a point to its two neighbors. The values at the ends are known and move to the right-hand side.](fig:stencil)
+
+::: {.algorithm #alg:fd title="Finite differences for a linear boundary value problem"}
+Input: $-u'' + r(x)\,u = f(x)$ on $[a, b]$ with $u(a) = u_a$ and $u(b) = u_b$, and a number of inner points $n$
+Output: approximations $u_i \approx u(x_i)$
+$h \gets (b - a)/(n + 1)$, $x_i \gets a + ih$
+for $i = 1, \ldots, n$ do
+  row $i$: $-1/h^2$ at $i-1$, $\ 2/h^2 + r(x_i)$ at $i$, $\ -1/h^2$ at $i+1$; right-hand side $g_i = f(x_i)$
+$g_1 \gets g_1 + u_a/h^2$, $g_n \gets g_n + u_b/h^2$ // known end values move to the right
+solve the tridiagonal system // Thomas algorithm, $O(n)$
+return $u_1, \ldots, u_n$, and check the observed order by halving $h$
+:::
+
+The system is solved by [[alg:thomas]] in $O(n)$ operations. That algorithm needs no pivoting when the matrix is symmetric positive definite, and part 1 of [[thm:bvp-stability]] below shows that it is whenever $r \ge 0$. (With $r = 0$ the rows are only weakly diagonally dominant, so positive definiteness is the reason that applies.) The setup cell turns both algorithms into code:
+
+```{.python .live .setup}
+def thomas(lower, diag, upper, b):
+    """Solve a tridiagonal system by the Thomas algorithm.
+    Row i has lower[i-1], diag[i], upper[i]; lower and upper have length n - 1."""
+    d = np.array(diag, dtype=float)
+    b = np.array(b, dtype=float)
+    n = len(d)
+    for i in range(1, n):                      # eliminate
+        w = lower[i - 1] / d[i - 1]
+        d[i] -= w * upper[i - 1]
+        b[i] -= w * b[i - 1]
+    x = np.zeros(n)
+    x[-1] = b[-1] / d[-1]
+    for i in range(n - 2, -1, -1):             # back substitution
+        x[i] = (b[i] - upper[i] * x[i + 1]) / d[i]
+    return x
+
+
+def fd_bvp(r, f, a, b, alpha, beta, n):
+    """Finite differences for -u'' + r(x) u = f(x), u(a) = alpha, u(b) = beta, with n inner points."""
+    h = (b - a) / (n + 1)
+    x = a + h * np.arange(1, n + 1)
+    diag = 2 / h**2 + r(x) * np.ones(n)
+    off = np.full(n - 1, -1 / h**2)
+    g = f(x) * np.ones(n)
+    g[0] += alpha / h**2                        # known end values move to the right
+    g[-1] += beta / h**2
+    return x, thomas(off, diag, off, g)
+```
+
+The observed order confirms the argument. The exact solution of $-u'' = \pi^2\sin\pi x$, $u(0) = u(1) = 0$, is $\sin\pi x$:
+
+```{.python .live}
+previous = None
+print("    h          error    observed order")
+for n in [9, 19, 39, 79, 159]:
+    x, u = fd_bvp(lambda x: 0.0, lambda x: np.pi**2 * np.sin(np.pi * x), 0, 1, 0, 0, n)
+    e = np.max(np.abs(u - np.sin(np.pi * x)))
+    print(f"{1 / (n + 1):.5f}   {e:.3e}" + ("" if previous is None else f"   {np.log2(previous / e):8.2f}"))
+    previous = e
+```
+
+### Stability and convergence
+
+The argument "each equation is wrong by $O(h^2)$, and the system is stable" can be made into a theorem with explicit constants. Let $A$ be the matrix of [[alg:fd]]: row $i$ has $-1/h^2$ off the diagonal and $2/h^2 + r_i$ on it, with $r_i = r(x_i)$ and $h = (b - a)/(n + 1)$. For a vector $\mathbf v$, write $\|\mathbf v\|_\infty = \max_i |v_i|$, and $\mathbf v \ge \mathbf 0$ if every $v_i \ge 0$.
+
+::: {.theorem #thm:bvp-stability title="Stability of the finite-difference matrix"}
+Suppose $r_i \ge 0$ for $i = 1, \ldots, n$. Then:
+
+1. $A$ is symmetric and positive definite.
+2. (*Discrete maximum principle*) If $A\mathbf v \ge \mathbf 0$, then $\mathbf v \ge \mathbf 0$.
+3. For every vector $\mathbf v$,
+$$ \|\mathbf v\|_\infty \le \frac{(b - a)^2}{8}\,\|A\mathbf v\|_\infty. $$
+In particular, the solution of $A\mathbf u = \mathbf g$ satisfies $\|\mathbf u\|_\infty \le \tfrac18(b - a)^2\|\mathbf g\|_\infty$. For $r = 0$ on $[0, 1]$ the constant $\tfrac18$ is attained when $\mathbf g$ is constant and $n$ is odd.
+:::
+
+<details class="proof"><summary>Proof</summary>
+
+Extend every vector by $v_0 = v_{n+1} = 0$, so that $(A\mathbf v)_i = (2v_i - v_{i-1} - v_{i+1})/h^2 + r_iv_i$ for every $i$.
+
+*1.* $A$ is symmetric by construction. Summing by parts, $\mathbf v^{\mathsf T}A\mathbf v = h^{-2}\sum_{i=0}^{n}(v_{i+1} - v_i)^2 + \sum_{i=1}^n r_iv_i^2$. Both sums are $\ge 0$. If the total is zero, every difference $v_{i+1} - v_i$ is zero, and since $v_0 = 0$, $\mathbf v = \mathbf 0$.
+
+*2.* Suppose some $v_i < 0$. Let $k$ be the smallest index at which $\mathbf v$ takes its minimum value $v_k < 0$. Then $v_{k-1} > v_k$ (if $k = 1$, because $v_0 = 0$; otherwise because $k$ is the smallest such index), and $v_{k+1} \ge v_k$. So $(A\mathbf v)_k = \big[(v_k - v_{k-1}) + (v_k - v_{k+1})\big]/h^2 + r_kv_k < 0$, since the first difference is negative, the second is $\le 0$, and $r_kv_k \le 0$. This contradicts $A\mathbf v \ge \mathbf 0$.
+
+*3.* Let $w_i = \tfrac12(x_i - a)(b - x_i)$. It is a quadratic with second derivative $-1$, so its second difference is exact: $(2w_i - w_{i-1} - w_{i+1})/h^2 = 1$, with $w_0 = w_{n+1} = 0$. Hence $(A\mathbf w)_i = 1 + r_iw_i \ge 1$. Let $G = \|A\mathbf v\|_\infty$. Then each entry of $A(G\mathbf w \pm \mathbf v)$ is $G(1 + r_iw_i) \pm (A\mathbf v)_i \ge G - |(A\mathbf v)_i| \ge 0$. By part 2, $G\mathbf w \pm \mathbf v \ge \mathbf 0$, so $|v_i| \le Gw_i \le G(b - a)^2/8$, since $(b - a)^2/8$ is the largest value of $\tfrac12(x - a)(b - x)$. For $r = 0$ on $[0, 1]$ with every $g_i = c$, the solution is $\mathbf u = c\,\mathbf w$. For odd $n$ the midpoint is a grid point, where $w_i = \tfrac18$, so equality holds.
+
+</details>
+
+Part 3 is most useful for a vector whose end values are zero, such as the error in the next theorem. With nonzero end values, [[alg:fd]] puts $u_a/h^2$ into $g_1$, and the bound, though true, is far from sharp. A numerical check: for $r = 0$ on $[0, 1]$, $\|A^{-1}\|_\infty$ is exactly $0.125$ for $n = 1, 3, 9, 39$ and slightly less for even $n$ ($0.1240$ for $n = 10$).
+
+::: {.theorem #thm:bvp-convergence title="Second-order convergence of finite differences"}
+Let $r$ and $f$ be continuous on $[a, b]$ with $r \ge 0$, and let the solution $u$ of $-u'' + r(x)\,u = f(x)$, $u(a) = u_a$, $u(b) = u_b$, have four continuous derivatives, with $M_4 = \max_{[a,b]}|u''''|$. Then the values $u_i$ computed by [[alg:fd]] satisfy
+$$ \max_{1 \le i \le n}|u_i - u(x_i)| \le \frac{(b - a)^2M_4}{96}\,h^2. $$
+:::
+
+<details class="proof"><summary>Proof</summary>
+
+*Consistency.* Taylor's theorem with four terms and a remainder gives $u(x_i \pm h) = u \pm hu' + \tfrac{h^2}{2}u'' \pm \tfrac{h^3}{6}u''' + \tfrac{h^4}{24}u''''(\xi_\pm)$, all at $x_i$ except the last. Adding, and using the intermediate value theorem on the average of $u''''(\xi_+)$ and $u''''(\xi_-)$,
+$$ \frac{-u(x_{i-1}) + 2u(x_i) - u(x_{i+1})}{h^2} = -u''(x_i) - \frac{h^2}{12}u''''(\xi_i) $$
+for some $\xi_i$ in $(x_{i-1}, x_{i+1})$. Let $\mathbf U$ be the vector of exact values $u(x_i)$. Because $u(a) = u_a$ and $u(b) = u_b$ are exactly the end values moved into $\mathbf g$, this says $A\mathbf U = \mathbf g + \mathbf t$ with truncation errors $t_i = -\tfrac{h^2}{12}u''''(\xi_i)$, so $\|\mathbf t\|_\infty \le h^2M_4/12$.
+
+*Stability.* The computed vector satisfies $A\mathbf u = \mathbf g$. Subtracting, the error $\mathbf e = \mathbf u - \mathbf U$ satisfies $A\mathbf e = -\mathbf t$. By part 3 of [[thm:bvp-stability]], $\|\mathbf e\|_\infty \le \tfrac18(b - a)^2\|\mathbf t\|_\infty \le (b - a)^2M_4h^2/96$.
+
+</details>
+
+Check it on the table above: $u = \sin\pi x$ on $[0, 1]$ has $M_4 = \pi^4$, so the bound is $\pi^4h^2/96 \approx 1.015h^2$. The observed errors are $0.81$ times the bound at every $h$ (for example $5.14 \times 10^{-4}$ against $6.34 \times 10^{-4}$ at $h = 0.025$). The bound is close, and the ratio is constant, as an $O(h^2)$ error should be.
+
+Nonlinear boundary value problems lead to nonlinear systems with the same tridiagonal pattern. Newton's method ([Chapter 2](02-roots.html#newton)) can solve them from a good enough first guess, with one tridiagonal solve per step, and SciPy's `solve_bvp` does something similar with a more accurate formula, adding points where they are needed.
+
+::: {.callout .quiz title="Check yourself"}
+1. Why does [[thm:bvp-stability]] require $r \ge 0$? Find where the proof uses it.
+2. The finite-difference solution of $-u'' = 1$, $u(0) = u(1) = 0$ has no error at all, for every $n$. Which theorem explains this?
+3. Halving $h$ reduced the error by a factor of about 4 in the table above. What factor would you expect for $u = e^x$ on $[0, 1]$, and why?
+
+<details><summary>Answers</summary>
+
+1. In part 2, $r_kv_k \le 0$ needs $r_k \ge 0$ (since $v_k < 0$); in part 3, $(A\mathbf w)_i = 1 + r_iw_i \ge 1$ needs it too. With $r$ negative, uniqueness can fail: $-u'' - \pi^2u = 0$ with zero end values has the nonzero solution $\sin\pi x$, and the matrix with the constant $r = -(2 - 2\cos\pi h)/h^2$ is singular, by [[eq:rod-eigenvalues]].
+2. [[thm:bvp-convergence]]: the exact solution $x(1 - x)/2$ has $u'''' = 0$, so $M_4 = 0$ and the bound is zero.
+3. Also about 4: $e^x$ is smooth, so the error behaves like a constant times $h^2$, and [[thm:bvp-convergence]] guarantees it is at most $(b-a)^2M_4h^2/96$ with $M_4 = e$.
+
+</details>
+:::
+
+### Model-driven and data-driven: a cooling fin {#fin}
+
+A metal fin of length $\ell$ is attached to a hot engine at temperature $T_b$, and loses heat to air at $T_a$. Let $\theta = T - T_a$ be the temperature above the air. Take a thin slice of the fin, of length $dx$, with cross-section area $A$ and perimeter $P$. Heat flows in along the fin by conduction, $-kA\theta'$ (Fourier's law, with conductivity $k$), and leaves through the surface at the rate $\eta P\,dx\,\theta$, where $\eta$ is the heat-transfer coefficient. In a steady state, what flows in minus what flows out along the fin equals what leaves through the surface:
+
+$$ kA\,\theta'' = \eta P\,\theta, \qquad m^2 = \frac{\eta P}{kA}. $$ {#eq:fin-balance}
+
+![The fin. Heat enters from the engine on the left, flows along the fin, and leaves through its surface into the air.](fig:fin)
+
+With the engine end held hot and an insulated tip, the problem is
+
+$$ \theta'' = m^2\,\theta, \qquad \theta(0) = T_b - T_a, \qquad \theta'(\ell) = 0. $$
+
+The last condition says that no heat leaves through the tip, a good approximation because the tip's area is tiny compared with the fin's surface. The exact solution is
+
+$$ \theta(x) = \theta(0)\,\frac{\cosh\big(m(\ell - x)\big)}{\cosh(m\ell)}, $$ {#eq:fin-exact}
+
+which satisfies $\theta'' = m^2\theta$ and has $\theta'(\ell) = 0$. The **efficiency**, the heat lost compared with a fin that is at $\theta(0)$ everywhere, is the average of $\theta/\theta(0)$:
+
+$$ \text{efficiency} = \frac{\tanh(m\ell)}{m\ell}. $$ {#eq:fin-efficiency}
+
+For $m = 15$ per meter and $\ell = 0.1$ m, $m\ell = 1.5$, so the efficiency is $0.905/1.5 = 0.60$.
+
+**The tip condition in the code.** The condition at the tip is on $\theta'$, not on $\theta$, so [[alg:fd]] and its two theorems do not apply as stated. A centered difference at the tip, $(\theta_{n+1} - \theta_{n-1})/(2h) = 0$, uses a "ghost" point outside the fin. It gives $\theta_{n+1} = \theta_{n-1}$, and the equation at the tip becomes $-2\theta_{n-1} + (2 + m^2h^2)\,\theta_n = 0$. That is the $-2$ in the code below. The matrix is no longer symmetric, but every row is strictly diagonally dominant ($2 + m^2h^2 > 2$), so [[alg:thomas]] still needs no pivoting. A one-sided difference at the tip would be only first order; the observed errors below show that the ghost point keeps the method second order. The constant $m$ depends on the heat-transfer coefficient, which is hard to calculate and easy to infer from data. We solve the equation with finite differences, and fit $m$ to thermometer readings:
+
+```{.python .live .setup}
+def fin(m, length=0.1, excess=80.0, n=100):
+    """Temperature excess along the fin. Returns positions x and theta at x = 0, h, ..., length."""
+    h = length / n
+    lower = np.full(n - 1, -1.0)
+    lower[-1] = -2.0                  # the tip: theta' = 0 makes the outside neighbor equal the inside one
+    rhs = np.zeros(n); rhs[0] = excess
+    theta = thomas(lower, np.full(n, 2 + (m * h)**2), np.full(n - 1, -1.0), rhs)
+    return np.linspace(0, length, n + 1), np.concatenate([[excess], theta])
+```
+
+```{.python .live}
+# Verify: compare with the exact solution cosh(m (length - x)) / cosh(m length)
+for n in [25, 50, 100]:
+    x, th = fin(15.0, n=n)
+    print(f"n = {n:3d}: largest error {np.max(np.abs(th - 80 * np.cosh(15 * (0.1 - x)) / np.cosh(1.5))):.2e} degrees")
+
+# Infer m from six readings (simulated with m = 15 and an error of 0.5 degrees)
+x_obs = np.array([0.01, 0.025, 0.04, 0.06, 0.08, 0.1])
+T_obs = 80 * np.cosh(15 * (0.1 - x_obs)) / np.cosh(1.5) + np.random.default_rng(2).normal(0, 0.5, 6)
+fit = least_squares(lambda p: np.interp(x_obs, *fin(p[0])) - T_obs, [5.0], bounds=(0.1, 100), x_scale=10)
+se = np.sqrt(2 * fit.cost / 5 / (fit.jac.T @ fit.jac)[0, 0])
+print(f"m = {fit.x[0]:.2f} ± {se:.2f} per meter (truth 15)")
+
+x, th = fin(fit.x[0])
+from scipy.integrate import trapezoid
+print(f"efficiency: {100 * trapezoid(th, x) / (x[-1] - x[0]) / 80:.0f}% of the heat loss of a fin that is hot everywhere")
+```
+
+This small example contains the whole course. A balance law gave the equation, a linear solver gave its solution, an exact formula verified the code, and data gave the one number that theory could not.
+
+::: {.callout .next title="Where this leads"}
+Multistep methods (Adams and BDF) reuse earlier values instead of new stages, and their convergence theory adds a stability condition on the recurrence itself. Hairer, Nørsett and Wanner, *Solving Ordinary Differential Equations I: Nonstiff Problems*, and Hairer and Wanner, *Solving Ordinary Differential Equations II: Stiff and Differential-Algebraic Problems* (both Springer), are the standard references for order conditions, step-size control and stiffness. For orbits and other systems with a conserved energy, symplectic methods with a fixed step keep the energy error small and bounded over very long times; see Hairer, Lubich and Wanner, *Geometric Numerical Integration* (Springer). Chapter 9 uses these solvers to study equilibria, oscillations and chaos. The finite-difference theorems of the last section, consistency plus stability giving convergence, are the one-dimensional case of the error analysis of finite differences for partial differential equations, where the same maximum principle and comparison-function argument work for Poisson's equation in two and three dimensions; see R. J. LeVeque, *Finite Difference Methods for Ordinary and Partial Differential Equations* (SIAM, 2007; [reference](L-references.html#leveque)).
+:::
+
+## Summary
+
+| Method | Order | Cost per step | Use |
+|:---|:---|:---|:---|
+| Euler | 1 | 1 evaluation of $f$ | learning, quick checks |
+| Heun | 2 | 2 evaluations | simple and reasonable |
+| RK4 | 4 | 4 evaluations | fixed-step work |
+| `RK45` | 5(4) | 6 evaluations, adaptive step | first choice |
+| `Radau`, `BDF` | implicit | Newton iterations with linear solves, adaptive step | stiff problems |
+| Finite differences ([[alg:fd]]) | 2 | the whole interval at once: one tridiagonal solve | boundary value problems |
+
+**References and further reading** (optional; full details in [Appendix C.5](L-references.html)): [Brown](L-references.html#brown), Ch. 17–18; [Stanescu and Lee](L-references.html#stanescu), 10.1–10.8; [Mitsotakis](L-references.html#mitsotakis), 8.2–8.4; [Smith](L-references.html#smith), 7.6; [Kutz](L-references.html#kutz), 8.1–8.3. Multistep methods ([Stanescu and Lee](L-references.html#stanescu), 10.7) and implicit Runge–Kutta methods ([Mitsotakis](L-references.html#mitsotakis), 8.3.2) are optional.
+
+## Practice problems {#practice}
+
+These problems are similar in scope to exam questions: about 10–15 minutes each, by hand with a calculator, without a computer. A solution is hidden under each one.
+
+**Problem 1 (Chemistry: the reaction chain A → B → C).** In the first-order reactions $A \to B \to C$, the concentrations obey
+$$ a' = -k_1a, \qquad b' = k_1a - k_2b, \qquad c' = k_2b, $$
+with $a(0) = 1$ mol/L, $b(0) = c(0) = 0$, $k_1 = 1$ per minute and $k_2 = 2$ per minute.
+
+(a) Show that $a + b + c$ is constant. Verify that $b(t) = e^{-t} - e^{-2t}$, and find when $b$ is largest and its largest value.
+
+(b) Take two steps of Euler's method and one step of Heun's method [[eq:heun]] with $h = 0.1$ min. Compare $b$ with the exact $b(0.1) = 0.0861$ and $b(0.2) = 0.1484$.
+
+(c) Now suppose B is very short-lived, with $k_2 = 1000$ per minute. Find the eigenvalues of the Jacobian, and the largest stable step for Euler's method. Why is this problem called stiff, and what would you use instead?
+
+<details><summary>Solution</summary>
+
+(a) $a' + b' + c' = -k_1a + k_1a - k_2b + k_2b = 0$. With $a = e^{-t}$, $b = e^{-t} - e^{-2t}$ gives $b' = -e^{-t} + 2e^{-2t}$ and $a - 2b = -e^{-t} + 2e^{-2t}$, so $b' = k_1a - k_2b$, and $b(0) = 0$. Then $b' = 0$ when $e^{-t} = 2e^{-2t}$, that is, $t = \ln 2 \approx 0.693$ min, where $b = \tfrac12 - \tfrac14 = 0.25$ mol/L.
+
+(b) Euler: the slope at the start is $(-1, 1, 0)$, so $(a, b, c) = (0.9, 0.1, 0)$ after one step. The slope there is $(-0.9,\ 0.9 - 0.2,\ 0.2) = (-0.9, 0.7, 0.2)$, so the second step gives $(0.81, 0.17, 0.02)$. Heun: $k_1 = (-1, 1, 0)$, the predicted point is $(0.9, 0.1, 0)$, and $k_2 = (-0.9, 0.7, 0.2)$, so $y_1 = (1, 0, 0) + 0.05\,(-1.9, 1.7, 0.2) = (0.905, 0.085, 0.01)$. Euler's $b$ is $0.1$ and $0.17$ against $0.0861$ and $0.1484$; Heun's $0.085$ is within $0.0011$. Both keep $a + b + c = 1$.
+
+(c) The Jacobian $\begin{pmatrix} -k_1 & 0 & 0\\ k_1 & -k_2 & 0\\ 0 & k_2 & 0\end{pmatrix}$ is lower triangular, so its eigenvalues are $-1$, $-1000$ and $0$. By [[thm:ode-stability]], Euler needs $h \le 2/1000 = 0.002$ min, although $a$ and $c$ change on a time scale of a minute. The step is limited by stability, not accuracy: the problem is stiff. Backward Euler is stable for every $h$, and `solve_ivp` with `method="Radau"` or `"BDF"` would be the practical choice.
+
+</details>
+
+**Problem 2 (Physics: a falling body with drag).** A skydiver falls from rest with quadratic air resistance:
+$$ v' = g\left(1 - \frac{v^2}{v_T^2}\right), \qquad v(0) = 0, $$
+with $g = 9.81$ m/s² and terminal speed $v_T = 50$ m/s. The exact solution is $v(t) = v_T\tanh(gt/v_T)$.
+
+(a) Take two steps of Euler's method with $h = 1$ s. The exact values are $v(1) = 9.69$ and $v(2) = 18.67$ m/s.
+
+(b) On $0 \le v \le v_T$, show that $L = 2g/v_T$ is a Lipschitz constant and that $|v''| \le M = 2g^2/v_T$. Evaluate the bound of [[thm:ode-euler-global]] at $t = 10$ s for $h = 0.1$ s. (Assume that the Euler values stay in $[0, v_T]$, which is true here; $e^{3.924} \approx 50.6$.)
+
+(c) The code
+
+```python
+g, vT, h = 9.81, 50.0, 0.1
+v = 0.0
+for n in range(100):                       # 100 steps of 0.1 s
+    v = v + h * g * (1 - v**2 / vT**2)
+exact = vT * np.tanh(g * 10 / vT)
+print(f"Euler v(10) = {v:.4f} m/s, exact {exact:.4f} m/s, error {abs(v - exact):.1e}")
+```
+
+prints `Euler v(10) = 48.1579 m/s, exact 48.0621 m/s, error 9.6e-02`. Compare with (b), and explain the difference.
+
+<details><summary>Solution</summary>
+
+(a) $v_1 = 0 + 1 \cdot 9.81 = 9.81$. Then $v_2 = 9.81 + 9.81\,(1 - 9.81^2/2500) = 9.81 + 9.81(0.9615) = 19.24$ m/s. Both are too large, by 0.12 and 0.57 m/s.
+
+(b) $\partial f/\partial v = -2gv/v_T^2$, so $|\partial f/\partial v| \le 2g/v_T = 0.392$ per second on $[0, v_T]$, and the mean value theorem gives $L = 2g/v_T$. Next, $v'' = -(2g/v_T^2)\,v\,v'$, with $0 \le v \le v_T$ and $0 \le v' \le g$, so $|v''| \le 2g^2/v_T$. Then $hM/(2L) = hg/2 = 0.49$ m/s and $e^{10L} - 1 \approx 49.6$, so the bound is about $24$ m/s.
+
+(c) The actual error, $0.096$ m/s, is about 250 times smaller than the bound. The bound allows errors to be amplified by $e^{Lt}$, because $L$ bounds $|\partial f/\partial v|$ without its sign. Here $\partial f/\partial v \le 0$: solutions approach each other as they near $v_T$, so errors made early are damped instead of amplified. The theorem is a guarantee, and here a very cautious one.
+
+</details>
+
+**Problem 3 (Geology: the lead-210 decay chain).** Lead-210, used to date lake and marine sediments from the last century or so, decays through bismuth-210 to polonium-210. The half-lives are 22.2 years, 5.01 days and 138.4 days. The numbers of atoms obey
+$$ P' = -\lambda_PP, \qquad B' = \lambda_PP - \lambda_BB, \qquad O' = \lambda_BB - \lambda_OO, $$
+with decay constants $\lambda = \ln 2/(\text{half-life})$.
+
+(a) Compute $\lambda_P$, $\lambda_B$ and $\lambda_O$ per day ($\ln 2 \approx 0.693$, one year $= 365.25$ days). Find the eigenvalues of the Jacobian, the largest stable step for Euler's method, and the least number of Euler steps that a 100-year simulation needs.
+
+(b) Backward Euler with a step of one year multiplies each mode by $1/(1 + h\lambda)$. Compute these factors, and compare them with the exact factors $e^{-h\lambda}$, which are about $10^{-22}$, $0.160$ and $0.9693$. What does backward Euler get right, and what does it get wrong?
+
+(c) After a few weeks, $B$ changes only as slowly as $P$. Setting $B' \approx 0$, find $B/P$, and show that the two isotopes then have the same activity $\lambda N$.
+
+<details><summary>Solution</summary>
+
+(a) $\lambda_P = 0.693/(22.2 \times 365.25) \approx 8.55\times10^{-5}$, $\lambda_B = 0.693/5.01 \approx 0.138$ and $\lambda_O = 0.693/138.4 \approx 0.00501$ per day. The Jacobian is lower triangular with diagonal $-\lambda_P, -\lambda_B, -\lambda_O$, which are its eigenvalues. Euler is stable only if $h \le 2/\lambda_B \approx 14.5$ days ([[thm:ode-stability]]), so 100 years need at least $36{,}525/14.456 \approx 2526.7$, that is 2527 steps, although $P$ changes on a scale of decades. The ratio $\lambda_B/\lambda_P \approx 1600$ makes the problem stiff.
+
+(b) With $h = 365.25$ days: $h\lambda_B \approx 50.5$, $h\lambda_O \approx 1.83$ and $h\lambda_P \approx 0.0312$, so the factors are $1/51.5 \approx 0.019$, $1/2.83 \approx 0.35$ and $1/1.0312 \approx 0.9697$. All are below 1, so nothing blows up. The slow lead-210 mode, which a 100-year study cares about, is off by about 0.05% per step; over 100 one-year steps this compounds to about 5% ($1.0005^{100} \approx 1.05$), so a 100-year run would use a shorter step or a higher-order method. The fast modes are damped, as they should be, but by the wrong amounts: 0.35 instead of 0.16 for polonium. The details of the first year are wrong; the long-term behavior is right.
+
+(c) $B' \approx 0$ gives $\lambda_BB \approx \lambda_PP$, so $B/P \approx \lambda_P/\lambda_B \approx 6.2\times10^{-4}$. Then the activities $\lambda_BB$ and $\lambda_PP$ are equal. This is why the activity of lead-210 in a sediment can be measured through its daughters once they have reached equilibrium: a few weeks for bismuth-210, about two years for polonium-210.
+
+</details>
+
+**Problem 4 (Astronomy: the energy of an orbit).** In units where $GM = 1$, a planet on a circular orbit of radius 1 has speed 1, period $2\pi$, and energy $E = \tfrac12|\mathbf v|^2 - 1/|\mathbf r| = -0.5$. This code integrates ten orbits with Euler's method and with RK4:
+
+```python
+def rhs(u):                                 # u = [x, y, vx, vy]
+    r3 = (u[0]**2 + u[1]**2)**1.5
+    return np.array([u[2], u[3], -u[0] / r3, -u[1] / r3])
+
+def energy(u):
+    return 0.5 * (u[2]**2 + u[3]**2) - 1 / np.hypot(u[0], u[1])
+
+def euler_step(u, h):
+    return u + h * rhs(u)
+
+def rk4_step(u, h):
+    k1 = rhs(u); k2 = rhs(u + h / 2 * k1)
+    k3 = rhs(u + h / 2 * k2); k4 = rhs(u + h * k3)
+    return u + h / 6 * (k1 + 2 * k2 + 2 * k3 + k4)
+
+for n in [2000, 4000]:                      # steps per orbit
+    h = 2 * np.pi / n
+    for name, step in [("Euler", euler_step), ("RK4", rk4_step)]:
+        u = np.array([1.0, 0.0, 0.0, 1.0])  # circular orbit, energy -0.5
+        for _ in range(10 * n):             # ten orbits
+            u = step(u, h)
+        print(f"{name:5s} h = 2pi/{n}: energy error {energy(u) + 0.5:+.1e}, radius {np.hypot(u[0], u[1]):.6f}")
+```
+
+```
+Euler h = 2pi/2000: energy error +1.1e-01, radius 1.294268
+RK4   h = 2pi/2000: energy error -2.6e-13, radius 1.000000
+Euler h = 2pi/4000: energy error +7.2e-02, radius 1.170288
+RK4   h = 2pi/4000: energy error -2.3e-14, radius 1.000000
+```
+
+(a) As a simpler model of an oscillation, take $x' = v$, $v' = -x$ with energy $E = \tfrac12(x^2 + v^2)$. Show that one Euler step multiplies $E$ by exactly $1 + h^2$. Relate this to $R(z) = 1 + z$ with $z = \pm ih$.
+
+(b) What happens to the Euler orbit, according to the output? Is that consistent with (a)?
+
+(c) Halving $h$ reduces Euler's energy error by a factor of only about 1.5, not 2. Why is that not a contradiction of first-order convergence? Why should you not read an order from the two RK4 lines?
+
+<details><summary>Solution</summary>
+
+(a) $x_{n+1} = x_n + hv_n$ and $v_{n+1} = v_n - hx_n$, so $x_{n+1}^2 + v_{n+1}^2 = x_n^2 + 2hx_nv_n + h^2v_n^2 + v_n^2 - 2hx_nv_n + h^2x_n^2 = (1 + h^2)(x_n^2 + v_n^2)$. The eigenvalues of this system are $\pm i$, so $z = \pm ih$ and $|R(z)|^2 = |1 \pm ih|^2 = 1 + h^2 > 1$: the imaginary axis is outside Euler's stability disk, and every step adds energy.
+
+(b) Euler's energy rises by 0.11 (from $-0.5$ toward 0) and the radius grows by 29%: the planet spirals outward. This matches (a), where each step multiplies the size of the oscillation by $\sqrt{1 + h^2} > 1$.
+
+(c) First order means the error is about $Ch$ *as $h \to 0$*. Here the error is not small (the radius is off by 17–29%), so higher-order terms still matter, and the ratio is still approaching 2. The RK4 errors are tiny. Rerunning in extended precision gives $-2.7\times10^{-13}$ at $h = 2\pi/2000$, the same as the printed value, so that one is the method's own error; at $h = 2\pi/4000$ it gives $-8.3\times10^{-15}$, so the printed $-2.3\times10^{-14}$ is mostly rounding from the 40,000 steps. The ratio of about 11 therefore mixes the method's error with rounding and does not measure the order.
+
+</details>
+
+**Problem 5 (Neuroscience: the leaky integrate-and-fire neuron).** Below threshold, the membrane potential of a model neuron obeys
+$$ \tau_{\mathrm m} V' = -(V - E_L) + RI, $$
+with $\tau_{\mathrm m} = 10$ ms, $E_L = -65$ mV and a constant input $RI = 20$ mV (hypothetical but typical values). When $V$ reaches $V_{\text{th}} = -50$ mV, the neuron fires a spike and $V$ is reset to $E_L$.
+
+(a) Solve the equation with $V(0) = E_L$, and show that the time to the first spike is $T = \tau_{\mathrm m}\ln\big(RI/(RI - (V_{\text{th}} - E_L))\big)$. Evaluate $T$ and the firing rate ($\ln 4 \approx 1.386$).
+
+(b) Take two Euler steps with $h = 1$ ms from $V = -65$ mV. The exact values are $-63.10$ and $-61.37$ mV. Explain from the shape of $V(t)$ why Euler's values are too high, and what that does to the computed spike time.
+
+(c) For which steps $h$ is Euler's method stable for this equation? What does Euler do with $h = 15$ ms?
+
+<details><summary>Solution</summary>
+
+(a) Let $u = V - E_L$. Then $\tau_{\mathrm m} u' = -u + RI$ with $u(0) = 0$, so $u = RI\,(1 - e^{-t/\tau_{\mathrm m}})$ and $V(t) = E_L + RI\,(1 - e^{-t/\tau_{\mathrm m}})$. Setting $V = V_{\text{th}}$ gives $e^{-T/\tau_{\mathrm m}} = 1 - (V_{\text{th}} - E_L)/RI$, which is the formula. Here $T = 10\ln(20/5) = 10\ln 4 \approx 13.9$ ms, and the neuron fires about $1000/13.9 \approx 72$ times per second.
+
+(b) $V' = (-(V + 65) + 20)/10$. At $V = -65$, $V' = 2$ mV/ms, so $V_1 = -63.0$. There $V' = 1.8$, so $V_2 = -61.2$. $V(t)$ is concave ($V'' = -(RI/\tau_{\mathrm m}^2)e^{-t/\tau_{\mathrm m}} < 0$), so each tangent line lies above the curve and Euler overshoots. The computed potential reaches threshold early, so the computed spike comes too soon and the computed firing rate is too high.
+
+(c) Differences between solutions obey $u' = -u/\tau_{\mathrm m}$, the test equation with $\lambda = -1/\tau_{\mathrm m}$. By [[thm:ode-stability]], Euler is stable for $h \le 2\tau_{\mathrm m} = 20$ ms. With $h = 15$ ms, each step multiplies the difference from the steady state by $1 - h/\tau_{\mathrm m} = -0.5$: the values overshoot and oscillate around it while they converge. Stable, but useless for timing spikes.
+
+</details>
+
+**Problem 6 (Nuclear science: a radioactive decay chain).** In a decay chain, a parent nuclide decays at rate $\lambda_P$ into a daughter that itself decays at rate $\lambda_D$. With rates $\lambda_P = 0.054$ and $\lambda_D = 0.41$ per day (half-lives of about 12.8 and 1.7 days, roughly those of the fission products barium-140 and lanthanum-140), the parent fraction is $e^{-\lambda_Pt}$, and the daughter fraction $D(t)$ obeys
+$$ D' = \lambda_Pe^{-\lambda_Pt} - \lambda_DD, \qquad D(0) = 0, $$
+with exact solution $D(t) = \dfrac{\lambda_P}{\lambda_D - \lambda_P}\big(e^{-\lambda_Pt} - e^{-\lambda_Dt}\big)$, the simplest case of Bateman's equations. A student tests a Heun solver:
+
+```python
+lp, ld = 0.054, 0.41                       # per day: parent and daughter decay rates
+
+def daughter(t, D):                        # fraction of the original atoms that are daughter atoms
+    return lp * np.exp(-lp * t) - ld * D
+
+def exact(t):
+    return lp / (ld - lp) * (np.exp(-lp * t) - np.exp(-ld * t))
+
+def heun(f, t0, t_end, y0, h):
+    n = round((t_end - t0) / h)
+    t = t0 + h * np.arange(n + 1)
+    y = np.zeros(n + 1); y[0] = y0
+    for k in range(n):
+        k1 = f(t[k], y[k])
+        k2 = f(t[k], y[k] + h * k1)
+        y[k + 1] = y[k] + h / 2 * (k1 + k2)
+    return t, y
+
+old = None
+for h in [0.4, 0.2, 0.1, 0.05]:
+    t, D = heun(daughter, 0, 20, 0.0, h)
+    err = np.max(np.abs(D - exact(t)))
+    ratio = "" if old is None else f"{old / err:6.2f}"
+    print(f"h = {h:4.2f}   error {err:.3e}   {ratio}")
+    old = err
+```
+
+```
+h = 0.40   error 1.011e-03   
+h = 0.20   error 5.114e-04     1.98
+h = 0.10   error 2.583e-04     1.98
+h = 0.05   error 1.299e-04     1.99
+```
+
+(a) What does the last column measure? What order does the table show, and what order should Heun's method have?
+
+(b) Find the bug and write the corrected line. Explain why the bug would *not* show up in the chapter's convergence test on the logistic equation.
+
+(c) After the fix, the error at $h = 0.05$ days is $3.8\times10^{-6}$. Predict the error at $h = 0.025$. When does the daughter fraction peak? (Set $D' = 0$.)
+
+<details><summary>Solution</summary>
+
+(a) The ratio $E(2h)/E(h)$. A ratio of $2^p$ means order $p$; here it is 2, so the observed order is 1. Heun's method is second order, so the ratio should approach 4.
+
+(b) The second slope is evaluated at the wrong time. The line should be `k2 = f(t[k] + h, y[k] + h * k1)`, as in [[eq:heun]]. With the bug, $k_2 = f(t, y + hf) = f + hf_yf + O(h^2)$, which is missing the term $hf_t$, so the step is wrong by about $\tfrac{h^2}{2}f_t$: the local error is $O(h^2)$, and by [[thm:ode-one-step]] the global error is only $O(h)$. Here $f_t = -\lambda_P^2e^{-\lambda_Pt} \ne 0$ because the parent's decay feeds the daughter at a rate that changes with time. The logistic equation does not depend on $t$, so $f_t = 0$ and the bug has no effect there. A test problem should exercise every input of the function.
+
+(c) Second order: halving $h$ divides the error by about 4, so about $9.5\times10^{-7}$. (Running it gives $9.46\times10^{-7}$.) From the exact solution, $D' = 0$ when $\lambda_Pe^{-\lambda_Pt} = \lambda_De^{-\lambda_Dt}$, that is, at $t = \dfrac{\ln(\lambda_D/\lambda_P)}{\lambda_D - \lambda_P} = \dfrac{\ln 7.59}{0.356} \approx 5.7$ days, when about $9.7\%$ of the original atoms are daughter atoms.
+
+</details>
+
+**Problem 7 (Engineering: a cable under a uniform load).** A hypothetical cable spans $\ell = 4$ m with tension $T = 500$ N and carries a load of $w = 20$ N/m. For small sag, the sag $u(x)$ (downward, in meters) satisfies $-u'' = w/T$ with $u(0) = u(4) = 0$.
+
+(a) Use [[alg:fd]] with $n = 3$ inner points ($h = 1$ m). Write the three equations and solve them by hand.
+
+(b) Find the exact solution, and explain why your answers in (a) have no error at all.
+
+(c) The load is changed to an uneven one, between $0$ and $30$ N/m along the cable. Without solving anything, show that for every $n$ the finite-difference sag is never negative and never more than $0.12$ m.
+
+<details><summary>Solution</summary>
+
+(a) With $h = 1$ and $w/T = 0.04$, the equations are $2u_1 - u_2 = 0.04$, $-u_1 + 2u_2 - u_3 = 0.04$ and $-u_2 + 2u_3 = 0.04$. By symmetry $u_1 = u_3$, so $-2u_1 + 2u_2 = 0.04$. Adding this to the first equation gives $u_2 = 0.08$, and then $u_1 = u_3 = 0.06$ m.
+
+(b) Integrating twice, $u = 0.02\,x(4 - x)$, which gives $u(1) = u(3) = 0.06$ and $u(2) = 0.08$. Since $u'''' = 0$, $M_4 = 0$ in [[thm:bvp-convergence]], so the error bound is zero: the centered second difference is exact for quadratics.
+
+(c) Now $0 \le g_i = w(x_i)/T \le 30/500 = 0.06$ per meter, and $r = 0$. Since $A\mathbf u = \mathbf g \ge \mathbf 0$, part 2 of [[thm:bvp-stability]] gives $\mathbf u \ge \mathbf 0$. Part 3 gives $\|\mathbf u\|_\infty \le \tfrac18(b - a)^2\|\mathbf g\|_\infty = \tfrac{16}{8} \times 0.06 = 0.12$ m.
+
+</details>
+
+**Problem 8 (Geology: a geotherm with radioactive heating).** In a hypothetical crust of thickness $\ell = 30$ km, radioactive decay produces heat at a constant rate $H = 10^{-6}$ W/m³, and the conductivity is $k = 2.5$ W/(m·K). With $x$ the depth, the steady temperature satisfies $-kT'' = H$, with $T(0) = 10$ °C at the surface and $T(\ell) = 500$ °C at the base.
+
+(a) Show that $T(x) = T(0) + \big(T(\ell) - T(0)\big)\,x/\ell + \dfrac{H}{2k}\,x(\ell - x)$. How much warmer than the straight line is the middle of the crust, and what is the temperature there?
+
+(b) The code below prints `temperature at 15 km: 255000045.00 C`. Find the bug and write the corrected lines.
+
+```python
+kc, H, depth, T_s, T_b = 2.5, 1e-6, 30e3, 10.0, 500.0    # W/(m K), W/m^3, m, deg C, deg C
+n = 29
+h = depth / (n + 1)
+A = (2 * np.eye(n) - np.eye(n, k=1) - np.eye(n, k=-1)) / h**2
+g = np.full(n, H / kc)
+g[0] += T_s
+g[-1] += T_b
+T = np.linalg.solve(A, g)
+print(f"temperature at 15 km: {T[n // 2]:.2f} C")
+```
+
+(c) After the fix, what does the code print, and why exactly that number?
+
+<details><summary>Solution</summary>
+
+(a) The linear part has second derivative 0, and $\big(\tfrac{H}{2k}x(\ell - x)\big)'' = \tfrac{H}{2k}(-2) = -H/k$, so $-kT'' = H$. At $x = 0$ and $x = \ell$ the quadratic term vanishes, so the end values hold. In the middle, the extra term is $H\ell^2/(8k) = 10^{-6} \times (3 \times 10^4)^2/20 = 45$ K, so $T(15\text{ km}) = 10 + 245 + 45 = 300$ °C.
+
+(b) The end values must be divided by $h^2$, as in [[alg:fd]]: `g[0] += T_s / h**2` and `g[-1] += T_b / h**2`. Here $h^2 = 10^6$ m², so the bug multiplies the end values by $10^6$ relative to the rest. That is exactly what the output shows: $255 \times 10^6 + 45$.
+
+(c) It prints `temperature at 15 km: 300.00 C`. The solution is quadratic, so the finite-difference values are exact by [[thm:bvp-convergence]] ($M_4 = 0$), and $x = 15$ km is the grid point with index $n//2 = 14$, that is $x_{15} = 15h$.
+
+</details>
+
+## Assignment 6 {#assignment}
+
+The assignment for this chapter is on its own page: **[Assignment 6](assignment-6.html)**. It covers Chapters 7 and 8 in one notebook.

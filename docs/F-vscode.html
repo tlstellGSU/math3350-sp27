@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Setting Up Python and VS Code – MATH 3350</title>
+<link rel="stylesheet" href="static/vendor/codemirror.css">
+<link rel="stylesheet" href="static/style.css">
+<script>window.MathJax={tex:{tags:'ams'}}</script>
+<script defer src="static/vendor/mathjax/tex-chtml.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="topbar">
+  <button id="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="sidebar">☰</button>
+  <a class="brand" href="index.html">MATH 3350 – Scientific Computing</a>
+  <span class="term">Spring 2027</span>
+  <nav class="toplinks"><a href="files/Math3350_S27_Syllabus.pdf">Syllabus PDF</a><a href="https://github.com/tlstellGSU/math3350-sp27">GitHub</a></nav>
+</header>
+<div class="layout">
+<nav id="sidebar" aria-label="Course pages">
+<p class="group">Course</p><ul>
+<li><a href="index.html">Home</a></li>
+<li><a href="syllabus.html">Syllabus</a></li>
+<li><a href="schedule.html">Schedule</a></li>
+</ul><p class="group">Part I: Foundations</p><ul>
+<li><a href="01-foundations.html">1  Foundations of Scientific Computing</a></li>
+</ul><p class="group">Part II: Numerical Recipes</p><ul>
+<li><a href="02-roots.html">2  Root-Finding and Nonlinear Systems</a></li>
+<li><a href="03-fitting.html">3  Interpolation and Least Squares</a></li>
+<li><a href="04-calculus.html">4  Numerical Differentiation and Integration</a></li>
+<li><a href="05-linear.html">5  Linear Systems</a></li>
+<li><a href="06-eigen.html">6  Eigenvalues, QR and the SVD</a></li>
+<li><a href="07-optimization.html">7  Optimization</a></li>
+</ul><p class="group">Part III: Models in Time and Chance</p><ul>
+<li><a href="08-odes.html">8  Solving Differential Equations</a></li>
+<li><a href="09-dynamics.html">9  Oscillations, Chaos and Neurons</a></li>
+<li><a href="10-markov.html">10  Markov Chains and Probability</a></li>
+</ul><p class="group">Assignments</p><ul>
+<li><a href="assignment-0.html">Assignment 0</a></li>
+<li><a href="assignment-1.html">Assignment 1  (Ch. 1)</a></li>
+<li><a href="assignment-2.html">Assignment 2  (Ch. 2)</a></li>
+<li><a href="assignment-3.html">Assignment 3  (Ch. 3)</a></li>
+<li><a href="assignment-4.html">Assignment 4  (Ch. 4)</a></li>
+<li><a href="assignment-5.html">Assignment 5  (Ch. 5–6)</a></li>
+<li><a href="assignment-6.html">Assignment 6  (Ch. 7–8)</a></li>
+<li><a href="assignment-7.html">Assignment 7  (Ch. 9)</a></li>
+</ul><p class="group">Project</p><ul>
+<li><a href="project.html">Instructions</a></li>
+<li><a href="rubric.html">Q&amp;A Rubric</a></li>
+</ul><p class="group">Appendix A: Mathematical Background</p><ul>
+<li><a href="A-calculus.html">A.1  Calculus of One Variable</a></li>
+<li><a href="B-multivariable.html">A.2  Calculus of Several Variables</a></li>
+<li><a href="C-linear-algebra.html">A.3  Linear Algebra</a></li>
+<li><a href="D-odes.html">A.4  Differential Equations</a></li>
+<li><a href="Q-probability.html">A.5  Probability</a></li>
+<li><a href="N-error-analysis.html">A.6  Error Analysis and Conditioning</a></li>
+</ul><p class="group">Appendix B: Computing Tools</p><ul>
+<li><a href="E-terminal.html">B.1  The Terminal</a></li>
+<li><a href="F-vscode.html" aria-current="page">B.2  Setting Up Python and VS Code</a></li>
+<li><a href="I-colab.html">B.3  Google Colab</a></li>
+<li><a href="J-github.html">B.4  Git and GitHub</a></li>
+<li><a href="G-coding.html">B.5  Coding Tutorials</a></li>
+<li><a href="O-numpy.html">B.6  From Mathematics to NumPy</a></li>
+<li><a href="H-debugging.html">B.7  Debugging</a></li>
+</ul><p class="group">Appendix C: Course Resources</p><ul>
+<li><a href="M-readiness.html">C.1  Readiness Check</a></li>
+<li><a href="P-notation.html">C.2  Notation and Symbols</a></li>
+<li><a href="X-examples.html">C.3  Index of Worked Examples</a></li>
+<li><a href="K-figures.html">C.4  How the Figures Are Made</a></li>
+<li><a href="L-references.html">C.5  References</a></li>
+</ul>
+</nav>
+<main id="main">
+<h1><span class="num">B.2</span> Setting Up Python and VS Code</h1>
+
+
+
+<div class="callout objectives"><p class="callout-title">After this appendix you can</p><ul>
+<li>Choose where to run your code: in the browser, in Google Colab, or on your own computer.</li>
+<li>Install Python and Visual Studio Code, with the extensions this course uses.</li>
+<li>Create a virtual environment for the course, and make VS Code and Jupyter both use it.</li>
+<li>Run a script, run a notebook, and fix the five most common setup problems.</li>
+</ul>
+</div>
+<h2 id="where">Three places to run code</h2>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Where</th>
+<th style="text-align: left;">Install anything?</th>
+<th style="text-align: left;">Best for</th>
+<th style="text-align: left;">Limits</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>This website</strong></td>
+<td style="text-align: left;">No</td>
+<td style="text-align: left;">Reading, experimenting with the examples</td>
+<td style="text-align: left;">Work is lost when you leave the page; slower; a few packages missing</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Google Colab</strong></td>
+<td style="text-align: left;">No, needs a Google account</td>
+<td style="text-align: left;">Assignments, from any computer</td>
+<td style="text-align: left;">Needs the internet; sessions time out; files must be saved to Drive or downloaded</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Your computer, with VS Code</strong></td>
+<td style="text-align: left;">Yes, about 30 minutes once</td>
+<td style="text-align: left;">Assignments and the project</td>
+<td style="text-align: left;">You maintain the installation</td>
+</tr>
+</tbody>
+</table></div>
+<p>All three run the same examples, and Colab and your computer run the same notebooks. You may switch at any time. The project is much easier on your own computer, so try the local setup in the first two weeks, while the stakes are low. The <a href="notebooks/00-setup.ipynb">Setup Check</a> is a notebook that you run in Colab or on your own computer and submit with its output, which the website cannot save.</p>
+<p>Bring your laptop to office hours if something below does not work. Setup problems are normal, and nobody is graded on them.</p>
+<h2 id="install">1. Install Python</h2>
+<p>Use Python 3.12 or newer. The examples on this site run Python 3.14 in the browser, so 3.14 is the closest match.</p>
+<h3 id="windows-10-and-11">Windows 10 and 11</h3>
+<ol type="1">
+<li><p>Install the <strong>Python install manager</strong>, either from <a href="https://www.python.org/downloads/">python.org/downloads</a> or from the Microsoft Store app (search for “Python Install Manager”). This is the route python.org recommends. Its older “.exe” installer will not be produced for Python 3.16 and later.</p></li>
+<li><p>Open a <strong>new</strong> PowerShell window (see <a href="E-terminal.html#open">Appendix B.1</a>) and run:</p>
+<pre class="text"><code>&gt; py install 3.14
+&gt; py list
+&gt; python --version</code></pre>
+<p>The first command installs Python 3.14, the second lists the versions you have, and the third should print <code>Python 3.14.x</code>.</p></li>
+<li><p>If the installer or the first run asks to add a folder to your PATH, accept. Then close and reopen the terminal.</p></li>
+</ol>
+<p>If <code>python</code> opens the Microsoft Store instead of Python, the install has not finished, or the terminal was opened before it. Open a new terminal and try again. <code>py</code> works even when <code>python</code> does not.</p>
+<h3 id="macos">macOS</h3>
+<ol type="1">
+<li>Download the macOS installer from <a href="https://www.python.org/downloads/">python.org/downloads</a>, open it, and follow the steps. It works on Intel and Apple-silicon Macs.</li>
+<li>In a new Terminal window, check: <code>python3 --version</code>.</li>
+</ol>
+<p>If you already use <a href="https://brew.sh">Homebrew</a>, <code>brew install python</code> works too. Either way the command is <code>python3</code>, not <code>python</code>, until you activate a virtual environment.</p>
+<h3 id="linux">Linux</h3>
+<p>Python 3 is already installed. On Ubuntu and Debian, add the pieces for virtual environments: <code>sudo apt install python3-venv python3-pip</code>. Check with <code>python3 --version</code>.</p>
+<h2 id="vscode">2. Install VS Code and two extensions</h2>
+<ol type="1">
+<li>Download Visual Studio Code from <a href="https://code.visualstudio.com">code.visualstudio.com</a> and install it. On Windows, keep the option <strong>Add to PATH</strong> checked. On macOS, drag it into Applications.</li>
+<li>Open VS Code, click the <strong>Extensions</strong> icon in the left bar (four squares), and install:
+<ul>
+<li><strong>Python</strong>, by Microsoft (identifier <code>ms-python.python</code>). It installs its companions, including the <strong>Python Debugger</strong>.</li>
+<li><strong>Jupyter</strong>, by Microsoft (identifier <code>ms-toolsai.jupyter</code>), for notebooks.</li>
+</ul></li>
+</ol>
+<p>Do not install other Python extensions for now. Several of them do the same jobs, and they can conflict.</p>
+<p>The <strong>Command Palette</strong> reaches every command in VS Code: press Ctrl+Shift+P (⌘⇧P on macOS) and start typing a name. This appendix writes Command Palette commands like this: <strong>Python: Select Interpreter</strong>.</p>
+<h2 id="folder">3. Open the course folder</h2>
+<ol type="1">
+<li>Download the <a href="files/starter-kit.zip">starter kit</a> and unzip it somewhere sensible, such as <code>Documents/math3350</code>. Do not work inside the zip file, or inside <code>Downloads</code>.</li>
+<li>In VS Code choose <strong>File → Open Folder…</strong> and pick the unzipped <code>math3350-starter</code> folder. If VS Code asks whether you trust the authors, choose <strong>Yes</strong>.</li>
+</ol>
+<p>VS Code works on one folder at a time, the <strong>workspace</strong>. Open the folder, not single files, so that VS Code finds the virtual environment and relative paths work.</p>
+<h2 id="environment">4. Create the course environment</h2>
+<p>A virtual environment keeps the course’s packages in a <code>.venv</code> folder inside the workspace (<a href="E-terminal.html#venv">Appendix B.1</a> explains why). Create it in either of two ways.</p>
+<p><strong>From VS Code.</strong> Run <strong>Python: Create Environment</strong>, choose <strong>Venv</strong>, choose the Python you installed (3.14 if you have it), and tick <code>requirements.txt</code> when VS Code offers to install from it. VS Code creates <code>.venv</code>, installs the packages and selects the environment. Wait for the notification that it has finished, which takes a few minutes.</p>
+<p><strong>From the terminal.</strong> Open <strong>Terminal → New Terminal</strong> in VS Code. It opens in the workspace folder. Then:</p>
+<pre class="text"><code>&gt; python -m venv .venv                        # macOS and Linux: python3 -m venv .venv
+&gt; .venv\Scripts\Activate.ps1                  # macOS and Linux: source .venv/bin/activate
+(.venv) &gt; python -m pip install -r requirements.txt</code></pre>
+<p>If PowerShell refuses to activate with “running scripts is disabled”, see <a href="E-terminal.html#venv">the fix in Appendix B.1</a>.</p>
+<p>Check the environment:</p>
+<pre class="text"><code>(.venv) &gt; python -c &quot;import numpy, scipy, matplotlib, sys; print(sys.version); print(numpy.__version__, scipy.__version__)&quot;</code></pre>
+<h2 id="interpreter">5. Point VS Code at the environment</h2>
+<p>Two things in VS Code choose a Python, and both must point at <code>.venv</code>:</p>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">What</th>
+<th style="text-align: left;">Used by</th>
+<th style="text-align: left;">How to choose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Interpreter</strong></td>
+<td style="text-align: left;"><code>.py</code> files, the terminal, the debugger</td>
+<td style="text-align: left;"><strong>Python: Select Interpreter</strong>, then the entry with <code>.venv</code>. The status bar at the bottom right shows the choice.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Kernel</strong></td>
+<td style="text-align: left;">notebooks (<code>.ipynb</code>)</td>
+<td style="text-align: left;">The <strong>Select Kernel</strong> button at the top right of the notebook, then <strong>Python Environments</strong>, then <code>.venv</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>If a package imports in the terminal but not in a notebook, the kernel is pointing somewhere else. This is the most common setup problem of all.</p>
+<p>New terminals in VS Code activate the selected interpreter’s environment for you, so the prompt starts with <code>(.venv)</code>.</p>
+<h2 id="run">6. Run code</h2>
+<p><strong>A script.</strong> Open a <code>.py</code> file and click the <strong>Run Python File</strong> button (a triangle) at the top right of the editor. VS Code runs it in the terminal, as if you had typed <code>python file.py</code>. To run part of a file, select lines and press Shift+Enter.</p>
+<p><strong>A notebook.</strong> Open <code>setup_check.ipynb</code>, select the kernel as above, and click <strong>Run All</strong>. Run a single cell with Ctrl+Enter, or Shift+Enter to run it and move to the next. Save with Ctrl+S (⌘S), and submit the saved <code>.ipynb</code> file, which keeps its output.</p>
+<p><strong>Cells in a script.</strong> A line <code># %%</code> in a <code>.py</code> file starts a cell, and <strong>Run Cell</strong> appears above it. The output opens in an interactive window. This mixes the clean files of scripts with the quick feedback of notebooks, and it suits a project well.</p>
+<div class="callout tip"><p class="callout-title">Restart before you submit</p><p>A notebook remembers everything you ran, in the order you ran it, even cells you have since deleted or edited. Before you submit, choose <strong>Restart</strong> and then <strong>Run All</strong>. If it works from top to bottom on a fresh kernel, it will work for the grader.</p>
+</div>
+<h2 id="settings">7. Settings worth changing</h2>
+<p>Open <strong>File → Preferences → Settings</strong> (on macOS, <strong>Code → Settings → Settings</strong>) and search for each:</p>
+<ul>
+<li><strong>Auto Save</strong>: <code>afterDelay</code>. Files save themselves, so you never run an old version by accident.</li>
+<li><strong>Render Whitespace</strong>: <code>boundary</code>. Makes stray spaces visible, which helps with indentation errors.</li>
+<li><strong>Notebook: Line Numbers</strong>: <code>on</code>. Tracebacks give line numbers inside cells.</li>
+</ul>
+<p>The debugger is described in <a href="H-debugging.html#vscode">Appendix B.7</a>, and Git in VS Code <a href="#git">below</a>.</p>
+<h2 id="colab">8. Google Colab instead</h2>
+<ol type="1">
+<li>Go to <a href="https://colab.research.google.com">colab.research.google.com</a> and sign in.</li>
+<li>To read and run a chapter, choose <strong>File → Upload notebook</strong> and upload the chapter notebook from this site. Colab already has NumPy, SciPy and Matplotlib.</li>
+<li>For an assignment, start a new notebook of your own (<a href="I-colab.html#own-notebook">Appendix B.3</a>), and submit it with <strong>File → Download → Download .ipynb</strong>.</li>
+</ol>
+<p><a href="I-colab.html">Appendix B.3</a> covers Colab fully: saving, data files, packages, session limits, opening notebooks from GitHub and sharing with a team.</p>
+<h2 id="git">9. Git in VS Code</h2>
+<p>The <strong>Source Control</strong> panel in VS Code (the branching icon in the left bar) commits, pulls and pushes without the terminal. <a href="J-github.html#local">Appendix B.4</a> explains it, together with GitHub.</p>
+<h2 id="troubleshooting">10. When something goes wrong</h2>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Symptom</th>
+<th style="text-align: left;">Likely cause</th>
+<th style="text-align: left;">Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>ModuleNotFoundError</code> in a notebook, but the import works in the terminal</td>
+<td style="text-align: left;">The kernel is not <code>.venv</code></td>
+<td style="text-align: left;">Select the <code>.venv</code> kernel (<a href="#interpreter">step 5</a>)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">VS Code asks to install <code>ipykernel</code></td>
+<td style="text-align: left;">The selected environment lacks it</td>
+<td style="text-align: left;">Accept, or run <code>python -m pip install ipykernel</code> in the activated environment</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">The <code>.venv</code> environment is not in the list</td>
+<td style="text-align: left;">VS Code has not found it, or it was created elsewhere</td>
+<td style="text-align: left;">Run <strong>Python: Select Interpreter</strong>, then <strong>Enter interpreter path…</strong>, and pick <code>.venv\Scripts\python.exe</code> (Windows) or <code>.venv/bin/python</code> (macOS, Linux)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">PowerShell: “running scripts is disabled”</td>
+<td style="text-align: left;">Windows’ script policy</td>
+<td style="text-align: left;"><a href="E-terminal.html#venv">Appendix B.1</a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>python</code> is not recognized, or opens the Store</td>
+<td style="text-align: left;">Python is not installed, or the terminal is older than the installation</td>
+<td style="text-align: left;">Finish <a href="#install">step 1</a>, then open a new terminal</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Installing packages fails on a university computer</td>
+<td style="text-align: left;">No permission to install</td>
+<td style="text-align: left;">Use a virtual environment in your own folder, or use Colab</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">A plot does not appear when running a <code>.py</code> file</td>
+<td style="text-align: left;">No <code>plt.show()</code></td>
+<td style="text-align: left;">End the script with <code>plt.show()</code>, or save with <code>plt.savefig("figure.png", dpi=200)</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Everything worked yesterday</td>
+<td style="text-align: left;">An update changed the interpreter or kernel</td>
+<td style="text-align: left;">Check the status bar and the kernel picker first</td>
+</tr>
+</tbody>
+</table></div>
+<p>If you are stuck for more than 20 minutes, stop, and write down the exact command and the exact error message. Bring both to office hours, or send them by email. A screenshot of the whole window is even better.</p>
+<h2 id="practice">Practice</h2>
+<p><strong>1.</strong> In the activated environment, print the versions of Python, NumPy, SciPy and Matplotlib. Compare them with the website’s versions: edit any example box on this site to run <code>import sys, numpy; print(sys.version, numpy.__version__)</code>.</p>
+<details>
+<summary>
+Answer
+</summary>
+<code>python -c "import sys, numpy, scipy, matplotlib; print(sys.version, numpy.__version__, scipy.__version__, matplotlib.__version__)"</code>. The versions need not match exactly. The browser has a recent NumPy, so an older local NumPy may lack a function the browser has, and a newer one may have dropped a function an older one had (such as <code>np.trapz</code>, now <code>np.trapezoid</code>). The course code avoids those functions.
+</details>
+<p><strong>2.</strong> Create a file <code>cooling.py</code> that plots <span class="math inline">\(T(t) = 20 + 70e^{-0.1t}\)</span> for <span class="math inline">\(0 \le t \le 60\)</span> and saves the figure as <code>cooling.png</code>. Run it with the <strong>Run Python File</strong> button, then from the terminal.</p>
+<details>
+<summary>
+Answer
+</summary>
+<pre class="python"><code>import numpy as np
+import matplotlib.pyplot as plt
+
+t = np.linspace(0, 60, 200)
+plt.plot(t, 20 + 70 * np.exp(-0.1 * t))
+plt.xlabel(&quot;time (min)&quot;); plt.ylabel(&quot;temperature (°C)&quot;)
+plt.savefig(&quot;cooling.png&quot;, dpi=200)</code></pre>
+The figure is saved in the working directory. If it is not where you expect, see <a href="E-terminal.html#python">Appendix B.1</a>.
+</details>
+<p><strong>3.</strong> Make a notebook fail on purpose: select a kernel that is <em>not</em> <code>.venv</code>, and import <code>scipy</code>. Then fix it.</p>
+<details>
+<summary>
+Answer
+</summary>
+Depending on what that other Python has installed, the import may fail with <code>ModuleNotFoundError</code>. Choosing the <code>.venv</code> kernel fixes it. The lesson: when an import fails, check the kernel before reinstalling anything.
+</details>
+<nav class="pager" aria-label="Previous and next page">
+<a href="E-terminal.html">← The Terminal</a>
+<a href="I-colab.html">Google Colab →</a>
+</nav>
+<footer>Some material adapted with permission from MATH 3350 materials by Dr. Yi Jiang, Georgia State University (Spring 2026).</footer>
+</main>
+<aside class="toc"><p class="group">On this page</p><ul>
+<li><a href="#where" id="toc-where">Three places to run code</a></li>
+<li><a href="#install" id="toc-install">1. Install Python</a>
+<ul>
+<li><a href="#windows-10-and-11" id="toc-windows-10-and-11">Windows 10 and 11</a></li>
+<li><a href="#macos" id="toc-macos">macOS</a></li>
+<li><a href="#linux" id="toc-linux">Linux</a></li>
+</ul></li>
+<li><a href="#vscode" id="toc-vscode">2. Install VS Code and two extensions</a></li>
+<li><a href="#folder" id="toc-folder">3. Open the course folder</a></li>
+<li><a href="#environment" id="toc-environment">4. Create the course environment</a></li>
+<li><a href="#interpreter" id="toc-interpreter">5. Point VS Code at the environment</a></li>
+<li><a href="#run" id="toc-run">6. Run code</a></li>
+<li><a href="#settings" id="toc-settings">7. Settings worth changing</a></li>
+<li><a href="#colab" id="toc-colab">8. Google Colab instead</a></li>
+<li><a href="#git" id="toc-git">9. Git in VS Code</a></li>
+<li><a href="#troubleshooting" id="toc-troubleshooting">10. When something goes wrong</a></li>
+<li><a href="#practice" id="toc-practice">Practice</a></li>
+</ul></aside>
+</div>
+
+<script src="static/live.js"></script>
+
+</body></html>

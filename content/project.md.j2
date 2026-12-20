@@ -1,0 +1,114 @@
+---
+title: "Team Project"
+subtitle: "<< c.weights.project >>% of the course grade"
+---
+
+Form a team of 2–4 students and work on one research problem through the semester. You will present the result as a team, and each of you will write your own report. Start the subject line of project emails with "Math3350S27-Project".
+
+## What every project needs {#framework}
+
+| | |
+|:--|:---------------|
+| **A question** | One scientific question that a reader outside this class would understand |
+| **Model-driven** | Equations or rules that describe a mechanism, solved with a method from the course |
+| **Data-driven** | Measurements used to estimate, test or improve the model. Use real data if you can. Simulated data are acceptable if you say so and explain how you made them |
+| **Verification** | At least two checks that the computation is correct, such as an exact solution, a conservation law, an observed order or a second method |
+| **Validation** | A comparison with data or a fact that you did not use to build the model |
+
+State all five in your talk and in your report. A model that fails its validation, with a clear explanation, is a good project.
+
+## Milestones
+
+| Milestone | Date | Weight |
+|:---|:---|---:|
+| Team and topic final | << day(teams) >> | required |
+| Mid-project presentation | << day(midproject) >> | required, ungraded feedback |
+| Team presentation | << day(finals[0]) >> and << day(finals[1]) >> | << c.split.presentation >>% |
+| Individual final report | << day(c.report_due) >>, 11:59 PM | << c.split.report >>% |
+
+## Project ideas
+
+You may choose one of these or propose your own by << day(teams) >>.
+
+- **Influenza burden forecast.** CDC publishes weekly estimates of influenza in the United States from late fall to early spring. Given the season so far, where is it heading? Compare a mechanistic SIR-type model with a purely data-driven forecast.
+- **Stochastic and network epidemics.** Add randomness to the SIR model, then replace the well-mixed population with a contact network whose degrees follow a power law. How does the network shape the spread, and how would you quantify $R_0$ on it?
+- **Spectral analysis of tumor patterns.** Can spatial statistics from a single image tell you about tumor growth and migration?
+- **Cell-based tumor growth.** Simulate cells that grow, migrate and die with the Cellular Potts Model in [CompuCell3D](https://compucell3d.org), and quantify the tumor's shape in two dimensions with its power spectral density.
+- **Age-structured populations.** What birth rate keeps a population stable? Compare growth strategies across countries.
+
+Every idea below has a public dataset, checked in December 2026. Each one has a model-driven side, a data-driven side, a way to verify the code and a way to validate the model on data you did not fit. The chapters in brackets are the main tools.
+
+**Earth, ocean and climate**
+
+- **Ocean tides.** How many tidal constituents do you need to predict next month's water level at Providence? Fit a sum of cosines with the lunar and solar frequencies by least squares, compare the conditioning of normal equations, QR and the SVD, and check your amplitudes against NOAA's own published harmonic constants. [Ch. 3, 5, 6] Data: [NOAA Tides and Currents](https://tidesandcurrents.noaa.gov/stationhome.html?id=8454000), hourly water levels.
+- **River recession.** After the rain stops, does the Potomac drain like a linear reservoir, $Q' = -Q/k$, or like the nonlinear $Q' = -aQ^b$? Estimate $-dQ/dt$ from daily flow, fit both models, and predict the recessions of a year you did not use. [Ch. 4, 7, 8] Data: [USGS daily values service](https://waterservices.usgs.gov/nwis/dv/?format=rdb&sites=01646500&parameterCd=00060&startDT=2024-01-01&endDT=2024-12-31) (site 01646500; USGS is moving to a [new API](https://api.waterdata.usgs.gov/)), daily discharge.
+- **Heat soaking into the ground.** Thermometers buried at 5 to 100 cm record how the daily cycle of heat fades and lags with depth. Solve the heat equation with the measured surface temperature as a boundary condition, fit the soil's diffusivity, and predict the 50 cm record. [Ch. 5, 7, 8] Data: [NOAA U.S. Climate Reference Network](https://www.ncei.noaa.gov/pub/data/uscrn/products/hourly02/), hourly soil temperatures.
+- **Aftershocks.** How many aftershocks of the 2019 Ridgecrest earthquakes should we expect next month? Fit the Omori–Utsu decay of the aftershock rate by maximum likelihood, simulate catalogs as a random process, and compare the forecast interval with the real count. [Ch. 4, 7, 10] Data: [USGS earthquake catalog](https://earthquake.usgs.gov/fdsnws/event/1/).
+- **Rain as a Markov chain.** Is tomorrow's rain predictable from today's? Estimate wet/dry transition matrices for Atlanta from 1930–2000, compare a first-order and a second-order chain, and test the simulated wet and dry spells on 2001–2025. [Ch. 6, 10] Data: [NOAA GHCN-Daily](https://www.ncei.noaa.gov/data/global-historical-climatology-network-daily/access/USW00013874.csv) (precipitation is in tenths of a millimeter).
+- **Climate sensitivity.** Fit a two-box energy-balance model (a mixed layer and a deep ocean) to global temperatures with CO₂ forcing, then ask how much warming a doubling of CO₂ implies. Fit to 2005 and predict the years since. [Ch. 7, 8] Data: [NOAA Mauna Loa CO₂](https://gml.noaa.gov/ccgg/trends/data.html) and [NASA GISTEMP](https://data.giss.nasa.gov/gistemp/).
+
+**Astronomy and physics**
+
+- **The solar cycle.** Can you predict a sunspot cycle's peak from its first three years? Fit a cycle-shape function to cycles 1–24, study how rise time relates to amplitude, and forecast cycle 25. [Ch. 3, 7, 9] Data: [SILSO sunspot numbers](https://www.sidc.be/SILSO/datafiles), monthly since 1749.
+- **The eclipse of 2 August 2027.** Predict it from Newton's laws: integrate the Sun, Earth and Moon from JPL's initial conditions with Runge–Kutta and with a symplectic method, then find the alignment by root finding. [Ch. 2, 8, 9] Data: [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/), with [NASA's eclipse tables](https://eclipse.gsfc.nasa.gov/SEdecade/SEdecade2021.html) to validate.
+- **Weighing exoplanets.** A planet makes its star wobble. Solve Kepler's equation by Newton's method, recover a planet's period and mass from simulated velocity data, and test Kepler's third law on the catalog. Many catalog values are computed from each other, so check where each one comes from before using it to validate another. [Ch. 2, 3, 7] Data: [NASA Exoplanet Archive](https://exoplanetarchive.ipac.caltech.edu/).
+
+**Chemistry**
+
+- **The vibrating HCl molecule.** Discretize the Schrödinger equation with a Morse potential into a tridiagonal eigenvalue problem, check it against the exact Morse energies, and predict the lines of the infrared spectrum. [Ch. 5, 6, 8] Data: [NIST Chemistry WebBook, HCl](https://webbook.nist.gov/cgi/cbook.cgi?ID=C7647010&Mask=1000), spectroscopic constants and a measured spectrum.
+- **Ocean acidification.** Compute seawater pH at Station ALOHA from dissolved carbon and alkalinity by solving the carbonate equilibria with Newton's method, check it against the pH that was measured directly, and fit the long-term trend. [Ch. 1, 2, 3] Data: [Hawaii Ocean Time-series](https://hahana.soest.hawaii.edu/hot/hotco2/hotco2.html), surface CO₂ since 1988.
+
+**Engineering**
+
+- **An instrumented building in an earthquake.** Model a building as masses and springs, find its modes from a generalized eigenvalue problem, identify its frequencies from recorded accelerations, and predict its response to a second earthquake. [Ch. 6, 7, 8] Data: [CESMD strong-motion records](https://www.strongmotioncenter.org/). Downloading records needs a free registration; check the file format before you commit to this one.
+
+**Biology and neuroscience**
+
+- **Wolves and moose on Isle Royale.** Does a predator–prey model fit 50 years of counts? Fit Lotka–Volterra and a version with a saturating predator, study the equilibria and cycles, and predict 1996–2011 from 1959–1995. [Ch. 6, 7, 8, 9] Data: the `isleRoyal` table in the [MARSS R package](https://search.r-project.org/CRAN/refmans/MARSS/html/isleRoyal.html) (readable in Python with `pyreadr`). Wolves were brought to the island in 2018–19, so do not validate on recent counts.
+- **What makes a neuron fire faster?** Fit integrate-and-fire and Hodgkin–Huxley-type models to current-clamp recordings of real cortical neurons, and predict the responses to stimuli you did not fit. [Ch. 2, 7, 8, 9] Data: [Allen Cell Types Database](https://celltypes.brain-map.org/).
+- **Do mutations wait for a reason?** Simulate a growing bacterial population with Gillespie's method, compare "induced" mutation (Poisson counts) with "spontaneous" mutation (the heavy-tailed Luria–Delbrück distribution), and estimate the mutation rate. [Ch. 4, 7, 10] Data: the tables of Luria and Delbrück, [*Genetics* 28 (1943) 491–511](https://pubmed.ncbi.nlm.nih.gov/17247100/), transcribed by hand.
+
+## Presentation (<< c.split.presentation >>%)
+
+Each team has 20 minutes: at least 15 for the talk, and about 5 for questions.
+
+| Part | Weight | Graded |
+|:---|---:|:---|
+| The talk | << c.presentation_parts.talk >>% | as a team |
+| Asking questions | << c.presentation_parts.asking >>% | individually |
+| Answering questions | << c.presentation_parts.answering >>% | individually |
+
+**Asking questions.** Ask at least << c.questions_min >> questions of other teams across the two presentation days. Each substantive question, up to three, earns one third of this credit. A substantive question is about the model, the method, the evidence or the conclusion.
+
+**Answering questions.** Every team member answers at least << c.qa_min >> scored questions. Anything on your team's slides is fair game. "I don't know" is okay, but a wrong answer stated as fact is not. See the [Q&A rubric](rubric.html), also available as a [PDF](files/Math3350_S27_QA_Rubric.pdf).
+
+For the talk:
+
+- Tell one complete story as a team, in one slide style, rather than several separate pieces.
+- Include one slide on how the team worked together and who was responsible for what.
+- Practice the timing.
+- Send me your slides at least two days before your talk if you would like feedback.
+
+## Report (<< c.split.report >>%)
+
+Each student writes their own paper with a title, author and affiliation, abstract, introduction, methods, results, discussion and references. Methods and results may overlap with your teammates' papers. The rest must be your own writing.
+
+| Part | Share of report | What I look for |
+|:---|---:|:---|
+| Format | 12% | Sections, variables, equations, tables and figures displayed properly |
+| Introduction and background | 20% | The problem, its history, and previous results, with citations, in your own words |
+| Results | 40% | Findings stated correctly, supported by figures, tables and text, and verified |
+| Discussion | 24% | What the results mean, how they compare with previous work, limitations, and next steps |
+| References | 4% | A standard format, with every reference cited in the text |
+
+A report submitted late loses << c.late_penalty >> percentage points per day or part of a day, and is not accepted after << day(c.calendar.finals_end) >>. Late days do not apply.
+
+## Individual contribution
+
+<< contribution_rule >>
+
+You must also submit at least << c.min_assignments >> of the seven assignments, both to be eligible for full project credit and to pass the course. See the [syllabus](syllabus.html#grading).
+
+## AI use
+
+Generative AI is permitted on the project. Append an AI Acknowledgement to your report that states which tools you used, what tasks they assisted with, and how you verified what they produced. Be ready to explain every line of code and every claim.

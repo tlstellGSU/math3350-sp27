@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interpolation and Least Squares – MATH 3350</title>
+<link rel="stylesheet" href="static/vendor/codemirror.css">
+<link rel="stylesheet" href="static/style.css">
+<script>window.MathJax={tex:{tags:'ams'}}</script>
+<script defer src="static/vendor/mathjax/tex-chtml.js"></script>
+</head>
+<body data-pyodide="314.0.8">
+<a class="skip" href="#main">Skip to main content</a>
+<header class="topbar">
+  <button id="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="sidebar">☰</button>
+  <a class="brand" href="index.html">MATH 3350 – Scientific Computing</a>
+  <span class="term">Spring 2027</span>
+  <nav class="toplinks"><a href="files/Math3350_S27_Syllabus.pdf">Syllabus PDF</a><a href="https://github.com/tlstellGSU/math3350-sp27">GitHub</a></nav>
+</header>
+<div class="layout">
+<nav id="sidebar" aria-label="Course pages">
+<p class="group">Course</p><ul>
+<li><a href="index.html">Home</a></li>
+<li><a href="syllabus.html">Syllabus</a></li>
+<li><a href="schedule.html">Schedule</a></li>
+</ul><p class="group">Part I: Foundations</p><ul>
+<li><a href="01-foundations.html">1  Foundations of Scientific Computing</a></li>
+</ul><p class="group">Part II: Numerical Recipes</p><ul>
+<li><a href="02-roots.html">2  Root-Finding and Nonlinear Systems</a></li>
+<li><a href="03-fitting.html" aria-current="page">3  Interpolation and Least Squares</a></li>
+<li><a href="04-calculus.html">4  Numerical Differentiation and Integration</a></li>
+<li><a href="05-linear.html">5  Linear Systems</a></li>
+<li><a href="06-eigen.html">6  Eigenvalues, QR and the SVD</a></li>
+<li><a href="07-optimization.html">7  Optimization</a></li>
+</ul><p class="group">Part III: Models in Time and Chance</p><ul>
+<li><a href="08-odes.html">8  Solving Differential Equations</a></li>
+<li><a href="09-dynamics.html">9  Oscillations, Chaos and Neurons</a></li>
+<li><a href="10-markov.html">10  Markov Chains and Probability</a></li>
+</ul><p class="group">Assignments</p><ul>
+<li><a href="assignment-0.html">Assignment 0</a></li>
+<li><a href="assignment-1.html">Assignment 1  (Ch. 1)</a></li>
+<li><a href="assignment-2.html">Assignment 2  (Ch. 2)</a></li>
+<li><a href="assignment-3.html">Assignment 3  (Ch. 3)</a></li>
+<li><a href="assignment-4.html">Assignment 4  (Ch. 4)</a></li>
+<li><a href="assignment-5.html">Assignment 5  (Ch. 5–6)</a></li>
+<li><a href="assignment-6.html">Assignment 6  (Ch. 7–8)</a></li>
+<li><a href="assignment-7.html">Assignment 7  (Ch. 9)</a></li>
+</ul><p class="group">Project</p><ul>
+<li><a href="project.html">Instructions</a></li>
+<li><a href="rubric.html">Q&amp;A Rubric</a></li>
+</ul><p class="group">Appendix A: Mathematical Background</p><ul>
+<li><a href="A-calculus.html">A.1  Calculus of One Variable</a></li>
+<li><a href="B-multivariable.html">A.2  Calculus of Several Variables</a></li>
+<li><a href="C-linear-algebra.html">A.3  Linear Algebra</a></li>
+<li><a href="D-odes.html">A.4  Differential Equations</a></li>
+<li><a href="Q-probability.html">A.5  Probability</a></li>
+<li><a href="N-error-analysis.html">A.6  Error Analysis and Conditioning</a></li>
+</ul><p class="group">Appendix B: Computing Tools</p><ul>
+<li><a href="E-terminal.html">B.1  The Terminal</a></li>
+<li><a href="F-vscode.html">B.2  Setting Up Python and VS Code</a></li>
+<li><a href="I-colab.html">B.3  Google Colab</a></li>
+<li><a href="J-github.html">B.4  Git and GitHub</a></li>
+<li><a href="G-coding.html">B.5  Coding Tutorials</a></li>
+<li><a href="O-numpy.html">B.6  From Mathematics to NumPy</a></li>
+<li><a href="H-debugging.html">B.7  Debugging</a></li>
+</ul><p class="group">Appendix C: Course Resources</p><ul>
+<li><a href="M-readiness.html">C.1  Readiness Check</a></li>
+<li><a href="P-notation.html">C.2  Notation and Symbols</a></li>
+<li><a href="X-examples.html">C.3  Index of Worked Examples</a></li>
+<li><a href="K-figures.html">C.4  How the Figures Are Made</a></li>
+<li><a href="L-references.html">C.5  References</a></li>
+</ul>
+</nav>
+<main id="main">
+<h1><span class="num">3</span> Interpolation and Least Squares</h1>
+
+<div class="toolbar">
+<button id="run-all">Run all examples</button>
+<a class="btn" href="notebooks/03-fitting.ipynb" download>Download notebook</a>
+<a class="btn" href="https://colab.research.google.com/github/tlstellGSU/math3350-sp27/blob/main/docs/notebooks/03-fitting.ipynb">Open in Colab</a>
+<span id="py-status" role="status">Python starts when you run a box.</span></div>
+
+<div class="callout objectives"><p class="callout-title">Learning objectives</p><ul>
+<li>Decide whether a problem calls for interpolation or for fitting.</li>
+<li>Build polynomial and spline interpolants, and explain why high-degree polynomials can fail.</li>
+<li>Derive and solve a linear least-squares problem, and read its residuals.</li>
+<li>Test a fit on data it has not seen.</li>
+</ul>
+</div>
+<div class="callout prereq"><p class="callout-title">What you need</p><ul>
+<li>The mean value theorem and its special case, Rolle’s theorem: between two zeros of a differentiable function, its derivative has a zero (<a href="A-calculus.html#derivative">Appendix A.1</a>).</li>
+<li>Taylor’s theorem with the Lagrange remainder, whose proof the interpolation error copies (<a href="A-calculus.html#taylor">Appendix A.1</a>).</li>
+<li>The fundamental theorem of calculus (<a href="A-calculus.html#integrals">Appendix A.1</a>), and integration by parts, which follows from it and the product rule.</li>
+<li>A minimum of a smooth function of several variables has a zero gradient (<a href="B-multivariable.html#critical">Appendix A.2</a>).</li>
+<li>Column space, null space, rank and rank–nullity (<a href="C-linear-algebra.html#maps">Appendix A.3</a>); orthogonality and the projection picture of least squares (<a href="C-linear-algebra.html#orthogonal">Appendix A.3</a>).</li>
+</ul>
+<p>If any of these is unfamiliar, read that section first. <a href="M-readiness.html">Appendix C.1</a> has a short self-check.</p>
+</div>
+<div class="callout frame"><p class="callout-title">The question: what was the population between censuses, and what comes next?</p><div class="table"><table>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Model-driven</strong></td>
+<td style="text-align: left;">Assume a growth law, and estimate its parameters</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Data-driven</strong></td>
+<td style="text-align: left;">Let a spline or polynomial follow the measurements</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Verification</strong></td>
+<td style="text-align: left;">Reproduce known functions; hold back data; look at the residuals</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<div class="callout plan"><p class="callout-title">One week</p><ol type="1">
+<li>Interpolation: polynomials and splines</li>
+<li>Least squares, residuals and held-out data</li>
+</ol>
+</div>
+<h2 id="two-different-jobs">Two different jobs</h2>
+<p>Given points <span class="math inline">\((x_i, y_i)\)</span>:</p>
+<ul>
+<li><strong>Interpolation</strong> passes a curve exactly <em>through</em> every point. Use it when the values are accurate and you need numbers in between.</li>
+<li><strong>Fitting</strong> passes a simple curve <em>near</em> the points. Use it when the values contain noise, or when you want to estimate the parameters of a model.</li>
+</ul>
+<p>Interpolating noisy data reproduces the noise. Fitting exact data throws information away.</p>
+<div id="fig-interp-vs-fit" class="figure">
+<img src="figures/interp-vs-fit.svg" alt="The same 9 noisy points. Interpolation must pass through each of them, noise included. A fit smooths the noise." loading="lazy">
+<p><strong>Figure 3.1.</strong> The same 9 noisy points. Interpolation must pass through each of them, noise included. A fit smooths the noise.</p>
+</div>
+<pre class="python live setup"><code>import numpy as np
+import matplotlib.pyplot as plt
+from scipy.interpolate import CubicSpline, BarycentricInterpolator
+
+runge = lambda x: 1 / (1 + 25 * x**2)       # used below
+xx = np.linspace(-1, 1, 1001)</code></pre>
+<h2 id="polynomial">Polynomial interpolation</h2>
+<p>Through <span class="math inline">\(n+1\)</span> points with distinct <span class="math inline">\(x_i\)</span> there is exactly one polynomial of degree at most <span class="math inline">\(n\)</span>. Lagrange’s form writes it down directly:</p>
+<p><span id="eq-lagrange"></span><span class="math display">\[ p(x) = \sum_{i=0}^{n} y_i\, \ell_i(x), \qquad \ell_i(x) = \prod_{j \ne i} \frac{x - x_j}{x_i - x_j}. \tag{3.1}
+\]</span></p>
+<p>Each <span class="math inline">\(\ell_i\)</span> equals 1 at <span class="math inline">\(x_i\)</span> and 0 at the other points, so <span class="math inline">\(p(x_i) = y_i\)</span>.</p>
+<div id="thm-fit-interp-unique" class="theorem">
+<p><span class="thm-title"><strong>Theorem 3.1</strong> (Existence and uniqueness of the interpolating polynomial).</span> Let <span class="math inline">\(x_0, \ldots, x_n\)</span> be distinct real numbers, and let <span class="math inline">\(y_0, \ldots, y_n\)</span> be any real numbers. There is exactly one polynomial <span class="math inline">\(p\)</span> of degree at most <span class="math inline">\(n\)</span> with <span class="math inline">\(p(x_i) = y_i\)</span> for <span class="math inline">\(i = 0, \ldots, n\)</span>.</p>
+</div>
+<details class="proof">
+<summary>
+Proof
+</summary>
+<p><em>Existence.</em> The nodes are distinct, so the denominators in <a href="#eq-lagrange">(3.1)</a> are not zero. Each <span class="math inline">\(\ell_i\)</span> is a product of <span class="math inline">\(n\)</span> linear factors, so it has degree <span class="math inline">\(n\)</span>, and <span class="math inline">\(p\)</span> has degree at most <span class="math inline">\(n\)</span>. Since <span class="math inline">\(\ell_i(x_j)\)</span> is 1 for <span class="math inline">\(j = i\)</span> and 0 for <span class="math inline">\(j \ne i\)</span>, <span class="math inline">\(p(x_j) = y_j\)</span>.</p>
+<p><em>Uniqueness.</em> Suppose <span class="math inline">\(p\)</span> and <span class="math inline">\(q\)</span> both qualify. Then <span class="math inline">\(d = p - q\)</span> has degree at most <span class="math inline">\(n\)</span> and <span class="math inline">\(d(x_i) = 0\)</span> at the <span class="math inline">\(n+1\)</span> distinct nodes. A nonzero polynomial of degree at most <span class="math inline">\(n\)</span> has at most <span class="math inline">\(n\)</span> roots, because each root <span class="math inline">\(x_i\)</span> splits off a factor <span class="math inline">\((x - x_i)\)</span>. So <span class="math inline">\(d = 0\)</span> and <span class="math inline">\(p = q\)</span>.</p>
+</details>
+<p>In the language of linear algebra, the theorem says that the <span class="math inline">\((n+1) \times (n+1)\)</span> system for the coefficients of <span class="math inline">\(p\)</span> in the basis <span class="math inline">\(1, x, \ldots, x^n\)</span> always has exactly one solution, so its matrix (the Vandermonde matrix) is invertible when the nodes are distinct.</p>
+<div id="fig-lagrange" class="figure">
+<img src="figures/lagrange.svg" alt="Left: the four basis polynomials for the points 0, 1, 2 and 3. Each is 1 at its own point and 0 at the others. Right: scaled by the data and added, they give the interpolant." loading="lazy">
+<p><strong>Figure 3.2.</strong> Left: the four basis polynomials for the points 0, 1, 2 and 3. Each is 1 at its own point and 0 at the others. Right: scaled by the data and added, they give the interpolant.</p>
+</div>
+<p><strong>By hand.</strong> For the points <span class="math inline">\((0, 1)\)</span>, <span class="math inline">\((1, 3)\)</span> and <span class="math inline">\((2, 2)\)</span>:</p>
+<p><span class="math display">\[ p(x) = 1\cdot\frac{(x-1)(x-2)}{(0-1)(0-2)} + 3\cdot\frac{(x-0)(x-2)}{(1-0)(1-2)} + 2\cdot\frac{(x-0)(x-1)}{(2-0)(2-1)} = 1 + \tfrac72x - \tfrac32x^2. \]</span></p>
+<p>Check: <span class="math inline">\(p(1) = 1 + 3.5 - 1.5 = 3\)</span> and <span class="math inline">\(p(2) = 1 + 7 - 6 = 2\)</span>.</p>
+<div id="alg-lagrange" class="algorithm">
+<p><span class="alg-title"><strong>Algorithm 3.1</strong> Lagrange interpolation</span></p>
+<p><strong>Input:</strong> nodes <span class="math inline">\(x_0, \ldots, x_n\)</span>, values <span class="math inline">\(y_0, \ldots, y_n\)</span>, and a point <span class="math inline">\(x\)</span><br />
+<strong>Output:</strong> <span class="math inline">\(p(x)\)</span></p>
+<ol type="1">
+<li><span class="lv0"><span class="math inline">\(s \gets 0\)</span></span></li>
+<li><span class="lv0"><strong>for</strong> <span class="math inline">\(i = 0, \ldots, n\)</span> <strong>do</strong></span></li>
+<li><span class="lv1"><span class="math inline">\(\ell \gets 1\)</span></span></li>
+<li><span class="lv1"><strong>for each</strong> <span class="math inline">\(j \ne i\)</span> <strong>do</strong> <span class="math inline">\(\ell \gets \ell\,(x - x_j)/(x_i - x_j)\)</span></span></li>
+<li><span class="lv1"><span class="math inline">\(s \gets s + y_i\,\ell\)</span></span></li>
+<li><span class="lv0"><strong>return</strong> <span class="math inline">\(s\)</span></span> <span class="note"><span class="math inline">\(O(n^2)\)</span> work for each point <span class="math inline">\(x\)</span></span></li>
+</ol>
+</div>
+<pre class="python live setup"><code>def lagrange(x_nodes, y_nodes, x):
+    &quot;&quot;&quot;Evaluate the interpolating polynomial at the points x.&quot;&quot;&quot;
+    x = np.asarray(x, dtype=float)
+    total = np.zeros_like(x)
+    for i, (xi, yi) in enumerate(zip(x_nodes, y_nodes)):
+        basis = np.ones_like(x)
+        for j, xj in enumerate(x_nodes):
+            if j != i:
+                basis *= (x - xj) / (xi - xj)
+        total += yi * basis
+    return total</code></pre>
+<pre class="python live"><code>nodes = np.array([0.0, 1.0, 2.0, 3.0])
+p = lambda x: 2 * x**3 - x + 5             # a cubic needs 4 points
+x = np.linspace(0, 3, 7)
+print(&quot;largest error:&quot;, np.max(np.abs(lagrange(nodes, p(nodes), x) - p(x))))</code></pre><div class="saved"><pre>largest error: 0.0
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<p>That is a verification: the method must reproduce any cubic exactly, up to rounding.</p>
+<h3 id="newtons-form-add-a-point-without-starting-over">Newton’s form: add a point without starting over</h3>
+<p>Lagrange’s form must be rebuilt when a point is added. Newton’s form is not:</p>
+<p><span id="eq-newton-form"></span><span class="math display">\[ p(x) = c_0 + c_1(x - x_0) + c_2(x - x_0)(x - x_1) + \cdots \tag{3.2}
+\]</span></p>
+<p>The coefficients are <strong>divided differences</strong>. Start with <span class="math inline">\(f[x_i] = y_i\)</span> and repeat</p>
+<p><span id="eq-divided-differences"></span><span class="math display">\[ f[x_i, \ldots, x_{i+k}] = \frac{f[x_{i+1}, \ldots, x_{i+k}] - f[x_i, \ldots, x_{i+k-1}]}{x_{i+k} - x_i}, \qquad c_k = f[x_0, \ldots, x_k]. \tag{3.3}
+\]</span></p>
+<div id="alg-divided-differences" class="algorithm">
+<p><span class="alg-title"><strong>Algorithm 3.2</strong> Newton’s form of the interpolant</span></p>
+<p><strong>Input:</strong> nodes <span class="math inline">\(x_0, \ldots, x_n\)</span>, values <span class="math inline">\(y_0, \ldots, y_n\)</span>, and a point <span class="math inline">\(x\)</span><br />
+<strong>Output:</strong> <span class="math inline">\(p(x)\)</span></p>
+<ol type="1">
+<li><span class="lv0"><span class="math inline">\(c_i \gets y_i\)</span> <strong>for each</strong> <span class="math inline">\(i\)</span></span></li>
+<li><span class="lv0"><strong>for</strong> <span class="math inline">\(k = 1, \ldots, n\)</span> <strong>do</strong></span> <span class="note"><span class="math inline">\(O(n^2)\)</span> work, once</span></li>
+<li><span class="lv1"><strong>for</strong> <span class="math inline">\(i = n\)</span> <strong>down to</strong> <span class="math inline">\(k\)</span> <strong>do</strong> <span class="math inline">\(c_i \gets (c_i - c_{i-1})/(x_i - x_{i-k})\)</span></span></li>
+<li><span class="lv0"><span class="math inline">\(s \gets c_n\)</span></span></li>
+<li><span class="lv0"><strong>for</strong> <span class="math inline">\(k = n-1\)</span> <strong>down to</strong> <span class="math inline">\(0\)</span> <strong>do</strong> <span class="math inline">\(s \gets s\,(x - x_k) + c_k\)</span></span> <span class="note">Horner: <span class="math inline">\(O(n)\)</span> per point</span></li>
+<li><span class="lv0"><strong>return</strong> <span class="math inline">\(s\)</span></span></li>
+</ol>
+</div>
+<p>For the three points above, the table is</p>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;"><span class="math inline">\(x_i\)</span></th>
+<th style="text-align: left;"><span class="math inline">\(y_i\)</span></th>
+<th style="text-align: left;">first</th>
+<th style="text-align: left;">second</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">0</td>
+<td style="text-align: left;"><strong>1</strong></td>
+<td style="text-align: left;"><strong>2</strong></td>
+<td style="text-align: left;"><span class="math inline">\(\mathbf{-3/2}\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">3</td>
+<td style="text-align: left;"><span class="math inline">\(-1\)</span></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+</tbody>
+</table></div>
+<p>so <span class="math inline">\(p(x) = 1 + 2x - \tfrac32x(x-1) = 1 + \tfrac72x - \tfrac32x^2\)</span>, as before.</p>
+<h3 id="more-points-can-make-it-worse">More points can make it worse</h3>
+<p>If <span class="math inline">\(f\)</span> has <span class="math inline">\(n+1\)</span> continuous derivatives, the error at <span class="math inline">\(x\)</span> is</p>
+<p><span id="eq-interp-error"></span><span class="math display">\[ f(x) - p(x) = \frac{f^{(n+1)}(\xi)}{(n+1)!} \prod_{i=0}^n (x - x_i) \tag{3.4}
+\]</span></p>
+<p>for some <span class="math inline">\(\xi\)</span> in the smallest interval that contains the nodes and <span class="math inline">\(x\)</span>. Here is the precise statement.</p>
+<div id="thm-fit-interp-error" class="theorem">
+<p><span class="thm-title"><strong>Theorem 3.2</strong> (Interpolation error).</span> Let <span class="math inline">\(p\)</span> be the polynomial of degree at most <span class="math inline">\(n\)</span> that interpolates <span class="math inline">\(f\)</span> at distinct nodes <span class="math inline">\(x_0, \ldots, x_n\)</span>, let <span class="math inline">\(x\)</span> be a real number, and let <span class="math inline">\(I\)</span> be the smallest closed interval that contains <span class="math inline">\(x_0, \ldots, x_n\)</span> and <span class="math inline">\(x\)</span>. If <span class="math inline">\(f\)</span> is <span class="math inline">\(n+1\)</span> times continuously differentiable on <span class="math inline">\(I\)</span>, then there is a <span class="math inline">\(\xi\)</span> in <span class="math inline">\(I\)</span> for which <a href="#eq-interp-error">(3.4)</a> holds. Consequently, if <span class="math inline">\(|f^{(n+1)}| \le M\)</span> on <span class="math inline">\(I\)</span>, then <span class="math display">\[ |f(x) - p(x)| \le \frac{M}{(n+1)!}\prod_{i=0}^n |x - x_i|. \]</span></p>
+</div>
+<details class="proof">
+<summary>
+Proof
+</summary>
+<p>If <span class="math inline">\(x\)</span> is one of the nodes, both sides of <a href="#eq-interp-error">(3.4)</a> are zero and any <span class="math inline">\(\xi\)</span> works. Otherwise let <span class="math inline">\(\omega(t) = \prod_{i=0}^n (t - x_i)\)</span>, so <span class="math inline">\(\omega(x) \ne 0\)</span>. Define the number <span class="math inline">\(K = \big(f(x) - p(x)\big)/\omega(x)\)</span> and the function</p>
+<p><span class="math display">\[ g(t) = f(t) - p(t) - K\,\omega(t). \]</span></p>
+<p>Then <span class="math inline">\(g\)</span> is <span class="math inline">\(n+1\)</span> times continuously differentiable on <span class="math inline">\(I\)</span>, and it vanishes at the <span class="math inline">\(n+2\)</span> distinct points <span class="math inline">\(x_0, \ldots, x_n, x\)</span> of <span class="math inline">\(I\)</span>. By Rolle’s theorem, <span class="math inline">\(g&#39;\)</span> vanishes at some point strictly between each pair of neighboring zeros of <span class="math inline">\(g\)</span>, so <span class="math inline">\(g&#39;\)</span> has at least <span class="math inline">\(n+1\)</span> distinct zeros in <span class="math inline">\(I\)</span>. Repeating the argument, <span class="math inline">\(g&#39;&#39;\)</span> has at least <span class="math inline">\(n\)</span>, and finally <span class="math inline">\(g^{(n+1)}\)</span> has at least one zero <span class="math inline">\(\xi\)</span> in <span class="math inline">\(I\)</span>.</p>
+<p>Since <span class="math inline">\(p\)</span> has degree at most <span class="math inline">\(n\)</span>, <span class="math inline">\(p^{(n+1)} = 0\)</span>. Since <span class="math inline">\(\omega\)</span> is a polynomial of degree <span class="math inline">\(n+1\)</span> with leading coefficient 1, <span class="math inline">\(\omega^{(n+1)} = (n+1)!\)</span>. So <span class="math inline">\(0 = g^{(n+1)}(\xi) = f^{(n+1)}(\xi) - K\,(n+1)!\)</span>, which gives <span class="math inline">\(K = f^{(n+1)}(\xi)/(n+1)!\)</span>. That is <a href="#eq-interp-error">(3.4)</a>. The bound follows by taking absolute values.</p>
+</details>
+<p>The point <span class="math inline">\(\xi\)</span> depends on <span class="math inline">\(x\)</span> and is unknown. If <span class="math inline">\(x\)</span> lies outside the nodes, <span class="math inline">\(I\)</span> is larger than the interval of the nodes, and <span class="math inline">\(|\omega(x)|\)</span> grows quickly: that is why extrapolation with a polynomial is risky.</p>
+<p>Of the two factors in <a href="#eq-interp-error">(3.4)</a>, we control only the product <span class="math inline">\(\omega(x)\)</span>, through the choice of nodes. For equally spaced points it is much larger near the ends than in the middle. The <strong>Chebyshev points</strong></p>
+<p><span id="eq-chebyshev"></span><span class="math display">\[ x_i = \cos\frac{(2i+1)\pi}{2(n+1)}, \qquad i = 0, \ldots, n, \tag{3.5}
+\]</span></p>
+<p>make its largest value on <span class="math inline">\([-1, 1]\)</span> as small as possible, namely <span class="math inline">\(2^{-n}\)</span>.</p>
+<div id="fig-node-polynomial" class="figure">
+<img src="figures/node-polynomial.svg" alt="The product in the error formula for 11 points. Equal spacing gives large values near the ends. Chebyshev points, which crowd toward the ends, spread the error evenly." loading="lazy">
+<p><strong>Figure 3.3.</strong> The product in the error formula for 11 points. Equal spacing gives large values near the ends. Chebyshev points, which crowd toward the ends, spread the error evenly.</p>
+</div>
+<p>Runge’s function shows what that can do:</p>
+<pre class="python live"><code>n = 11   #@ slider 3 25 2
+equal = np.linspace(-1, 1, n)
+cheb = np.cos((2 * np.arange(n) + 1) * np.pi / (2 * n))      # Chebyshev points
+
+fig, ax = plt.subplots(1, 2, figsize=(10, 3.8), sharey=True)
+for a, pts, name in [(ax[0], equal, &quot;equally spaced&quot;), (ax[1], cheb, &quot;Chebyshev&quot;)]:
+    yy = BarycentricInterpolator(pts, runge(pts))(xx)
+    a.plot(xx, runge(xx), &quot;k--&quot;, label=&quot;exact&quot;); a.plot(xx, yy, label=&quot;polynomial&quot;)
+    a.plot(pts, runge(pts), &quot;o&quot;, ms=4)
+    a.set_title(f&quot;{name}: largest error {np.max(np.abs(yy - runge(xx))):.2g}&quot;)
+    a.set_ylim(-1, 2); a.set_xlabel(&quot;x&quot;); a.legend()
+plt.tight_layout(); plt.show()</code></pre><div class="saved"><img src="outputs/03-fitting-3-0.png" alt="Plot produced by the code above" loading="lazy"><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<p>With equal spacing, adding points makes the error <em>grow</em>. Chebyshev points crowd toward the ends and cure it. But measured data rarely come at Chebyshev points, so we need another idea.</p>
+<div class="callout quiz"><p class="callout-title">Check yourself</p><ol type="1">
+<li>Five points have distinct <span class="math inline">\(x\)</span> values. How many polynomials of degree at most 4 pass through them? Of degree at most 5?</li>
+<li>The data come from a cubic polynomial <span class="math inline">\(f\)</span>. How many nodes make the interpolant equal to <span class="math inline">\(f\)</span> everywhere, and how does <a href="#eq-interp-error">(3.4)</a> show it?</li>
+<li>Why does <a href="#eq-interp-error">(3.4)</a> not promise that more equally spaced nodes give a smaller error?</li>
+</ol>
+<details>
+<summary>
+Answers
+</summary>
+<ol type="1">
+<li>Exactly one of degree at most 4, by <a href="#thm-fit-interp-unique">Theorem 3.1</a>. Infinitely many of degree at most 5: if <span class="math inline">\(p\)</span> is one, so is <span class="math inline">\(p + c\,\omega\)</span> for every number <span class="math inline">\(c\)</span>, where <span class="math inline">\(\omega(x) = \prod_i (x - x_i)\)</span> has degree 5.</li>
+<li>Four nodes (<span class="math inline">\(n = 3\)</span>). Then the error involves <span class="math inline">\(f^{(4)}\)</span>, which is identically zero for a cubic.</li>
+<li>The factor <span class="math inline">\(f^{(n+1)}(\xi)/(n+1)!\)</span> need not shrink. For Runge’s function, <span class="math inline">\(|f^{(k)}(0)| = k!\,5^k\)</span> for every even <span class="math inline">\(k\)</span>, so <span class="math inline">\(\max|f^{(n+1)}|/(n+1)!\)</span> is at least <span class="math inline">\(5^{n+1}\)</span> when <span class="math inline">\(n + 1\)</span> is even. That grows faster than <span class="math inline">\(\max|\omega|\)</span> shrinks for equal spacing, and <span class="math inline">\(|\omega(x)|\)</span> is much larger near the ends than in the middle.</li>
+</ol>
+</details>
+</div>
+<h2 id="splines">Splines</h2>
+<p>The simplest idea is to join the points with straight lines. Its error is at most <span class="math inline">\(\tfrac{h^2}{8}\max|f&#39;&#39;|\)</span>, but it has corners. A <strong>cubic spline</strong> uses a separate cubic between each pair of neighboring points, joined so that the function and its first two derivatives are continuous. Each piece has low degree, so it cannot oscillate wildly.</p>
+<p>Count the conditions. With <span class="math inline">\(n\)</span> intervals there are <span class="math inline">\(4n\)</span> coefficients. Matching the values at both ends of each interval gives <span class="math inline">\(2n\)</span> equations, and matching the first and second derivatives at the <span class="math inline">\(n-1\)</span> inner points gives <span class="math inline">\(2(n-1)\)</span> more. That is <span class="math inline">\(4n - 2\)</span>, so two extra conditions are needed. A <strong>natural</strong> spline sets the second derivative to zero at both ends. SciPy’s default, <strong>not-a-knot</strong>, makes the third derivative continuous at the first and last inner points.</p>
+<div id="fig-spline" class="figure">
+<img src="figures/spline.svg" alt="Left: straight lines leave corners, and a cubic spline does not. Right: each piece of the spline is a different cubic, shown extended past its own interval." loading="lazy">
+<p><strong>Figure 3.4.</strong> Left: straight lines leave corners, and a cubic spline does not. Right: each piece of the spline is a different cubic, shown extended past its own interval.</p>
+</div>
+<h3 id="how-a-spline-is-computed">How a spline is computed</h3>
+<p>Let <span class="math inline">\(M_i = S&#39;&#39;(x_i)\)</span> be the unknown second derivatives, and <span class="math inline">\(h_i = x_{i+1} - x_i\)</span>. On each interval <span class="math inline">\(S&#39;&#39;\)</span> is linear between <span class="math inline">\(M_i\)</span> and <span class="math inline">\(M_{i+1}\)</span>. Integrating twice, and matching the values at both ends, gives</p>
+<p><span id="eq-spline-piece"></span><span class="math display">\[ S(x) = \frac{M_i(x_{i+1}-x)^3 + M_{i+1}(x-x_i)^3}{6h_i} + \Big(\frac{y_i}{h_i} - \frac{M_ih_i}{6}\Big)(x_{i+1}-x) + \Big(\frac{y_{i+1}}{h_i} - \frac{M_{i+1}h_i}{6}\Big)(x - x_i). \tag{3.6}
+\]</span></p>
+<p>Only the first derivatives remain to be matched. At each inner point that gives one equation with three unknowns:</p>
+<p><span id="eq-spline-system"></span><span class="math display">\[ h_{i-1}M_{i-1} + 2(h_{i-1}+h_i)M_i + h_iM_{i+1} = 6\left(\frac{y_{i+1}-y_i}{h_i} - \frac{y_i-y_{i-1}}{h_{i-1}}\right). \tag{3.7}
+\]</span></p>
+<div id="alg-spline" class="algorithm">
+<p><span class="alg-title"><strong>Algorithm 3.3</strong> Natural cubic spline</span></p>
+<p><strong>Input:</strong> points <span class="math inline">\((x_0, y_0), \ldots, (x_n, y_n)\)</span> with <span class="math inline">\(x_0 &lt; \cdots &lt; x_n\)</span>, and a point <span class="math inline">\(x\)</span><br />
+<strong>Output:</strong> <span class="math inline">\(S(x)\)</span></p>
+<ol type="1">
+<li><span class="lv0"><span class="math inline">\(h_i \gets x_{i+1} - x_i\)</span> <strong>for</strong> <span class="math inline">\(i = 0, \ldots, n-1\)</span></span></li>
+<li><span class="lv0"><span class="math inline">\(M_0 \gets 0\)</span>, <span class="math inline">\(M_n \gets 0\)</span></span> <span class="note">the natural end conditions</span></li>
+<li><span class="lv0">solve the tridiagonal system <strong>for</strong> <span class="math inline">\(M_1, \ldots, M_{n-1}\)</span></span> <span class="note"><span class="math inline">\(O(n)\)</span>, Chapter 5</span></li>
+<li><span class="lv0">find <span class="math inline">\(i\)</span> with <span class="math inline">\(x_i \le x \le x_{i+1}\)</span></span> <span class="note">binary search, <span class="math inline">\(O(\log n)\)</span></span></li>
+<li><span class="lv0"><strong>return</strong> the cubic on interval <span class="math inline">\(i\)</span>, evaluated at <span class="math inline">\(x\)</span></span></li>
+</ol>
+</div>
+<p>The box below builds the system in <a href="#eq-spline-system">(3.7)</a> and compares the result with SciPy.</p>
+<pre class="python live"><code>def natural_spline(xs, ys, x):
+    &quot;&quot;&quot;Natural cubic spline through (xs, ys), evaluated at the points x.&quot;&quot;&quot;
+    n, h = len(xs) - 1, np.diff(xs)
+    A, rhs = np.eye(n + 1), np.zeros(n + 1)
+    for i in range(1, n):
+        A[i, i - 1:i + 2] = h[i - 1], 2 * (h[i - 1] + h[i]), h[i]
+        rhs[i] = 6 * ((ys[i + 1] - ys[i]) / h[i] - (ys[i] - ys[i - 1]) / h[i - 1])
+    M = np.linalg.solve(A, rhs)
+    i = np.clip(np.searchsorted(xs, x) - 1, 0, n - 1)
+    left, right = x - xs[i], xs[i + 1] - x
+    return ((M[i] * right**3 + M[i + 1] * left**3) / (6 * h[i])
+            + (ys[i] / h[i] - M[i] * h[i] / 6) * right + (ys[i + 1] / h[i] - M[i + 1] * h[i] / 6) * left)
+
+xs = np.array([0.0, 1.0, 2.5, 3.0, 4.5, 6.0])
+ys = np.array([0.0, 2.0, 1.0, 1.5, 3.0, 0.5])
+x = np.linspace(0, 6, 400)
+ours = natural_spline(xs, ys, x)
+plt.figure()
+plt.plot(x, ours, label=&quot;natural cubic spline&quot;); plt.plot(xs, ys, &quot;o&quot;, label=&quot;data&quot;)
+plt.xlabel(&quot;x&quot;); plt.ylabel(&quot;y&quot;); plt.legend(); plt.tight_layout(); plt.show()
+print(&quot;largest difference from SciPy:&quot;, np.max(np.abs(ours - CubicSpline(xs, ys, bc_type=&quot;natural&quot;)(x))))</code></pre><div class="saved"><img src="outputs/03-fitting-4-0.png" alt="Plot produced by the code above" loading="lazy"><pre>largest difference from SciPy: 8.881784197001252e-16
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<pre class="python live"><code>print(&quot;  n     spline error&quot;)
+for n in [6, 11, 21, 41, 81]:
+    pts = np.linspace(-1, 1, n)
+    print(f&quot;{n:4d}   {np.max(np.abs(CubicSpline(pts, runge(pts))(xx) - runge(xx))):.2e}&quot;)</code></pre><div class="saved"><pre>  n     spline error
+   6   4.32e-01
+  11   2.20e-02
+  21   3.18e-03
+  41   2.77e-04
+  81   1.60e-05
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<p>For a smooth function, the error of a cubic spline is <span class="math inline">\(O(h^4)\)</span>: once the points resolve the peak, halving the spacing divides the error by about 16.</p>
+<h3 id="why-natural">Why “natural”</h3>
+<p>A draftsman’s spline is a thin flexible strip bent through pins. For small slopes, its bending energy is proportional to <span class="math inline">\(\int (y&#39;&#39;)^2\,dx\)</span>, and the strip takes the shape that makes this energy smallest. The natural cubic spline has the same property.</p>
+<div id="thm-fit-spline-min" class="theorem">
+<p><span class="thm-title"><strong>Theorem 3.3</strong> (The natural spline bends least).</span> Let <span class="math inline">\(x_0 &lt; x_1 &lt; \cdots &lt; x_n\)</span> with <span class="math inline">\(n \ge 1\)</span>, let <span class="math inline">\(S\)</span> be the natural cubic spline through the points <span class="math inline">\((x_i, y_i)\)</span>, and let <span class="math inline">\(g\)</span> be any twice continuously differentiable function on <span class="math inline">\([x_0, x_n]\)</span> with <span class="math inline">\(g(x_i) = y_i\)</span> for every <span class="math inline">\(i\)</span>. Then <span class="math display">\[ \int_{x_0}^{x_n} S&#39;&#39;(x)^2\,dx \le \int_{x_0}^{x_n} g&#39;&#39;(x)^2\,dx, \]</span> with equality only if <span class="math inline">\(g = S\)</span>.</p>
+</div>
+<details class="proof">
+<summary>
+Proof
+</summary>
+<p>Let <span class="math inline">\(e = g - S\)</span>. It is twice continuously differentiable on <span class="math inline">\([x_0, x_n]\)</span>, because <span class="math inline">\(g\)</span> and <span class="math inline">\(S\)</span> are, and <span class="math inline">\(e(x_i) = 0\)</span> for every <span class="math inline">\(i\)</span>. Expanding <span class="math inline">\(g&#39;&#39; = S&#39;&#39; + e&#39;&#39;\)</span>,</p>
+<p><span class="math display">\[ \int_{x_0}^{x_n} (g&#39;&#39;)^2\,dx = \int_{x_0}^{x_n} (S&#39;&#39;)^2\,dx + 2\int_{x_0}^{x_n} S&#39;&#39;e&#39;&#39;\,dx + \int_{x_0}^{x_n} (e&#39;&#39;)^2\,dx. \]</span></p>
+<p>We show that the middle integral is zero. On <span class="math inline">\([x_i, x_{i+1}]\)</span>, <span class="math inline">\(S\)</span> is a cubic, so <span class="math inline">\(S&#39;&#39;&#39;\)</span> is a constant <span class="math inline">\(c_i\)</span> there. Integrating by parts,</p>
+<p><span class="math display">\[ \int_{x_i}^{x_{i+1}} S&#39;&#39;e&#39;&#39;\,dx = \Big[S&#39;&#39;e&#39;\Big]_{x_i}^{x_{i+1}} - c_i\int_{x_i}^{x_{i+1}} e&#39;\,dx = \Big[S&#39;&#39;e&#39;\Big]_{x_i}^{x_{i+1}} - c_i\big(e(x_{i+1}) - e(x_i)\big) = \Big[S&#39;&#39;e&#39;\Big]_{x_i}^{x_{i+1}}. \]</span></p>
+<p>Both <span class="math inline">\(S&#39;&#39;\)</span> and <span class="math inline">\(e&#39;\)</span> are continuous, so when we add over <span class="math inline">\(i\)</span> the inner terms cancel, leaving <span class="math inline">\(S&#39;&#39;(x_n)e&#39;(x_n) - S&#39;&#39;(x_0)e&#39;(x_0)\)</span>. This is zero, because the natural end conditions make <span class="math inline">\(S&#39;&#39;(x_0) = S&#39;&#39;(x_n) = 0\)</span>.</p>
+<p>So <span class="math inline">\(\int (g&#39;&#39;)^2 = \int (S&#39;&#39;)^2 + \int (e&#39;&#39;)^2 \ge \int (S&#39;&#39;)^2\)</span>. Equality forces <span class="math inline">\(\int (e&#39;&#39;)^2 = 0\)</span>, so the continuous function <span class="math inline">\(e&#39;&#39;\)</span> is identically zero and <span class="math inline">\(e\)</span> is a straight line. It vanishes at <span class="math inline">\(x_0\)</span> and <span class="math inline">\(x_n\)</span>, so <span class="math inline">\(e = 0\)</span> and <span class="math inline">\(g = S\)</span>.</p>
+</details>
+<p>The theorem says the natural spline is the <em>smoothest</em> interpolant in this sense, not the most accurate. Its end conditions <span class="math inline">\(S&#39;&#39; = 0\)</span> are wrong for most functions, and near the ends its error is only <span class="math inline">\(O(h^2)\)</span>. SciPy’s default, not-a-knot, keeps the <span class="math inline">\(O(h^4)\)</span> above.</p>
+<div class="callout quiz"><p class="callout-title">Check yourself</p><ol type="1">
+<li>Why does a cubic spline with <span class="math inline">\(n\)</span> intervals need exactly two conditions beyond matching values and the continuity of <span class="math inline">\(S&#39;\)</span> and <span class="math inline">\(S&#39;&#39;\)</span>?</li>
+<li>The data are sampled from <span class="math inline">\(f(x) = x^2\)</span>. Does the natural cubic spline reproduce <span class="math inline">\(f\)</span> exactly? Does the not-a-knot spline, with at least four points?</li>
+<li>In the proof of <a href="#thm-fit-spline-min">Theorem 3.3</a>, where were the natural end conditions used, and where was the fact that <span class="math inline">\(g\)</span> passes through the data used?</li>
+</ol>
+<details>
+<summary>
+Answers
+</summary>
+<ol type="1">
+<li>There are <span class="math inline">\(4n\)</span> coefficients, and the matching and continuity conditions give <span class="math inline">\(2n + 2(n-1) = 4n - 2\)</span> equations.</li>
+<li>Natural: no, because <span class="math inline">\(f&#39;&#39; = 2\)</span> at the ends while the natural spline has <span class="math inline">\(S&#39;&#39; = 0\)</span> there. Not-a-knot: yes. The parabola itself is a cubic spline that satisfies every condition, including continuity of the third derivative, and those conditions have only one solution.</li>
+<li>The end conditions removed the two boundary terms <span class="math inline">\(S&#39;&#39;(x_0)e&#39;(x_0)\)</span> and <span class="math inline">\(S&#39;&#39;(x_n)e&#39;(x_n)\)</span>. Interpolation made <span class="math inline">\(e(x_i) = 0\)</span>, which removed the terms <span class="math inline">\(c_i\big(e(x_{i+1}) - e(x_i)\big)\)</span> and made <span class="math inline">\(e\)</span> zero at both ends in the equality case.</li>
+</ol>
+</details>
+</div>
+<h2 id="census">Data-driven: filling in the census</h2>
+<p>These are the resident populations of the United States at each census, from the <a href="https://www.census.gov/data/tables/time-series/dec/popchange-data-text.html">Census Bureau</a>:</p>
+<pre class="python live setup"><code>year = np.arange(1910, 2021, 10)
+pop = np.array([92.228531, 106.021568, 123.202660, 132.165129, 151.325798, 179.323175,
+                203.211926, 226.545805, 248.709873, 281.421906, 308.745538, 331.449281])  # millions</code></pre>
+<p>A census is an accurate count, so interpolation is the right tool for the years in between. To test it, remove one census and predict it from the others:</p>
+<pre class="python live"><code>print(&quot;year    actual   spline without it   error (%)&quot;)
+for k in range(1, len(year) - 1):
+    keep = np.arange(len(year)) != k
+    guess = CubicSpline(year[keep], pop[keep])(year[k])
+    print(f&quot;{year[k]}  {pop[k]:8.2f}   {guess:12.2f}   {100 * (guess - pop[k]) / pop[k]:10.2f}&quot;)</code></pre><div class="saved"><pre>year    actual   spline without it   error (%)
+1920    106.02         114.02         7.54
+1930    123.20         118.43        -3.88
+1940    132.17         134.97         2.12
+1950    151.33         152.46         0.75
+1960    179.32         176.88        -1.36
+1970    203.21         204.96         0.86
+1980    226.55         223.74        -1.24
+1990    248.71         253.10         1.77
+2000    281.42         277.90        -1.25
+2010    308.75         314.64         1.91
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<p>Removing one point at a time and predicting it is called <strong>leave-one-out cross-validation</strong>. It measures what you care about, which is the error at points the method has not seen.</p>
+<div id="alg-loocv" class="algorithm">
+<p><span class="alg-title"><strong>Algorithm 3.4</strong> Leave-one-out cross-validation</span></p>
+<p><strong>Input:</strong> data <span class="math inline">\((x_1, y_1), \ldots, (x_m, y_m)\)</span> and a method that turns data into a prediction function<br />
+<strong>Output:</strong> an estimate of the prediction error</p>
+<ol type="1">
+<li><span class="lv0"><strong>for</strong> <span class="math inline">\(i = 1, \ldots, m\)</span> <strong>do</strong></span></li>
+<li><span class="lv1">build the predictor <span class="math inline">\(\hat f_{-i}\)</span> from all the data except point <span class="math inline">\(i\)</span></span></li>
+<li><span class="lv1"><span class="math inline">\(e_i \gets y_i - \hat f_{-i}(x_i)\)</span></span></li>
+<li><span class="lv0"><strong>return</strong> <span class="math inline">\(\sqrt{\tfrac1m\sum_i e_i^2}\)</span></span></li>
+</ol>
+</div>
+<h2 id="least-squares">Least squares</h2>
+<p>Suppose that the data contain noise and we believe that <span class="math inline">\(y \approx c_0 + c_1 x\)</span>. With more points than coefficients, no line passes through all of them. We choose the one that minimizes the sum of squared <strong>residuals</strong> <span class="math inline">\(r_i = y_i - (c_0 + c_1 x_i)\)</span>:</p>
+<div id="fig-least-squares" class="figure">
+<img src="figures/least-squares.svg" alt="Left: least squares minimizes the total area of the squares built on the residuals. Right: in the space of data vectors, the best prediction Amathbf c is the perpendicular projection of mathbf y onto the columns of A." loading="lazy">
+<p><strong>Figure 3.5.</strong> Left: least squares minimizes the total area of the squares built on the residuals. Right: in the space of data vectors, the best prediction <span class="math inline">\(A\mathbf c\)</span> is the perpendicular projection of <span class="math inline">\(\mathbf y\)</span> onto the columns of <span class="math inline">\(A\)</span>.</p>
+</div>
+<p><span id="eq-sse"></span><span class="math display">\[ S(\mathbf c) = \sum_i r_i^2 = \|\mathbf y - A\mathbf c\|^2, \qquad
+A = \begin{pmatrix} 1 &amp; x_1 \\ 1 &amp; x_2 \\ \vdots &amp; \vdots \end{pmatrix}. \tag{3.8}
+\]</span></p>
+<p><strong>Derivation.</strong> Multiply out <span class="math inline">\(S(\mathbf c) = \mathbf y^{\mathsf T}\mathbf y - 2\mathbf c^{\mathsf T}A^{\mathsf T}\mathbf y + \mathbf c^{\mathsf T}A^{\mathsf T}A\,\mathbf c\)</span>. The gradient is <span class="math inline">\(\nabla S = -2A^{\mathsf T}\mathbf y + 2A^{\mathsf T}A\,\mathbf c\)</span>. Setting it to zero gives the <strong>normal equations</strong></p>
+<p><span id="eq-normal"></span><span class="math display">\[ A^{\mathsf T} A\, \mathbf c = A^{\mathsf T}\mathbf y. \tag{3.9}
+\]</span></p>
+<p>They say that the residual vector is perpendicular to every column of <span class="math inline">\(A\)</span>. The matrix of second derivatives is <span class="math inline">\(2A^{\mathsf T}A\)</span>, which is positive definite when the columns of <span class="math inline">\(A\)</span> are independent, so this is a minimum. The model must be linear in the <em>coefficients</em>, but the columns can be any functions of <span class="math inline">\(x\)</span>, such as <span class="math inline">\(x^2\)</span>, <span class="math inline">\(\sin x\)</span> or <span class="math inline">\(e^{-x}\)</span>.</p>
+<p>The derivation shows that a minimizer must solve the normal equations. The theorem below gives the converse, and says when the answer is unique, without any calculus.</p>
+<div id="thm-fit-normal" class="theorem">
+<p><span class="thm-title"><strong>Theorem 3.4</strong> (Least squares and the normal equations).</span> Let <span class="math inline">\(A\)</span> be an <span class="math inline">\(m \times p\)</span> matrix and <span class="math inline">\(\mathbf y\)</span> a vector in <span class="math inline">\(\mathbb R^m\)</span>.</p>
+<ol type="1">
+<li>A vector <span class="math inline">\(\hat{\mathbf c}\)</span> minimizes <span class="math inline">\(\|\mathbf y - A\mathbf c\|\)</span> over all <span class="math inline">\(\mathbf c\)</span> in <span class="math inline">\(\mathbb R^p\)</span> if and only if it solves the normal equations <a href="#eq-normal">(3.9)</a>.</li>
+<li>The normal equations always have a solution, so a minimizer always exists.</li>
+<li>The minimizer is unique if and only if the <span class="math inline">\(p\)</span> columns of <span class="math inline">\(A\)</span> are linearly independent. Then <span class="math inline">\(A^{\mathsf T}A\)</span> is invertible and <span class="math inline">\(\hat{\mathbf c} = (A^{\mathsf T}A)^{-1}A^{\mathsf T}\mathbf y\)</span>.</li>
+</ol>
+</div>
+<details class="proof">
+<summary>
+Proof
+</summary>
+<p><em>A key identity.</em> Let <span class="math inline">\(\hat{\mathbf c}\)</span> solve the normal equations, and let <span class="math inline">\(\mathbf r = \mathbf y - A\hat{\mathbf c}\)</span>, so <span class="math inline">\(A^{\mathsf T}\mathbf r = \mathbf 0\)</span>. For any <span class="math inline">\(\mathbf c\)</span>, <span class="math inline">\(\mathbf y - A\mathbf c = \mathbf r + A(\hat{\mathbf c} - \mathbf c)\)</span>, and <span class="math inline">\(\mathbf r^{\mathsf T}A(\hat{\mathbf c} - \mathbf c) = (A^{\mathsf T}\mathbf r)^{\mathsf T}(\hat{\mathbf c} - \mathbf c) = 0\)</span>. By Pythagoras,</p>
+<p><span class="math display">\[ \|\mathbf y - A\mathbf c\|^2 = \|\mathbf r\|^2 + \|A(\hat{\mathbf c} - \mathbf c)\|^2 \ge \|\mathbf r\|^2. \qquad (*) \]</span></p>
+<p>So every solution of the normal equations is a minimizer.</p>
+<p><em>Null spaces.</em> If <span class="math inline">\(A\mathbf z = \mathbf 0\)</span>, then <span class="math inline">\(A^{\mathsf T}A\mathbf z = \mathbf 0\)</span>. Conversely, if <span class="math inline">\(A^{\mathsf T}A\mathbf z = \mathbf 0\)</span>, then <span class="math inline">\(\|A\mathbf z\|^2 = \mathbf z^{\mathsf T}A^{\mathsf T}A\mathbf z = 0\)</span>, so <span class="math inline">\(A\mathbf z = \mathbf 0\)</span>. Hence <span class="math inline">\(\operatorname{null}(A^{\mathsf T}A) = \operatorname{null}(A)\)</span>.</p>
+<p><em>Existence (part 2).</em> By rank–nullity, <span class="math inline">\(A^{\mathsf T}A\)</span> and <span class="math inline">\(A\)</span> have the same rank, which is also the rank of <span class="math inline">\(A^{\mathsf T}\)</span>. Every column of <span class="math inline">\(A^{\mathsf T}A\)</span> has the form <span class="math inline">\(A^{\mathsf T}\mathbf w\)</span>, so <span class="math inline">\(\operatorname{col}(A^{\mathsf T}A) \subseteq \operatorname{col}(A^{\mathsf T})\)</span>, and the two spaces have the same dimension, so they are equal. Therefore <span class="math inline">\(A^{\mathsf T}\mathbf y\)</span> lies in <span class="math inline">\(\operatorname{col}(A^{\mathsf T}A)\)</span>, and the normal equations have a solution <span class="math inline">\(\hat{\mathbf c}\)</span>. By <span class="math inline">\((*)\)</span> it is a minimizer.</p>
+<p><em>The converse in part 1.</em> Let <span class="math inline">\(\mathbf c^*\)</span> be any minimizer. By <span class="math inline">\((*)\)</span>, <span class="math inline">\(\|\mathbf y - A\mathbf c^*\|^2 = \|\mathbf r\|^2 + \|A(\hat{\mathbf c} - \mathbf c^*)\|^2\)</span>, and minimality gives <span class="math inline">\(\|\mathbf y - A\mathbf c^*\| \le \|\mathbf r\|\)</span>. So <span class="math inline">\(A(\hat{\mathbf c} - \mathbf c^*) = \mathbf 0\)</span>, and <span class="math inline">\(A^{\mathsf T}A\mathbf c^* = A^{\mathsf T}A\hat{\mathbf c} = A^{\mathsf T}\mathbf y\)</span>.</p>
+<p><em>Uniqueness (part 3).</em> The same argument shows that the minimizers are exactly the vectors <span class="math inline">\(\hat{\mathbf c} + \mathbf z\)</span> with <span class="math inline">\(\mathbf z\)</span> in <span class="math inline">\(\operatorname{null}(A)\)</span>. There is only one exactly when <span class="math inline">\(\operatorname{null}(A) = \{\mathbf 0\}\)</span>, that is, when the columns are independent. Then <span class="math inline">\(\operatorname{null}(A^{\mathsf T}A) = \{\mathbf 0\}\)</span> as well, so the square matrix <span class="math inline">\(A^{\mathsf T}A\)</span> is invertible.</p>
+</details>
+<p>Even when the minimizer is not unique, the fitted values <span class="math inline">\(A\hat{\mathbf c}\)</span> and the residual are: by <span class="math inline">\((*)\)</span>, all minimizers give the same <span class="math inline">\(A\mathbf c\)</span>.</p>
+<p>For a straight line, the two equations can be solved by hand. With means <span class="math inline">\(\bar x\)</span> and <span class="math inline">\(\bar y\)</span>,</p>
+<p><span id="eq-line-fit"></span><span class="math display">\[ c_1 = \frac{\sum_i (x_i - \bar x)(y_i - \bar y)}{\sum_i (x_i - \bar x)^2}, \qquad c_0 = \bar y - c_1\bar x. \tag{3.10}
+\]</span></p>
+<p><strong>By hand.</strong> For <span class="math inline">\((0, 1)\)</span>, <span class="math inline">\((1, 2)\)</span>, <span class="math inline">\((2, 2)\)</span> and <span class="math inline">\((3, 4)\)</span>: <span class="math inline">\(\bar x = 1.5\)</span> and <span class="math inline">\(\bar y = 2.25\)</span>. The sums are <span class="math inline">\(4.5\)</span> and <span class="math inline">\(5\)</span>, so <span class="math inline">\(c_1 = 0.9\)</span> and <span class="math inline">\(c_0 = 2.25 - 1.35 = 0.9\)</span>. The residuals are <span class="math inline">\(0.1, 0.2, -0.7, 0.4\)</span>, and they add to zero.</p>
+<div id="alg-least-squares" class="algorithm">
+<p><span class="alg-title"><strong>Algorithm 3.5</strong> Linear least squares</span></p>
+<p><strong>Input:</strong> data <span class="math inline">\((x_1, y_1), \ldots, (x_m, y_m)\)</span> and basis functions <span class="math inline">\(\phi_1, \ldots, \phi_p\)</span> with <span class="math inline">\(p &lt; m\)</span><br />
+<strong>Output:</strong> coefficients <span class="math inline">\(\mathbf c\)</span> and their standard errors</p>
+<ol type="1">
+<li><span class="lv0"><span class="math inline">\(A_{ij} \gets \phi_j(x_i)\)</span></span> <span class="note">one column per basis function</span></li>
+<li><span class="lv0">solve <span class="math inline">\(\min_{\mathbf c}\|\mathbf y - A\mathbf c\|\)</span></span> <span class="note">normal equations, or QR in Chapter 6</span></li>
+<li><span class="lv0"><span class="math inline">\(\mathbf r \gets \mathbf y - A\mathbf c\)</span></span></li>
+<li><span class="lv0"><span class="math inline">\(\hat\sigma^2 \gets \|\mathbf r\|^2/(m - p)\)</span></span></li>
+<li><span class="lv0"><span class="math inline">\(\mathrm{se}_j \gets \sqrt{\hat\sigma^2\,[(A^{\mathsf T}A)^{-1}]_{jj}}\)</span></span></li>
+<li><span class="lv0">plot <span class="math inline">\(\mathbf r\)</span> against <span class="math inline">\(x\)</span>, and check that no pattern remains</span></li>
+<li><span class="lv0"><strong>return</strong> <span class="math inline">\(\mathbf c\)</span> and <span class="math inline">\(\mathrm{se}\)</span></span></li>
+</ol>
+</div>
+<pre class="python live"><code>rng = np.random.default_rng(1)
+x = np.linspace(0, 10, 30)
+y = 1.5 + 0.8 * x + rng.normal(0, 1.0, x.size)        # truth: 1.5 and 0.8
+
+A = np.column_stack([np.ones_like(x), x])
+c = np.linalg.solve(A.T @ A, A.T @ y)
+resid = y - A @ c
+
+print(&quot;coefficients:     &quot;, c)
+print(&quot;np.linalg.lstsq:  &quot;, np.linalg.lstsq(A, y, rcond=None)[0])
+print(&quot;A^T r (should be 0):&quot;, A.T @ resid)
+
+fig, ax = plt.subplots(1, 2, figsize=(10, 3.4))
+ax[0].plot(x, y, &quot;o&quot;); ax[0].plot(x, A @ c); ax[0].set_xlabel(&quot;x&quot;); ax[0].set_ylabel(&quot;y&quot;)
+ax[1].stem(x, resid); ax[1].set_xlabel(&quot;x&quot;); ax[1].set_ylabel(&quot;residual&quot;)
+plt.tight_layout(); plt.show()</code></pre><div class="saved"><pre>coefficients:      [1.80217477 0.72634437]
+np.linalg.lstsq:   [1.80217477 0.72634437]
+A^T r (should be 0): [ 2.08721929e-14 -8.97060204e-14]
+</pre><img src="outputs/03-fitting-8-1.png" alt="Plot produced by the code above" loading="lazy"><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<p>The normal equations are fine for small problems. They square the sensitivity of the problem to rounding, so library routines use the QR or SVD methods of <a href="06-eigen.html">Chapter 6</a> instead.</p>
+<h3 id="how-uncertain-are-the-coefficients">How uncertain are the coefficients?</h3>
+<p>The coefficients are a linear function of the data, <span class="math inline">\(\mathbf c = (A^{\mathsf T}A)^{-1}A^{\mathsf T}\mathbf y = B\mathbf y\)</span>. If the errors in <span class="math inline">\(\mathbf y\)</span> are independent with the same standard deviation <span class="math inline">\(\sigma\)</span>, then the covariance matrix of <span class="math inline">\(\mathbf c\)</span> is <span class="math inline">\(B(\sigma^2I)B^{\mathsf T}\)</span>, which simplifies to</p>
+<p><span id="eq-covariance"></span><span class="math display">\[ \operatorname{Cov}(\mathbf c) = \sigma^2 (A^{\mathsf T}A)^{-1}. \tag{3.11}
+\]</span></p>
+<p>With <span class="math inline">\(m\)</span> points and <span class="math inline">\(p\)</span> coefficients, we estimate <span class="math inline">\(\sigma^2\)</span> by <span class="math inline">\(S/(m - p)\)</span>:</p>
+<pre class="python live"><code>m, p = A.shape
+sigma2 = resid @ resid / (m - p)
+se = np.sqrt(np.diag(sigma2 * np.linalg.inv(A.T @ A)))
+for name, value, err in zip([&quot;intercept&quot;, &quot;slope&quot;], c, se):
+    print(f&quot;{name:10s} {value:.3f} ± {err:.3f}&quot;)</code></pre><div class="saved"><pre>intercept  1.802 ± 0.294
+slope      0.726 ± 0.051
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<p>Because we simulated the data, we can check this claim. Repeat the experiment many times, and compare the spread of the slopes with the formula:</p>
+<pre class="python live"><code>slopes = [np.polyfit(x, 1.5 + 0.8 * x + rng.normal(0, 1.0, x.size), 1)[0] for _ in range(2000)]
+print(&quot;spread of slopes in 2000 experiments:&quot;, np.std(slopes))
+print(&quot;formula with the true sigma = 1:     &quot;, np.sqrt(np.linalg.inv(A.T @ A)[1, 1]))</code></pre><div class="saved"><pre>spread of slopes in 2000 experiments: 0.0605548426369616
+formula with the true sigma = 1:      0.061171361631657095
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<div class="callout quiz"><p class="callout-title">Check yourself</p><ol type="1">
+<li>In the hand example above, the residuals add to zero. Would they for the model <span class="math inline">\(y \approx c_1 x\)</span>, with no constant term? What do the normal equations guarantee instead?</li>
+<li>You fit <span class="math inline">\(y \approx c_0 + c_1x + c_2(2x + 1)\)</span>. What does <a href="#thm-fit-normal">Theorem 3.4</a> say about the coefficients, and about the fitted values?</li>
+<li>Why can adding a basis function never increase the sum of squared residuals on the data used in the fit?</li>
+</ol>
+<details>
+<summary>
+Answers
+</summary>
+<ol type="1">
+<li>Not in general. With one column <span class="math inline">\(\mathbf x\)</span>, the normal equation is <span class="math inline">\(\mathbf x^{\mathsf T}\mathbf r = 0\)</span>, that is, <span class="math inline">\(\sum_i x_i r_i = 0\)</span>. The residuals add to zero when a column of ones is among the columns of <span class="math inline">\(A\)</span>.</li>
+<li>The third column equals the first plus twice the second, so the columns are dependent. A minimizer exists but is not unique: infinitely many coefficient vectors give the same, smallest, residual. The fitted values <span class="math inline">\(A\hat{\mathbf c}\)</span> are the same for all of them.</li>
+<li>The larger model contains the smaller one: set the new coefficient to zero. A minimum over a larger set cannot be larger. This is why the error on the fitted data never rises as the degree rises, in the forecasting example below.</li>
+</ol>
+</details>
+</div>
+<h2 id="forecast">Model-driven and data-driven: forecasting</h2>
+<p>Now a harder question. Using the censuses from 1910 to 1990 only, predict 2000, 2010 and 2020. Compare three choices:</p>
+<ul>
+<li><strong>Data-driven, flexible:</strong> a polynomial of high degree</li>
+<li><strong>Data-driven, simple:</strong> a parabola</li>
+<li><strong>Model-driven:</strong> exponential growth <span class="math inline">\(P = P_0 e^{a s}\)</span>, with <span class="math inline">\(s = (t - 1910)/10\)</span> in decades and <span class="math inline">\(a\)</span> the growth rate per decade, which is linear after taking logarithms: <span class="math inline">\(\ln P = \ln P_0 + a s\)</span></li>
+</ul>
+<pre class="python live"><code>degree = 6   #@ slider 1 8 1
+s = (year - 1910) / 10                # decades since 1910: small numbers keep the fit accurate
+train = year &lt;= 1990
+ss = np.linspace(0, 11.5, 300)
+
+flexible = np.polyfit(s[train], pop[train], degree)
+parabola = np.polyfit(s[train], pop[train], 2)
+rate, lnP0 = np.polyfit(s[train], np.log(pop[train]), 1)
+models = {f&quot;degree {degree}&quot;: lambda u: np.polyval(flexible, u),
+          &quot;parabola&quot;: lambda u: np.polyval(parabola, u),
+          &quot;exponential&quot;: lambda u: np.exp(lnP0 + rate * u)}
+
+plt.figure()
+plt.plot(year[train], pop[train], &quot;ko&quot;, label=&quot;used in the fit&quot;)
+plt.plot(year[~train], pop[~train], &quot;ko&quot;, mfc=&quot;none&quot;, label=&quot;held back&quot;)
+for name, g in models.items():
+    plt.plot(1910 + 10 * ss, g(ss), label=name)
+plt.ylim(50, 450); plt.xlabel(&quot;year&quot;); plt.ylabel(&quot;population (millions)&quot;)
+plt.legend(); plt.tight_layout(); plt.show()
+
+print(&quot;model           RMS error, used   RMS error, held back&quot;)
+for name, g in models.items():
+    e = g(s) - pop
+    print(f&quot;{name:14s} {np.sqrt(np.mean(e[train]**2)):12.2f} {np.sqrt(np.mean(e[~train]**2)):18.2f}&quot;)</code></pre><div class="saved"><img src="outputs/03-fitting-11-0.png" alt="Plot produced by the code above" loading="lazy"><pre>model           RMS error, used   RMS error, held back
+degree 6               1.22             655.44
+parabola               3.07               8.05
+exponential            3.68              26.55
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<p>Raise the degree and watch the two columns. The error on the data used never rises. The error on the held-back data falls at first, then rises steeply. Fitting noise and detail that do not carry over is called <strong>overfitting</strong>.</p>
+<div id="fig-overfitting" class="figure">
+<img src="figures/overfitting.svg" alt="Error against polynomial degree for noisy data, averaged over 400 simulated experiments. The error on the fitted points keeps falling. The error on new points falls, then rises." loading="lazy">
+<p><strong>Figure 3.6.</strong> Error against polynomial degree for noisy data, averaged over 400 simulated experiments. The error on the fitted points keeps falling. The error on new points falls, then rises.</p>
+</div>
+<p>Notice also that the exponential model is not the winner. Its assumption, a constant growth rate, is false for this century of data. A model-driven method is only as good as its mechanism, and the held-back data are what reveal that.</p>
+<div class="callout warning"><p class="callout-title">Extrapolation</p><p>Inside the range of the data, several different curves can all be good. Outside it, they disagree, and nothing in the data says which one is right. Only a model you trust, or new data, can.</p>
+</div>
+<div class="callout next"><p class="callout-title">Where this leads</p><p>Interpolation is the first step of approximation theory, which asks how well, and how cheaply, a function can be approximated. For smooth functions, interpolants at Chebyshev points are close to the best possible polynomial approximation, and L. N. Trefethen’s <em>Approximation Theory and Approximation Practice</em> (SIAM, 2013) is a readable account. C. de Boor’s <em>A Practical Guide to Splines</em> (Springer, revised edition 2001) is the standard reference on splines. Least squares returns in <a href="06-eigen.html">Chapter 6</a>, which solves it stably with QR and the SVD, and in <a href="07-optimization.html">Chapter 7</a>, for models that are nonlinear in their parameters. In statistics, the Gauss–Markov theorem says that when the errors have mean zero, equal variances and no correlation, least squares gives the smallest variance among all linear unbiased estimates of the coefficients.</p>
+</div>
+<h2 id="summary">Summary</h2>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Situation</th>
+<th style="text-align: left;">Use</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Accurate values, need numbers in between</td>
+<td style="text-align: left;">cubic spline</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">You choose where to sample a smooth function</td>
+<td style="text-align: left;">polynomial at Chebyshev points</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Noisy data, model linear in its coefficients</td>
+<td style="text-align: left;">linear least squares</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Noisy data, model nonlinear in its parameters</td>
+<td style="text-align: left;"><a href="07-optimization.html">Chapter 7</a></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>References and further reading</strong> (optional; full details in <a href="L-references.html">Appendix C.5</a>): <a href="L-references.html#brown">Brown</a>, Ch. 12; <a href="L-references.html#stanescu">Stanescu and Lee</a>, Ch. 6; <a href="L-references.html#mitsotakis">Mitsotakis</a>, Ch. 6; <a href="L-references.html#kutz">Kutz</a>, 4.1–4.3. Hermite interpolation (<a href="L-references.html#mitsotakis">Mitsotakis</a>, 6.3) and bilinear interpolation (<a href="L-references.html#brown">Brown</a>, 12.8) are optional.</p>
+<h2 id="practice">Practice problems</h2>
+<p>These problems are similar in scope to exam questions: about 10–15 minutes each, by hand with a calculator, without a computer. A solution is hidden under each one.</p>
+<p><span id="problem-1"></span><strong>Problem 1 (Geology: temperature in a borehole).</strong> Temperatures measured down a borehole (hypothetical data):</p>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">depth <span class="math inline">\(z\)</span> (hundreds of m)</th>
+<th style="text-align: left;">0</th>
+<th style="text-align: left;">1</th>
+<th style="text-align: left;">2</th>
+<th style="text-align: left;">3</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">temperature <span class="math inline">\(T\)</span> (°C)</td>
+<td style="text-align: left;">12.1</td>
+<td style="text-align: left;">14.8</td>
+<td style="text-align: left;">17.9</td>
+<td style="text-align: left;">20.6</td>
+</tr>
+</tbody>
+</table></div>
+<ol type="a">
+<li><p>Fit <span class="math inline">\(T \approx c_0 + c_1 z\)</span> by least squares, using <a href="#eq-line-fit">(3.10)</a>. What is the geothermal gradient in °C per km?</p></li>
+<li><p>Compute the residuals and check that they add to zero. Then prove that the residuals of <em>every</em> least-squares fit whose basis includes the constant function 1 add to zero.</p></li>
+<li><p>For a straight line, show that <span class="math inline">\([(A^{\mathsf T}A)^{-1}]_{22} = 1/\sum_i (z_i - \bar z)^2\)</span>. Use <a href="#eq-covariance">(3.11)</a>, with <span class="math inline">\(\sigma^2\)</span> estimated by <span class="math inline">\(S/(m - p)\)</span>, to find the standard error of the slope.</p></li>
+</ol>
+<details>
+<summary>
+Solution
+</summary>
+<ol type="a">
+<li><p><span class="math inline">\(\bar z = 1.5\)</span> and <span class="math inline">\(\bar T = 65.4/4 = 16.35\)</span>. The deviations of <span class="math inline">\(T\)</span> are <span class="math inline">\(-4.25, -1.55, 1.55, 4.25\)</span>, so <span class="math inline">\(\sum (z_i - \bar z)(T_i - \bar T) = 6.375 + 0.775 + 0.775 + 6.375 = 14.3\)</span>, and <span class="math inline">\(\sum (z_i - \bar z)^2 = 5\)</span>. Then <span class="math inline">\(c_1 = 2.86\)</span> °C per 100 m, and <span class="math inline">\(c_0 = 16.35 - 2.86 \cdot 1.5 = 12.06\)</span> °C. The gradient is <span class="math inline">\(28.6\)</span> °C per km.</p></li>
+<li><p>The fitted values are <span class="math inline">\(12.06, 14.92, 17.78, 20.64\)</span>, so the residuals are <span class="math inline">\(0.04, -0.12, 0.12, -0.04\)</span>, which add to 0. In general, if the first column of <span class="math inline">\(A\)</span> is all ones, the first row of the normal equations <span class="math inline">\(A^{\mathsf T}\mathbf r = \mathbf 0\)</span> (<a href="#thm-fit-normal">Theorem 3.4</a>) reads <span class="math inline">\(\sum_i r_i = 0\)</span>.</p></li>
+<li><p><span class="math inline">\(A^{\mathsf T}A = \begin{pmatrix} m &amp; \sum z_i \\ \sum z_i &amp; \sum z_i^2 \end{pmatrix}\)</span>, whose determinant is <span class="math inline">\(m\sum z_i^2 - (\sum z_i)^2 = m\sum (z_i - \bar z)^2\)</span>. The <span class="math inline">\((2,2)\)</span> entry of the inverse is <span class="math inline">\(m\)</span> divided by the determinant, which is <span class="math inline">\(1/\sum (z_i - \bar z)^2\)</span>. Here <span class="math inline">\(S = 0.0016 + 0.0144 + 0.0144 + 0.0016 = 0.032\)</span>, so <span class="math inline">\(\hat\sigma^2 = 0.032/(4 - 2) = 0.016\)</span> and the standard error is <span class="math inline">\(\sqrt{0.016/5} \approx 0.057\)</span> °C per 100 m. The gradient is <span class="math inline">\(28.6 \pm 0.6\)</span> °C per km.</p></li>
+</ol>
+</details>
+<p><span id="problem-2"></span><strong>Problem 2 (Chemistry: an Arrhenius fit).</strong> Rate constants of a reaction at three temperatures (hypothetical data):</p>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;"><span class="math inline">\(T\)</span> (K)</th>
+<th style="text-align: left;">333.3</th>
+<th style="text-align: left;">312.5</th>
+<th style="text-align: left;">294.1</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(x = 1000/T\)</span> (<span class="math inline">\(10^{-3}\)</span> K<span class="math inline">\(^{-1}\)</span>)</td>
+<td style="text-align: left;">3.0</td>
+<td style="text-align: left;">3.2</td>
+<td style="text-align: left;">3.4</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\ln k\)</span>, with <span class="math inline">\(k\)</span> in 1/s</td>
+<td style="text-align: left;"><span class="math inline">\(-2.10\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(-3.31\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(-4.50\)</span></td>
+</tr>
+</tbody>
+</table></div>
+<p>The Arrhenius law is <span class="math inline">\(k = A\,e^{-E_a/(RT)}\)</span> with <span class="math inline">\(R = 8.314\)</span> J/(mol K).</p>
+<ol type="a">
+<li><p>Show that taking logarithms gives a model that is linear in its coefficients. Name the basis functions and the coefficients.</p></li>
+<li><p>Fit a line to <span class="math inline">\(\ln k\)</span> against <span class="math inline">\(x\)</span> by hand, and find <span class="math inline">\(E_a\)</span> in kJ/mol.</p></li>
+<li><p>A student wrote this code. It runs without an error and prints <code>Ea = 2315 J/mol</code>. Find the bug and write the corrected line.</p></li>
+</ol>
+<pre class="python"><code>T = np.array([333.3, 312.5, 294.1])          # K
+k = np.array([0.1225, 0.03652, 0.01111])     # 1/s
+slope, intercept = np.polyfit(1 / T, k, 1)
+print(f&quot;Ea = {-slope * 8.314:.0f} J/mol&quot;)</code></pre>
+<details>
+<summary>
+Solution
+</summary>
+<ol type="a">
+<li><p><span class="math inline">\(\ln k = \ln A - \dfrac{E_a}{R}\cdot\dfrac1T\)</span>. The basis functions are <span class="math inline">\(1\)</span> and <span class="math inline">\(1/T\)</span>, and the coefficients are <span class="math inline">\(\ln A\)</span> and <span class="math inline">\(-E_a/R\)</span>. The model is linear in these, although it is not linear in <span class="math inline">\(A\)</span>.</p></li>
+<li><p><span class="math inline">\(\bar x = 3.2\)</span> and <span class="math inline">\(\overline{\ln k} = -9.91/3 = -3.3033\)</span>. Then <span class="math inline">\(\sum (x_i - \bar x)(\ln k_i - \overline{\ln k}) = (-0.2)(1.2033) + 0 + (0.2)(-1.1967) = -0.48\)</span> and <span class="math inline">\(\sum (x_i - \bar x)^2 = 0.08\)</span>, so the slope is <span class="math inline">\(-6.0\)</span>. Since <span class="math inline">\(x = 1000/T\)</span>, the slope is <span class="math inline">\(-E_a/(1000R)\)</span>, so <span class="math inline">\(E_a = 6000 \cdot 8.314 \approx 49.9\)</span> kJ/mol. (The intercept is <span class="math inline">\(\ln A = -3.3033 + 6.0 \cdot 3.2 = 15.90\)</span>, so <span class="math inline">\(A \approx 8\times10^6\)</span> 1/s.)</p></li>
+<li><p>The code fits <span class="math inline">\(k\)</span> itself against <span class="math inline">\(1/T\)</span>, but only <span class="math inline">\(\ln k\)</span> is linear in <span class="math inline">\(1/T\)</span>. The corrected line is</p></li>
+</ol>
+<pre class="python"><code>slope, intercept = np.polyfit(1 / T, np.log(k), 1)</code></pre>
+<p>and then the code prints <code>Ea = 49901 J/mol</code>, which agrees with (b). (The order of <code>slope, intercept</code> is right: <code>np.polyfit</code> returns the highest power first.)</p>
+</details>
+<p><span id="problem-3"></span><strong>Problem 3 (Neuroscience: a firing-rate curve).</strong> The firing rate of a neuron for four injected currents (hypothetical data):</p>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">current <span class="math inline">\(I\)</span> (nA)</th>
+<th style="text-align: left;">0.2</th>
+<th style="text-align: left;">0.4</th>
+<th style="text-align: left;">0.6</th>
+<th style="text-align: left;">0.8</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">rate <span class="math inline">\(r\)</span> (Hz)</td>
+<td style="text-align: left;">4</td>
+<td style="text-align: left;">18</td>
+<td style="text-align: left;">26</td>
+<td style="text-align: left;">31</td>
+</tr>
+</tbody>
+</table></div>
+<ol type="a">
+<li><p>Using the first three points, build the divided-difference table, write the interpolating polynomial <span class="math inline">\(p_2\)</span> in Newton’s form <a href="#eq-newton-form">(3.2)</a>, and estimate the rate at 0.5 nA.</p></li>
+<li><p>Add the fourth point. Compute the one new coefficient, and the new estimate at 0.5 nA, without redoing part (a).</p></li>
+<li><p>The cubic <span class="math inline">\(p_3\)</span> from (b) gives <span class="math inline">\(p_3(1.2) = 44\)</span> Hz, while <span class="math inline">\(p_2(1.2) = 14\)</span> Hz. Explain why the two agree well at 0.5 nA and badly at 1.2 nA. Would you trust either at 1.2 nA?</p></li>
+</ol>
+<details>
+<summary>
+Solution
+</summary>
+<ol type="a">
+<li><p>First differences: <span class="math inline">\((18 - 4)/0.2 = 70\)</span> and <span class="math inline">\((26 - 18)/0.2 = 40\)</span>. Second difference: <span class="math inline">\((40 - 70)/0.4 = -75\)</span>. So <span class="math inline">\(p_2(I) = 4 + 70(I - 0.2) - 75(I - 0.2)(I - 0.4)\)</span>, and <span class="math inline">\(p_2(0.5) = 4 + 21 - 75(0.3)(0.1) = 22.75\)</span> Hz.</p></li>
+<li><p>The new first difference is <span class="math inline">\((31 - 26)/0.2 = 25\)</span>, the new second difference <span class="math inline">\((25 - 40)/0.4 = -37.5\)</span>, and the new third difference <span class="math inline">\(\big(-37.5 - (-75)\big)/0.6 = 62.5\)</span>. So <span class="math inline">\(p_3(I) = p_2(I) + 62.5(I - 0.2)(I - 0.4)(I - 0.6)\)</span>, and <span class="math inline">\(p_3(0.5) = 22.75 + 62.5(0.3)(0.1)(-0.1) = 22.5625\)</span> Hz.</p></li>
+<li><p>The two differ by <span class="math inline">\(62.5\,(I - 0.2)(I - 0.4)(I - 0.6)\)</span>. At 0.5 nA the product is <span class="math inline">\(-0.003\)</span>, so they differ by <span class="math inline">\(0.19\)</span> Hz. At 1.2 nA it is <span class="math inline">\((1.0)(0.8)(0.6) = 0.48\)</span>, so they differ by 30 Hz. Outside the nodes the product in <a href="#eq-interp-error">(3.4)</a> grows quickly, and the interval for <span class="math inline">\(\xi\)</span> grows with it. Neither value should be trusted: 1.2 nA is an extrapolation, and nothing in four points says how the curve behaves beyond them.</p></li>
+</ol>
+</details>
+<p><span id="problem-4"></span><strong>Problem 4 (Astronomy: interpolating an almanac).</strong> In a simple model, the Sun’s declination in degrees on day <span class="math inline">\(t\)</span> of the year is <span class="math inline">\(\delta(t) = 23.44\sin\big(2\pi(t - 80)/365.25\big)\)</span>. An almanac lists <span class="math inline">\(\delta\)</span> once a day, and a reader interpolates between the entries.</p>
+<ol type="a">
+<li><p>From <a href="#thm-fit-interp-error">Theorem 3.2</a> with <span class="math inline">\(n = 1\)</span>, prove that linear interpolation between neighbors <span class="math inline">\(h\)</span> apart has error at most <span class="math inline">\(\tfrac{h^2}{8}\max|f&#39;&#39;|\)</span> between them.</p></li>
+<li><p>Bound the error of linear interpolation in the daily table, in degrees and in arcseconds (1° = 3600″).</p></li>
+<li><p>A cheaper table lists <span class="math inline">\(\delta\)</span> every 5 days. Bound the error of linear interpolation in it. Then bound the error of quadratic interpolation through three consecutive entries, after showing that <span class="math inline">\(|(t + h)\,t\,(t - h)| \le \tfrac{2h^3}{3\sqrt3}\)</span> for <span class="math inline">\(|t| \le h\)</span>.</p></li>
+</ol>
+<details>
+<summary>
+Solution
+</summary>
+<ol type="a">
+<li><p>With nodes <span class="math inline">\(x_0\)</span> and <span class="math inline">\(x_1 = x_0 + h\)</span> and <span class="math inline">\(x\)</span> between them, <span class="math inline">\(f(x) - p(x) = \tfrac12 f&#39;&#39;(\xi)(x - x_0)(x - x_1)\)</span>. The product <span class="math inline">\(|(x - x_0)(x - x_1)|\)</span> is largest at the midpoint, where it equals <span class="math inline">\(h^2/4\)</span>. So the error is at most <span class="math inline">\(\tfrac12 \cdot \tfrac{h^2}{4}\max|f&#39;&#39;| = \tfrac{h^2}{8}\max|f&#39;&#39;|\)</span>.</p></li>
+<li><p>With <span class="math inline">\(\nu = 2\pi/365.25 = 0.01720\)</span> per day, <span class="math inline">\(|\delta&#39;&#39;| \le 23.44\,\nu^2 = 6.94\times10^{-3}\)</span> degrees per day squared. With <span class="math inline">\(h = 1\)</span> day, the bound is <span class="math inline">\(6.94\times10^{-3}/8 = 8.7\times10^{-4}\)</span> degrees, about 3.1″.</p></li>
+<li><p>Linear, <span class="math inline">\(h = 5\)</span>: the bound is 25 times larger, <span class="math inline">\(0.022\)</span> degrees, about 78″. Quadratic: put the middle node at <span class="math inline">\(t = 0\)</span>. The function <span class="math inline">\(q(t) = t(t^2 - h^2)\)</span> is zero at <span class="math inline">\(t = 0, \pm h\)</span>, and <span class="math inline">\(q&#39;(t) = 3t^2 - h^2 = 0\)</span> at <span class="math inline">\(t = \pm h/\sqrt3\)</span>, where <span class="math inline">\(|q| = \tfrac{h}{\sqrt3}\cdot\tfrac{2h^2}{3} = \tfrac{2h^3}{3\sqrt3}\)</span>. For <span class="math inline">\(h = 5\)</span> that is <span class="math inline">\(48.1\)</span>. With <span class="math inline">\(|\delta&#39;&#39;&#39;| \le 23.44\,\nu^3 = 1.19\times10^{-4}\)</span>, the bound is <span class="math inline">\(\tfrac{1.19\times10^{-4}}{6}\cdot 48.1 = 9.6\times10^{-4}\)</span> degrees, about 3.4″. Quadratic interpolation in the 5-day table is about as accurate as linear interpolation in the daily one.</p></li>
+</ol>
+</details>
+<p><span id="problem-5"></span><strong>Problem 5 (Biology: choosing a model for growth data).</strong> The optical density of a bacterial culture is read every hour (hypothetical data). The code fits polynomials of several degrees and prints two errors.</p>
+<pre class="python"><code>t = np.arange(0, 12.5, 1.0)                        # hours
+od = np.array([0.05, 0.12, 0.16, 0.18, 0.28, 0.40, 0.58,
+               0.71, 0.87, 0.90, 1.09, 1.09, 1.16])
+s = t / 12                                         # rescaled time, in [0, 1]
+
+print(&quot;degree   RMS on fitted data   leave-one-out RMS&quot;)
+for deg in [1, 2, 3, 4, 6, 8, 10]:
+    fit_rms = np.sqrt(np.mean((np.polyval(np.polyfit(s, od, deg), s) - od)**2))
+    e = []
+    for i in range(len(s)):
+        keep = np.arange(len(s)) != i
+        c = np.polyfit(s[keep], od[keep], deg)
+        e.append(od[i] - np.polyval(c, s[i]))
+    print(f&quot;{deg:4d} {fit_rms:16.3f} {np.sqrt(np.mean(np.square(e))):18.3f}&quot;)</code></pre>
+<pre><code>degree   RMS on fitted data   leave-one-out RMS
+   1            0.064              0.076
+   2            0.061              0.086
+   3            0.031              0.051
+   4            0.031              0.073
+   6            0.023              0.083
+   8            0.021              0.586
+  10            0.012              3.735</code></pre>
+<ol type="a">
+<li><p>Why can the middle column never increase as the degree rises? What would it be for degree 12, and why?</p></li>
+<li><p>Which degree would you choose? Why does the last column grow so much at degrees 8 and 10?</p></li>
+<li><p>The first and last points are special in the leave-one-out loop. Why? Cultures like this often follow logistic growth. Name one advantage of fitting a logistic curve over the polynomial you chose.</p></li>
+</ol>
+<details>
+<summary>
+Solution
+</summary>
+<ol type="a">
+<li><p>A polynomial of degree <span class="math inline">\(d\)</span> is also a polynomial of degree <span class="math inline">\(d + 1\)</span>, with a zero leading coefficient, so the minimum over the larger set cannot be larger. With 13 points at distinct times, degree 12 passes through every point (<a href="#thm-fit-interp-unique">Theorem 3.1</a>), so the RMS on the fitted data would be 0, up to rounding.</p></li>
+<li><p>Degree 3, which has the smallest leave-one-out error, 0.051. At high degree the polynomial follows the noise, and between and beyond the remaining points it oscillates, so its predictions at the left-out points are poor. This is overfitting.</p></li>
+<li><p>Leaving out the first or the last point makes its prediction an <em>extrapolation</em>, where polynomials are least reliable (the product in <a href="#eq-interp-error">(3.4)</a> is largest there). A logistic curve has three parameters with a meaning (initial density, growth rate and carrying capacity), and it levels off beyond the data, while a cubic eventually turns away. It is nonlinear in its parameters, so it needs the methods of <a href="07-optimization.html">Chapter 7</a>.</p></li>
+</ol>
+</details>
+<p><span id="problem-6"></span><strong>Problem 6 (Engineering: a drafting spline).</strong> A thin flexible strip is pinned at the points <span class="math inline">\((0, 0)\)</span>, <span class="math inline">\((1, 0.1)\)</span> and <span class="math inline">\((2, 0)\)</span>, in meters (a hypothetical setup). Model its shape by the natural cubic spline through the three points.</p>
+<ol type="a">
+<li><p>Use <a href="#eq-spline-system">(3.7)</a> to find <span class="math inline">\(M_1 = S&#39;&#39;(1)\)</span>.</p></li>
+<li><p>Use <a href="#eq-spline-piece">(3.6)</a> to find <span class="math inline">\(S\)</span> on <span class="math inline">\([0, 1]\)</span>, and evaluate <span class="math inline">\(S(0.5)\)</span>.</p></li>
+<li><p>Compute <span class="math inline">\(\int_0^2 S&#39;&#39;(x)^2\,dx\)</span>. Compare it with the same integral for the parabola through the three points, and explain the result with <a href="#thm-fit-spline-min">Theorem 3.3</a>.</p></li>
+</ol>
+<details>
+<summary>
+Solution
+</summary>
+<ol type="a">
+<li><p>Here <span class="math inline">\(h_0 = h_1 = 1\)</span> and <span class="math inline">\(M_0 = M_2 = 0\)</span>, so <span class="math inline">\(4M_1 = 6\big((0 - 0.1) - (0.1 - 0)\big) = -1.2\)</span>, and <span class="math inline">\(M_1 = -0.3\)</span> per meter.</p></li>
+<li><p>On <span class="math inline">\([0, 1]\)</span>, <span class="math inline">\(S(x) = \dfrac{-0.3\,x^3}{6} + 0\cdot(1 - x) + \Big(0.1 + \dfrac{0.3}{6}\Big)x = -0.05x^3 + 0.15x\)</span>. Then <span class="math inline">\(S(0.5) = -0.00625 + 0.075 = 0.06875\)</span> m. (Check: <span class="math inline">\(S(1) = 0.1\)</span>, and <span class="math inline">\(S&#39;(1) = 0\)</span>, as symmetry requires.)</p></li>
+<li><p><span class="math inline">\(S&#39;&#39;(x) = -0.3x\)</span> on <span class="math inline">\([0, 1]\)</span>, and the right half is the mirror image, so <span class="math inline">\(\int_0^2 (S&#39;&#39;)^2\,dx = 2\int_0^1 0.09x^2\,dx = 0.06\)</span>. The parabola is <span class="math inline">\(y = 0.2x - 0.1x^2\)</span>, with <span class="math inline">\(y&#39;&#39; = -0.2\)</span>, so its integral is <span class="math inline">\(0.04 \cdot 2 = 0.08\)</span>. The parabola is twice continuously differentiable and passes through the three points, so the theorem says its integral is at least that of the spline, and here it is strictly larger.</p></li>
+</ol>
+</details>
+<p><span id="problem-7"></span><strong>Problem 7 (Physics: a spring constant).</strong> A spring is stretched by known amounts and the force is measured (hypothetical data):</p>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">stretch <span class="math inline">\(x\)</span> (m)</th>
+<th style="text-align: left;">0.01</th>
+<th style="text-align: left;">0.02</th>
+<th style="text-align: left;">0.03</th>
+<th style="text-align: left;">0.04</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">force <span class="math inline">\(F\)</span> (N)</td>
+<td style="text-align: left;">0.52</td>
+<td style="text-align: left;">0.98</td>
+<td style="text-align: left;">1.53</td>
+<td style="text-align: left;">2.01</td>
+</tr>
+</tbody>
+</table></div>
+<p>Hooke’s law, <span class="math inline">\(F = kx\)</span>, has no constant term.</p>
+<ol type="a">
+<li><p>Show that the least-squares estimate is <span class="math inline">\(\hat k = \sum_i x_iF_i \big/ \sum_i x_i^2\)</span>, both by minimizing <span class="math inline">\(S(k)\)</span> and from the normal equations.</p></li>
+<li><p>Compute <span class="math inline">\(\hat k\)</span> and the residuals. Do the residuals add to zero? What do they satisfy instead?</p></li>
+<li><p>Find the standard error of <span class="math inline">\(\hat k\)</span> from <a href="#eq-covariance">(3.11)</a>, with <span class="math inline">\(p = 1\)</span>.</p></li>
+</ol>
+<details>
+<summary>
+Solution
+</summary>
+<ol type="a">
+<li><p><span class="math inline">\(S(k) = \sum_i (F_i - kx_i)^2\)</span> has <span class="math inline">\(S&#39;(k) = -2\sum_i x_i(F_i - kx_i) = 0\)</span> when <span class="math inline">\(k\sum x_i^2 = \sum x_iF_i\)</span>. With the single column <span class="math inline">\(A = \mathbf x\)</span>, the normal equations <span class="math inline">\(\mathbf x^{\mathsf T}\mathbf x\,k = \mathbf x^{\mathsf T}\mathbf F\)</span> say the same. Since <span class="math inline">\(S&#39;&#39; = 2\sum x_i^2 &gt; 0\)</span>, it is a minimum.</p></li>
+<li><p><span class="math inline">\(\sum x_iF_i = 0.0052 + 0.0196 + 0.0459 + 0.0804 = 0.1511\)</span> and <span class="math inline">\(\sum x_i^2 = 0.0030\)</span>, so <span class="math inline">\(\hat k = 50.37\)</span> N/m. The residuals are <span class="math inline">\(0.0163, -0.0273, 0.0190, -0.0047\)</span> N. They add to <span class="math inline">\(0.0033\)</span>, not zero, because there is no constant column. Instead <span class="math inline">\(\sum x_ir_i = 0\)</span>.</p></li>
+<li><p><span class="math inline">\(S = 0.001397\)</span>, so <span class="math inline">\(\hat\sigma^2 = S/(4 - 1) = 4.66\times10^{-4}\)</span> and <span class="math inline">\(\hat\sigma = 0.0216\)</span> N. With one column, <span class="math inline">\((A^{\mathsf T}A)^{-1} = 1/\sum x_i^2\)</span>, so the standard error is <span class="math inline">\(\hat\sigma/\sqrt{0.003} \approx 0.39\)</span> N/m. So <span class="math inline">\(k = 50.4 \pm 0.4\)</span> N/m.</p></li>
+</ol>
+</details>
+<h2 id="assignment">Assignment 3</h2>
+<p>The assignment for this chapter is on its own page: <strong><a href="assignment-3.html">Assignment 3</a></strong>.</p>
+<nav class="pager" aria-label="Previous and next page">
+<a href="assignment-2.html">← Assignment 2: Root-Finding and Nonlinear Systems</a>
+<a href="assignment-3.html">Assignment 3: Interpolation and Least Squares →</a>
+</nav>
+<footer>Some material adapted with permission from MATH 3350 materials by Dr. Yi Jiang, Georgia State University (Spring 2026).</footer>
+</main>
+<aside class="toc"><p class="group">On this page</p><ul>
+<li><a href="#two-different-jobs" id="toc-two-different-jobs">Two different jobs</a></li>
+<li><a href="#polynomial" id="toc-polynomial">Polynomial interpolation</a>
+<ul>
+<li><a href="#newtons-form-add-a-point-without-starting-over" id="toc-newtons-form-add-a-point-without-starting-over">Newton’s form: add a point without starting over</a></li>
+<li><a href="#more-points-can-make-it-worse" id="toc-more-points-can-make-it-worse">More points can make it worse</a></li>
+</ul></li>
+<li><a href="#splines" id="toc-splines">Splines</a>
+<ul>
+<li><a href="#how-a-spline-is-computed" id="toc-how-a-spline-is-computed">How a spline is computed</a></li>
+<li><a href="#why-natural" id="toc-why-natural">Why “natural”</a></li>
+</ul></li>
+<li><a href="#census" id="toc-census">Data-driven: filling in the census</a></li>
+<li><a href="#least-squares" id="toc-least-squares">Least squares</a>
+<ul>
+<li><a href="#how-uncertain-are-the-coefficients" id="toc-how-uncertain-are-the-coefficients">How uncertain are the coefficients?</a></li>
+</ul></li>
+<li><a href="#forecast" id="toc-forecast">Model-driven and data-driven: forecasting</a></li>
+<li><a href="#summary" id="toc-summary">Summary</a></li>
+<li><a href="#practice" id="toc-practice">Practice problems</a></li>
+<li><a href="#assignment" id="toc-assignment">Assignment 3</a></li>
+</ul></aside>
+</div>
+<script src="static/vendor/codemirror.js"></script><script src="static/vendor/python.js"></script>
+<script src="static/live.js"></script>
+
+</body></html>

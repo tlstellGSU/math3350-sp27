@@ -1,0 +1,11 @@
+numpy
+scipy
+matplotlib
+pandas
+jupyterlab
+ipykernel
+statsmodels
+sympy
+pytest
+nbformat
+nbval

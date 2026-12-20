@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Terminal – MATH 3350</title>
+<link rel="stylesheet" href="static/vendor/codemirror.css">
+<link rel="stylesheet" href="static/style.css">
+
+</head>
+<body data-pyodide="314.0.8">
+<a class="skip" href="#main">Skip to main content</a>
+<header class="topbar">
+  <button id="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="sidebar">☰</button>
+  <a class="brand" href="index.html">MATH 3350 – Scientific Computing</a>
+  <span class="term">Spring 2027</span>
+  <nav class="toplinks"><a href="files/Math3350_S27_Syllabus.pdf">Syllabus PDF</a><a href="https://github.com/tlstellGSU/math3350-sp27">GitHub</a></nav>
+</header>
+<div class="layout">
+<nav id="sidebar" aria-label="Course pages">
+<p class="group">Course</p><ul>
+<li><a href="index.html">Home</a></li>
+<li><a href="syllabus.html">Syllabus</a></li>
+<li><a href="schedule.html">Schedule</a></li>
+</ul><p class="group">Part I: Foundations</p><ul>
+<li><a href="01-foundations.html">1  Foundations of Scientific Computing</a></li>
+</ul><p class="group">Part II: Numerical Recipes</p><ul>
+<li><a href="02-roots.html">2  Root-Finding and Nonlinear Systems</a></li>
+<li><a href="03-fitting.html">3  Interpolation and Least Squares</a></li>
+<li><a href="04-calculus.html">4  Numerical Differentiation and Integration</a></li>
+<li><a href="05-linear.html">5  Linear Systems</a></li>
+<li><a href="06-eigen.html">6  Eigenvalues, QR and the SVD</a></li>
+<li><a href="07-optimization.html">7  Optimization</a></li>
+</ul><p class="group">Part III: Models in Time and Chance</p><ul>
+<li><a href="08-odes.html">8  Solving Differential Equations</a></li>
+<li><a href="09-dynamics.html">9  Oscillations, Chaos and Neurons</a></li>
+<li><a href="10-markov.html">10  Markov Chains and Probability</a></li>
+</ul><p class="group">Assignments</p><ul>
+<li><a href="assignment-0.html">Assignment 0</a></li>
+<li><a href="assignment-1.html">Assignment 1  (Ch. 1)</a></li>
+<li><a href="assignment-2.html">Assignment 2  (Ch. 2)</a></li>
+<li><a href="assignment-3.html">Assignment 3  (Ch. 3)</a></li>
+<li><a href="assignment-4.html">Assignment 4  (Ch. 4)</a></li>
+<li><a href="assignment-5.html">Assignment 5  (Ch. 5–6)</a></li>
+<li><a href="assignment-6.html">Assignment 6  (Ch. 7–8)</a></li>
+<li><a href="assignment-7.html">Assignment 7  (Ch. 9)</a></li>
+</ul><p class="group">Project</p><ul>
+<li><a href="project.html">Instructions</a></li>
+<li><a href="rubric.html">Q&amp;A Rubric</a></li>
+</ul><p class="group">Appendix A: Mathematical Background</p><ul>
+<li><a href="A-calculus.html">A.1  Calculus of One Variable</a></li>
+<li><a href="B-multivariable.html">A.2  Calculus of Several Variables</a></li>
+<li><a href="C-linear-algebra.html">A.3  Linear Algebra</a></li>
+<li><a href="D-odes.html">A.4  Differential Equations</a></li>
+<li><a href="Q-probability.html">A.5  Probability</a></li>
+<li><a href="N-error-analysis.html">A.6  Error Analysis and Conditioning</a></li>
+</ul><p class="group">Appendix B: Computing Tools</p><ul>
+<li><a href="E-terminal.html" aria-current="page">B.1  The Terminal</a></li>
+<li><a href="F-vscode.html">B.2  Setting Up Python and VS Code</a></li>
+<li><a href="I-colab.html">B.3  Google Colab</a></li>
+<li><a href="J-github.html">B.4  Git and GitHub</a></li>
+<li><a href="G-coding.html">B.5  Coding Tutorials</a></li>
+<li><a href="O-numpy.html">B.6  From Mathematics to NumPy</a></li>
+<li><a href="H-debugging.html">B.7  Debugging</a></li>
+</ul><p class="group">Appendix C: Course Resources</p><ul>
+<li><a href="M-readiness.html">C.1  Readiness Check</a></li>
+<li><a href="P-notation.html">C.2  Notation and Symbols</a></li>
+<li><a href="X-examples.html">C.3  Index of Worked Examples</a></li>
+<li><a href="K-figures.html">C.4  How the Figures Are Made</a></li>
+<li><a href="L-references.html">C.5  References</a></li>
+</ul>
+</nav>
+<main id="main">
+<h1><span class="num">B.1</span> The Terminal</h1>
+
+<div class="toolbar">
+<button id="run-all">Run all examples</button>
+<a class="btn" href="notebooks/E-terminal.ipynb" download>Download notebook</a>
+<a class="btn" href="https://colab.research.google.com/github/tlstellGSU/math3350-sp27/blob/main/docs/notebooks/E-terminal.ipynb">Open in Colab</a>
+<span id="py-status" role="status">Python starts when you run a box.</span></div>
+
+<div class="callout objectives"><p class="callout-title">After this appendix you can</p><ul>
+<li>Open a terminal on your computer, and tell which shell it runs.</li>
+<li>Move between folders, and create, copy, rename and delete files from the command line.</li>
+<li>Run a Python script, and install packages into a virtual environment.</li>
+<li>Read the most common error messages, and fix them.</li>
+</ul>
+</div>
+<p>A <strong>terminal</strong> is a window where you type commands instead of clicking. The program inside it that reads your commands is the <strong>shell</strong>. Scientific software is built, installed and run from the terminal, so a handful of commands will save you many hours this semester. Nothing here is graded, but <a href="F-vscode.html">Appendix B.2</a> uses all of it.</p>
+<h2 id="open">Opening a terminal</h2>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">System</th>
+<th style="text-align: left;">Terminal</th>
+<th style="text-align: left;">Shell</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Windows 10 and 11</td>
+<td style="text-align: left;"><strong>Windows Terminal</strong>, or <strong>PowerShell</strong> from the Start menu</td>
+<td style="text-align: left;">PowerShell</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">macOS</td>
+<td style="text-align: left;"><strong>Terminal</strong>, in Applications → Utilities</td>
+<td style="text-align: left;">zsh</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Linux</td>
+<td style="text-align: left;"><strong>Terminal</strong> (Ctrl+Alt+T on Ubuntu)</td>
+<td style="text-align: left;">bash</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Any of them, inside VS Code</td>
+<td style="text-align: left;"><strong>Terminal → New Terminal</strong>, or Ctrl+`</td>
+<td style="text-align: left;">the system’s default</td>
+</tr>
+</tbody>
+</table></div>
+<p>On Windows, use PowerShell, not the older Command Prompt (<code>cmd</code>). The commands below are given for PowerShell, and for zsh and bash, which behave the same for everything here.</p>
+<p>When the terminal is ready, it shows a <strong>prompt</strong> and waits:</p>
+<pre class="text"><code>PS C:\Users\ada&gt;            # PowerShell on Windows
+ada@laptop ~ %              # zsh on macOS
+ada@laptop:~$               # bash on Linux</code></pre>
+<p>The prompt shows the folder you are in. In this appendix, lines that start with <code>&gt;</code> are commands for you to type, without the <code>&gt;</code>. Press Enter to run each one.</p>
+<h2 id="anatomy">The anatomy of a command</h2>
+<p>A command is a program name followed by <strong>arguments</strong>, separated by spaces:</p>
+<pre class="text"><code>&gt; python -m pip install numpy</code></pre>
+<p>Here <code>python</code> is the program, and <code>-m pip install numpy</code> are four arguments that it interprets. Arguments that start with <code>-</code> or <code>--</code> are usually <strong>options</strong>. Almost every program explains its options if you ask: <code>python --help</code>, <code>pip --help</code>, <code>git --help</code>.</p>
+<p>Spaces separate arguments, so a name that contains spaces must be in quotes: <code>cd "My Documents"</code>. Avoid spaces in the names of folders and files that you work with. Use <code>math3350</code> or <code>chapter_2_notes</code> instead.</p>
+<h2 id="paths">Where am I? Paths</h2>
+<p>Files live in a tree of folders. A <strong>path</strong> names a place in that tree.</p>
+<div id="fig-folder-tree" class="figure">
+<img src="figures/folder-tree.svg" alt="A small folder tree. The path of cooling.py is written relative to the folder you are in. Here the working folder is math3350, so the relative path is ch01/cooling.py." loading="lazy">
+<p><strong>Figure B.1.1.</strong> A small folder tree. The path of <code>cooling.py</code> is written relative to the folder you are in. Here the working folder is <code>math3350</code>, so the relative path is <code>ch01/cooling.py</code>.</p>
+</div>
+<ul>
+<li>An <strong>absolute path</strong> starts at the top of the tree: <code>C:\Users\ada\math3350\ch01\cooling.py</code> on Windows, or <code>/Users/ada/math3350/ch01/cooling.py</code> on macOS.</li>
+<li>A <strong>relative path</strong> starts at the folder you are in, the <strong>working directory</strong>: <code>ch01/cooling.py</code>.</li>
+<li>Three short names are always available. <code>.</code> is the working directory, <code>..</code> is the folder above it, and <code>~</code> is your home folder.</li>
+</ul>
+<p>Windows writes paths with <code>\</code> and macOS and Linux with <code>/</code>. PowerShell accepts both, so <code>ch01/cooling.py</code> works everywhere. Python accepts both too, but in a Python string a backslash starts an escape such as <code>\n</code>. Use forward slashes in Python code, or better, <code>pathlib</code> (<a href="#python-paths">below</a>).</p>
+<h2 id="commands">Commands</h2>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Task</th>
+<th style="text-align: left;">macOS and Linux</th>
+<th style="text-align: left;">Windows PowerShell</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Where am I?</td>
+<td style="text-align: left;"><code>pwd</code></td>
+<td style="text-align: left;"><code>pwd</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">What is here?</td>
+<td style="text-align: left;"><code>ls</code> (add <code>-la</code> for details and hidden files)</td>
+<td style="text-align: left;"><code>ls</code> (add <code>-Force</code> for hidden files)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Go into a folder</td>
+<td style="text-align: left;"><code>cd ch01</code></td>
+<td style="text-align: left;"><code>cd ch01</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Go up one level</td>
+<td style="text-align: left;"><code>cd ..</code></td>
+<td style="text-align: left;"><code>cd ..</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Go home</td>
+<td style="text-align: left;"><code>cd ~</code></td>
+<td style="text-align: left;"><code>cd ~</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Make a folder</td>
+<td style="text-align: left;"><code>mkdir results</code></td>
+<td style="text-align: left;"><code>mkdir results</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Copy a file</td>
+<td style="text-align: left;"><code>cp notes.md backup.md</code></td>
+<td style="text-align: left;"><code>cp notes.md backup.md</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Rename or move</td>
+<td style="text-align: left;"><code>mv old.py new.py</code></td>
+<td style="text-align: left;"><code>mv old.py new.py</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Show a text file</td>
+<td style="text-align: left;"><code>cat data.csv</code></td>
+<td style="text-align: left;"><code>cat data.csv</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Delete a file</td>
+<td style="text-align: left;"><code>rm scratch.txt</code></td>
+<td style="text-align: left;"><code>rm scratch.txt</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Delete a folder and its contents</td>
+<td style="text-align: left;"><code>rm -r scratch</code></td>
+<td style="text-align: left;"><code>Remove-Item -Recurse scratch</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Make an empty file</td>
+<td style="text-align: left;"><code>touch notes.md</code></td>
+<td style="text-align: left;"><code>New-Item notes.md</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Which program runs?</td>
+<td style="text-align: left;"><code>which python</code></td>
+<td style="text-align: left;"><code>Get-Command python</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Open the folder in the file browser</td>
+<td style="text-align: left;"><code>open .</code> (macOS), <code>xdg-open .</code> (Linux)</td>
+<td style="text-align: left;"><code>explorer .</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Clear the screen</td>
+<td style="text-align: left;"><code>clear</code></td>
+<td style="text-align: left;"><code>clear</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>PowerShell understands <code>ls</code>, <code>cp</code>, <code>mv</code>, <code>rm</code> and <code>cat</code> because they are built in <strong>aliases</strong> for its own commands, such as <code>Get-ChildItem</code> for <code>ls</code>. The aliases accept PowerShell’s options, not the Unix ones. Some Unix habits still work by luck (<code>rm -r</code> matches PowerShell’s <code>-Recurse</code>), and others fail (<code>ls -la</code>), which is why they differ in the table.</p>
+<div class="callout warning"><p class="callout-title">Deleting is permanent</p><p><code>rm</code> does not use the recycle bin or the trash. There is no undo. Before you delete, run <code>ls</code> on the same name to see exactly what would go, and never delete with a wildcard such as <code>*</code> until you have checked what it matches.</p>
+</div>
+<h3 id="four-habits-that-save-time">Four habits that save time</h3>
+<ul>
+<li><strong>Tab completion.</strong> Type the first few letters of a file or folder name and press Tab. The shell completes it, and adds quotes if the name has spaces. Press Tab twice in zsh or bash to list the choices.</li>
+<li><strong>History.</strong> The up arrow brings back earlier commands. Edit one and press Enter to run it again.</li>
+<li><strong>Stop a program.</strong> Ctrl+C stops the program that is running, for example a loop that never ends. It does not copy text in a terminal. To copy, select the text and use Ctrl+Shift+C on Linux, ⌘C on macOS, or Ctrl+C with text selected in Windows Terminal.</li>
+<li><strong>Read the last line first.</strong> When a command fails, the useful part of the message is usually at the end.</li>
+</ul>
+<h2 id="python">Running Python</h2>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Task</th>
+<th style="text-align: left;">macOS and Linux</th>
+<th style="text-align: left;">Windows</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Which version?</td>
+<td style="text-align: left;"><code>python3 --version</code></td>
+<td style="text-align: left;"><code>python --version</code> or <code>py --version</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Run a script</td>
+<td style="text-align: left;"><code>python3 cooling.py</code></td>
+<td style="text-align: left;"><code>python cooling.py</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Run a module</td>
+<td style="text-align: left;"><code>python3 -m pip --version</code></td>
+<td style="text-align: left;"><code>python -m pip --version</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">One line of code</td>
+<td style="text-align: left;"><code>python3 -c "print(2**10)"</code></td>
+<td style="text-align: left;"><code>python -c "print(2**10)"</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Interactive Python</td>
+<td style="text-align: left;"><code>python3</code>, then <code>exit()</code> to leave</td>
+<td style="text-align: left;"><code>python</code>, then <code>exit()</code> to leave</td>
+</tr>
+</tbody>
+</table></div>
+<p>On macOS and most Linux systems the command is <code>python3</code>, because <code>python</code> once meant Python 2 and may be missing. Inside an activated virtual environment (<a href="#venv">next section</a>), plain <code>python</code> works on every system and always means the environment’s Python. That is one more reason to use one.</p>
+<p>A script runs in the working directory, so relative paths in it are relative to <em>where you ran it from</em>, not to where the script is. If <code>cooling.py</code> reads <code>data.csv</code>, run it from the folder that contains <code>data.csv</code>, or build the path from the script’s own location (<a href="#python-paths">below</a>).</p>
+<h2 id="venv">Virtual environments</h2>
+<p>A <strong>virtual environment</strong> is a private folder of Python packages for one project. It keeps this course’s packages separate from everything else on your computer, so an upgrade elsewhere cannot break your work, and it lets you install packages without administrator rights.</p>
+<p>Do this once, in the folder of the starter kit (or of your project):</p>
+<pre class="text"><code>&gt; python -m venv .venv                 # macOS and Linux: python3 -m venv .venv</code></pre>
+<p>Then, in every new terminal, <strong>activate</strong> it:</p>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Shell</th>
+<th style="text-align: left;">Command</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Windows PowerShell</td>
+<td style="text-align: left;"><code>.venv\Scripts\Activate.ps1</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Windows Command Prompt</td>
+<td style="text-align: left;"><code>.venv\Scripts\activate.bat</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">macOS and Linux</td>
+<td style="text-align: left;"><code>source .venv/bin/activate</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The prompt now starts with <code>(.venv)</code>. Install the course packages into it, and check them:</p>
+<pre class="text"><code>(.venv) &gt; python -m pip install -r requirements.txt
+(.venv) &gt; python -c &quot;import numpy, scipy, matplotlib; print(numpy.__version__)&quot;</code></pre>
+<p><code>deactivate</code> leaves the environment. The <code>.venv</code> folder belongs to one computer: do not email it, copy it to another machine or put it in a shared drive. To rebuild it anywhere, keep <code>requirements.txt</code> and repeat the two commands above.</p>
+<p>Why <code>python -m pip</code> and not just <code>pip</code>? The <code>-m</code> form runs the pip that belongs to <em>this</em> <code>python</code>, so the packages go where this Python will look for them. A bare <code>pip</code> can belong to a different Python on the same computer, which is the most common cause of “I installed it, but Python says it is missing”.</p>
+<h3 id="when-something-goes-wrong">When something goes wrong</h3>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Message</th>
+<th style="text-align: left;">Cause</th>
+<th style="text-align: left;">Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>running scripts is disabled on this system</code> (PowerShell, when activating)</td>
+<td style="text-align: left;">Windows blocks scripts by default</td>
+<td style="text-align: left;">Run once: <code>Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser</code>, then activate again</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>error: externally-managed-environment</code></td>
+<td style="text-align: left;">You ran pip outside a virtual environment, on a system that protects its own Python (Homebrew, recent Ubuntu)</td>
+<td style="text-align: left;">Create and activate a virtual environment, then install there</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>The virtual environment was not created successfully because ensurepip is not available</code> (Ubuntu)</td>
+<td style="text-align: left;">The <code>venv</code> module is packaged separately</td>
+<td style="text-align: left;"><code>sudo apt install python3-venv</code>, then try again</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>ModuleNotFoundError: No module named 'numpy'</code></td>
+<td style="text-align: left;">This Python is not the one you installed numpy into</td>
+<td style="text-align: left;">Activate the environment. In VS Code, select the <code>.venv</code> interpreter (<a href="F-vscode.html#interpreter">Appendix B.2</a>).</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>python</code> opens the Microsoft Store, or <code>'python' is not recognized</code></td>
+<td style="text-align: left;">Python is not installed, or not on the PATH</td>
+<td style="text-align: left;">Install it as in <a href="F-vscode.html#install">Appendix B.2</a>, then open a <strong>new</strong> terminal</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>command not found: python</code> (macOS, Linux)</td>
+<td style="text-align: left;">The command is <code>python3</code></td>
+<td style="text-align: left;">Use <code>python3</code>, or activate the environment</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="path">Environment variables and the PATH</h2>
+<p>When you type <code>python</code>, the shell searches a list of folders for a program with that name. The list is the <strong>PATH</strong> environment variable:</p>
+<pre class="text"><code>&gt; echo $PATH          # macOS and Linux: folders separated by :
+&gt; $env:Path           # PowerShell: folders separated by ;</code></pre>
+<p>The first match wins. Activating a virtual environment works by putting <code>.venv/bin</code> (or <code>.venv\Scripts</code>) at the front of the PATH, which is why <code>which python</code> or <code>Get-Command python</code> then shows the environment’s Python. If a command runs the wrong program, these two commands tell you which one it found.</p>
+<p>Installers change the PATH, but only for terminals opened <em>afterwards</em>. After installing anything, close the terminal and open a new one.</p>
+<h2 id="redirect">Saving output</h2>
+<p>A program’s printed output can go to a file instead of the screen:</p>
+<pre class="text"><code>&gt; python run_experiment.py &gt; results.txt          # replace the file
+&gt; python run_experiment.py &gt;&gt; results.txt         # add to the end of it
+&gt; python run_experiment.py &gt; log.txt 2&gt;&amp;1         # error messages too</code></pre>
+<p>In Windows PowerShell 5.1 (the version built into Windows), <code>&gt;</code> writes the file in UTF-16, which <code>np.loadtxt</code> cannot read, and <code>2&gt;&amp;1</code> wraps error messages in PowerShell’s own records. PowerShell 7 writes UTF-8. For data files, it is simplest to have Python write the file itself, with <code>np.savetxt</code> or <code>open(..., "w")</code>.</p>
+<p>Error messages travel on a separate channel, so a plain <code>&gt;</code> leaves them on the screen. The <code>2&gt;&amp;1</code> sends them to the same place. This is useful for a long computation: you keep a record of what it printed.</p>
+<h2 id="python-paths">The same operations from Python</h2>
+<p>Python’s <code>pathlib</code> does the same things as the commands above, and works the same on every system. This box runs in your browser, in a small private file system:</p>
+<pre class="python live"><code>from pathlib import Path
+
+base = Path(&quot;math3350&quot;)
+(base / &quot;ch01&quot;).mkdir(parents=True, exist_ok=True)          # mkdir
+(base / &quot;ch01&quot; / &quot;data.csv&quot;).write_text(&quot;t,T\n0,90\n5,79\n&quot;)  # make a file
+print(&quot;working directory:&quot;, Path.cwd())                     # pwd
+print(&quot;contents:&quot;, sorted(p.name for p in base.iterdir()))  # ls
+print((base / &quot;ch01&quot; / &quot;data.csv&quot;).read_text())             # cat
+(base / &quot;ch01&quot; / &quot;data.csv&quot;).replace(base / &quot;ch01&quot; / &quot;cooling.csv&quot;)  # mv (replace overwrites, on every system)
+print(&quot;after renaming:&quot;, [p.name for p in (base / &quot;ch01&quot;).iterdir()])
+print(&quot;absolute path:&quot;, (base / &quot;ch01&quot; / &quot;cooling.csv&quot;).resolve())</code></pre><div class="saved"><pre>working directory: /tmp/tmp18vo3pgo
+contents: [&#x27;ch01&#x27;]
+t,T
+0,90
+5,79
+
+after renaming: [&#x27;cooling.csv&#x27;]
+absolute path: /tmp/tmp18vo3pgo/math3350/ch01/cooling.csv
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<p>In a script, build paths from the script’s own folder, so that it works no matter where it is run from:</p>
+<pre class="python"><code>from pathlib import Path
+HERE = Path(__file__).resolve().parent
+data = HERE / &quot;data&quot; / &quot;cooling.csv&quot;</code></pre>
+<p>(<code>__file__</code> exists in scripts, but not in notebooks or in the boxes on this site.)</p>
+<h2 id="git">Optional: Git in five commands</h2>
+<p>Git records versions of a folder, and GitHub shares them. Your team will use them for the project, and <a href="assignment-0.html#part-b">Assignment 0</a> introduces them in a web browser. <a href="J-github.html#local">Appendix B.4</a> explains these commands fully. <a href="https://git-scm.com/downloads">Install Git</a>, then:</p>
+<pre class="text"><code>&gt; git clone https://github.com/USER/REPOSITORY.git     # copy a project to your computer
+&gt; git status                                           # what has changed?
+&gt; git add analysis.py                                  # choose what to record
+&gt; git commit -m &quot;Fit the SIR model to the school data&quot; # record it, with a message
+&gt; git push                                             # share it</code></pre>
+<p>Pull the others’ work with <code>git pull</code> before you start each session. Do not commit <code>.venv</code>, data you are not allowed to share, or passwords. List what to skip in a file named <code>.gitignore</code>.</p>
+<h2 id="practice">Practice</h2>
+<p>Each of these takes a few minutes. Answers are below each one.</p>
+<p><strong>1.</strong> Open a terminal. Find out where you are, make a folder named <code>math3350_practice</code> in your home folder, go into it, and confirm with <code>pwd</code>.</p>
+<details>
+<summary>
+Answer
+</summary>
+<pre class="text"><code>&gt; cd ~
+&gt; mkdir math3350_practice
+&gt; cd math3350_practice
+&gt; pwd</code></pre>
+</details>
+<p><strong>2.</strong> Create a file <code>hello.py</code> that prints the Python version, run it, and save its output in <code>version.txt</code>.</p>
+<details>
+<summary>
+Answer
+</summary>
+Write <code>import sys; print(sys.version)</code> into <code>hello.py</code> with any editor, then run <code>python hello.py &gt; version.txt</code> (<code>python3</code> on macOS and Linux) and <code>cat version.txt</code>.
+</details>
+<p><strong>3.</strong> In that folder, create a virtual environment, activate it, install <code>numpy</code>, and show which Python runs.</p>
+<details>
+<summary>
+Answer
+</summary>
+<pre class="text"><code>&gt; python -m venv .venv
+&gt; .venv\Scripts\Activate.ps1                 # macOS and Linux: source .venv/bin/activate
+(.venv) &gt; python -m pip install numpy
+(.venv) &gt; Get-Command python                 # macOS and Linux: which python</code></pre>
+The last command should print a path inside <code>.venv</code>.
+</details>
+<p><strong>4.</strong> You run <code>python analysis.py</code> and get <code>FileNotFoundError: [Errno 2] No such file or directory: 'data.csv'</code>, although <code>data.csv</code> is in the same folder as <code>analysis.py</code>. What happened, and what are two fixes?</p>
+<details>
+<summary>
+Answer
+</summary>
+The terminal’s working directory is a different folder, and relative paths start from there. Either <code>cd</code> into the folder first, or build the path from <code>Path(__file__).resolve().parent</code> inside the script.
+</details>
+<p><strong>5.</strong> Delete the practice folder, after checking what it contains.</p>
+<details>
+<summary>
+Answer
+</summary>
+Leave the folder first with <code>cd ..</code>, then <code>ls math3350_practice</code>, then <code>rm -r math3350_practice</code> (PowerShell: <code>Remove-Item -Recurse math3350_practice</code>).
+</details>
+<nav class="pager" aria-label="Previous and next page">
+<a href="N-error-analysis.html">← Error Analysis and Conditioning</a>
+<a href="F-vscode.html">Setting Up Python and VS Code →</a>
+</nav>
+<footer>Some material adapted with permission from MATH 3350 materials by Dr. Yi Jiang, Georgia State University (Spring 2026).</footer>
+</main>
+<aside class="toc"><p class="group">On this page</p><ul>
+<li><a href="#open" id="toc-open">Opening a terminal</a></li>
+<li><a href="#anatomy" id="toc-anatomy">The anatomy of a command</a></li>
+<li><a href="#paths" id="toc-paths">Where am I? Paths</a></li>
+<li><a href="#commands" id="toc-commands">Commands</a>
+<ul>
+<li><a href="#four-habits-that-save-time" id="toc-four-habits-that-save-time">Four habits that save time</a></li>
+</ul></li>
+<li><a href="#python" id="toc-python">Running Python</a></li>
+<li><a href="#venv" id="toc-venv">Virtual environments</a>
+<ul>
+<li><a href="#when-something-goes-wrong" id="toc-when-something-goes-wrong">When something goes wrong</a></li>
+</ul></li>
+<li><a href="#path" id="toc-path">Environment variables and the PATH</a></li>
+<li><a href="#redirect" id="toc-redirect">Saving output</a></li>
+<li><a href="#python-paths" id="toc-python-paths">The same operations from Python</a></li>
+<li><a href="#git" id="toc-git">Optional: Git in five commands</a></li>
+<li><a href="#practice" id="toc-practice">Practice</a></li>
+</ul></aside>
+</div>
+<script src="static/vendor/codemirror.js"></script><script src="static/vendor/python.js"></script>
+<script src="static/live.js"></script>
+
+</body></html>

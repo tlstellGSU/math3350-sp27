@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notation and Symbols – MATH 3350</title>
+<link rel="stylesheet" href="static/vendor/codemirror.css">
+<link rel="stylesheet" href="static/style.css">
+<script>window.MathJax={tex:{tags:'ams'}}</script>
+<script defer src="static/vendor/mathjax/tex-chtml.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="topbar">
+  <button id="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="sidebar">☰</button>
+  <a class="brand" href="index.html">MATH 3350 – Scientific Computing</a>
+  <span class="term">Spring 2027</span>
+  <nav class="toplinks"><a href="files/Math3350_S27_Syllabus.pdf">Syllabus PDF</a><a href="https://github.com/tlstellGSU/math3350-sp27">GitHub</a></nav>
+</header>
+<div class="layout">
+<nav id="sidebar" aria-label="Course pages">
+<p class="group">Course</p><ul>
+<li><a href="index.html">Home</a></li>
+<li><a href="syllabus.html">Syllabus</a></li>
+<li><a href="schedule.html">Schedule</a></li>
+</ul><p class="group">Part I: Foundations</p><ul>
+<li><a href="01-foundations.html">1  Foundations of Scientific Computing</a></li>
+</ul><p class="group">Part II: Numerical Recipes</p><ul>
+<li><a href="02-roots.html">2  Root-Finding and Nonlinear Systems</a></li>
+<li><a href="03-fitting.html">3  Interpolation and Least Squares</a></li>
+<li><a href="04-calculus.html">4  Numerical Differentiation and Integration</a></li>
+<li><a href="05-linear.html">5  Linear Systems</a></li>
+<li><a href="06-eigen.html">6  Eigenvalues, QR and the SVD</a></li>
+<li><a href="07-optimization.html">7  Optimization</a></li>
+</ul><p class="group">Part III: Models in Time and Chance</p><ul>
+<li><a href="08-odes.html">8  Solving Differential Equations</a></li>
+<li><a href="09-dynamics.html">9  Oscillations, Chaos and Neurons</a></li>
+<li><a href="10-markov.html">10  Markov Chains and Probability</a></li>
+</ul><p class="group">Assignments</p><ul>
+<li><a href="assignment-0.html">Assignment 0</a></li>
+<li><a href="assignment-1.html">Assignment 1  (Ch. 1)</a></li>
+<li><a href="assignment-2.html">Assignment 2  (Ch. 2)</a></li>
+<li><a href="assignment-3.html">Assignment 3  (Ch. 3)</a></li>
+<li><a href="assignment-4.html">Assignment 4  (Ch. 4)</a></li>
+<li><a href="assignment-5.html">Assignment 5  (Ch. 5–6)</a></li>
+<li><a href="assignment-6.html">Assignment 6  (Ch. 7–8)</a></li>
+<li><a href="assignment-7.html">Assignment 7  (Ch. 9)</a></li>
+</ul><p class="group">Project</p><ul>
+<li><a href="project.html">Instructions</a></li>
+<li><a href="rubric.html">Q&amp;A Rubric</a></li>
+</ul><p class="group">Appendix A: Mathematical Background</p><ul>
+<li><a href="A-calculus.html">A.1  Calculus of One Variable</a></li>
+<li><a href="B-multivariable.html">A.2  Calculus of Several Variables</a></li>
+<li><a href="C-linear-algebra.html">A.3  Linear Algebra</a></li>
+<li><a href="D-odes.html">A.4  Differential Equations</a></li>
+<li><a href="Q-probability.html">A.5  Probability</a></li>
+<li><a href="N-error-analysis.html">A.6  Error Analysis and Conditioning</a></li>
+</ul><p class="group">Appendix B: Computing Tools</p><ul>
+<li><a href="E-terminal.html">B.1  The Terminal</a></li>
+<li><a href="F-vscode.html">B.2  Setting Up Python and VS Code</a></li>
+<li><a href="I-colab.html">B.3  Google Colab</a></li>
+<li><a href="J-github.html">B.4  Git and GitHub</a></li>
+<li><a href="G-coding.html">B.5  Coding Tutorials</a></li>
+<li><a href="O-numpy.html">B.6  From Mathematics to NumPy</a></li>
+<li><a href="H-debugging.html">B.7  Debugging</a></li>
+</ul><p class="group">Appendix C: Course Resources</p><ul>
+<li><a href="M-readiness.html">C.1  Readiness Check</a></li>
+<li><a href="P-notation.html" aria-current="page">C.2  Notation and Symbols</a></li>
+<li><a href="X-examples.html">C.3  Index of Worked Examples</a></li>
+<li><a href="K-figures.html">C.4  How the Figures Are Made</a></li>
+<li><a href="L-references.html">C.5  References</a></li>
+</ul>
+</nav>
+<main id="main">
+<h1><span class="num">C.2</span> Notation and Symbols</h1>
+
+
+
+<p>Scientific computing borrows its symbols from linear algebra, calculus, statistics and physics at once, so some letters mean different things in different chapters. This appendix lists the conventions that hold throughout the course, then the symbols that carry more than one meaning across chapters, with the chapters where each meaning is used. A letter used only inside one proof or one practice problem, such as a constant <span class="math inline">\(K\)</span> chosen to make an argument work, is defined where it appears and may not be listed here. Upright letters are not variables: <span class="math inline">\(\mathsf T\)</span> is the transpose and <span class="math inline">\(\mathrm m\)</span> in <span class="math inline">\(\tau_{\mathrm m}\)</span> is a label.</p>
+<h2 id="conventions">Conventions used throughout</h2>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Notation</th>
+<th style="text-align: left;">Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(a, \alpha, x\)</span> (italic)</td>
+<td style="text-align: left;">scalars</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\mathbf x, \mathbf b\)</span> (bold lower case)</td>
+<td style="text-align: left;">vectors, as columns; <span class="math inline">\(x_i\)</span> is the <span class="math inline">\(i\)</span>th entry, counted from 1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(A, L, U\)</span> (capitals)</td>
+<td style="text-align: left;">matrices; <span class="math inline">\(a_{ij}\)</span> or <span class="math inline">\(A_{ij}\)</span> is the entry in row <span class="math inline">\(i\)</span>, column <span class="math inline">\(j\)</span>, counted from 1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(A^{\mathsf T}\)</span></td>
+<td style="text-align: left;">transpose</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(I\)</span></td>
+<td style="text-align: left;">identity matrix (in Chapter 8 also the number of infected people; see below)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\|\mathbf x\|_2, \|\mathbf x\|_\infty, \|A\|_2\)</span></td>
+<td style="text-align: left;">vector and matrix norms (<a href="C-linear-algebra.html#norms">Appendix A.3</a>); <span class="math inline">\(\|A\|_F\)</span> is the Frobenius norm</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\varepsilon\)</span></td>
+<td style="text-align: left;">machine epsilon, <span class="math inline">\(2^{-52} \approx 2.2\times10^{-16}\)</span>, the gap between 1 and the next double (<a href="01-foundations.html">Chapter 1</a>)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(u\)</span></td>
+<td style="text-align: left;">unit roundoff, <span class="math inline">\(u = \varepsilon/2 \approx 1.1\times10^{-16}\)</span>: <span class="math inline">\(\operatorname{fl}(x) = x(1 + \delta)\)</span> with <span class="math inline">\(\lvert\delta\rvert \le u\)</span> (<a href="01-foundations.html#eq-rounding">(1.5)</a>)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\operatorname{fl}(x)\)</span></td>
+<td style="text-align: left;">the floating-point number nearest to <span class="math inline">\(x\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\kappa\)</span></td>
+<td style="text-align: left;">a condition number: <span class="math inline">\(\kappa_f(x)\)</span> for a function, <span class="math inline">\(\kappa(A) = \|A\|\,\|A^{-1}\|\)</span> for a matrix</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\delta\)</span></td>
+<td style="text-align: left;">a tolerance in an algorithm box; in Chapter 1, a relative rounding error</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(k_{\max}\)</span></td>
+<td style="text-align: left;">the most iterations an algorithm may take before it reports failure (<span class="math inline">\(n_{\max}\)</span> in Chapter 2, whose loops count with <span class="math inline">\(n\)</span>)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(h\)</span></td>
+<td style="text-align: left;">a step size: the spacing in a difference formula, a quadrature rule, an ODE method or a grid</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(O(h^p)\)</span></td>
+<td style="text-align: left;">bounded by a constant times <span class="math inline">\(h^p\)</span> as <span class="math inline">\(h \to 0\)</span>; <span class="math inline">\(O(n^3)\)</span> for cost, as <span class="math inline">\(n \to \infty\)</span> (<a href="A-calculus.html#big-o">Appendix A.1</a>)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(o(h^p)\)</span></td>
+<td style="text-align: left;">negligible compared with <span class="math inline">\(h^p\)</span>: the ratio tends to 0 as <span class="math inline">\(h \to 0\)</span>; <span class="math inline">\(o(n^3)\)</span> as <span class="math inline">\(n \to \infty\)</span> (<a href="A-calculus.html#big-o">Appendix A.1</a>)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(f \sim g\)</span></td>
+<td style="text-align: left;">asymptotically equal: <span class="math inline">\(f = g\,(1 + o(1))\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\xi\)</span></td>
+<td style="text-align: left;">an unknown point, between two others, given by the mean value or Taylor theorem</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\hat{\ }\)</span> (hat)</td>
+<td style="text-align: left;">a computed or estimated value: <span class="math inline">\(\hat{\mathbf x}\)</span>, <span class="math inline">\(\hat\sigma\)</span>, <span class="math inline">\(\hat I\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(x^*\)</span>, <span class="math inline">\(\mathbf x^*\)</span></td>
+<td style="text-align: left;">an exact solution: a fixed point, a minimizer, an equilibrium</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\nabla f\)</span>, <span class="math inline">\(H\)</span>, <span class="math inline">\(J\)</span></td>
+<td style="text-align: left;">gradient, Hessian and Jacobian (<a href="B-multivariable.html">Appendix A.2</a>)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Indices start at 1 on paper and at 0 in Python.</strong> The entry <span class="math inline">\(a_{ij}\)</span> is <code>A[i-1, j-1]</code>, and <span class="math inline">\(\sum_{i=1}^{n}\)</span> is <code>for i in range(n)</code>. <a href="O-numpy.html#indices">Appendix B.6</a> shows how to translate.</p>
+<h2 id="errors">Errors and their signs</h2>
+<p>The word “error” is used with two sign conventions. Where the sign matters, the chapter states it; the size <span class="math inline">\(\lvert e\rvert\)</span> is the same either way. Where no sign is stated (Chapters 7 and 10), only the size is used.</p>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Where</th>
+<th style="text-align: left;">Definition</th>
+<th style="text-align: left;">Sign</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Chapter 2 (roots)</td>
+<td style="text-align: left;"><span class="math inline">\(e_n = x_n - r\)</span></td>
+<td style="text-align: left;">computed minus exact</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Chapter 4, differences</td>
+<td style="text-align: left;">the error of a difference formula</td>
+<td style="text-align: left;">estimate minus exact</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Chapter 4, integration</td>
+<td style="text-align: left;">the error of a quadrature rule</td>
+<td style="text-align: left;">exact minus rule</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Chapter 8 (ODEs)</td>
+<td style="text-align: left;"><span class="math inline">\(e_n = y(t_n) - y_n\)</span></td>
+<td style="text-align: left;">exact minus computed</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="overloaded">Symbols with more than one meaning</h2>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Symbol</th>
+<th style="text-align: left;">Meaning</th>
+<th style="text-align: left;">Chapters</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\lambda\)</span></td>
+<td style="text-align: left;">an eigenvalue</td>
+<td style="text-align: left;">5, 6, 7, 9, 10, <a href="C-linear-algebra.html">A.3</a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">the coefficient in the test equation <span class="math inline">\(y&#39; = \lambda y\)</span> (and the rate in the stiff example, with the opposite sign)</td>
+<td style="text-align: left;">8</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">a damping factor for a step, <span class="math inline">\(x_n + \lambda s\)</span></td>
+<td style="text-align: left;">2</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">the regularization weight in <span class="math inline">\(\|A\mathbf x - \mathbf b\|^2 + \lambda\|\mathbf x\|^2\)</span>, and the Levenberg–Marquardt parameter</td>
+<td style="text-align: left;">5, 7</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">a Lagrange multiplier</td>
+<td style="text-align: left;">7, <a href="B-multivariable.html">A.2</a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">the largest Lyapunov exponent</td>
+<td style="text-align: left;">9</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">a decay constant, as in <span class="math inline">\(\lambda_P\)</span></td>
+<td style="text-align: left;">8</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\mu\)</span></td>
+<td style="text-align: left;">an eigenvalue, when <span class="math inline">\(\lambda\)</span> is already in use: of <span class="math inline">\(A^{\mathsf T}A\)</span> in the SVD, of a Jacobian</td>
+<td style="text-align: left;">6, 9</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">the smallest eigenvalue of a Hessian, with <span class="math inline">\(L\)</span> the largest</td>
+<td style="text-align: left;">7</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\sigma\)</span></td>
+<td style="text-align: left;">a singular value, <span class="math inline">\(\sigma_1 \ge \sigma_2 \ge \cdots\)</span></td>
+<td style="text-align: left;">6, <a href="C-linear-algebra.html">A.3</a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">the standard deviation of noise, and <span class="math inline">\(\hat\sigma\)</span> its estimate</td>
+<td style="text-align: left;">3, 4, 7, 8</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">a shift in inverse iteration</td>
+<td style="text-align: left;">6</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">the Stefan–Boltzmann constant</td>
+<td style="text-align: left;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\rho\)</span></td>
+<td style="text-align: left;">the spectral radius <span class="math inline">\(\rho(M)\)</span> = the largest <span class="math inline">\(\lvert\lambda\rvert\)</span></td>
+<td style="text-align: left;">5, 10, <a href="C-linear-algebra.html">A.3</a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">the growth factor of Gaussian elimination, <span class="math inline">\(\rho_n\)</span></td>
+<td style="text-align: left;">5, <a href="N-error-analysis.html">A.6</a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">the Rayleigh quotient <span class="math inline">\(\rho(\mathbf x)\)</span></td>
+<td style="text-align: left;">6</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">the radius of an interval around a point</td>
+<td style="text-align: left;">1, 2</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\tau\)</span></td>
+<td style="text-align: left;">the local truncation error <span class="math inline">\(\tau_{n+1}\)</span> of an ODE method</td>
+<td style="text-align: left;">8</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">a time constant: of a gate, or of a membrane (<span class="math inline">\(\tau_{\mathrm m}\)</span>)</td>
+<td style="text-align: left;">8, 9</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">a tolerance on <span class="math inline">\(\lvert f(x)\rvert\)</span></td>
+<td style="text-align: left;">2</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(L\)</span></td>
+<td style="text-align: left;">a Lipschitz constant, or a contraction constant <span class="math inline">\(\lvert g&#39;\rvert \le L &lt; 1\)</span></td>
+<td style="text-align: left;">2, 8, <a href="A-calculus.html">A.1</a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">a length: of a sequence or a pendulum; the scale of <span class="math inline">\(x\)</span> in the step <span class="math inline">\(h = u^{1/5}L\)</span></td>
+<td style="text-align: left;">1, 4, <a href="N-error-analysis.html">A.6</a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\ell\)</span></td>
+<td style="text-align: left;">a length: of a pendulum, a fin, a cable or a layer of crust</td>
+<td style="text-align: left;">8, 9</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">the number of transient states of an absorbing chain</td>
+<td style="text-align: left;">10</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(u_a, u_b\)</span></td>
+<td style="text-align: left;">the boundary values <span class="math inline">\(u(a) = u_a\)</span>, <span class="math inline">\(u(b) = u_b\)</span></td>
+<td style="text-align: left;">8</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(W\)</span></td>
+<td style="text-align: left;">the fundamental matrix <span class="math inline">\((I - Q)^{-1}\)</span> of an absorbing chain; <span class="math inline">\(W_{ij}\)</span> is the expected number of visits to <span class="math inline">\(i\)</span> from <span class="math inline">\(j\)</span></td>
+<td style="text-align: left;">10</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">the largest eigenvalue of a Hessian</td>
+<td style="text-align: left;">7</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">the lower triangular factor in <span class="math inline">\(A = LU\)</span></td>
+<td style="text-align: left;">5</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">a Leslie matrix</td>
+<td style="text-align: left;">6</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(K\)</span></td>
+<td style="text-align: left;">the second-difference matrix, with 2 on the diagonal and <span class="math inline">\(-1\)</span> beside it</td>
+<td style="text-align: left;">5, 6</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">Holling’s half-saturation constant, <span class="math inline">\(v = VS/(K + S)\)</span></td>
+<td style="text-align: left;">7</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">a carrying capacity in the logistic equation</td>
+<td style="text-align: left;">8</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">the number of steps in the Lyapunov-exponent algorithm</td>
+<td style="text-align: left;">9</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(S\)</span></td>
+<td style="text-align: left;">a cubic spline</td>
+<td style="text-align: left;">3</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">the sum of squares in a linear fit</td>
+<td style="text-align: left;">3</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">prey density</td>
+<td style="text-align: left;">7</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">the number of susceptible people</td>
+<td style="text-align: left;">8</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\Phi\)</span></td>
+<td style="text-align: left;">the least-squares objective <span class="math inline">\(\tfrac12\|\mathbf r(\mathbf p)\|^2\)</span></td>
+<td style="text-align: left;">7</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\Psi\)</span></td>
+<td style="text-align: left;">the increment function of a one-step ODE method</td>
+<td style="text-align: left;">8</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(R\)</span></td>
+<td style="text-align: left;">the upper triangular factor in <span class="math inline">\(A = QR\)</span></td>
+<td style="text-align: left;">6</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">the number of recovered people; <span class="math inline">\(R_0\)</span> the basic reproduction number</td>
+<td style="text-align: left;">8</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">a resistance, and the gas constant</td>
+<td style="text-align: left;">5, 9</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">the block of moves from transient to absorbing states in an absorbing chain</td>
+<td style="text-align: left;">10</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(R(z)\)</span></td>
+<td style="text-align: left;">the amplification factor of an ODE method</td>
+<td style="text-align: left;">8</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(I\)</span></td>
+<td style="text-align: left;">the identity matrix</td>
+<td style="text-align: left;">all</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">the number of infected people</td>
+<td style="text-align: left;">8</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">an injected or membrane current</td>
+<td style="text-align: left;">8, 9</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\hat I\)</span></td>
+<td style="text-align: left;">a Monte Carlo estimate of an integral</td>
+<td style="text-align: left;">4</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(N\)</span></td>
+<td style="text-align: left;">a number of steps, points or starts</td>
+<td style="text-align: left;">4, 7, 8</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">the size of a population</td>
+<td style="text-align: left;">8</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">the number of molecules in the Ehrenfest model, or of gates in a patch of membrane</td>
+<td style="text-align: left;">10</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(P\)</span></td>
+<td style="text-align: left;">a permutation matrix, in <span class="math inline">\(PA = LU\)</span></td>
+<td style="text-align: left;">5, 6</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">a transition (Markov) matrix: <span class="math inline">\(P_{ij}\)</span> is the probability of moving to <span class="math inline">\(i\)</span> from <span class="math inline">\(j\)</span>, so its columns add to 1</td>
+<td style="text-align: left;">6, 10</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">a pressure, a perimeter, or a period</td>
+<td style="text-align: left;">2, 7, 8</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(Q\)</span></td>
+<td style="text-align: left;">the orthogonal factor in <span class="math inline">\(A = QR\)</span></td>
+<td style="text-align: left;">6</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">the block of moves among transient states in an absorbing chain</td>
+<td style="text-align: left;">10</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(G\)</span></td>
+<td style="text-align: left;">a conductance, <span class="math inline">\(G = 1/R\)</span></td>
+<td style="text-align: left;">5</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">the generator of a continuous-time chain, <span class="math inline">\(\mathbf p&#39; = G\mathbf p\)</span> (its columns add to 0)</td>
+<td style="text-align: left;">10</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(E\)</span></td>
+<td style="text-align: left;">an energy</td>
+<td style="text-align: left;">9</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">an error as a function of the step, <span class="math inline">\(E(h)\)</span></td>
+<td style="text-align: left;">4, 8</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">the eccentric anomaly in Kepler’s equation</td>
+<td style="text-align: left;">2</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">a reversal potential, as in <span class="math inline">\(E_{\text{K}}\)</span></td>
+<td style="text-align: left;">8, 9</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(F\)</span></td>
+<td style="text-align: left;">a system of equations <span class="math inline">\(\mathbf F(\mathbf x) = \mathbf 0\)</span></td>
+<td style="text-align: left;">2</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">Faraday’s constant, in <span class="math inline">\(RT/F\)</span></td>
+<td style="text-align: left;">2</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">a bound <span class="math inline">\(\max\|f\|\)</span> in the existence theorem</td>
+<td style="text-align: left;">8</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">the forcing amplitude of the pendulum</td>
+<td style="text-align: left;">9</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\mathcal F\)</span></td>
+<td style="text-align: left;">Faraday’s constant (written <span class="math inline">\(\mathcal F\)</span> where <span class="math inline">\(F\)</span> is already the forcing)</td>
+<td style="text-align: left;">9</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(g\)</span></td>
+<td style="text-align: left;">the function in a fixed-point iteration <span class="math inline">\(x = g(x)\)</span></td>
+<td style="text-align: left;">2, <a href="A-calculus.html">A.1</a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">the gradient vector in an algorithm box, <span class="math inline">\(\mathbf g = \nabla f\)</span>, and a constraint <span class="math inline">\(g(\mathbf x) = 0\)</span></td>
+<td style="text-align: left;">7</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">the right-hand side of a finite-difference system</td>
+<td style="text-align: left;">8</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">the acceleration of gravity</td>
+<td style="text-align: left;">9</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">a conductance, as in <span class="math inline">\(\bar g_{\text{Na}}\)</span></td>
+<td style="text-align: left;">9</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(w\)</span></td>
+<td style="text-align: left;">the share kept by golden-section search, <span class="math inline">\((\sqrt5 - 1)/2\)</span></td>
+<td style="text-align: left;">7</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">the slow variable of the FitzHugh–Nagumo model</td>
+<td style="text-align: left;">9</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(h\)</span></td>
+<td style="text-align: left;">a step size (see above); also a height, and the inactivation gate of Hodgkin–Huxley</td>
+<td style="text-align: left;">7, 9</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(r\)</span></td>
+<td style="text-align: left;">a root</td>
+<td style="text-align: left;">2</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">a residual vector, <span class="math inline">\(\mathbf r = \mathbf b - A\hat{\mathbf x}\)</span></td>
+<td style="text-align: left;">3, 5, 7</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">a rank</td>
+<td style="text-align: left;">6</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">the coefficient in <span class="math inline">\(-u&#39;&#39; + r(x)u = f\)</span></td>
+<td style="text-align: left;">8</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(q\)</span></td>
+<td style="text-align: left;">the friction coefficient of the pendulum</td>
+<td style="text-align: left;">9</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">the share of starting points that find the global minimum</td>
+<td style="text-align: left;">7</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\theta\)</span></td>
+<td style="text-align: left;">an angle</td>
+<td style="text-align: left;">2, 9</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">the temperature above the air, <span class="math inline">\(T - T_a\)</span>, in the cooling fin</td>
+<td style="text-align: left;">8</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\omega\)</span></td>
+<td style="text-align: left;">an angular frequency or angular velocity</td>
+<td style="text-align: left;">6, 9</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">the node polynomial <span class="math inline">\(\omega(x) = \prod(x - x_i)\)</span></td>
+<td style="text-align: left;">3</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(M\)</span></td>
+<td style="text-align: left;">an iteration matrix, <span class="math inline">\(\mathbf x_{k+1} = M\mathbf x_k + \mathbf c\)</span>; <span class="math inline">\(M_{\text J}\)</span>, <span class="math inline">\(M_{\text{GS}}\)</span></td>
+<td style="text-align: left;">5, <a href="C-linear-algebra.html#iterations">A.3</a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">a bound on a derivative, as in <span class="math inline">\(\lvert f&#39;&#39;\rvert \le M\)</span>; <span class="math inline">\(M_2, M_3, M_4\)</span> bound <span class="math inline">\(f&#39;&#39;, f&#39;&#39;&#39;, u&#39;&#39;&#39;&#39;\)</span></td>
+<td style="text-align: left;">2, 3, 4, 8, <a href="A-calculus.html">A.1</a>, <a href="N-error-analysis.html">A.6</a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">the second derivatives <span class="math inline">\(M_i = S&#39;&#39;(x_i)\)</span> of a spline</td>
+<td style="text-align: left;">3</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">the composite midpoint sum <span class="math inline">\(M_n\)</span></td>
+<td style="text-align: left;"><a href="assignment-4.html">Assignment 4</a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">the mean anomaly in Kepler’s equation</td>
+<td style="text-align: left;">2, <a href="A-calculus.html">A.1</a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">a mass <span class="math inline">\(M(R)\)</span></td>
+<td style="text-align: left;"><a href="B-multivariable.html">A.2</a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">the size of the population in the Moran model</td>
+<td style="text-align: left;">10</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(T\)</span></td>
+<td style="text-align: left;">a temperature</td>
+<td style="text-align: left;">1, 2, 8, <a href="A-calculus.html">A.1</a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">the end time of a solution, or a period</td>
+<td style="text-align: left;">8, 9, 10, <a href="D-odes.html">A.4</a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">the trapezoid sum</td>
+<td style="text-align: left;">4, <a href="O-numpy.html">B.6</a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">a tension</td>
+<td style="text-align: left;">8</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(V\)</span></td>
+<td style="text-align: left;">a volume</td>
+<td style="text-align: left;">4, 7</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">a membrane voltage</td>
+<td style="text-align: left;">2, 8, 9</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">Holling’s maximum feeding rate</td>
+<td style="text-align: left;">7</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">the matrix whose columns are eigenvectors, <span class="math inline">\(A = V\Lambda V^{-1}\)</span></td>
+<td style="text-align: left;">5, 6, <a href="C-linear-algebra.html">A.3</a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">a Lyapunov function</td>
+<td style="text-align: left;">9</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(A\)</span></td>
+<td style="text-align: left;">a matrix (see above)</td>
+<td style="text-align: left;">all</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">an area</td>
+<td style="text-align: left;">7, 8</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">the Arrhenius factor, in <span class="math inline">\(\ln A\)</span></td>
+<td style="text-align: left;">3</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\alpha, \beta\)</span></td>
+<td style="text-align: left;">a step length and an update weight (steepest descent, conjugate gradients)</td>
+<td style="text-align: left;">5, 7</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">rates in a model: logistic growth <span class="math inline">\(\alpha\)</span>, transmission <span class="math inline">\(\beta\)</span>; gate rates <span class="math inline">\(\alpha_n, \beta_n\)</span></td>
+<td style="text-align: left;">8, 9</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: left;"><span class="math inline">\(\beta = v/c\)</span> in relativity</td>
+<td style="text-align: left;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">bounds or constants in a theorem</td>
+<td style="text-align: left;">2, 9</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">the relative sizes of perturbations of <span class="math inline">\(A\)</span> and <span class="math inline">\(\mathbf b\)</span></td>
+<td style="text-align: left;"><a href="N-error-analysis.html">A.6</a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\gamma\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(\gamma_k = ku/(1 - ku)\)</span>, the bound on <span class="math inline">\(k\)</span> rounding errors</td>
+<td style="text-align: left;">1, <a href="N-error-analysis.html">A.6</a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">the Lorentz factor</td>
+<td style="text-align: left;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">a Lipschitz constant of the Jacobian</td>
+<td style="text-align: left;">2</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">the recovery rate in the SIR model</td>
+<td style="text-align: left;">8</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">the recovery parameter of FitzHugh–Nagumo</td>
+<td style="text-align: left;">9</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(C\)</span></td>
+<td style="text-align: left;">the rate in the definition of the order of convergence</td>
+<td style="text-align: left;">2</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">the constant in an error bound, as in <span class="math inline">\(\lvert\tau\rvert \le Ch^{p+1}\)</span></td>
+<td style="text-align: left;">6, 8, 9, <a href="D-odes.html">A.4</a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">a heat capacity <span class="math inline">\(C_p\)</span></td>
+<td style="text-align: left;"><a href="A-calculus.html">A.1</a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(n\)</span></td>
+<td style="text-align: left;">a size: the number of unknowns, points or nodes</td>
+<td style="text-align: left;">all</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">the number of fit parameters</td>
+<td style="text-align: left;">7</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">the potassium gate of Hodgkin–Huxley</td>
+<td style="text-align: left;">9</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(m\)</span></td>
+<td style="text-align: left;">the number of measurements or equations</td>
+<td style="text-align: left;">3, 5, 7</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">a mass; the sodium gate of Hodgkin–Huxley; the multiplicity of a root</td>
+<td style="text-align: left;">9, 2</td>
+</tr>
+</tbody>
+</table></div>
+<p>If you meet a symbol that is not defined near where it is used, and not listed here, please tell me: it is a gap in the notes.</p>
+<nav class="pager" aria-label="Previous and next page">
+<a href="M-readiness.html">← Readiness Check</a>
+<a href="X-examples.html">Index of Worked Examples →</a>
+</nav>
+<footer>Some material adapted with permission from MATH 3350 materials by Dr. Yi Jiang, Georgia State University (Spring 2026).</footer>
+</main>
+<aside class="toc"><p class="group">On this page</p><ul>
+<li><a href="#conventions" id="toc-conventions">Conventions used throughout</a></li>
+<li><a href="#errors" id="toc-errors">Errors and their signs</a></li>
+<li><a href="#overloaded" id="toc-overloaded">Symbols with more than one meaning</a></li>
+</ul></aside>
+</div>
+
+<script src="static/live.js"></script>
+
+</body></html>

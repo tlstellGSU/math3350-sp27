@@ -1,0 +1,142 @@
+# Single source of truth for the website AND the syllabus PDF.
+# Edit here, then run:  python3 build.py
+# Anything starting with "TBD" is listed by the build as still to fill in.
+course: MATH 3350
+title: Scientific Computing
+term: Spring 2027
+credits: 3
+section: "TBD: section / CRN"
+days: Tuesday and Thursday
+time: 12:45 PM – 2:00 PM
+room: "Classroom South - Room 300"
+instructor: "Tommy Stell"
+email: "tstell@student.gsu.edu"
+office: "25 Park Place - Room 1404"
+office_hours: "TBD"
+instructor_github: "tlstellGSU"   # students invite this account to their private repositories
+repo_url: "https://github.com/tlstellGSU/math3350-sp27"          # e.g. https://github.com/<user>/<repo>; adds repo and Colab links
+branch: main
+pyodide: "314.0.8"
+credit: "Some material adapted with permission from MATH 3350 materials by Dr. Yi Jiang, Georgia State University (Spring 2026)."
+
+# Georgia State row of https://www.usg.edu/academic-calendars/spring/2027/ (read Dec 17, 2026)
+calendar:
+  classes_begin: 2027-01-11
+  drop_add_ends: 2027-01-15
+  mlk: 2027-01-18
+  withdraw: 2027-03-12
+  break_start: 2027-03-15
+  break_end: 2027-03-21
+  classes_end: 2027-04-26
+  finals_start: 2027-04-27
+  finals_end: 2027-05-04
+
+setup_check_due: 2027-01-15   # Assignment 0, Part A (Setup Check): roll verification
+assignment0_due: 2027-01-21   # Assignment 0, Part B (GitHub and working with a partner); ungraded
+report_due: 2027-04-29
+
+weights: {participation: 10, assignments: 10, midterms: 30, project: 50}
+split:   {attendance: 5, vocal: 5, midterm_each: 15, report: 25, presentation: 25}
+presentation_parts: {talk: 10, asking: 5, answering: 10}
+free_absences: 3
+vocal_days: 10
+late_days: 4
+late_penalty: 10
+late_max: 5
+min_assignments: 6
+# average peer rating below this % of a fair share -> project grade reduced by this %
+modifier: [[80, 10], [60, 20]]
+questions_min: 3
+qa_min: 2              # scored questions each team member answers
+
+# ch: chapter number(s); due: assignment due at the start of that class
+schedule:
+  - {d: 2027-01-12, ch: 1, t: "What is scientific computing? Models, data and verification; Python basics"}
+  - {d: 2027-01-14, ch: 1, t: "Conditions, loops and functions"}
+  - {d: 2027-01-19, ch: 1, t: "Arrays and plotting"}
+  - {d: 2027-01-21, ch: 1, t: "Floating-point numbers; time and memory complexity"}
+  - {d: 2027-01-26, ch: 2, t: "Bisection, fixed points and stopping rules", due: 1}
+  - {d: 2027-01-28, ch: 2, t: "Newton and secant methods; nonlinear systems"}
+  - {d: 2027-02-02, ch: 3, t: "Polynomial and spline interpolation", due: 2, note: "Project teams and topics final"}
+  - {d: 2027-02-04, ch: 3, t: "Least squares, residuals and held-out data"}
+  - {d: 2027-02-09, ch: 4, t: "Numerical differentiation and noisy data", due: 3}
+  - {d: 2027-02-11, ch: 4, t: "Numerical integration and Monte Carlo"}
+  - {d: 2027-02-16, ch: "1–4", t: "Review", due: 4}
+  - {d: 2027-02-18, kind: exam, t: "Midterm 1 (Chapters 1–4)"}
+  - {d: 2027-02-23, ch: 5, t: "Elimination, LU and pivoting"}
+  - {d: 2027-02-25, ch: 5, t: "Conditioning, sparse matrices and iterative methods"}
+  - {d: 2027-03-02, ch: 6, t: "Eigenvalues, the power method and Markov chains"}
+  - {d: 2027-03-04, ch: 6, t: "QR, the SVD and principal components"}
+  - {d: 2027-03-09, ch: 7, t: "Minimizing functions: golden section, gradients and Newton", due: 5}
+  - {d: 2027-03-11, ch: 7, t: "Fitting nonlinear models; local minima and constraints"}
+  - {d: 2027-03-23, ch: 8, t: "Euler, Heun and Runge–Kutta methods; order of accuracy"}
+  - {d: 2027-03-25, ch: 8, t: "solve_ivp and stiffness; the SIR model meets data; finite differences for boundary values"}
+  - {d: 2027-03-30, kind: project, t: "Mid-project presentations", due: 6}
+  - {d: 2027-04-01, kind: exam, t: "Midterm 2 (Chapters 5–8)"}
+  - {d: 2027-04-06, ch: 9, t: "The driven pendulum and chaos"}
+  - {d: 2027-04-08, ch: 9, t: "Hodgkin–Huxley and FitzHugh–Nagumo neurons"}
+  - {d: 2027-04-13, ch: 10, t: "Random sampling and Markov chains; absorbing chains"}
+  - {d: 2027-04-15, ch: 10, t: "Continuous-time chains and Gillespie's method; estimating transitions from data", due: 7}
+  - {d: 2027-04-20, kind: project, t: "Team presentations"}
+  - {d: 2027-04-22, kind: project, t: "Team presentations"}
+
+# an assignment on two chapters is done in one notebook, with both chapters' parts
+assignments:
+  1: {chapters: [1]}
+  2: {chapters: [2]}
+  3: {chapters: [3]}
+  4: {chapters: [4]}
+  5: {chapters: [5, 6]}
+  6: {chapters: [7, 8]}
+  7: {chapters: [9]}
+
+parts:
+  - {name: "Part I: Foundations", chapters: [1]}
+  - {name: "Part II: Numerical Recipes", chapters: [2, 3, 4, 5, 6, 7]}
+  - {name: "Part III: Models in Time and Chance", chapters: [8, 9, 10]}
+
+# model / data: the main example of each kind, shown on the home page
+chapters:
+  - {n: 1, file: 01-foundations, title: "Foundations of Scientific Computing", model: "Law of cooling", data: "Predict from early measurements"}
+  - {n: 2, file: 02-roots, title: "Root-Finding and Nonlinear Systems", model: "Satellite orbits", data: "Match a parameter to a measurement"}
+  - {n: 3, file: 03-fitting, title: "Interpolation and Least Squares", model: "Population growth law", data: "U.S. census"}
+  - {n: 4, file: 04-calculus, title: "Numerical Differentiation and Integration", model: "The heat capacity of a solid (Debye model); pendulum period (Assignment 4)", data: "Speed and energy from sensors"}
+  - {n: 5, file: 05-linear, title: "Linear Systems", model: "Electric circuits, heat in a rod", data: "Sharpen a blurred signal"}
+  - {n: 6, file: 06-eigen, title: "Eigenvalues, QR and the SVD", model: "Vibration modes, Markov chains", data: "Patterns in sensor data"}
+  - {n: 7, file: 07-optimization, title: "Optimization", model: "Best design, lowest energy", data: "Fit a predator's feeding rate"}
+  - {n: 8, file: 08-odes, title: "Solving Differential Equations", model: "SIR epidemic model", data: "A 1978 influenza outbreak"}
+  - {n: 9, file: 09-dynamics, title: "Oscillations, Chaos and Neurons", model: "Pendulum, nerve cell", data: "Error growth, gate recordings"}
+  - {n: 10, file: 10-markov, title: "Markov Chains and Probability", model: "Diffusion, genetic drift, ion channels, dimerization", data: "A transition matrix from a weather record"}
+
+# Reference appendices: no schedule slot and no grade. They are grouped (Appendix A, B, C), and each one is
+# labelled by its group and its place in it ("A.3"). The label, not the file name, is what readers see: theorems
+# and figures in an appendix are numbered from it ("Theorem A.3.2"). File names are kept from an earlier lettering
+# so that links do not change; to relabel, edit only the groups below.
+appendix_groups:
+  - letter: A
+    title: "Mathematical Background"
+    items:
+      - {file: A-calculus, title: "Calculus of One Variable"}
+      - {file: B-multivariable, title: "Calculus of Several Variables"}
+      - {file: C-linear-algebra, title: "Linear Algebra"}
+      - {file: D-odes, title: "Differential Equations"}
+      - {file: Q-probability, title: "Probability"}
+      - {file: N-error-analysis, title: "Error Analysis and Conditioning"}
+  - letter: B
+    title: "Computing Tools"
+    items:
+      - {file: E-terminal, title: "The Terminal"}
+      - {file: F-vscode, title: "Setting Up Python and VS Code"}
+      - {file: I-colab, title: "Google Colab"}
+      - {file: J-github, title: "Git and GitHub"}
+      - {file: G-coding, title: "Coding Tutorials"}
+      - {file: O-numpy, title: "From Mathematics to NumPy"}
+      - {file: H-debugging, title: "Debugging"}
+  - letter: C
+    title: "Course Resources"
+    items:
+      - {file: M-readiness, title: "Readiness Check"}
+      - {file: P-notation, title: "Notation and Symbols"}
+      - {file: X-examples, title: "Index of Worked Examples"}
+      - {file: K-figures, title: "How the Figures Are Made"}
+      - {file: L-references, title: "References"}

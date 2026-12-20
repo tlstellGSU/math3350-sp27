@@ -1,0 +1,2596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculus of One Variable – MATH 3350</title>
+<link rel="stylesheet" href="static/vendor/codemirror.css">
+<link rel="stylesheet" href="static/style.css">
+<script>window.MathJax={tex:{tags:'ams'}}</script>
+<script defer src="static/vendor/mathjax/tex-chtml.js"></script>
+</head>
+<body data-pyodide="314.0.8">
+<a class="skip" href="#main">Skip to main content</a>
+<header class="topbar">
+  <button id="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="sidebar">☰</button>
+  <a class="brand" href="index.html">MATH 3350 – Scientific Computing</a>
+  <span class="term">Spring 2027</span>
+  <nav class="toplinks"><a href="files/Math3350_S27_Syllabus.pdf">Syllabus PDF</a><a href="https://github.com/tlstellGSU/math3350-sp27">GitHub</a></nav>
+</header>
+<div class="layout">
+<nav id="sidebar" aria-label="Course pages">
+<p class="group">Course</p><ul>
+<li><a href="index.html">Home</a></li>
+<li><a href="syllabus.html">Syllabus</a></li>
+<li><a href="schedule.html">Schedule</a></li>
+</ul><p class="group">Part I: Foundations</p><ul>
+<li><a href="01-foundations.html">1  Foundations of Scientific Computing</a></li>
+</ul><p class="group">Part II: Numerical Recipes</p><ul>
+<li><a href="02-roots.html">2  Root-Finding and Nonlinear Systems</a></li>
+<li><a href="03-fitting.html">3  Interpolation and Least Squares</a></li>
+<li><a href="04-calculus.html">4  Numerical Differentiation and Integration</a></li>
+<li><a href="05-linear.html">5  Linear Systems</a></li>
+<li><a href="06-eigen.html">6  Eigenvalues, QR and the SVD</a></li>
+<li><a href="07-optimization.html">7  Optimization</a></li>
+</ul><p class="group">Part III: Models in Time and Chance</p><ul>
+<li><a href="08-odes.html">8  Solving Differential Equations</a></li>
+<li><a href="09-dynamics.html">9  Oscillations, Chaos and Neurons</a></li>
+<li><a href="10-markov.html">10  Markov Chains and Probability</a></li>
+</ul><p class="group">Assignments</p><ul>
+<li><a href="assignment-0.html">Assignment 0</a></li>
+<li><a href="assignment-1.html">Assignment 1  (Ch. 1)</a></li>
+<li><a href="assignment-2.html">Assignment 2  (Ch. 2)</a></li>
+<li><a href="assignment-3.html">Assignment 3  (Ch. 3)</a></li>
+<li><a href="assignment-4.html">Assignment 4  (Ch. 4)</a></li>
+<li><a href="assignment-5.html">Assignment 5  (Ch. 5–6)</a></li>
+<li><a href="assignment-6.html">Assignment 6  (Ch. 7–8)</a></li>
+<li><a href="assignment-7.html">Assignment 7  (Ch. 9)</a></li>
+</ul><p class="group">Project</p><ul>
+<li><a href="project.html">Instructions</a></li>
+<li><a href="rubric.html">Q&amp;A Rubric</a></li>
+</ul><p class="group">Appendix A: Mathematical Background</p><ul>
+<li><a href="A-calculus.html" aria-current="page">A.1  Calculus of One Variable</a></li>
+<li><a href="B-multivariable.html">A.2  Calculus of Several Variables</a></li>
+<li><a href="C-linear-algebra.html">A.3  Linear Algebra</a></li>
+<li><a href="D-odes.html">A.4  Differential Equations</a></li>
+<li><a href="Q-probability.html">A.5  Probability</a></li>
+<li><a href="N-error-analysis.html">A.6  Error Analysis and Conditioning</a></li>
+</ul><p class="group">Appendix B: Computing Tools</p><ul>
+<li><a href="E-terminal.html">B.1  The Terminal</a></li>
+<li><a href="F-vscode.html">B.2  Setting Up Python and VS Code</a></li>
+<li><a href="I-colab.html">B.3  Google Colab</a></li>
+<li><a href="J-github.html">B.4  Git and GitHub</a></li>
+<li><a href="G-coding.html">B.5  Coding Tutorials</a></li>
+<li><a href="O-numpy.html">B.6  From Mathematics to NumPy</a></li>
+<li><a href="H-debugging.html">B.7  Debugging</a></li>
+</ul><p class="group">Appendix C: Course Resources</p><ul>
+<li><a href="M-readiness.html">C.1  Readiness Check</a></li>
+<li><a href="P-notation.html">C.2  Notation and Symbols</a></li>
+<li><a href="X-examples.html">C.3  Index of Worked Examples</a></li>
+<li><a href="K-figures.html">C.4  How the Figures Are Made</a></li>
+<li><a href="L-references.html">C.5  References</a></li>
+</ul>
+</nav>
+<main id="main">
+<h1><span class="num">A.1</span> Calculus of One Variable</h1>
+
+<div class="toolbar">
+<button id="run-all">Run all examples</button>
+<a class="btn" href="notebooks/A-calculus.ipynb" download>Download notebook</a>
+<a class="btn" href="https://colab.research.google.com/github/tlstellGSU/math3350-sp27/blob/main/docs/notebooks/A-calculus.ipynb">Open in Colab</a>
+<span id="py-status" role="status">Python starts when you run a box.</span></div>
+
+<div class="callout objectives"><p class="callout-title">After this appendix you can</p><ul>
+<li>State the intermediate value, mean value and Taylor theorems with their hypotheses, and say which numerical method relies on each.</li>
+<li>Bound the error of a Taylor polynomial, and use big-O notation correctly.</li>
+<li>Prove that a contraction has one fixed point and that iteration finds it.</li>
+<li>Use the fundamental theorem of calculus and the mean value theorem for integrals to derive quadrature errors.</li>
+<li>Decide whether a series converges, and bound the error of stopping it early.</li>
+</ul>
+</div>
+<p>This appendix collects the results from Calculus I and II that the course uses, with the hypotheses stated in full. Numerical methods are built on these theorems, and they fail exactly when a hypothesis fails. Arguments are labeled <strong>proof</strong> when they are complete and <strong>proof sketch</strong> when a detail is left out. A good free textbook for more is <em>Calculus, Volumes 1 and 2</em> from OpenStax.</p>
+<pre class="python live setup"><code>import numpy as np
+import matplotlib.pyplot as plt
+from math import factorial</code></pre>
+<h2 id="limits">Limits and continuity</h2>
+<p>A function <span class="math inline">\(f\)</span> is <strong>continuous</strong> at <span class="math inline">\(c\)</span> if <span class="math inline">\(f(x) \to f(c)\)</span> as <span class="math inline">\(x \to c\)</span>. It is continuous on an interval if it is continuous at every point of it. Sums, products, quotients (where the denominator is not zero) and compositions of continuous functions are continuous, and so are polynomials, <span class="math inline">\(e^x\)</span>, <span class="math inline">\(\sin x\)</span>, <span class="math inline">\(\cos x\)</span>, and <span class="math inline">\(\ln x\)</span> for <span class="math inline">\(x &gt; 0\)</span>.</p>
+<div class="callout note"><p class="callout-title">Intermediate value theorem</p><p>If <span class="math inline">\(f\)</span> is continuous on <span class="math inline">\([a, b]\)</span> and <span class="math inline">\(y\)</span> lies between <span class="math inline">\(f(a)\)</span> and <span class="math inline">\(f(b)\)</span>, then <span class="math inline">\(f(c) = y\)</span> for some <span class="math inline">\(c\)</span> in <span class="math inline">\([a, b]\)</span>. In particular, if <span class="math inline">\(f(a)\)</span> and <span class="math inline">\(f(b)\)</span> have opposite signs, then <span class="math inline">\(f\)</span> has a root in <span class="math inline">\((a, b)\)</span>.</p>
+</div>
+<p>This theorem is why bisection works (<a href="02-roots.html#bisection">Algorithm [Algorithm 2.1](02-roots.html#alg-bisection)</a>). It needs <strong>continuity</strong>. The function <span class="math inline">\(f(x) = 1/x\)</span> on <span class="math inline">\([-1, 2]\)</span> has <span class="math inline">\(f(-1) = -1\)</span> and <span class="math inline">\(f(2) = \tfrac12\)</span>, but no root. Bisection on it closes in on the discontinuity at <span class="math inline">\(0\)</span>, where <span class="math inline">\(f\)</span> blows up, and reports it as a root (about <span class="math inline">\(-2\times10^{-13}\)</span>), so check <span class="math inline">\(|f|\)</span> at the answer.</p>
+<p>The theorem says a root exists, not how many. If <span class="math inline">\(f(a)f(b) &gt; 0\)</span>, there may still be an even number of roots between them.</p>
+<h2 id="derivative">The derivative</h2>
+<p>The <strong>derivative</strong> is the limit of difference quotients,</p>
+<p><span id="eq-derivative"></span><span class="math display">\[ f&#39;(x) = \lim_{h \to 0} \frac{f(x + h) - f(x)}{h}. \tag{A.1.1}
+\]</span></p>
+<p>Numerical differentiation (<a href="04-calculus.html#derivatives">Chapter 4</a>) stops before the limit, with a small but finite <span class="math inline">\(h\)</span>. The tangent line <span class="math inline">\(f(x) + f&#39;(x)\,h\)</span> is the best linear approximation of <span class="math inline">\(f(x+h)\)</span> near <span class="math inline">\(h = 0\)</span>. Newton’s method (<a href="02-roots.html#eq-newton">(2.6)</a>) replaces <span class="math inline">\(f\)</span> by exactly this line and solves for its root.</p>
+<div class="callout note"><p class="callout-title">Mean value theorem</p><p>If <span class="math inline">\(f\)</span> is continuous on <span class="math inline">\([a, b]\)</span> and differentiable on <span class="math inline">\((a, b)\)</span>, then <span class="math display">\[ f(b) - f(a) = f&#39;(\xi)\,(b - a) \quad \text{for some } \xi \text{ in } (a, b). \]</span></p>
+</div>
+<p>In words, some tangent is parallel to the chord. The point <span class="math inline">\(\xi\)</span> exists, but the theorem does not say where it is. Numerical analysis uses the theorem to <em>bound</em> errors: if <span class="math inline">\(|f&#39;| \le L\)</span> on the interval, then <span class="math inline">\(|f(b) - f(a)| \le L\,|b - a|\)</span>. A function with that property is called <strong>Lipschitz</strong> with constant <span class="math inline">\(L\)</span>.</p>
+<div id="fig-mvt" class="figure">
+<img src="figures/mvt.svg" alt="The mean value theorem for f(x) = x^3 - x on [0, 2]. The chord (dashed) has slope 3. The tangent at xi = 2/sqrt3 approx 1.155 has the same slope." loading="lazy">
+<p><strong>Figure A.1.1.</strong> The mean value theorem for <span class="math inline">\(f(x) = x^3 - x\)</span> on <span class="math inline">\([0, 2]\)</span>. The chord (dashed) has slope <span class="math inline">\(3\)</span>. The tangent at <span class="math inline">\(\xi = 2/\sqrt3 \approx 1.155\)</span> has the same slope.</p>
+</div>
+<p>The fixed-point error <a href="02-roots.html#eq-fp-error">(2.5)</a> in Chapter 2 is the mean value theorem applied to <span class="math inline">\(g\)</span> between <span class="math inline">\(x_n\)</span> and the root.</p>
+<h2 id="taylor">Taylor’s theorem</h2>
+<p>A polynomial that matches <span class="math inline">\(f\)</span> and its first <span class="math inline">\(n\)</span> derivatives at <span class="math inline">\(a\)</span> is the <strong>Taylor polynomial</strong> of degree <span class="math inline">\(n\)</span>:</p>
+<p><span id="eq-taylor-poly"></span><span class="math display">\[ p_n(x) = \sum_{k=0}^{n} \frac{f^{(k)}(a)}{k!}\,(x - a)^k. \tag{A.1.2}
+\]</span></p>
+<div class="callout note"><p class="callout-title">Taylor&#39;s theorem, with the Lagrange remainder</p><p>Suppose <span class="math inline">\(f\)</span> has <span class="math inline">\(n + 1\)</span> derivatives on an open interval that contains <span class="math inline">\(a\)</span> and <span class="math inline">\(x\)</span>. Then <span class="math display">\[ f(x) = p_n(x) + \frac{f^{(n+1)}(\xi)}{(n+1)!}\,(x - a)^{n+1} \quad \text{for some } \xi \text{ between } a \text{ and } x. \]</span></p>
+</div>
+<p>The case <span class="math inline">\(n = 0\)</span> is the mean value theorem. The remainder looks like the next term of the series, except that the derivative is taken at an unknown point <span class="math inline">\(\xi\)</span>. So if <span class="math inline">\(|f^{(n+1)}| \le M\)</span> between <span class="math inline">\(a\)</span> and <span class="math inline">\(x\)</span>,</p>
+<p><span id="eq-taylor-bound"></span><span class="math display">\[ |f(x) - p_n(x)| \le \frac{M}{(n+1)!}\,|x - a|^{n+1}. \tag{A.1.3}
+\]</span></p>
+<p><strong>Proof sketch.</strong> Fix <span class="math inline">\(x \ne a\)</span>, and choose the number <span class="math inline">\(K\)</span> so that <span class="math inline">\(F(t) = f(t) - p_n(t) - K(t - a)^{n+1}\)</span> vanishes at <span class="math inline">\(t = x\)</span>. Here <span class="math inline">\(p_n\)</span> is the Taylor polynomial about <span class="math inline">\(a\)</span>, so <span class="math inline">\(F\)</span> and its first <span class="math inline">\(n\)</span> derivatives vanish at <span class="math inline">\(t = a\)</span>. By the mean value theorem (Rolle’s case), <span class="math inline">\(F&#39;\)</span> vanishes somewhere between <span class="math inline">\(a\)</span> and <span class="math inline">\(x\)</span>. Then <span class="math inline">\(F&#39;&#39;\)</span> vanishes between <span class="math inline">\(a\)</span> and that point, and so on, until <span class="math inline">\(F^{(n+1)}(\xi) = 0\)</span> for some <span class="math inline">\(\xi\)</span>. Since <span class="math inline">\(p_n\)</span> has degree <span class="math inline">\(n\)</span>, <span class="math inline">\(F^{(n+1)}(\xi) = f^{(n+1)}(\xi) - (n+1)!\,K = 0\)</span>, which gives the formula for <span class="math inline">\(K\)</span>.</p>
+<p><strong>Example.</strong> Approximate <span class="math inline">\(e^{0.5}\)</span> with <span class="math inline">\(p_3\)</span> about <span class="math inline">\(a = 0\)</span>: <span class="math inline">\(1 + 0.5 + 0.125 + 0.0208\overline{3} = 1.6458\overline{3}\)</span>. The remainder is <span class="math inline">\(e^\xi (0.5)^4 / 24\)</span> with <span class="math inline">\(0 &lt; \xi &lt; 0.5\)</span>, so the error lies between <span class="math inline">\(0.0625/24 \approx 0.00260\)</span> and <span class="math inline">\(e^{0.5}\cdot 0.0625/24 \approx 0.00429\)</span>. The true error is <span class="math inline">\(e^{0.5} - 1.6458\overline{3} \approx 0.00289\)</span>, inside the bounds.</p>
+<div id="fig-taylor" class="figure">
+<div class="player" data-src="figures/taylor.anim.svg" data-caps="[&quot;Degree 0: the constant \\(1\\) matches \\(\\cos x\\) only at \\(x = 0\\).&quot;, &quot;Degree 2: the polynomial is within 0.01 of \\(\\cos x\\) in the shaded band, \\(|x| &lt; 0.68\\).&quot;, &quot;Degree 4: the polynomial is within 0.01 of \\(\\cos x\\) in the shaded band, \\(|x| &lt; 1.37\\).&quot;, &quot;Degree 6: the polynomial is within 0.01 of \\(\\cos x\\) in the shaded band, \\(|x| &lt; 2.12\\).&quot;, &quot;Degree 8: the polynomial is within 0.01 of \\(\\cos x\\) in the shaded band, \\(|x| &lt; 2.85\\).&quot;, &quot;Degree 10: the polynomial is within 0.01 of \\(\\cos x\\) in the shaded band, \\(|x| &lt; 3.60\\).&quot;, &quot;Degree 12: the polynomial is within 0.01 of \\(\\cos x\\) in the shaded band, \\(|x| &lt; 4.36\\).&quot;]"><div class="stage"><img src="figures/taylor.svg" alt="Taylor polynomials of cos x about 0, of degree 0, 2, 4, ldots, 12. Step through them. Each step adds one more nonzero term, and the polynomial stays close to cos x over a wider interval. Far from 0, every polynomial eventually leaves the curve, which is why the error bound grows with |x - a|." loading="lazy"></div><div class="controls" role="group" aria-label="Animation controls"><button type="button" data-act="first" aria-label="First step">&#x23EE;</button><button type="button" data-act="prev" aria-label="Previous step">&#x25C0;</button><button type="button" data-act="play" class="primary">Play</button><button type="button" data-act="next" aria-label="Next step">&#x25B6;</button><input type="range" min="1" max="7" value="7" aria-label="Step"><span class="count">7 / 7</span></div><p class="cap" aria-live="polite">Degree 12: the polynomial is within 0.01 of \(\cos x\) in the shaded band, \(|x| &lt; 4.36\).</p><template class="anim-svg"><svg xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 446.4 259.2" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.6.3, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="taylor--figure_1">
+  <g id="taylor--patch_1">
+   <path d="M 0 259.2 
+L 446.4 259.2 
+L 446.4 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="taylor--axes_1">
+   <g id="taylor--patch_2">
+    <path d="M 43.81 215.98 
+L 428.744883 215.98 
+L 428.744883 11.34 
+L 43.81 11.34 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="taylor--matplotlib.axis_1">
+    <g id="taylor--xtick_1">
+     <g id="taylor--line2d_1">
+      <defs>
+       <path id="taylor--m50141c9a89" d="M 0 0 
+L 0 3.5 
+" style="stroke: #4a5560; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#taylor--m50141c9a89" x="43.81" y="215.98" style="fill: #4a5560; stroke: #4a5560; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="taylor--text_1">
+      <!-- $-3\pi$ -->
+      <g style="fill: #4a5560" transform="translate(34.0975 230.958359) scale(0.105 -0.105)">
+       <defs>
+        <path id="taylor--Cmsy10-a1" d="M 653 1472 
+Q 600 1472 565 1512 
+Q 531 1553 531 1600 
+Q 531 1647 565 1687 
+Q 600 1728 653 1728 
+L 4325 1728 
+Q 4375 1728 4408 1687 
+Q 4441 1647 4441 1600 
+Q 4441 1553 4408 1512 
+Q 4375 1472 4325 1472 
+L 653 1472 
+z
+" transform="scale(0.015625)"/>
+        <path id="taylor--Cmr10-33" d="M 609 494 
+Q 759 275 1012 169 
+Q 1266 63 1556 63 
+Q 1928 63 2084 380 
+Q 2241 697 2241 1100 
+Q 2241 1281 2208 1462 
+Q 2175 1644 2097 1800 
+Q 2019 1956 1883 2050 
+Q 1747 2144 1550 2144 
+L 1125 2144 
+Q 1069 2144 1069 2203 
+L 1069 2259 
+Q 1069 2309 1125 2309 
+L 1478 2338 
+Q 1703 2338 1851 2506 
+Q 2000 2675 2069 2917 
+Q 2138 3159 2138 3378 
+Q 2138 3684 1994 3881 
+Q 1850 4078 1556 4078 
+Q 1313 4078 1091 3986 
+Q 869 3894 738 3706 
+Q 750 3709 759 3711 
+Q 769 3713 781 3713 
+Q 925 3713 1022 3613 
+Q 1119 3513 1119 3372 
+Q 1119 3234 1022 3134 
+Q 925 3034 781 3034 
+Q 641 3034 541 3134 
+Q 441 3234 441 3372 
+Q 441 3647 606 3850 
+Q 772 4053 1033 4158 
+Q 1294 4263 1556 4263 
+Q 1750 4263 1965 4205 
+Q 2181 4147 2356 4039 
+Q 2531 3931 2642 3762 
+Q 2753 3594 2753 3378 
+Q 2753 3109 2633 2881 
+Q 2513 2653 2303 2487 
+Q 2094 2322 1844 2241 
+Q 2122 2188 2372 2031 
+Q 2622 1875 2773 1631 
+Q 2925 1388 2925 1106 
+Q 2925 753 2731 467 
+Q 2538 181 2222 20 
+Q 1906 -141 1556 -141 
+Q 1256 -141 954 -26 
+Q 653 88 461 316 
+Q 269 544 269 863 
+Q 269 1022 375 1128 
+Q 481 1234 641 1234 
+Q 744 1234 830 1186 
+Q 916 1138 964 1050 
+Q 1013 963 1013 863 
+Q 1013 706 903 600 
+Q 794 494 641 494 
+L 609 494 
+z
+" transform="scale(0.015625)"/>
+        <path id="taylor--Cmmi10-bc" d="M 647 109 
+Q 647 144 672 213 
+Q 850 584 1004 942 
+Q 1159 1300 1282 1639 
+Q 1406 1978 1509 2363 
+L 1100 2363 
+Q 866 2363 662 2216 
+Q 459 2069 325 1844 
+Q 313 1819 288 1819 
+L 213 1819 
+Q 153 1819 153 1881 
+Q 153 1894 166 1919 
+Q 375 2275 614 2517 
+Q 853 2759 1153 2759 
+L 3475 2759 
+Q 3541 2759 3587 2715 
+Q 3634 2672 3634 2597 
+Q 3634 2503 3567 2433 
+Q 3500 2363 3406 2363 
+L 2591 2363 
+Q 2488 1859 2478 1381 
+Q 2478 766 2694 269 
+Q 2713 231 2713 191 
+Q 2713 122 2672 62 
+Q 2631 3 2567 -34 
+Q 2503 -72 2431 -72 
+Q 2263 -72 2200 203 
+Q 2138 478 2138 738 
+Q 2138 1103 2200 1442 
+Q 2263 1781 2400 2363 
+L 1703 2363 
+Q 1197 313 1094 103 
+Q 1003 -72 844 -72 
+Q 766 -72 706 -20 
+Q 647 31 647 109 
+z
+" transform="scale(0.015625)"/>
+       </defs>
+       <use xlink:href="#taylor--Cmsy10-a1" transform="translate(0 0.390625)"/>
+       <use xlink:href="#taylor--Cmr10-33" transform="translate(77.685547 0.390625)"/>
+       <use xlink:href="#taylor--Cmmi10-bc" transform="translate(127.685547 0.390625)"/>
+      </g>
+     </g>
+    </g>
+    <g id="taylor--xtick_2">
+     <g id="taylor--line2d_2">
+      <g>
+       <use xlink:href="#taylor--m50141c9a89" x="107.965814" y="215.98" style="fill: #4a5560; stroke: #4a5560; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="taylor--text_2">
+      <!-- $-2\pi$ -->
+      <g style="fill: #4a5560" transform="translate(98.253314 230.958359) scale(0.105 -0.105)">
+       <defs>
+        <path id="taylor--Cmr10-32" d="M 319 0 
+L 319 172 
+Q 319 188 331 206 
+L 1325 1306 
+Q 1550 1550 1690 1715 
+Q 1831 1881 1968 2097 
+Q 2106 2313 2186 2536 
+Q 2266 2759 2266 3009 
+Q 2266 3272 2169 3511 
+Q 2072 3750 1880 3894 
+Q 1688 4038 1416 4038 
+Q 1138 4038 916 3870 
+Q 694 3703 603 3438 
+Q 628 3444 672 3444 
+Q 816 3444 917 3347 
+Q 1019 3250 1019 3097 
+Q 1019 2950 917 2848 
+Q 816 2747 672 2747 
+Q 522 2747 420 2851 
+Q 319 2956 319 3097 
+Q 319 3338 409 3548 
+Q 500 3759 670 3923 
+Q 841 4088 1055 4175 
+Q 1269 4263 1509 4263 
+Q 1875 4263 2190 4108 
+Q 2506 3953 2690 3670 
+Q 2875 3388 2875 3009 
+Q 2875 2731 2753 2481 
+Q 2631 2231 2440 2026 
+Q 2250 1822 1953 1562 
+Q 1656 1303 1563 1216 
+L 838 519 
+L 1453 519 
+Q 1906 519 2211 526 
+Q 2516 534 2534 550 
+Q 2609 631 2688 1141 
+L 2875 1141 
+L 2694 0 
+L 319 0 
+z
+" transform="scale(0.015625)"/>
+       </defs>
+       <use xlink:href="#taylor--Cmsy10-a1" transform="translate(0 0.390625)"/>
+       <use xlink:href="#taylor--Cmr10-32" transform="translate(77.685547 0.390625)"/>
+       <use xlink:href="#taylor--Cmmi10-bc" transform="translate(127.685547 0.390625)"/>
+      </g>
+     </g>
+    </g>
+    <g id="taylor--xtick_3">
+     <g id="taylor--line2d_3">
+      <g>
+       <use xlink:href="#taylor--m50141c9a89" x="172.121628" y="215.98" style="fill: #4a5560; stroke: #4a5560; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="taylor--text_3">
+      <!-- $-\pi$ -->
+      <g style="fill: #4a5560" transform="translate(165.034128 230.958359) scale(0.105 -0.105)">
+       <use xlink:href="#taylor--Cmsy10-a1" transform="translate(0 0.890625)"/>
+       <use xlink:href="#taylor--Cmmi10-bc" transform="translate(77.685547 0.890625)"/>
+      </g>
+     </g>
+    </g>
+    <g id="taylor--xtick_4">
+     <g id="taylor--line2d_4">
+      <g>
+       <use xlink:href="#taylor--m50141c9a89" x="236.277441" y="215.98" style="fill: #4a5560; stroke: #4a5560; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="taylor--text_4">
+      <!-- 0 -->
+      <g style="fill: #4a5560" transform="translate(232.937129 230.958359) scale(0.105 -0.105)">
+       <defs>
+        <path id="taylor--DejaVuSans-30" d="M 2034 4250 
+Q 1547 4250 1301 3770 
+Q 1056 3291 1056 2328 
+Q 1056 1369 1301 889 
+Q 1547 409 2034 409 
+Q 2525 409 2770 889 
+Q 3016 1369 3016 2328 
+Q 3016 3291 2770 3770 
+Q 2525 4250 2034 4250 
+z
+M 2034 4750 
+Q 2819 4750 3233 4129 
+Q 3647 3509 3647 2328 
+Q 3647 1150 3233 529 
+Q 2819 -91 2034 -91 
+Q 1250 -91 836 529 
+Q 422 1150 422 2328 
+Q 422 3509 836 4129 
+Q 1250 4750 2034 4750 
+z
+" transform="scale(0.015625)"/>
+       </defs>
+       <use xlink:href="#taylor--DejaVuSans-30"/>
+      </g>
+     </g>
+    </g>
+    <g id="taylor--xtick_5">
+     <g id="taylor--line2d_5">
+      <g>
+       <use xlink:href="#taylor--m50141c9a89" x="300.433255" y="215.98" style="fill: #4a5560; stroke: #4a5560; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="taylor--text_5">
+      <!-- $\pi$ -->
+      <g style="fill: #4a5560" transform="translate(297.440755 230.958359) scale(0.105 -0.105)">
+       <use xlink:href="#taylor--Cmmi10-bc" transform="translate(0 0.890625)"/>
+      </g>
+     </g>
+    </g>
+    <g id="taylor--xtick_6">
+     <g id="taylor--line2d_6">
+      <g>
+       <use xlink:href="#taylor--m50141c9a89" x="364.589069" y="215.98" style="fill: #4a5560; stroke: #4a5560; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="taylor--text_6">
+      <!-- $2\pi$ -->
+      <g style="fill: #4a5560" transform="translate(358.971569 230.958359) scale(0.105 -0.105)">
+       <use xlink:href="#taylor--Cmr10-32" transform="translate(0 0.390625)"/>
+       <use xlink:href="#taylor--Cmmi10-bc" transform="translate(50 0.390625)"/>
+      </g>
+     </g>
+    </g>
+    <g id="taylor--xtick_7">
+     <g id="taylor--line2d_7">
+      <g>
+       <use xlink:href="#taylor--m50141c9a89" x="428.744883" y="215.98" style="fill: #4a5560; stroke: #4a5560; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="taylor--text_7">
+      <!-- $3\pi$ -->
+      <g style="fill: #4a5560" transform="translate(423.127383 230.958359) scale(0.105 -0.105)">
+       <use xlink:href="#taylor--Cmr10-33" transform="translate(0 0.390625)"/>
+       <use xlink:href="#taylor--Cmmi10-bc" transform="translate(50 0.390625)"/>
+      </g>
+     </g>
+    </g>
+    <g id="taylor--text_8">
+     <!-- $x$ -->
+     <g transform="translate(233.232441 245.120391) scale(0.105 -0.105)">
+      <defs>
+       <path id="taylor--Cmmi10-78" d="M 500 184 
+Q 613 97 819 97 
+Q 1019 97 1172 289 
+Q 1325 481 1381 709 
+L 1672 1844 
+Q 1741 2153 1741 2266 
+Q 1741 2425 1652 2544 
+Q 1563 2663 1403 2663 
+Q 1200 2663 1022 2536 
+Q 844 2409 722 2214 
+Q 600 2019 550 1819 
+Q 538 1778 500 1778 
+L 422 1778 
+Q 372 1778 372 1838 
+L 372 1856 
+Q 434 2094 584 2320 
+Q 734 2547 951 2687 
+Q 1169 2828 1416 2828 
+Q 1650 2828 1839 2703 
+Q 2028 2578 2106 2363 
+Q 2216 2559 2386 2693 
+Q 2556 2828 2759 2828 
+Q 2897 2828 3040 2779 
+Q 3184 2731 3275 2631 
+Q 3366 2531 3366 2381 
+Q 3366 2219 3261 2101 
+Q 3156 1984 2994 1984 
+Q 2891 1984 2822 2050 
+Q 2753 2116 2753 2216 
+Q 2753 2350 2845 2451 
+Q 2938 2553 3066 2572 
+Q 2950 2663 2747 2663 
+Q 2541 2663 2389 2472 
+Q 2238 2281 2175 2047 
+L 1894 916 
+Q 1825 659 1825 494 
+Q 1825 331 1917 214 
+Q 2009 97 2163 97 
+Q 2463 97 2698 361 
+Q 2934 625 3009 941 
+Q 3022 978 3059 978 
+L 3138 978 
+Q 3163 978 3178 961 
+Q 3194 944 3194 922 
+Q 3194 916 3188 903 
+Q 3097 522 2806 225 
+Q 2516 -72 2150 -72 
+Q 1916 -72 1727 54 
+Q 1538 181 1459 397 
+Q 1359 209 1182 68 
+Q 1006 -72 806 -72 
+Q 669 -72 523 -23 
+Q 378 25 287 125 
+Q 197 225 197 378 
+Q 197 528 301 651 
+Q 406 775 563 775 
+Q 669 775 741 711 
+Q 813 647 813 544 
+Q 813 409 723 309 
+Q 634 209 500 184 
+z
+" transform="scale(0.015625)"/>
+      </defs>
+      <use xlink:href="#taylor--Cmmi10-78" transform="translate(0 0.8125)"/>
+     </g>
+    </g>
+   </g>
+   <g id="taylor--matplotlib.axis_2">
+    <g id="taylor--ytick_1">
+     <g id="taylor--line2d_8">
+      <defs>
+       <path id="taylor--m6f8b8645c6" d="M 0 0 
+L -3.5 0 
+" style="stroke: #4a5560; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#taylor--m6f8b8645c6" x="43.81" y="206.678182" style="fill: #4a5560; stroke: #4a5560; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="taylor--text_9">
+      <!-- −2.0 -->
+      <g style="fill: #4a5560" transform="translate(11.313047 210.667362) scale(0.105 -0.105)">
+       <defs>
+        <path id="taylor--DejaVuSans-2212" d="M 678 2272 
+L 4684 2272 
+L 4684 1741 
+L 678 1741 
+L 678 2272 
+z
+" transform="scale(0.015625)"/>
+        <path id="taylor--DejaVuSans-32" d="M 1228 531 
+L 3431 531 
+L 3431 0 
+L 469 0 
+L 469 531 
+Q 828 903 1448 1529 
+Q 2069 2156 2228 2338 
+Q 2531 2678 2651 2914 
+Q 2772 3150 2772 3378 
+Q 2772 3750 2511 3984 
+Q 2250 4219 1831 4219 
+Q 1534 4219 1204 4116 
+Q 875 4013 500 3803 
+L 500 4441 
+Q 881 4594 1212 4672 
+Q 1544 4750 1819 4750 
+Q 2544 4750 2975 4387 
+Q 3406 4025 3406 3419 
+Q 3406 3131 3298 2873 
+Q 3191 2616 2906 2266 
+Q 2828 2175 2409 1742 
+Q 1991 1309 1228 531 
+z
+" transform="scale(0.015625)"/>
+        <path id="taylor--DejaVuSans-2e" d="M 684 794 
+L 1344 794 
+L 1344 0 
+L 684 0 
+L 684 794 
+z
+" transform="scale(0.015625)"/>
+       </defs>
+       <use xlink:href="#taylor--DejaVuSans-2212"/>
+       <use xlink:href="#taylor--DejaVuSans-32" x="83.789062"/>
+       <use xlink:href="#taylor--DejaVuSans-2e" x="147.412109"/>
+       <use xlink:href="#taylor--DejaVuSans-30" x="179.199219"/>
+      </g>
+     </g>
+    </g>
+    <g id="taylor--ytick_2">
+     <g id="taylor--line2d_9">
+      <g>
+       <use xlink:href="#taylor--m6f8b8645c6" x="43.81" y="183.423636" style="fill: #4a5560; stroke: #4a5560; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="taylor--text_10">
+      <!-- −1.5 -->
+      <g style="fill: #4a5560" transform="translate(11.313047 187.412816) scale(0.105 -0.105)">
+       <defs>
+        <path id="taylor--DejaVuSans-31" d="M 794 531 
+L 1825 531 
+L 1825 4091 
+L 703 3866 
+L 703 4441 
+L 1819 4666 
+L 2450 4666 
+L 2450 531 
+L 3481 531 
+L 3481 0 
+L 794 0 
+L 794 531 
+z
+" transform="scale(0.015625)"/>
+        <path id="taylor--DejaVuSans-35" d="M 691 4666 
+L 3169 4666 
+L 3169 4134 
+L 1269 4134 
+L 1269 2991 
+Q 1406 3038 1543 3061 
+Q 1681 3084 1819 3084 
+Q 2600 3084 3056 2656 
+Q 3513 2228 3513 1497 
+Q 3513 744 3044 326 
+Q 2575 -91 1722 -91 
+Q 1428 -91 1123 -41 
+Q 819 9 494 109 
+L 494 744 
+Q 775 591 1075 516 
+Q 1375 441 1709 441 
+Q 2250 441 2565 725 
+Q 2881 1009 2881 1497 
+Q 2881 1984 2565 2268 
+Q 2250 2553 1709 2553 
+Q 1456 2553 1204 2497 
+Q 953 2441 691 2322 
+L 691 4666 
+z
+" transform="scale(0.015625)"/>
+       </defs>
+       <use xlink:href="#taylor--DejaVuSans-2212"/>
+       <use xlink:href="#taylor--DejaVuSans-31" x="83.789062"/>
+       <use xlink:href="#taylor--DejaVuSans-2e" x="147.412109"/>
+       <use xlink:href="#taylor--DejaVuSans-35" x="179.199219"/>
+      </g>
+     </g>
+    </g>
+    <g id="taylor--ytick_3">
+     <g id="taylor--line2d_10">
+      <g>
+       <use xlink:href="#taylor--m6f8b8645c6" x="43.81" y="160.169091" style="fill: #4a5560; stroke: #4a5560; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="taylor--text_11">
+      <!-- −1.0 -->
+      <g style="fill: #4a5560" transform="translate(11.313047 164.158271) scale(0.105 -0.105)">
+       <use xlink:href="#taylor--DejaVuSans-2212"/>
+       <use xlink:href="#taylor--DejaVuSans-31" x="83.789062"/>
+       <use xlink:href="#taylor--DejaVuSans-2e" x="147.412109"/>
+       <use xlink:href="#taylor--DejaVuSans-30" x="179.199219"/>
+      </g>
+     </g>
+    </g>
+    <g id="taylor--ytick_4">
+     <g id="taylor--line2d_11">
+      <g>
+       <use xlink:href="#taylor--m6f8b8645c6" x="43.81" y="136.914545" style="fill: #4a5560; stroke: #4a5560; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="taylor--text_12">
+      <!-- −0.5 -->
+      <g style="fill: #4a5560" transform="translate(11.313047 140.903725) scale(0.105 -0.105)">
+       <use xlink:href="#taylor--DejaVuSans-2212"/>
+       <use xlink:href="#taylor--DejaVuSans-30" x="83.789062"/>
+       <use xlink:href="#taylor--DejaVuSans-2e" x="147.412109"/>
+       <use xlink:href="#taylor--DejaVuSans-35" x="179.199219"/>
+      </g>
+     </g>
+    </g>
+    <g id="taylor--ytick_5">
+     <g id="taylor--line2d_12">
+      <g>
+       <use xlink:href="#taylor--m6f8b8645c6" x="43.81" y="113.66" style="fill: #4a5560; stroke: #4a5560; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="taylor--text_13">
+      <!-- 0.0 -->
+      <g style="fill: #4a5560" transform="translate(20.111719 117.64918) scale(0.105 -0.105)">
+       <use xlink:href="#taylor--DejaVuSans-30"/>
+       <use xlink:href="#taylor--DejaVuSans-2e" x="63.623047"/>
+       <use xlink:href="#taylor--DejaVuSans-30" x="95.410156"/>
+      </g>
+     </g>
+    </g>
+    <g id="taylor--ytick_6">
+     <g id="taylor--line2d_13">
+      <g>
+       <use xlink:href="#taylor--m6f8b8645c6" x="43.81" y="90.405455" style="fill: #4a5560; stroke: #4a5560; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="taylor--text_14">
+      <!-- 0.5 -->
+      <g style="fill: #4a5560" transform="translate(20.111719 94.394634) scale(0.105 -0.105)">
+       <use xlink:href="#taylor--DejaVuSans-30"/>
+       <use xlink:href="#taylor--DejaVuSans-2e" x="63.623047"/>
+       <use xlink:href="#taylor--DejaVuSans-35" x="95.410156"/>
+      </g>
+     </g>
+    </g>
+    <g id="taylor--ytick_7">
+     <g id="taylor--line2d_14">
+      <g>
+       <use xlink:href="#taylor--m6f8b8645c6" x="43.81" y="67.150909" style="fill: #4a5560; stroke: #4a5560; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="taylor--text_15">
+      <!-- 1.0 -->
+      <g style="fill: #4a5560" transform="translate(20.111719 71.140089) scale(0.105 -0.105)">
+       <use xlink:href="#taylor--DejaVuSans-31"/>
+       <use xlink:href="#taylor--DejaVuSans-2e" x="63.623047"/>
+       <use xlink:href="#taylor--DejaVuSans-30" x="95.410156"/>
+      </g>
+     </g>
+    </g>
+    <g id="taylor--ytick_8">
+     <g id="taylor--line2d_15">
+      <g>
+       <use xlink:href="#taylor--m6f8b8645c6" x="43.81" y="43.896364" style="fill: #4a5560; stroke: #4a5560; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="taylor--text_16">
+      <!-- 1.5 -->
+      <g style="fill: #4a5560" transform="translate(20.111719 47.885543) scale(0.105 -0.105)">
+       <use xlink:href="#taylor--DejaVuSans-31"/>
+       <use xlink:href="#taylor--DejaVuSans-2e" x="63.623047"/>
+       <use xlink:href="#taylor--DejaVuSans-35" x="95.410156"/>
+      </g>
+     </g>
+    </g>
+    <g id="taylor--ytick_9">
+     <g id="taylor--line2d_16">
+      <g>
+       <use xlink:href="#taylor--m6f8b8645c6" x="43.81" y="20.641818" style="fill: #4a5560; stroke: #4a5560; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="taylor--text_17">
+      <!-- 2.0 -->
+      <g style="fill: #4a5560" transform="translate(20.111719 24.630998) scale(0.105 -0.105)">
+       <use xlink:href="#taylor--DejaVuSans-32"/>
+       <use xlink:href="#taylor--DejaVuSans-2e" x="63.623047"/>
+       <use xlink:href="#taylor--DejaVuSans-30" x="95.410156"/>
+      </g>
+     </g>
+    </g>
+   </g>
+   <g id="taylor--anim-1-1-3">
+    <path d="M 222.460914 215.98 
+L 222.460914 11.34 
+L 250.093969 11.34 
+L 250.093969 215.98 
+z
+" clip-path="url(#taylor--p2544325d0b)" style="fill: #257de0; opacity: 0.08"/>
+   </g>
+   <g id="taylor--anim-2-2-6">
+    <path d="M 208.323072 215.98 
+L 208.323072 11.34 
+L 264.231811 11.34 
+L 264.231811 215.98 
+z
+" clip-path="url(#taylor--p2544325d0b)" style="fill: #257de0; opacity: 0.08"/>
+   </g>
+   <g id="taylor--anim-3-3-9">
+    <path d="M 192.899971 215.98 
+L 192.899971 11.34 
+L 279.654912 11.34 
+L 279.654912 215.98 
+z
+" clip-path="url(#taylor--p2544325d0b)" style="fill: #257de0; opacity: 0.08"/>
+   </g>
+   <g id="taylor--anim-4-4-12">
+    <path d="M 178.1195 215.98 
+L 178.1195 11.34 
+L 294.435383 11.34 
+L 294.435383 215.98 
+z
+" clip-path="url(#taylor--p2544325d0b)" style="fill: #257de0; opacity: 0.08"/>
+   </g>
+   <g id="taylor--anim-5-5-15">
+    <path d="M 162.6964 215.98 
+L 162.6964 11.34 
+L 309.858483 11.34 
+L 309.858483 215.98 
+z
+" clip-path="url(#taylor--p2544325d0b)" style="fill: #257de0; opacity: 0.08"/>
+   </g>
+   <g id="taylor--anim-6-6-18">
+    <path d="M 147.273299 215.98 
+L 147.273299 11.34 
+L 325.281584 11.34 
+L 325.281584 215.98 
+z
+" clip-path="url(#taylor--p2544325d0b)" style="fill: #257de0; opacity: 0.08"/>
+   </g>
+   <g id="taylor--line2d_17">
+    <path d="M 43.81 160.169091 
+L 45.095258 160.077009 
+L 46.380517 159.801129 
+L 47.665775 159.342542 
+L 48.951033 158.703065 
+L 50.236292 157.88523 
+L 52.164179 156.33133 
+L 54.092067 154.397411 
+L 56.019955 152.100696 
+L 57.947842 149.46164 
+L 59.87573 146.503745 
+L 62.446246 142.109822 
+L 65.016763 137.265732 
+L 68.229909 130.694921 
+L 72.085684 122.269484 
+L 84.295639 95.048078 
+L 87.508785 88.599292 
+L 90.079301 83.878878 
+L 92.649818 79.629697 
+L 94.577706 76.792816 
+L 96.505593 74.284263 
+L 98.433481 72.126379 
+L 100.361368 70.338382 
+L 102.289256 68.936194 
+L 103.574514 68.222052 
+L 104.859773 67.687833 
+L 106.145031 67.33565 
+L 107.430289 67.1669 
+L 108.715548 67.182249 
+L 110.000806 67.381638 
+L 111.286065 67.764276 
+L 112.571323 68.328649 
+L 113.856581 69.072522 
+L 115.784469 70.518258 
+L 117.712356 72.348201 
+L 119.640244 74.546056 
+L 121.568132 77.092248 
+L 123.496019 79.964102 
+L 126.066536 84.255231 
+L 128.637053 89.011638 
+L 131.850199 95.496183 
+L 135.705974 103.855054 
+L 149.201187 133.823839 
+L 152.414333 140.141909 
+L 154.984849 144.732286 
+L 157.555366 148.830999 
+L 159.483254 151.543043 
+L 161.411141 153.917712 
+L 163.339029 155.933857 
+L 165.266916 157.573523 
+L 167.194804 158.822108 
+L 168.480062 159.431593 
+L 169.765321 159.859835 
+L 171.050579 160.105139 
+L 172.335837 160.166532 
+L 173.621096 160.043772 
+L 174.906354 159.737346 
+L 176.191612 159.248465 
+L 177.476871 158.579067 
+L 178.762129 157.731801 
+L 180.690017 156.13493 
+L 182.617904 154.159789 
+L 184.545792 151.823969 
+L 186.473679 149.148272 
+L 188.401567 146.156526 
+L 190.972084 141.722329 
+L 193.5426 136.844094 
+L 196.755746 130.240039 
+L 200.611522 121.789596 
+L 212.821476 94.602022 
+L 216.034622 88.189704 
+L 218.605139 83.505801 
+L 221.175656 79.299035 
+L 223.103543 76.497439 
+L 225.031431 74.026802 
+L 226.959318 71.909126 
+L 228.887206 70.163272 
+L 230.815093 68.804787 
+L 232.100352 68.120455 
+L 233.38561 67.616448 
+L 234.670868 67.29476 
+L 235.956127 67.156666 
+L 237.241385 67.202712 
+L 238.526644 67.432717 
+L 239.811902 67.845769 
+L 241.09716 68.440233 
+L 242.382419 69.213755 
+L 244.310306 70.70288 
+L 246.238194 72.574569 
+L 248.166081 74.812153 
+L 250.093969 77.395705 
+L 252.021856 80.302216 
+L 254.592373 84.63482 
+L 257.16289 89.426696 
+L 260.376036 95.946286 
+L 264.231811 104.332476 
+L 277.084395 132.940223 
+L 280.297541 139.334042 
+L 282.868057 143.999496 
+L 285.438574 148.18488 
+L 287.366462 150.968718 
+L 289.294349 153.420295 
+L 291.222237 155.517779 
+L 293.150124 157.242489 
+L 295.078012 158.579067 
+L 296.36327 159.248465 
+L 297.648529 159.737346 
+L 298.933787 160.043772 
+L 300.219045 160.166532 
+L 301.504304 160.105139 
+L 302.789562 159.859835 
+L 304.074821 159.431593 
+L 305.360079 158.822108 
+L 306.645337 158.033793 
+L 308.573225 156.523034 
+L 310.501112 154.63055 
+L 312.429 152.373193 
+L 314.356888 149.771069 
+L 316.284775 146.847349 
+L 318.855292 142.494185 
+L 321.425809 137.684772 
+L 324.638955 131.147929 
+L 328.49473 122.748426 
+L 341.347313 94.158062 
+L 344.560459 87.782918 
+L 347.130976 83.136042 
+L 349.701493 78.972155 
+L 351.62938 76.206152 
+L 353.557268 73.773702 
+L 355.485156 71.696467 
+L 357.413043 69.992948 
+L 359.340931 68.678315 
+L 360.626189 68.023869 
+L 361.911447 67.550129 
+L 363.196706 67.258971 
+L 364.481964 67.151549 
+L 365.767223 67.228287 
+L 367.052481 67.488883 
+L 368.337739 67.932303 
+L 369.622998 68.556793 
+L 370.908256 69.359879 
+L 372.836144 70.89223 
+L 374.764031 72.805458 
+L 376.691919 75.082525 
+L 378.619806 77.703151 
+L 380.547694 80.643999 
+L 383.118211 85.017602 
+L 385.688727 89.844421 
+L 388.901873 96.398338 
+L 392.757648 104.810923 
+L 405.610232 133.383116 
+L 408.823378 139.739411 
+L 411.393895 144.36758 
+L 413.964412 148.509857 
+L 415.892299 151.257949 
+L 417.820187 153.671205 
+L 419.748074 155.728132 
+L 421.675962 157.410413 
+L 423.603849 158.703065 
+L 424.889108 159.342542 
+L 426.174366 159.801129 
+L 427.459624 160.077009 
+L 428.744883 160.169091 
+L 428.744883 160.169091 
+" clip-path="url(#taylor--p2544325d0b)" style="fill: none; stroke: #24303c; stroke-width: 2.4; stroke-linecap: square"/>
+   </g>
+   <g id="taylor--line2d_18">
+    <path d="M 43.81 113.66 
+L 428.744883 113.66 
+" clip-path="url(#taylor--p2544325d0b)" style="fill: none; stroke: #c8d1d9; stroke-linecap: square"/>
+   </g>
+   <g id="taylor--anim-0-0-0">
+    <path d="M 43.81 67.150909 
+L 428.744883 67.150909 
+L 428.744883 67.150909 
+" clip-path="url(#taylor--p2544325d0b)" style="fill: none; stroke: #257de0; stroke-width: 2; stroke-linecap: square"/>
+   </g>
+   <g id="taylor--anim-1-1-2">
+    <path d="M 177.438528 260.2 
+L 180.690017 239.452256 
+L 184.545792 216.378187 
+L 187.758938 198.416337 
+L 190.972084 181.605888 
+L 194.18523 165.94684 
+L 197.398376 151.439192 
+L 200.611522 138.082945 
+L 203.182038 128.226955 
+L 205.752555 119.107862 
+L 208.323072 110.725666 
+L 210.893589 103.080366 
+L 213.464105 96.171962 
+L 216.034622 90.000454 
+L 217.96251 85.855412 
+L 219.890397 82.124874 
+L 221.818285 78.80884 
+L 223.746172 75.907311 
+L 225.67406 73.420285 
+L 227.601947 71.347764 
+L 229.529835 69.689747 
+L 230.815093 68.814683 
+L 232.100352 68.123843 
+L 233.38561 67.617226 
+L 234.670868 67.294834 
+L 235.956127 67.156666 
+L 237.241385 67.202722 
+L 238.526644 67.433002 
+L 239.811902 67.847506 
+L 241.09716 68.446235 
+L 242.382419 69.229187 
+L 243.667677 70.196364 
+L 245.595565 71.992549 
+L 247.523452 74.203238 
+L 249.45134 76.828431 
+L 251.379227 79.868129 
+L 253.307115 83.322331 
+L 255.235002 87.191037 
+L 257.16289 91.474247 
+L 259.733407 97.829979 
+L 262.303923 104.922607 
+L 264.87444 112.752131 
+L 267.444957 121.318551 
+L 270.015474 130.621869 
+L 272.58599 140.662082 
+L 275.799136 154.248609 
+L 279.012282 168.986537 
+L 282.225428 184.875866 
+L 285.438574 201.916595 
+L 288.65172 220.108725 
+L 291.864866 239.452256 
+L 295.116355 260.2 
+L 295.116355 260.2 
+" clip-path="url(#taylor--p2544325d0b)" style="fill: none; stroke: #257de0; stroke-width: 2; stroke-linecap: square"/>
+   </g>
+   <g id="taylor--anim-2-2-5">
+    <path d="M 158.68862 -1 
+L 160.125883 15.804353 
+L 162.05377 36.167371 
+L 163.981658 54.206724 
+L 165.909545 70.062792 
+L 167.837433 83.872258 
+L 169.765321 95.768115 
+L 171.693208 105.879659 
+L 172.978467 111.691582 
+L 174.263725 116.802679 
+L 175.548983 121.248526 
+L 176.834242 125.063965 
+L 178.1195 128.283111 
+L 179.404758 130.939349 
+L 180.690017 133.065334 
+L 181.975275 134.692991 
+L 183.260534 135.853514 
+L 184.545792 136.577371 
+L 185.83105 136.894296 
+L 187.116309 136.833297 
+L 188.401567 136.42265 
+L 189.686825 135.689901 
+L 190.972084 134.661868 
+L 192.257342 133.364638 
+L 193.5426 131.823569 
+L 195.470488 129.108442 
+L 197.398376 125.979959 
+L 199.968892 121.297077 
+L 203.182038 114.859377 
+L 208.965701 102.54543 
+L 213.464105 93.153837 
+L 216.677251 86.928258 
+L 219.247768 82.385185 
+L 221.818285 78.321812 
+L 223.746172 75.632545 
+L 225.67406 73.279435 
+L 227.601947 71.284646 
+L 229.529835 69.666649 
+L 231.457723 68.440222 
+L 232.742981 67.845768 
+L 234.028239 67.432717 
+L 235.313498 67.202712 
+L 236.598756 67.156666 
+L 237.884014 67.29476 
+L 239.169273 67.616447 
+L 240.454531 68.12045 
+L 241.739789 68.804763 
+L 243.667677 70.163127 
+L 245.595565 71.908546 
+L 247.523452 74.02501 
+L 249.45134 76.492818 
+L 251.379227 79.288573 
+L 253.949744 83.479031 
+L 256.520261 88.129488 
+L 259.733407 94.457142 
+L 264.231811 103.921407 
+L 270.658103 117.494619 
+L 273.871249 123.702516 
+L 276.441766 128.107696 
+L 278.369653 130.96932 
+L 280.297541 133.364638 
+L 281.582799 134.661868 
+L 282.868057 135.689901 
+L 284.153316 136.42265 
+L 285.438574 136.833297 
+L 286.723833 136.894296 
+L 288.009091 136.577371 
+L 289.294349 135.853514 
+L 290.579608 134.692991 
+L 291.864866 133.065334 
+L 293.150124 130.939349 
+L 294.435383 128.283111 
+L 295.720641 125.063965 
+L 297.0059 121.248526 
+L 298.291158 116.802679 
+L 299.576416 111.691582 
+L 300.861675 105.879659 
+L 302.146933 99.330608 
+L 304.074821 88.043706 
+L 306.002708 74.886704 
+L 307.930596 59.727842 
+L 309.858483 42.431666 
+L 311.786371 22.859028 
+L 313.866263 -1 
+L 313.866263 -1 
+" clip-path="url(#taylor--p2544325d0b)" style="fill: none; stroke: #257de0; stroke-width: 2; stroke-linecap: square"/>
+   </g>
+   <g id="taylor--anim-3-3-8">
+    <path d="M 146.377644 260.2 
+L 147.915928 247.170354 
+L 149.843816 233.195534 
+L 151.771703 221.467428 
+L 153.699591 211.671493 
+L 155.627478 203.521129 
+L 157.555366 196.756247 
+L 159.483254 191.141881 
+L 161.411141 186.466822 
+L 163.339029 182.542294 
+L 165.266916 179.200656 
+L 167.194804 176.294143 
+L 169.765321 172.875017 
+L 173.621096 168.218854 
+L 178.1195 162.745282 
+L 181.332646 158.4441 
+L 183.903163 154.650322 
+L 186.473679 150.500565 
+L 189.044196 145.984364 
+L 192.257342 139.84493 
+L 195.470488 133.220824 
+L 199.326263 124.781503 
+L 213.464105 93.279388 
+L 216.677251 86.978753 
+L 219.247768 82.406908 
+L 221.818285 78.329951 
+L 223.746172 75.635994 
+L 225.67406 73.2807 
+L 227.601947 71.285025 
+L 229.529835 69.666733 
+L 231.457723 68.440233 
+L 232.742981 67.845769 
+L 234.028239 67.432717 
+L 235.313498 67.202712 
+L 236.598756 67.156666 
+L 237.884014 67.29476 
+L 239.169273 67.616448 
+L 240.454531 68.120455 
+L 241.739789 68.804787 
+L 243.667677 70.163272 
+L 245.595565 71.909129 
+L 247.523452 74.026812 
+L 249.45134 76.497474 
+L 251.379227 79.299138 
+L 253.949744 83.506161 
+L 256.520261 88.190767 
+L 259.733407 94.605465 
+L 263.589182 102.915075 
+L 270.015474 117.498828 
+L 275.799136 130.457848 
+L 279.654912 138.55602 
+L 282.868057 144.799079 
+L 286.081203 150.500565 
+L 288.65172 154.650322 
+L 291.222237 158.4441 
+L 294.435383 162.745282 
+L 298.291158 167.45683 
+L 303.432191 173.693634 
+L 306.002708 177.222975 
+L 307.930596 180.259286 
+L 309.858483 183.777847 
+L 311.786371 187.932907 
+L 313.071629 191.141881 
+L 314.356888 194.767863 
+L 315.642146 198.872271 
+L 316.927404 203.521129 
+L 318.212663 208.78524 
+L 319.497921 214.74037 
+L 320.783179 221.467428 
+L 322.068438 229.052654 
+L 323.353696 237.587807 
+L 324.638955 247.170354 
+L 326.177239 260.2 
+L 326.177239 260.2 
+" clip-path="url(#taylor--p2544325d0b)" style="fill: none; stroke: #257de0; stroke-width: 2; stroke-linecap: square"/>
+   </g>
+   <g id="taylor--anim-4-4-11">
+    <path d="M 134.415746 -1 
+L 135.705974 13.668614 
+L 137.633861 33.390041 
+L 139.561749 50.776179 
+L 141.489636 66.117523 
+L 143.417524 79.664811 
+L 145.345411 91.633385 
+L 147.273299 102.207222 
+L 149.201187 111.54267 
+L 151.129074 119.771883 
+L 153.056962 127.005976 
+L 154.984849 133.337918 
+L 156.912737 138.845167 
+L 158.840624 143.592066 
+L 160.768512 147.632015 
+L 162.6964 151.009417 
+L 163.981658 152.911539 
+L 165.266916 154.545375 
+L 166.552175 155.91954 
+L 167.837433 157.041878 
+L 169.122691 157.919626 
+L 170.40795 158.559551 
+L 171.693208 158.968077 
+L 172.978467 159.151401 
+L 174.263725 159.115597 
+L 175.548983 158.866707 
+L 176.834242 158.410817 
+L 178.1195 157.754135 
+L 179.404758 156.903044 
+L 181.332646 155.276424 
+L 183.260534 153.250808 
+L 185.188421 150.851278 
+L 187.116309 148.104665 
+L 189.686825 143.952406 
+L 192.257342 139.307235 
+L 195.470488 132.927599 
+L 199.326263 124.648961 
+L 205.752555 110.125757 
+L 210.893589 98.685973 
+L 214.106734 91.97139 
+L 217.31988 85.792573 
+L 219.890397 81.338425 
+L 222.460914 77.395705 
+L 224.388801 74.812153 
+L 226.316689 72.574569 
+L 228.244577 70.70288 
+L 230.172464 69.213755 
+L 231.457723 68.440233 
+L 232.742981 67.845769 
+L 234.028239 67.432717 
+L 235.313498 67.202712 
+L 236.598756 67.156666 
+L 237.884014 67.29476 
+L 239.169273 67.616448 
+L 240.454531 68.120455 
+L 241.739789 68.804787 
+L 243.667677 70.163272 
+L 245.595565 71.909126 
+L 247.523452 74.026802 
+L 249.45134 76.497439 
+L 251.379227 79.299035 
+L 253.949744 83.505798 
+L 256.520261 88.189692 
+L 259.733407 94.601971 
+L 263.589182 102.903269 
+L 270.658103 118.891041 
+L 275.799136 130.230855 
+L 279.012282 136.824122 
+L 281.582799 141.686655 
+L 284.153316 146.094843 
+L 286.081203 149.057036 
+L 288.009091 151.691048 
+L 289.936978 153.968833 
+L 291.864866 155.864155 
+L 293.792754 157.352484 
+L 295.078012 158.107181 
+L 296.36327 158.664252 
+L 297.648529 159.017409 
+L 298.933787 159.160513 
+L 300.219045 159.087508 
+L 301.504304 158.792348 
+L 302.789562 158.268909 
+L 304.074821 157.510894 
+L 305.360079 156.511722 
+L 306.645337 155.26441 
+L 307.930596 153.761434 
+L 309.215854 151.994586 
+L 310.501112 149.954808 
+L 312.429 146.361009 
+L 314.356888 142.090751 
+L 316.284775 137.096833 
+L 318.212663 131.322437 
+L 320.14055 124.699098 
+L 322.068438 117.144468 
+L 323.996325 108.559833 
+L 325.924213 98.827399 
+L 327.852101 87.807313 
+L 329.779988 75.334413 
+L 331.707876 61.214694 
+L 333.635763 45.221483 
+L 335.563651 27.091288 
+L 337.491538 6.519334 
+L 338.139137 -1 
+L 338.139137 -1 
+" clip-path="url(#taylor--p2544325d0b)" style="fill: none; stroke: #257de0; stroke-width: 2; stroke-linecap: square"/>
+   </g>
+   <g id="taylor--anim-5-5-14">
+    <path d="M 112.795977 260.2 
+L 113.856581 242.435875 
+L 115.14184 223.30283 
+L 116.427098 206.475079 
+L 117.712356 191.742134 
+L 118.997615 178.910703 
+L 120.282873 167.803351 
+L 121.568132 158.257246 
+L 122.85339 150.123 
+L 124.138648 143.263586 
+L 125.423907 137.553334 
+L 126.709165 132.876997 
+L 127.994423 129.128893 
+L 129.279682 126.212104 
+L 130.56494 124.03774 
+L 131.850199 122.524261 
+L 133.135457 121.596851 
+L 133.778086 121.331239 
+L 135.063345 121.155962 
+L 136.348603 121.405483 
+L 137.633861 122.024301 
+L 138.91912 122.961414 
+L 140.204378 124.169928 
+L 142.132266 126.398171 
+L 144.060153 129.009482 
+L 146.63067 132.888596 
+L 156.270108 148.016549 
+L 158.840624 151.469564 
+L 160.768512 153.754059 
+L 162.6964 155.736277 
+L 164.624287 157.386088 
+L 166.552175 158.678943 
+L 167.837433 159.332819 
+L 169.122691 159.814938 
+L 170.40795 160.121823 
+L 171.693208 160.250935 
+L 172.978467 160.200654 
+L 174.263725 159.970253 
+L 175.548983 159.55987 
+L 176.834242 158.970491 
+L 178.1195 158.203919 
+L 180.047388 156.72772 
+L 181.975275 154.870857 
+L 183.903163 152.649018 
+L 185.83105 150.081374 
+L 187.758938 147.190348 
+L 190.329455 142.876966 
+L 192.899971 138.101968 
+L 196.113117 131.599331 
+L 199.968892 123.226462 
+L 213.464105 93.276629 
+L 216.677251 86.977931 
+L 219.247768 82.40664 
+L 221.818285 78.329879 
+L 223.746172 75.635971 
+L 225.67406 73.280694 
+L 227.601947 71.285024 
+L 229.529835 69.666733 
+L 231.457723 68.440233 
+L 232.742981 67.845769 
+L 234.028239 67.432717 
+L 235.313498 67.202712 
+L 236.598756 67.156666 
+L 237.884014 67.29476 
+L 239.169273 67.616448 
+L 240.454531 68.120455 
+L 241.739789 68.804787 
+L 243.667677 70.163272 
+L 245.595565 71.909126 
+L 247.523452 74.026802 
+L 249.45134 76.497439 
+L 251.379227 79.299035 
+L 253.949744 83.505801 
+L 256.520261 88.189704 
+L 259.733407 94.602022 
+L 263.589182 102.903503 
+L 270.015474 117.436754 
+L 275.156507 128.864864 
+L 278.369653 135.564621 
+L 281.582799 141.723672 
+L 284.153316 146.159124 
+L 286.723833 150.081374 
+L 288.65172 152.649018 
+L 290.579608 154.870857 
+L 292.507495 156.72772 
+L 294.435383 158.203919 
+L 295.720641 158.970491 
+L 297.0059 159.55987 
+L 298.291158 159.970253 
+L 299.576416 160.200654 
+L 300.861675 160.250935 
+L 302.146933 160.121823 
+L 303.432191 159.814938 
+L 304.71745 159.332819 
+L 306.002708 158.678943 
+L 307.930596 157.386088 
+L 309.858483 155.736277 
+L 311.786371 153.754059 
+L 313.714258 151.469564 
+L 316.284775 148.016549 
+L 319.497921 143.194808 
+L 329.137359 128.103937 
+L 331.065246 125.606709 
+L 332.993134 123.534526 
+L 334.278392 122.456094 
+L 335.563651 121.672018 
+L 336.848909 121.231202 
+L 338.134167 121.186846 
+L 338.776797 121.331239 
+L 339.419426 121.596851 
+L 340.062055 121.991727 
+L 340.704684 122.524261 
+L 341.989943 124.03774 
+L 343.275201 126.212104 
+L 344.560459 129.128893 
+L 345.845718 132.876997 
+L 347.130976 137.553334 
+L 348.416234 143.263586 
+L 349.701493 150.123 
+L 350.986751 158.257246 
+L 352.27201 167.803351 
+L 353.557268 178.910703 
+L 354.842526 191.742134 
+L 356.127785 206.475079 
+L 357.413043 223.30283 
+L 358.698301 242.435875 
+L 359.758906 260.2 
+L 359.758906 260.2 
+" clip-path="url(#taylor--p2544325d0b)" style="fill: none; stroke: #257de0; stroke-width: 2; stroke-linecap: square"/>
+   </g>
+   <g id="taylor--anim-6-6-17">
+    <path d="M 107.967975 -1 
+L 109.358177 8.573903 
+L 111.286065 20.18833 
+L 113.213952 30.238935 
+L 115.14184 39.043813 
+L 117.069727 46.867667 
+L 118.997615 53.928861 
+L 121.568132 62.460415 
+L 124.781278 72.150431 
+L 128.637053 82.917306 
+L 133.778086 96.510155 
+L 139.561749 111.171337 
+L 144.060153 122.02852 
+L 147.915928 130.74939 
+L 151.129074 137.446226 
+L 153.699591 142.338233 
+L 156.270108 146.74678 
+L 158.197995 149.699382 
+L 160.125883 152.322532 
+L 162.05377 154.59507 
+L 163.981658 156.498422 
+L 165.909545 158.01689 
+L 167.194804 158.809026 
+L 168.480062 159.421519 
+L 169.765321 159.852116 
+L 171.050579 160.099255 
+L 172.335837 160.162072 
+L 173.621096 160.040411 
+L 174.906354 159.734827 
+L 176.191612 159.246589 
+L 177.476871 158.577679 
+L 178.762129 157.730781 
+L 180.690017 156.134295 
+L 182.617904 154.159401 
+L 184.545792 151.823736 
+L 186.473679 149.148135 
+L 188.401567 146.156447 
+L 190.972084 141.722292 
+L 193.5426 136.844078 
+L 196.755746 130.240034 
+L 200.611522 121.789595 
+L 212.821476 94.602022 
+L 216.034622 88.189704 
+L 218.605139 83.505801 
+L 221.175656 79.299035 
+L 223.103543 76.497439 
+L 225.031431 74.026802 
+L 226.959318 71.909126 
+L 228.887206 70.163272 
+L 230.815093 68.804787 
+L 232.100352 68.120455 
+L 233.38561 67.616448 
+L 234.670868 67.29476 
+L 235.956127 67.156666 
+L 237.241385 67.202712 
+L 238.526644 67.432717 
+L 239.811902 67.845769 
+L 241.09716 68.440233 
+L 242.382419 69.213755 
+L 244.310306 70.70288 
+L 246.238194 72.574569 
+L 248.166081 74.812153 
+L 250.093969 77.395705 
+L 252.021856 80.302216 
+L 254.592373 84.63482 
+L 257.16289 89.426696 
+L 260.376036 95.946286 
+L 264.231811 104.332476 
+L 277.084395 132.940215 
+L 280.297541 139.334018 
+L 282.868057 143.999441 
+L 285.438574 148.184766 
+L 287.366462 150.968522 
+L 289.294349 153.419967 
+L 291.222237 155.517239 
+L 293.150124 157.241617 
+L 295.078012 158.577679 
+L 296.36327 159.246589 
+L 297.648529 159.734827 
+L 298.933787 160.040411 
+L 300.219045 160.162072 
+L 301.504304 160.099255 
+L 302.789562 159.852116 
+L 304.074821 159.421519 
+L 305.360079 158.809026 
+L 306.645337 158.01689 
+L 308.573225 156.498422 
+L 310.501112 154.59507 
+L 312.429 152.322532 
+L 314.356888 149.699382 
+L 316.284775 146.74678 
+L 318.855292 142.338233 
+L 321.425809 137.446226 
+L 324.638955 130.74939 
+L 327.852101 123.525539 
+L 331.707876 114.332789 
+L 336.848909 101.467668 
+L 342.632572 86.376791 
+L 347.130976 73.996583 
+L 350.344122 64.470999 
+L 352.914639 56.144968 
+L 354.842526 49.296566 
+L 356.770414 41.749093 
+L 358.698301 33.29821 
+L 360.626189 23.695399 
+L 362.554077 12.641204 
+L 364.481964 -0.222447 
+L 364.586908 -1 
+L 364.586908 -1 
+" clip-path="url(#taylor--p2544325d0b)" style="fill: none; stroke: #257de0; stroke-width: 2; stroke-linecap: square"/>
+   </g>
+   <g id="taylor--patch_3">
+    <path d="M 43.81 215.98 
+L 43.81 11.34 
+" style="fill: none; stroke: #9aa5b0; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="taylor--patch_4">
+    <path d="M 43.81 215.98 
+L 428.744883 215.98 
+" style="fill: none; stroke: #9aa5b0; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="taylor--anim-0-0-1">
+    <!-- degree 0 -->
+    <g style="fill: #24303c" transform="translate(51.508698 29.930281) scale(0.11 -0.11)">
+     <defs>
+      <path id="taylor--DejaVuSans-64" d="M 2906 2969 
+L 2906 4863 
+L 3481 4863 
+L 3481 0 
+L 2906 0 
+L 2906 525 
+Q 2725 213 2448 61 
+Q 2172 -91 1784 -91 
+Q 1150 -91 751 415 
+Q 353 922 353 1747 
+Q 353 2572 751 3078 
+Q 1150 3584 1784 3584 
+Q 2172 3584 2448 3432 
+Q 2725 3281 2906 2969 
+z
+M 947 1747 
+Q 947 1113 1208 752 
+Q 1469 391 1925 391 
+Q 2381 391 2643 752 
+Q 2906 1113 2906 1747 
+Q 2906 2381 2643 2742 
+Q 2381 3103 1925 3103 
+Q 1469 3103 1208 2742 
+Q 947 2381 947 1747 
+z
+" transform="scale(0.015625)"/>
+      <path id="taylor--DejaVuSans-65" d="M 3597 1894 
+L 3597 1613 
+L 953 1613 
+Q 991 1019 1311 708 
+Q 1631 397 2203 397 
+Q 2534 397 2845 478 
+Q 3156 559 3463 722 
+L 3463 178 
+Q 3153 47 2828 -22 
+Q 2503 -91 2169 -91 
+Q 1331 -91 842 396 
+Q 353 884 353 1716 
+Q 353 2575 817 3079 
+Q 1281 3584 2069 3584 
+Q 2775 3584 3186 3129 
+Q 3597 2675 3597 1894 
+z
+M 3022 2063 
+Q 3016 2534 2758 2815 
+Q 2500 3097 2075 3097 
+Q 1594 3097 1305 2825 
+Q 1016 2553 972 2059 
+L 3022 2063 
+z
+" transform="scale(0.015625)"/>
+      <path id="taylor--DejaVuSans-67" d="M 2906 1791 
+Q 2906 2416 2648 2759 
+Q 2391 3103 1925 3103 
+Q 1463 3103 1205 2759 
+Q 947 2416 947 1791 
+Q 947 1169 1205 825 
+Q 1463 481 1925 481 
+Q 2391 481 2648 825 
+Q 2906 1169 2906 1791 
+z
+M 3481 434 
+Q 3481 -459 3084 -895 
+Q 2688 -1331 1869 -1331 
+Q 1566 -1331 1297 -1286 
+Q 1028 -1241 775 -1147 
+L 775 -588 
+Q 1028 -725 1275 -790 
+Q 1522 -856 1778 -856 
+Q 2344 -856 2625 -561 
+Q 2906 -266 2906 331 
+L 2906 616 
+Q 2728 306 2450 153 
+Q 2172 0 1784 0 
+Q 1141 0 747 490 
+Q 353 981 353 1791 
+Q 353 2603 747 3093 
+Q 1141 3584 1784 3584 
+Q 2172 3584 2450 3431 
+Q 2728 3278 2906 2969 
+L 2906 3500 
+L 3481 3500 
+L 3481 434 
+z
+" transform="scale(0.015625)"/>
+      <path id="taylor--DejaVuSans-72" d="M 2631 2963 
+Q 2534 3019 2420 3045 
+Q 2306 3072 2169 3072 
+Q 1681 3072 1420 2755 
+Q 1159 2438 1159 1844 
+L 1159 0 
+L 581 0 
+L 581 3500 
+L 1159 3500 
+L 1159 2956 
+Q 1341 3275 1631 3429 
+Q 1922 3584 2338 3584 
+Q 2397 3584 2469 3576 
+Q 2541 3569 2628 3553 
+L 2631 2963 
+z
+" transform="scale(0.015625)"/>
+      <path id="taylor--DejaVuSans-20" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#taylor--DejaVuSans-64"/>
+     <use xlink:href="#taylor--DejaVuSans-65" x="63.476562"/>
+     <use xlink:href="#taylor--DejaVuSans-67" x="125"/>
+     <use xlink:href="#taylor--DejaVuSans-72" x="188.476562"/>
+     <use xlink:href="#taylor--DejaVuSans-65" x="227.339844"/>
+     <use xlink:href="#taylor--DejaVuSans-65" x="288.863281"/>
+     <use xlink:href="#taylor--DejaVuSans-20" x="350.386719"/>
+     <use xlink:href="#taylor--DejaVuSans-30" x="382.173828"/>
+    </g>
+   </g>
+   <g id="taylor--anim-1-1-4">
+    <!-- degree 2 -->
+    <g style="fill: #24303c" transform="translate(51.508698 29.930281) scale(0.11 -0.11)">
+     <use xlink:href="#taylor--DejaVuSans-64"/>
+     <use xlink:href="#taylor--DejaVuSans-65" x="63.476562"/>
+     <use xlink:href="#taylor--DejaVuSans-67" x="125"/>
+     <use xlink:href="#taylor--DejaVuSans-72" x="188.476562"/>
+     <use xlink:href="#taylor--DejaVuSans-65" x="227.339844"/>
+     <use xlink:href="#taylor--DejaVuSans-65" x="288.863281"/>
+     <use xlink:href="#taylor--DejaVuSans-20" x="350.386719"/>
+     <use xlink:href="#taylor--DejaVuSans-32" x="382.173828"/>
+    </g>
+   </g>
+   <g id="taylor--anim-2-2-7">
+    <!-- degree 4 -->
+    <g style="fill: #24303c" transform="translate(51.508698 29.930281) scale(0.11 -0.11)">
+     <defs>
+      <path id="taylor--DejaVuSans-34" d="M 2419 4116 
+L 825 1625 
+L 2419 1625 
+L 2419 4116 
+z
+M 2253 4666 
+L 3047 4666 
+L 3047 1625 
+L 3713 1625 
+L 3713 1100 
+L 3047 1100 
+L 3047 0 
+L 2419 0 
+L 2419 1100 
+L 313 1100 
+L 313 1709 
+L 2253 4666 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#taylor--DejaVuSans-64"/>
+     <use xlink:href="#taylor--DejaVuSans-65" x="63.476562"/>
+     <use xlink:href="#taylor--DejaVuSans-67" x="125"/>
+     <use xlink:href="#taylor--DejaVuSans-72" x="188.476562"/>
+     <use xlink:href="#taylor--DejaVuSans-65" x="227.339844"/>
+     <use xlink:href="#taylor--DejaVuSans-65" x="288.863281"/>
+     <use xlink:href="#taylor--DejaVuSans-20" x="350.386719"/>
+     <use xlink:href="#taylor--DejaVuSans-34" x="382.173828"/>
+    </g>
+   </g>
+   <g id="taylor--anim-3-3-10">
+    <!-- degree 6 -->
+    <g style="fill: #24303c" transform="translate(51.508698 29.930281) scale(0.11 -0.11)">
+     <defs>
+      <path id="taylor--DejaVuSans-36" d="M 2113 2584 
+Q 1688 2584 1439 2293 
+Q 1191 2003 1191 1497 
+Q 1191 994 1439 701 
+Q 1688 409 2113 409 
+Q 2538 409 2786 701 
+Q 3034 994 3034 1497 
+Q 3034 2003 2786 2293 
+Q 2538 2584 2113 2584 
+z
+M 3366 4563 
+L 3366 3988 
+Q 3128 4100 2886 4159 
+Q 2644 4219 2406 4219 
+Q 1781 4219 1451 3797 
+Q 1122 3375 1075 2522 
+Q 1259 2794 1537 2939 
+Q 1816 3084 2150 3084 
+Q 2853 3084 3261 2657 
+Q 3669 2231 3669 1497 
+Q 3669 778 3244 343 
+Q 2819 -91 2113 -91 
+Q 1303 -91 875 529 
+Q 447 1150 447 2328 
+Q 447 3434 972 4092 
+Q 1497 4750 2381 4750 
+Q 2619 4750 2861 4703 
+Q 3103 4656 3366 4563 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#taylor--DejaVuSans-64"/>
+     <use xlink:href="#taylor--DejaVuSans-65" x="63.476562"/>
+     <use xlink:href="#taylor--DejaVuSans-67" x="125"/>
+     <use xlink:href="#taylor--DejaVuSans-72" x="188.476562"/>
+     <use xlink:href="#taylor--DejaVuSans-65" x="227.339844"/>
+     <use xlink:href="#taylor--DejaVuSans-65" x="288.863281"/>
+     <use xlink:href="#taylor--DejaVuSans-20" x="350.386719"/>
+     <use xlink:href="#taylor--DejaVuSans-36" x="382.173828"/>
+    </g>
+   </g>
+   <g id="taylor--anim-4-4-13">
+    <!-- degree 8 -->
+    <g style="fill: #24303c" transform="translate(51.508698 29.930281) scale(0.11 -0.11)">
+     <defs>
+      <path id="taylor--DejaVuSans-38" d="M 2034 2216 
+Q 1584 2216 1326 1975 
+Q 1069 1734 1069 1313 
+Q 1069 891 1326 650 
+Q 1584 409 2034 409 
+Q 2484 409 2743 651 
+Q 3003 894 3003 1313 
+Q 3003 1734 2745 1975 
+Q 2488 2216 2034 2216 
+z
+M 1403 2484 
+Q 997 2584 770 2862 
+Q 544 3141 544 3541 
+Q 544 4100 942 4425 
+Q 1341 4750 2034 4750 
+Q 2731 4750 3128 4425 
+Q 3525 4100 3525 3541 
+Q 3525 3141 3298 2862 
+Q 3072 2584 2669 2484 
+Q 3125 2378 3379 2068 
+Q 3634 1759 3634 1313 
+Q 3634 634 3220 271 
+Q 2806 -91 2034 -91 
+Q 1263 -91 848 271 
+Q 434 634 434 1313 
+Q 434 1759 690 2068 
+Q 947 2378 1403 2484 
+z
+M 1172 3481 
+Q 1172 3119 1398 2916 
+Q 1625 2713 2034 2713 
+Q 2441 2713 2670 2916 
+Q 2900 3119 2900 3481 
+Q 2900 3844 2670 4047 
+Q 2441 4250 2034 4250 
+Q 1625 4250 1398 4047 
+Q 1172 3844 1172 3481 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#taylor--DejaVuSans-64"/>
+     <use xlink:href="#taylor--DejaVuSans-65" x="63.476562"/>
+     <use xlink:href="#taylor--DejaVuSans-67" x="125"/>
+     <use xlink:href="#taylor--DejaVuSans-72" x="188.476562"/>
+     <use xlink:href="#taylor--DejaVuSans-65" x="227.339844"/>
+     <use xlink:href="#taylor--DejaVuSans-65" x="288.863281"/>
+     <use xlink:href="#taylor--DejaVuSans-20" x="350.386719"/>
+     <use xlink:href="#taylor--DejaVuSans-38" x="382.173828"/>
+    </g>
+   </g>
+   <g id="taylor--anim-5-5-16">
+    <!-- degree 10 -->
+    <g style="fill: #24303c" transform="translate(51.508698 29.930281) scale(0.11 -0.11)">
+     <use xlink:href="#taylor--DejaVuSans-64"/>
+     <use xlink:href="#taylor--DejaVuSans-65" x="63.476562"/>
+     <use xlink:href="#taylor--DejaVuSans-67" x="125"/>
+     <use xlink:href="#taylor--DejaVuSans-72" x="188.476562"/>
+     <use xlink:href="#taylor--DejaVuSans-65" x="227.339844"/>
+     <use xlink:href="#taylor--DejaVuSans-65" x="288.863281"/>
+     <use xlink:href="#taylor--DejaVuSans-20" x="350.386719"/>
+     <use xlink:href="#taylor--DejaVuSans-31" x="382.173828"/>
+     <use xlink:href="#taylor--DejaVuSans-30" x="445.796875"/>
+    </g>
+   </g>
+   <g id="taylor--anim-6-6-19">
+    <!-- degree 12 -->
+    <g style="fill: #24303c" transform="translate(51.508698 29.930281) scale(0.11 -0.11)">
+     <use xlink:href="#taylor--DejaVuSans-64"/>
+     <use xlink:href="#taylor--DejaVuSans-65" x="63.476562"/>
+     <use xlink:href="#taylor--DejaVuSans-67" x="125"/>
+     <use xlink:href="#taylor--DejaVuSans-72" x="188.476562"/>
+     <use xlink:href="#taylor--DejaVuSans-65" x="227.339844"/>
+     <use xlink:href="#taylor--DejaVuSans-65" x="288.863281"/>
+     <use xlink:href="#taylor--DejaVuSans-20" x="350.386719"/>
+     <use xlink:href="#taylor--DejaVuSans-31" x="382.173828"/>
+     <use xlink:href="#taylor--DejaVuSans-32" x="445.796875"/>
+    </g>
+   </g>
+   <g id="taylor--legend_1">
+    <g id="taylor--line2d_19">
+     <path d="M 53.26 185.259297 
+L 63.76 185.259297 
+L 74.26 185.259297 
+" style="fill: none; stroke: #24303c; stroke-width: 2.4; stroke-linecap: square"/>
+    </g>
+    <g id="taylor--text_18">
+     <!-- $\cos x$ -->
+     <g transform="translate(82.66 188.934297) scale(0.105 -0.105)">
+      <defs>
+       <path id="taylor--Cmr10-63" d="M 1594 -72 
+Q 1206 -72 890 129 
+Q 575 331 394 667 
+Q 213 1003 213 1381 
+Q 213 1759 392 2106 
+Q 572 2453 889 2661 
+Q 1206 2869 1594 2869 
+Q 1969 2869 2276 2722 
+Q 2584 2575 2584 2241 
+Q 2584 2116 2495 2023 
+Q 2406 1931 2278 1931 
+Q 2150 1931 2061 2023 
+Q 1972 2116 1972 2241 
+Q 1972 2353 2044 2436 
+Q 2116 2519 2222 2541 
+Q 2000 2681 1600 2681 
+Q 1294 2681 1106 2478 
+Q 919 2275 844 1975 
+Q 769 1675 769 1381 
+Q 769 1072 861 783 
+Q 953 494 1158 305 
+Q 1363 116 1672 116 
+Q 1975 116 2187 302 
+Q 2400 488 2478 788 
+Q 2478 825 2528 825 
+L 2606 825 
+Q 2625 825 2640 808 
+Q 2656 791 2656 769 
+L 2656 750 
+Q 2559 372 2271 150 
+Q 1984 -72 1594 -72 
+z
+" transform="scale(0.015625)"/>
+       <path id="taylor--Cmr10-6f" d="M 1600 -72 
+Q 1216 -72 887 123 
+Q 559 319 368 647 
+Q 178 975 178 1363 
+Q 178 1656 283 1928 
+Q 388 2200 583 2414 
+Q 778 2628 1037 2748 
+Q 1297 2869 1600 2869 
+Q 1994 2869 2317 2661 
+Q 2641 2453 2828 2104 
+Q 3016 1756 3016 1363 
+Q 3016 978 2825 648 
+Q 2634 319 2307 123 
+Q 1981 -72 1600 -72 
+z
+M 1600 116 
+Q 2113 116 2284 487 
+Q 2456 859 2456 1434 
+Q 2456 1756 2422 1967 
+Q 2388 2178 2272 2350 
+Q 2200 2456 2089 2536 
+Q 1978 2616 1854 2658 
+Q 1731 2700 1600 2700 
+Q 1400 2700 1220 2609 
+Q 1041 2519 922 2350 
+Q 803 2169 770 1951 
+Q 738 1734 738 1434 
+Q 738 1075 800 789 
+Q 863 503 1052 309 
+Q 1241 116 1600 116 
+z
+" transform="scale(0.015625)"/>
+       <path id="taylor--Cmr10-73" d="M 213 -19 
+L 213 1025 
+Q 213 1075 269 1075 
+L 347 1075 
+Q 384 1075 397 1025 
+Q 575 97 1259 97 
+Q 1563 97 1767 234 
+Q 1972 372 1972 659 
+Q 1972 866 1812 1011 
+Q 1653 1156 1434 1209 
+L 1006 1294 
+Q 791 1341 614 1437 
+Q 438 1534 325 1695 
+Q 213 1856 213 2069 
+Q 213 2350 361 2529 
+Q 509 2709 746 2789 
+Q 984 2869 1259 2869 
+Q 1588 2869 1831 2694 
+L 2016 2853 
+Q 2016 2869 2047 2869 
+L 2094 2869 
+Q 2113 2869 2128 2851 
+Q 2144 2834 2144 2816 
+L 2144 1978 
+Q 2144 1919 2094 1919 
+L 2016 1919 
+Q 1959 1919 1959 1978 
+Q 1959 2313 1773 2516 
+Q 1588 2719 1253 2719 
+Q 966 2719 755 2612 
+Q 544 2506 544 2247 
+Q 544 2069 695 1955 
+Q 847 1841 1050 1791 
+L 1484 1709 
+Q 1703 1659 1892 1540 
+Q 2081 1422 2192 1240 
+Q 2303 1059 2303 831 
+Q 2303 600 2223 429 
+Q 2144 259 2001 146 
+Q 1859 34 1665 -19 
+Q 1472 -72 1259 -72 
+Q 859 -72 575 197 
+L 341 -56 
+Q 341 -72 306 -72 
+L 269 -72 
+Q 213 -72 213 -19 
+z
+" transform="scale(0.015625)"/>
+      </defs>
+      <use xlink:href="#taylor--Cmr10-63" transform="translate(0 0.171875)"/>
+      <use xlink:href="#taylor--Cmr10-6f" transform="translate(44.384766 0.171875)"/>
+      <use xlink:href="#taylor--Cmr10-73" transform="translate(94.384766 0.171875)"/>
+      <use xlink:href="#taylor--Cmmi10-78" transform="translate(148.421517 0.171875)"/>
+     </g>
+    </g>
+    <g id="taylor--line2d_20">
+     <path d="M 53.26 200.671328 
+L 63.76 200.671328 
+L 74.26 200.671328 
+" style="fill: none; stroke: #257de0; stroke-width: 2; stroke-linecap: square"/>
+    </g>
+    <g id="taylor--text_19">
+     <!-- Taylor polynomial about 0 -->
+     <g transform="translate(82.66 204.346328) scale(0.105 -0.105)">
+      <defs>
+       <path id="taylor--DejaVuSans-54" d="M -19 4666 
+L 3928 4666 
+L 3928 4134 
+L 2272 4134 
+L 2272 0 
+L 1638 0 
+L 1638 4134 
+L -19 4134 
+L -19 4666 
+z
+" transform="scale(0.015625)"/>
+       <path id="taylor--DejaVuSans-61" d="M 2194 1759 
+Q 1497 1759 1228 1600 
+Q 959 1441 959 1056 
+Q 959 750 1161 570 
+Q 1363 391 1709 391 
+Q 2188 391 2477 730 
+Q 2766 1069 2766 1631 
+L 2766 1759 
+L 2194 1759 
+z
+M 3341 1997 
+L 3341 0 
+L 2766 0 
+L 2766 531 
+Q 2569 213 2275 61 
+Q 1981 -91 1556 -91 
+Q 1019 -91 701 211 
+Q 384 513 384 1019 
+Q 384 1609 779 1909 
+Q 1175 2209 1959 2209 
+L 2766 2209 
+L 2766 2266 
+Q 2766 2663 2505 2880 
+Q 2244 3097 1772 3097 
+Q 1472 3097 1187 3025 
+Q 903 2953 641 2809 
+L 641 3341 
+Q 956 3463 1253 3523 
+Q 1550 3584 1831 3584 
+Q 2591 3584 2966 3190 
+Q 3341 2797 3341 1997 
+z
+" transform="scale(0.015625)"/>
+       <path id="taylor--DejaVuSans-79" d="M 2059 -325 
+Q 1816 -950 1584 -1140 
+Q 1353 -1331 966 -1331 
+L 506 -1331 
+L 506 -850 
+L 844 -850 
+Q 1081 -850 1212 -737 
+Q 1344 -625 1503 -206 
+L 1606 56 
+L 191 3500 
+L 800 3500 
+L 1894 763 
+L 2988 3500 
+L 3597 3500 
+L 2059 -325 
+z
+" transform="scale(0.015625)"/>
+       <path id="taylor--DejaVuSans-6c" d="M 603 4863 
+L 1178 4863 
+L 1178 0 
+L 603 0 
+L 603 4863 
+z
+" transform="scale(0.015625)"/>
+       <path id="taylor--DejaVuSans-6f" d="M 1959 3097 
+Q 1497 3097 1228 2736 
+Q 959 2375 959 1747 
+Q 959 1119 1226 758 
+Q 1494 397 1959 397 
+Q 2419 397 2687 759 
+Q 2956 1122 2956 1747 
+Q 2956 2369 2687 2733 
+Q 2419 3097 1959 3097 
+z
+M 1959 3584 
+Q 2709 3584 3137 3096 
+Q 3566 2609 3566 1747 
+Q 3566 888 3137 398 
+Q 2709 -91 1959 -91 
+Q 1206 -91 779 398 
+Q 353 888 353 1747 
+Q 353 2609 779 3096 
+Q 1206 3584 1959 3584 
+z
+" transform="scale(0.015625)"/>
+       <path id="taylor--DejaVuSans-70" d="M 1159 525 
+L 1159 -1331 
+L 581 -1331 
+L 581 3500 
+L 1159 3500 
+L 1159 2969 
+Q 1341 3281 1617 3432 
+Q 1894 3584 2278 3584 
+Q 2916 3584 3314 3078 
+Q 3713 2572 3713 1747 
+Q 3713 922 3314 415 
+Q 2916 -91 2278 -91 
+Q 1894 -91 1617 61 
+Q 1341 213 1159 525 
+z
+M 3116 1747 
+Q 3116 2381 2855 2742 
+Q 2594 3103 2138 3103 
+Q 1681 3103 1420 2742 
+Q 1159 2381 1159 1747 
+Q 1159 1113 1420 752 
+Q 1681 391 2138 391 
+Q 2594 391 2855 752 
+Q 3116 1113 3116 1747 
+z
+" transform="scale(0.015625)"/>
+       <path id="taylor--DejaVuSans-6e" d="M 3513 2113 
+L 3513 0 
+L 2938 0 
+L 2938 2094 
+Q 2938 2591 2744 2837 
+Q 2550 3084 2163 3084 
+Q 1697 3084 1428 2787 
+Q 1159 2491 1159 1978 
+L 1159 0 
+L 581 0 
+L 581 3500 
+L 1159 3500 
+L 1159 2956 
+Q 1366 3272 1645 3428 
+Q 1925 3584 2291 3584 
+Q 2894 3584 3203 3211 
+Q 3513 2838 3513 2113 
+z
+" transform="scale(0.015625)"/>
+       <path id="taylor--DejaVuSans-6d" d="M 3328 2828 
+Q 3544 3216 3844 3400 
+Q 4144 3584 4550 3584 
+Q 5097 3584 5394 3201 
+Q 5691 2819 5691 2113 
+L 5691 0 
+L 5113 0 
+L 5113 2094 
+Q 5113 2597 4934 2840 
+Q 4756 3084 4391 3084 
+Q 3944 3084 3684 2787 
+Q 3425 2491 3425 1978 
+L 3425 0 
+L 2847 0 
+L 2847 2094 
+Q 2847 2600 2669 2842 
+Q 2491 3084 2119 3084 
+Q 1678 3084 1418 2786 
+Q 1159 2488 1159 1978 
+L 1159 0 
+L 581 0 
+L 581 3500 
+L 1159 3500 
+L 1159 2956 
+Q 1356 3278 1631 3431 
+Q 1906 3584 2284 3584 
+Q 2666 3584 2933 3390 
+Q 3200 3197 3328 2828 
+z
+" transform="scale(0.015625)"/>
+       <path id="taylor--DejaVuSans-69" d="M 603 3500 
+L 1178 3500 
+L 1178 0 
+L 603 0 
+L 603 3500 
+z
+M 603 4863 
+L 1178 4863 
+L 1178 4134 
+L 603 4134 
+L 603 4863 
+z
+" transform="scale(0.015625)"/>
+       <path id="taylor--DejaVuSans-62" d="M 3116 1747 
+Q 3116 2381 2855 2742 
+Q 2594 3103 2138 3103 
+Q 1681 3103 1420 2742 
+Q 1159 2381 1159 1747 
+Q 1159 1113 1420 752 
+Q 1681 391 2138 391 
+Q 2594 391 2855 752 
+Q 3116 1113 3116 1747 
+z
+M 1159 2969 
+Q 1341 3281 1617 3432 
+Q 1894 3584 2278 3584 
+Q 2916 3584 3314 3078 
+Q 3713 2572 3713 1747 
+Q 3713 922 3314 415 
+Q 2916 -91 2278 -91 
+Q 1894 -91 1617 61 
+Q 1341 213 1159 525 
+L 1159 0 
+L 581 0 
+L 581 4863 
+L 1159 4863 
+L 1159 2969 
+z
+" transform="scale(0.015625)"/>
+       <path id="taylor--DejaVuSans-75" d="M 544 1381 
+L 544 3500 
+L 1119 3500 
+L 1119 1403 
+Q 1119 906 1312 657 
+Q 1506 409 1894 409 
+Q 2359 409 2629 706 
+Q 2900 1003 2900 1516 
+L 2900 3500 
+L 3475 3500 
+L 3475 0 
+L 2900 0 
+L 2900 538 
+Q 2691 219 2414 64 
+Q 2138 -91 1772 -91 
+Q 1169 -91 856 284 
+Q 544 659 544 1381 
+z
+M 1991 3584 
+L 1991 3584 
+z
+" transform="scale(0.015625)"/>
+       <path id="taylor--DejaVuSans-74" d="M 1172 4494 
+L 1172 3500 
+L 2356 3500 
+L 2356 3053 
+L 1172 3053 
+L 1172 1153 
+Q 1172 725 1289 603 
+Q 1406 481 1766 481 
+L 2356 481 
+L 2356 0 
+L 1766 0 
+Q 1100 0 847 248 
+Q 594 497 594 1153 
+L 594 3053 
+L 172 3053 
+L 172 3500 
+L 594 3500 
+L 594 4494 
+L 1172 4494 
+z
+" transform="scale(0.015625)"/>
+      </defs>
+      <use xlink:href="#taylor--DejaVuSans-54"/>
+      <use xlink:href="#taylor--DejaVuSans-61" x="44.583984"/>
+      <use xlink:href="#taylor--DejaVuSans-79" x="105.863281"/>
+      <use xlink:href="#taylor--DejaVuSans-6c" x="165.042969"/>
+      <use xlink:href="#taylor--DejaVuSans-6f" x="192.826172"/>
+      <use xlink:href="#taylor--DejaVuSans-72" x="254.007812"/>
+      <use xlink:href="#taylor--DejaVuSans-20" x="295.121094"/>
+      <use xlink:href="#taylor--DejaVuSans-70" x="326.908203"/>
+      <use xlink:href="#taylor--DejaVuSans-6f" x="390.384766"/>
+      <use xlink:href="#taylor--DejaVuSans-6c" x="451.566406"/>
+      <use xlink:href="#taylor--DejaVuSans-79" x="479.349609"/>
+      <use xlink:href="#taylor--DejaVuSans-6e" x="538.529297"/>
+      <use xlink:href="#taylor--DejaVuSans-6f" x="601.908203"/>
+      <use xlink:href="#taylor--DejaVuSans-6d" x="663.089844"/>
+      <use xlink:href="#taylor--DejaVuSans-69" x="760.501953"/>
+      <use xlink:href="#taylor--DejaVuSans-61" x="788.285156"/>
+      <use xlink:href="#taylor--DejaVuSans-6c" x="849.564453"/>
+      <use xlink:href="#taylor--DejaVuSans-20" x="877.347656"/>
+      <use xlink:href="#taylor--DejaVuSans-61" x="909.134766"/>
+      <use xlink:href="#taylor--DejaVuSans-62" x="970.414062"/>
+      <use xlink:href="#taylor--DejaVuSans-6f" x="1033.890625"/>
+      <use xlink:href="#taylor--DejaVuSans-75" x="1095.072266"/>
+      <use xlink:href="#taylor--DejaVuSans-74" x="1158.451172"/>
+      <use xlink:href="#taylor--DejaVuSans-20" x="1197.660156"/>
+      <use xlink:href="#taylor--DejaVuSans-30" x="1229.447266"/>
+     </g>
+    </g>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="taylor--p2544325d0b">
+   <rect x="43.81" y="11.34" width="384.934883" height="204.64"/>
+  </clipPath>
+ </defs>
+</svg>
+</template></div>
+<p><strong>Figure A.1.2 (animation).</strong> Taylor polynomials of <span class="math inline">\(\cos x\)</span> about <span class="math inline">\(0\)</span>, of degree <span class="math inline">\(0, 2, 4, \ldots, 12\)</span>. Step through them. Each step adds one more nonzero term, and the polynomial stays close to <span class="math inline">\(\cos x\)</span> over a wider interval. Far from <span class="math inline">\(0\)</span>, every polynomial eventually leaves the curve, which is why the error bound grows with <span class="math inline">\(|x - a|\)</span>.</p>
+</div>
+<pre class="python live"><code>n = 4   #@ slider 0 12 2
+x = 2.0
+p = sum((-1)**k * x**(2*k) / factorial(2*k) for k in range(n // 2 + 1))   # cos x up to degree n
+bound = x**(n + 2) / factorial(n + 2)    # |derivatives of cos| &lt;= 1; the next nonzero term has degree n+2
+print(f&quot;degree {n}: p = {p:.10f}   cos x = {np.cos(x):.10f}&quot;)
+print(f&quot;error {abs(p - np.cos(x)):.2e}  &lt;=  bound {bound:.2e}&quot;)</code></pre><div class="saved"><pre>degree 4: p = -0.3333333333   cos x = -0.4161468365
+error 8.28e-02  &lt;=  bound 8.89e-02
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<p>(The slider takes even degrees only. For <span class="math inline">\(\cos x\)</span> the coefficient of degree <span class="math inline">\(n + 1\)</span> is then zero, so <span class="math inline">\(p_n = p_{n+1}\)</span>, and Taylor’s theorem for <span class="math inline">\(p_{n+1}\)</span> gives a remainder of degree <span class="math inline">\(n + 2\)</span>. That is why the bound uses <span class="math inline">\(n + 2\)</span>. For an odd <span class="math inline">\(n\)</span> it would be wrong.)</p>
+<h3 id="where-taylors-theorem-appears">Where Taylor’s theorem appears</h3>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Use</th>
+<th style="text-align: left;">Chapter</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Finite-difference errors, from <span class="math inline">\(f(x \pm h)\)</span></td>
+<td style="text-align: left;"><a href="04-calculus.html#eq-taylor-pair">(4.1)</a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Newton’s method converges quadratically</td>
+<td style="text-align: left;"><a href="02-roots.html#eq-newton-error">(2.7)</a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">The midpoint and trapezoid errors</td>
+<td style="text-align: left;"><a href="04-calculus.html#eq-midpoint-error">(4.5)</a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">The local error of Euler’s method</td>
+<td style="text-align: left;"><a href="08-odes.html#eq-euler-local">(8.4)</a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Interpolation error, a relative of the remainder</td>
+<td style="text-align: left;"><a href="03-fitting.html#eq-interp-error">(3.4)</a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">The quadratic model of optimization, in several variables</td>
+<td style="text-align: left;"><a href="07-optimization.html#eq-quadratic-model">(7.1)</a> and <a href="B-multivariable.html#taylor">Appendix A.2</a></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="big-o">Big-O and little-o notation</h3>
+<p>We write <span class="math inline">\(E(h) = O(h^p)\)</span> <strong>as <span class="math inline">\(h \to 0\)</span></strong> if there are constants <span class="math inline">\(C\)</span> and <span class="math inline">\(h_0 &gt; 0\)</span> with <span class="math inline">\(|E(h)| \le C h^p\)</span> whenever <span class="math inline">\(0 &lt; h \le h_0\)</span>. Taylor’s theorem with a bounded derivative gives exactly this: <span class="math inline">\(f(x + h) - f(x) - hf&#39;(x) = O(h^2)\)</span>.</p>
+<p>The same symbol is used <strong>as <span class="math inline">\(n \to \infty\)</span></strong> for cost: <span class="math inline">\(O(n^3)\)</span> operations means at most <span class="math inline">\(Cn^3\)</span> for large <span class="math inline">\(n\)</span> (<a href="01-foundations.html#complexity">Chapter 1</a>). The direction of the limit changes the meaning. For errors, a <em>higher</em> power of <span class="math inline">\(h\)</span> is better. For cost, a <em>lower</em> power of <span class="math inline">\(n\)</span> is better.</p>
+<p>To <em>measure</em> <span class="math inline">\(p\)</span>, double or halve the parameter: if <span class="math inline">\(E \approx Ch^p\)</span>, then <span class="math inline">\(E(h)/E(h/2) \approx 2^p\)</span>, so <span class="math inline">\(p \approx \log_2\big(E(h)/E(h/2)\big)\)</span>. This is how <a href="08-odes.html#order">Chapter 8</a> measures the order of an ODE method. (For an iteration, the observed order <a href="02-roots.html#eq-observed-order">(2.10)</a> compares successive errors instead.)</p>
+<p><strong>Little-o.</strong> Big-O says a quantity is <em>at most</em> comparable to <span class="math inline">\(h^p\)</span>. Little-o says it is <em>negligible</em> compared with <span class="math inline">\(h^p\)</span>: we write <span class="math inline">\(E(h) = o(h^p)\)</span> <strong>as <span class="math inline">\(h \to 0\)</span></strong> if <span class="math display">\[ \lim_{h \to 0} \frac{E(h)}{h^p} = 0, \]</span> that is, for every <span class="math inline">\(c &gt; 0\)</span> there is an <span class="math inline">\(h_0 &gt; 0\)</span> with <span class="math inline">\(|E(h)| \le c\,|h|^p\)</span> whenever <span class="math inline">\(0 &lt; |h| \le h_0\)</span>. (When only <span class="math inline">\(h &gt; 0\)</span> makes sense, as for a step size, read this for <span class="math inline">\(0 &lt; h \le h_0\)</span>, as in the big-O definition.) The constant in big-O is some fixed <span class="math inline">\(C\)</span>; in little-o it can be made as small as we like.</p>
+<ul>
+<li><span class="math inline">\(o(h^p)\)</span> implies <span class="math inline">\(O(h^p)\)</span>, but not the other way: <span class="math inline">\(h^p\)</span> itself is <span class="math inline">\(O(h^p)\)</span> and not <span class="math inline">\(o(h^p)\)</span>.</li>
+<li><span class="math inline">\(O(h^{q})\)</span> with <span class="math inline">\(q &gt; p\)</span> implies <span class="math inline">\(o(h^p)\)</span>, since <span class="math inline">\(Ch^q/h^p = Ch^{q-p} \to 0\)</span>. The converse fails: <span class="math inline">\(h^p/\ln(1/h)\)</span> is <span class="math inline">\(o(h^p)\)</span> but not <span class="math inline">\(O(h^q)\)</span> for any <span class="math inline">\(q &gt; p\)</span>.</li>
+<li><strong>Differentiability is a little-o statement.</strong> <span class="math inline">\(f\)</span> is differentiable at <span class="math inline">\(x\)</span> exactly when <span class="math inline">\(f(x + h) = f(x) + hf&#39;(x) + o(h)\)</span>. If <span class="math inline">\(f&#39;&#39;\)</span> is also bounded near <span class="math inline">\(x\)</span>, Taylor’s theorem improves the remainder to <span class="math inline">\(O(h^2)\)</span>, a stronger statement. Here is the same idea numerically: <span class="math inline">\(\sin h - h\)</span> is <span class="math inline">\(o(h^2)\)</span>, in fact <span class="math inline">\(-h^3/6 + O(h^5)\)</span>.</li>
+</ul>
+<pre class="python live"><code>for h in [1e-1, 1e-2, 1e-3]:
+    r = np.sin(h) - h
+    print(f&quot;h = {h:.0e}:  (sin h - h)/h^2 = {r / h**2:+.2e}  (tends to 0)   (sin h - h)/h^3 = {r / h**3:+.5f}  (tends to -1/6)&quot;)</code></pre><div class="saved"><pre>h = 1e-01:  (sin h - h)/h^2 = -1.67e-02  (tends to 0)   (sin h - h)/h^3 = -0.16658  (tends to -1/6)
+h = 1e-02:  (sin h - h)/h^2 = -1.67e-03  (tends to 0)   (sin h - h)/h^3 = -0.16667  (tends to -1/6)
+h = 1e-03:  (sin h - h)/h^2 = -1.67e-04  (tends to 0)   (sin h - h)/h^3 = -0.16667  (tends to -1/6)
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<p>As <span class="math inline">\(n \to \infty\)</span> the same symbols compare growth. <span class="math inline">\(n^2 = o(n^3)\)</span>, because <span class="math inline">\(n^2/n^3 \to 0\)</span>. The cost of Gaussian elimination, <span class="math inline">\(\tfrac23n^3 + O(n^2)\)</span>, can be written <span class="math inline">\(\tfrac23 n^3\,(1 + o(1))\)</span>: the lower-order terms are a vanishing <em>fraction</em> of the total, which is why counting only the leading term is safe for large <span class="math inline">\(n\)</span>. Two quantities with <span class="math inline">\(f = g\,(1 + o(1))\)</span> are called <strong>asymptotically equal</strong>, written <span class="math inline">\(f \sim g\)</span>.</p>
+<p>Little-o also describes speeds of convergence. An iteration converges <strong>superlinearly</strong> when <span class="math inline">\(e_{n+1} = o(e_n)\)</span>: the ratio <span class="math inline">\(|e_{n+1}|/|e_n|\)</span> tends to 0, so it eventually beats every linear rate (compare the order of convergence <a href="02-roots.html#eq-order">(2.1)</a> in Chapter 2).</p>
+<h2 id="contraction">Fixed points and contractions</h2>
+<div class="callout note"><p class="callout-title">Contraction mapping theorem, on an interval</p><p>Suppose <span class="math inline">\(g\)</span> is differentiable on <span class="math inline">\([a, b]\)</span>, maps <span class="math inline">\([a, b]\)</span> into itself, and satisfies <span class="math inline">\(|g&#39;(x)| \le L &lt; 1\)</span> there. Then</p>
+<ol type="1">
+<li><span class="math inline">\(g\)</span> has exactly one fixed point <span class="math inline">\(r = g(r)\)</span> in <span class="math inline">\([a, b]\)</span>;</li>
+<li>for every <span class="math inline">\(x_0\)</span> in <span class="math inline">\([a, b]\)</span>, the iteration <span class="math inline">\(x_{n+1} = g(x_n)\)</span> converges to <span class="math inline">\(r\)</span>;</li>
+<li><span class="math inline">\(|x_n - r| \le L^n\,|x_0 - r|\)</span>.</li>
+</ol>
+</div>
+<p><strong>Proof.</strong> <em>Existence:</em> <span class="math inline">\(h(x) = g(x) - x\)</span> has <span class="math inline">\(h(a) = g(a) - a \ge 0\)</span> and <span class="math inline">\(h(b) = g(b) - b \le 0\)</span>, because <span class="math inline">\(g\)</span> maps into <span class="math inline">\([a, b]\)</span>. By the intermediate value theorem, <span class="math inline">\(h\)</span> has a root. <em>Uniqueness:</em> if <span class="math inline">\(r\)</span> and <span class="math inline">\(s\)</span> are both fixed points, the mean value theorem gives <span class="math inline">\(|r - s| = |g(r) - g(s)| \le L|r - s|\)</span>, which forces <span class="math inline">\(r = s\)</span> since <span class="math inline">\(L &lt; 1\)</span>. <em>Convergence:</em> every <span class="math inline">\(x_n\)</span> stays in <span class="math inline">\([a, b]\)</span>, and <span class="math inline">\(|x_{n+1} - r| = |g(x_n) - g(r)| \le L\,|x_n - r|\)</span>. Repeat <span class="math inline">\(n\)</span> times.</p>
+<p><strong>Example.</strong> <span class="math inline">\(g(x) = \cos x\)</span> on <span class="math inline">\([0, 1]\)</span>. It maps <span class="math inline">\([0, 1]\)</span> into <span class="math inline">\([\cos 1, 1] \approx [0.540, 1]\)</span>, and <span class="math inline">\(|g&#39;(x)| = \sin x \le \sin 1 \approx 0.841\)</span>. So the iteration converges from any start in <span class="math inline">\([0, 1]\)</span> to the root <span class="math inline">\(r \approx 0.739085\)</span> of <span class="math inline">\(x - \cos x\)</span>. Near <span class="math inline">\(r\)</span> the error shrinks by about <span class="math inline">\(|g&#39;(r)| = \sin r \approx 0.674\)</span> per step, which is the rate in <a href="02-roots.html#fixed-point-iteration">Chapter 2</a>.</p>
+<p>The hypotheses matter. Without “into itself”, the iterates can leave the interval where <span class="math inline">\(|g&#39;| &lt; 1\)</span>. With <span class="math inline">\(|g&#39;(r)| &gt; 1\)</span>, small errors grow, and the iteration moves away from <span class="math inline">\(r\)</span> even if it starts close. With <span class="math inline">\(|g&#39;(r)| = 1\)</span> the test says nothing: <span class="math inline">\(g(x) = \sin x\)</span> has <span class="math inline">\(g&#39;(0) = 1\)</span>, and its iterates still creep toward <span class="math inline">\(0\)</span>, very slowly.</p>
+<h2 id="integrals">Integrals</h2>
+<p>The integral of a continuous <span class="math inline">\(f\)</span> is the limit of Riemann sums. Quadrature rules are carefully chosen Riemann sums with a fixed <span class="math inline">\(n\)</span>.</p>
+<div class="callout note"><p class="callout-title">Fundamental theorem of calculus</p><p>If <span class="math inline">\(f\)</span> is continuous on <span class="math inline">\([a, b]\)</span> and <span class="math inline">\(F&#39; = f\)</span> there, then <span class="math inline">\(\displaystyle\int_a^b f(x)\,dx = F(b) - F(a)\)</span>. Also, <span class="math inline">\(\dfrac{d}{dx}\displaystyle\int_a^x f(t)\,dt = f(x)\)</span>.</p>
+</div>
+<p>The second part turns an initial value problem into an integral equation: <span class="math inline">\(y&#39; = f(t, y)\)</span> with <span class="math inline">\(y(t_0) = y_0\)</span> holds exactly when <span class="math inline">\(y(t) = y_0 + \int_{t_0}^{t} f(s, y(s))\,ds\)</span>. Each ODE method of <a href="08-odes.html">Chapter 8</a> is a quadrature rule for this integral over one step. Euler’s method is the left-endpoint rule, and Heun’s method is the trapezoid rule.</p>
+<div class="callout note"><p class="callout-title">Mean value theorem for integrals</p><p>If <span class="math inline">\(f\)</span> is continuous on <span class="math inline">\([a, b]\)</span>, and <span class="math inline">\(w\)</span> is integrable and does <strong>not change sign</strong> on <span class="math inline">\([a, b]\)</span>, then <span class="math display">\[ \int_a^b f(x)\,w(x)\,dx = f(\eta)\int_a^b w(x)\,dx \quad \text{for some } \eta \text{ in } [a, b]. \]</span></p>
+</div>
+<p><strong>The trapezoid error, from these pieces (proof sketch).</strong> On <span class="math inline">\([a, b]\)</span> with <span class="math inline">\(h = b - a\)</span>, let <span class="math inline">\(p\)</span> be the line through <span class="math inline">\((a, f(a))\)</span> and <span class="math inline">\((b, f(b))\)</span>. The interpolation error <a href="03-fitting.html#eq-interp-error">(3.4)</a> with <span class="math inline">\(n = 1\)</span> is <span class="math inline">\(f(x) - p(x) = \tfrac12 f&#39;&#39;(\xi_x)\,(x - a)(x - b)\)</span>. The weight <span class="math inline">\(w(x) = (x - a)(x - b)\)</span> is <span class="math inline">\(\le 0\)</span> on the whole interval, so it does not change sign, and</p>
+<p><span id="eq-trapezoid-one"></span><span class="math display">\[ \int_a^b f\,dx - \frac h2\big(f(a) + f(b)\big) = \frac{f&#39;&#39;(\eta)}{2}\int_a^b (x - a)(x - b)\,dx = -\frac{h^3}{12}\,f&#39;&#39;(\eta). \tag{A.1.4}
+\]</span></p>
+<p>(The sketch assumes that <span class="math inline">\(x \mapsto f&#39;&#39;(\xi_x)\)</span> is continuous, which can be proved.) Adding <span class="math inline">\(n\)</span> such panels, each of width <span class="math inline">\(h = (b-a)/n\)</span>, gives the composite error <span class="math inline">\(-\tfrac{b-a}{12}h^2 f&#39;&#39;(\eta)\)</span> in <a href="04-calculus.html#integration">Chapter 4</a>. The same argument fails for Simpson’s rule, whose weight changes sign, and needs a different trick.</p>
+<p><strong>Improper integrals.</strong> <span class="math inline">\(\int_1^\infty x^{-p}\,dx\)</span> converges exactly when <span class="math inline">\(p &gt; 1\)</span>, to <span class="math inline">\(1/(p - 1)\)</span>. <span class="math inline">\(\int_0^1 x^{-p}\,dx\)</span> converges exactly when <span class="math inline">\(p &lt; 1\)</span>. A singular integrand, such as <span class="math inline">\(1/\sqrt{x}\)</span> at <span class="math inline">\(0\)</span>, slows standard quadrature down, because the error formulas need bounded derivatives (<a href="04-calculus.html">Chapter 4</a>).</p>
+<h2 id="series">Sequences and series</h2>
+<p>A series <span class="math inline">\(\sum a_k\)</span> <strong>converges</strong> if its partial sums <span class="math inline">\(s_n = \sum_{k=1}^n a_k\)</span> have a limit. In numerical work, the questions are <em>whether</em>, and <em>how fast</em>, which is the same as asking how many terms you need.</p>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Test</th>
+<th style="text-align: left;">Statement</th>
+<th style="text-align: left;">Error after <span class="math inline">\(n\)</span> terms</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Geometric</td>
+<td style="text-align: left;"><span class="math inline">\(\sum_{k \ge 0} r^k = \dfrac{1}{1 - r}\)</span> when <span class="math inline">\(\lvert r\rvert &lt; 1\)</span>; diverges otherwise</td>
+<td style="text-align: left;"><span class="math inline">\(\dfrac{\lvert r\rvert^{n}}{1 - \lvert r\rvert}\)</span>, for the terms from <span class="math inline">\(k = n\)</span> on</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Integral</td>
+<td style="text-align: left;">If <span class="math inline">\(f\)</span> is positive, continuous and decreasing, <span class="math inline">\(\sum f(k)\)</span> and <span class="math inline">\(\int_1^\infty f\)</span> converge together</td>
+<td style="text-align: left;"><span class="math inline">\(\int_{n+1}^\infty f \le \text{tail} \le \int_n^\infty f\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Alternating</td>
+<td style="text-align: left;">If <span class="math inline">\(b_k\)</span> decreases to <span class="math inline">\(0\)</span>, <span class="math inline">\(\sum (-1)^k b_k\)</span> converges</td>
+<td style="text-align: left;"><span class="math inline">\(\le b_{n+1}\)</span>, the first omitted term</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Ratio</td>
+<td style="text-align: left;">If <span class="math inline">\(\lvert a_{k+1}/a_k\rvert \to \rho &lt; 1\)</span>, the series converges absolutely; if <span class="math inline">\(\rho &gt; 1\)</span>, it diverges</td>
+<td style="text-align: left;">like a geometric series with ratio <span class="math inline">\(\rho\)</span></td>
+</tr>
+</tbody>
+</table></div>
+<p>The integral test explains the tail <a href="01-foundations.html#eq-tail">(1.4)</a> in Chapter 1: <span class="math inline">\(\sum_{k &gt; n} 1/k^2\)</span> lies between <span class="math inline">\(1/(n + 1)\)</span> and <span class="math inline">\(1/n\)</span>. So <span class="math inline">\(\sum 1/k^2\)</span> converges, but slowly: an error of <span class="math inline">\(10^{-6}\)</span> needs about a million terms. The ratio test is inconclusive when <span class="math inline">\(\rho = 1\)</span>, which is exactly the case of these slow series.</p>
+<pre class="python live"><code># Two series and how many terms each needs
+n = np.arange(1, 10_001, dtype=float)          # float: powers of n would overflow 32-bit integers
+zeta3 = 1.2020569031595943                      # the sum of 1/k^3
+tail_true = zeta3 - np.cumsum(1.0 / n**3)
+for N in [10, 100, 10_000]:                     # integral test: tail between 1/(2(N+1)^2) and 1/(2N^2)
+    print(f&quot;sum 1/k^3, N = {N:&gt;6}: tail {tail_true[N-1]:.3e},  bounds [{1/(2*(N+1)**2):.3e}, {1/(2*N**2):.3e}]&quot;)
+
+alt = np.cumsum((-1.0)**(n + 1) / n)                # 1 - 1/2 + 1/3 - ...  = ln 2
+for N in [10, 1000]:
+    print(f&quot;alternating, N = {N:&gt;5}: error {abs(alt[N-1] - np.log(2)):.3e}  &lt;= 1/(N+1) = {1/(N+1):.3e}&quot;)</code></pre><div class="saved"><pre>sum 1/k^3, N =     10: tail 4.525e-03,  bounds [4.132e-03, 5.000e-03]
+sum 1/k^3, N =    100: tail 4.950e-05,  bounds [4.901e-05, 5.000e-05]
+sum 1/k^3, N =  10000: tail 4.999e-09,  bounds [4.999e-09, 5.000e-09]
+alternating, N =    10: error 4.751e-02  &lt;= 1/(N+1) = 9.091e-02
+alternating, N =  1000: error 4.998e-04  &lt;= 1/(N+1) = 9.990e-04
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<h3 id="taylor-series">Taylor series</h3>
+<p>If the remainder of Taylor’s theorem tends to zero as <span class="math inline">\(n \to \infty\)</span>, then <span class="math inline">\(f\)</span> equals its <strong>Taylor series</strong> there:</p>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Function</th>
+<th style="text-align: left;">Series about <span class="math inline">\(0\)</span></th>
+<th style="text-align: left;">Valid for</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(e^x\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(\sum_{k\ge0} x^k/k!\)</span></td>
+<td style="text-align: left;">all <span class="math inline">\(x\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\sin x\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(\sum_{k\ge0} (-1)^k x^{2k+1}/(2k+1)!\)</span></td>
+<td style="text-align: left;">all <span class="math inline">\(x\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\cos x\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(\sum_{k\ge0} (-1)^k x^{2k}/(2k)!\)</span></td>
+<td style="text-align: left;">all <span class="math inline">\(x\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\dfrac{1}{1 - x}\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(\sum_{k\ge0} x^k\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(\lvert x\rvert &lt; 1\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\ln(1 + x)\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(\sum_{k\ge1} (-1)^{k+1} x^k/k\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(-1 &lt; x \le 1\)</span></td>
+</tr>
+</tbody>
+</table></div>
+<p>Convergent is not the same as useful. The series for <span class="math inline">\(e^{-20}\)</span> converges, but its terms reach about <span class="math inline">\(4\times10^{7}\)</span> before they shrink, and in floating point the cancellation destroys the answer (<a href="01-foundations.html#cancellation">Chapter 1</a>). Computing <span class="math inline">\(1/e^{20}\)</span> instead avoids it. A library function such as <code>np.exp</code> does better still. It reduces <span class="math inline">\(x\)</span> to a small interval first, then uses a short polynomial there.</p>
+<pre class="python live"><code>def exp_series(x, terms=150):
+    total, term = 0.0, 1.0
+    for k in range(terms):
+        total += term
+        term *= x / (k + 1)
+    return total
+
+x = -20.0
+print(f&quot;series for e^x   : {exp_series(x):.6e}&quot;)
+print(f&quot;1 / series(-x)   : {1 / exp_series(-x):.6e}&quot;)
+print(f&quot;np.exp           : {np.exp(x):.6e}&quot;)
+print(f&quot;largest term     : {max(abs(x)**k / factorial(k) for k in range(60)):.3e}&quot;)</code></pre><div class="saved"><pre>series for e^x   : 6.147562e-09
+1 / series(-x)   : 2.061154e-09
+np.exp           : 2.061154e-09
+largest term     : 4.310e+07
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<h2 id="practice">Practice</h2>
+<p><strong>1.</strong> Show that <span class="math inline">\(x^3 + x - 1 = 0\)</span> has exactly one real root, and find an interval of width <span class="math inline">\(1/4\)</span> that contains it.</p>
+<details>
+<summary>
+Answer
+</summary>
+<span class="math inline">\(f(0) = -1 &lt; 0\)</span> and <span class="math inline">\(f(1) = 1 &gt; 0\)</span>, so a root lies in <span class="math inline">\((0, 1)\)</span> by the intermediate value theorem. <span class="math inline">\(f&#39;(x) = 3x^2 + 1 &gt; 0\)</span>, so <span class="math inline">\(f\)</span> is increasing and has only one root. <span class="math inline">\(f(0.5) = -0.375\)</span> and <span class="math inline">\(f(0.75) = 0.171875\)</span>, so the root is in <span class="math inline">\([0.5, 0.75]\)</span>. (It is <span class="math inline">\(r \approx 0.6823\)</span>.)
+</details>
+<p><strong>2.</strong> How large must <span class="math inline">\(n\)</span> be for the Taylor polynomial of <span class="math inline">\(e^x\)</span> about <span class="math inline">\(0\)</span> to approximate <span class="math inline">\(e^1\)</span> with an error below <span class="math inline">\(10^{-8}\)</span>?</p>
+<details>
+<summary>
+Answer
+</summary>
+The remainder is <span class="math inline">\(e^\xi/(n+1)!\)</span> with <span class="math inline">\(0 &lt; \xi &lt; 1\)</span>, so it is at most <span class="math inline">\(e/(n+1)!\)</span>. This is below <span class="math inline">\(10^{-8}\)</span> when <span class="math inline">\((n+1)! &gt; 2.72\times10^8\)</span>. Since <span class="math inline">\(11! \approx 4.0\times10^7\)</span> and <span class="math inline">\(12! \approx 4.8\times10^8\)</span>, <span class="math inline">\(n = 11\)</span> suffices.
+</details>
+<p><strong>3.</strong> Use the contraction theorem to show that <span class="math inline">\(x_{n+1} = \tfrac12(x_n + 2/x_n)\)</span> converges to <span class="math inline">\(\sqrt2\)</span> from any <span class="math inline">\(x_0\)</span> in <span class="math inline">\([1, 2]\)</span>.</p>
+<details>
+<summary>
+Answer
+</summary>
+<span class="math inline">\(g(x) = \tfrac12(x + 2/x)\)</span> has <span class="math inline">\(g&#39;(x) = \tfrac12(1 - 2/x^2)\)</span>, which lies in <span class="math inline">\([-\tfrac12, \tfrac14]\)</span> on <span class="math inline">\([1, 2]\)</span>, so <span class="math inline">\(|g&#39;| \le \tfrac12\)</span>. And <span class="math inline">\(g\)</span> maps <span class="math inline">\([1, 2]\)</span> into <span class="math inline">\([\sqrt2, 1.5]\)</span>, since its minimum on the interval is <span class="math inline">\(g(\sqrt2) = \sqrt2\)</span> and <span class="math inline">\(g(1) = g(2) = 1.5\)</span>. The theorem applies. (Convergence is in fact much faster than <span class="math inline">\(L^n\)</span>: this is Newton’s method for <span class="math inline">\(x^2 - 2\)</span>, and <span class="math inline">\(g&#39;(\sqrt2) = 0\)</span>.)
+</details>
+<p><strong>4.</strong> Show that the midpoint rule on one interval <span class="math inline">\([m - h/2, m + h/2]\)</span> is exact for every straight line, and use <a href="04-calculus.html#eq-midpoint-error">(4.5)</a> to explain why its error is about half that of the trapezoid rule, with the opposite sign.</p>
+<details>
+<summary>
+Answer
+</summary>
+For <span class="math inline">\(f(x) = c_0 + c_1(x - m)\)</span>, the odd term integrates to zero, so the integral is <span class="math inline">\(hc_0 = hf(m)\)</span>. From <a href="04-calculus.html#eq-midpoint-error">(4.5)</a>, the exact integral minus the midpoint value is <span class="math inline">\(+\tfrac{h^3}{24}f&#39;&#39;\)</span>. From <a href="#eq-trapezoid-one">(A.1.4)</a>, minus the trapezoid value it is <span class="math inline">\(-\tfrac{h^3}{12}f&#39;&#39;\)</span>: twice the size and the opposite sign. This is the reason Simpson’s rule, which is <span class="math inline">\(\tfrac23\)</span> midpoint plus <span class="math inline">\(\tfrac13\)</span> trapezoid, cancels the <span class="math inline">\(h^3\)</span> term.
+</details>
+<p><span id="problem-5"></span><strong>5. (Astronomy.)</strong> The eccentric anomaly <span class="math inline">\(E\)</span> of a planet on an orbit of eccentricity <span class="math inline">\(e\)</span> solves Kepler’s equation <span class="math inline">\(E - e\sin E = M\)</span>, where <span class="math inline">\(M\)</span> is the mean anomaly (<a href="02-roots.html#kepler">Chapter 2</a>). Take <span class="math inline">\(e = 0.2\)</span> and <span class="math inline">\(M = 1\)</span>.</p>
+<ol type="a">
+<li><p>Show that the equation has exactly one real solution.</p></li>
+<li><p>Show that <span class="math inline">\(g(E) = M + e\sin E\)</span> satisfies the hypotheses of the contraction mapping theorem on <span class="math inline">\([0, \pi]\)</span>, with <span class="math inline">\(L = 0.2\)</span>.</p></li>
+<li><p>Start at <span class="math inline">\(x_0 = M\)</span>. Use the theorem to find an <span class="math inline">\(n\)</span> that guarantees <span class="math inline">\(\lvert x_n - r\rvert &lt; 10^{-6}\)</span>. (Hint: <span class="math inline">\(\lvert x_0 - r\rvert = e\lvert\sin r\rvert\)</span>.)</p></li>
+<li><p>Compute <span class="math inline">\(x_1\)</span> and <span class="math inline">\(x_2\)</span> to five decimals, using <span class="math inline">\(\sin 1 \approx 0.84147\)</span> and <span class="math inline">\(\sin(1.16829) \approx 0.92008\)</span>.</p></li>
+</ol>
+<details>
+<summary>
+Answer
+</summary>
+<ol type="a">
+<li><p>Let <span class="math inline">\(f(E) = E - 0.2\sin E - 1\)</span>. It is continuous, with <span class="math inline">\(f(0) = -1 &lt; 0\)</span> and <span class="math inline">\(f(\pi) = \pi - 1 &gt; 0\)</span>, so it has a root by the intermediate value theorem. Since <span class="math inline">\(f&#39;(E) = 1 - 0.2\cos E \ge 0.8 &gt; 0\)</span>, <span class="math inline">\(f\)</span> is increasing on the whole line, so the root is unique.</p></li>
+<li><p><span class="math inline">\(g\)</span> is differentiable, and <span class="math inline">\(g(E)\)</span> lies in <span class="math inline">\([1 - 0.2, 1 + 0.2] = [0.8, 1.2]\)</span>, which is inside <span class="math inline">\([0, \pi]\)</span>. And <span class="math inline">\(\lvert g&#39;(E)\rvert = 0.2\lvert\cos E\rvert \le 0.2 = L &lt; 1\)</span>.</p></li>
+<li><p><span class="math inline">\(x_0 - r = M - (M + e\sin r) = -e\sin r\)</span>, so <span class="math inline">\(\lvert x_0 - r\rvert \le 0.2\)</span>. The theorem gives <span class="math inline">\(\lvert x_n - r\rvert \le 0.2^n\cdot 0.2 = 0.2^{n+1}\)</span>. Since <span class="math inline">\(0.2^8 \approx 2.6\times10^{-6}\)</span> and <span class="math inline">\(0.2^9 \approx 5.1\times10^{-7}\)</span>, <span class="math inline">\(n = 8\)</span> guarantees it.</p></li>
+<li><p><span class="math inline">\(x_1 = 1 + 0.2\sin 1 \approx 1.16829\)</span> and <span class="math inline">\(x_2 = 1 + 0.2\sin(1.16829) \approx 1.18402\)</span>. The root is <span class="math inline">\(r \approx 1.185324\)</span>. In fact <span class="math inline">\(\lvert x_5 - r\rvert \approx 5.6\times10^{-7}\)</span> already: near the root, the error shrinks by about <span class="math inline">\(\lvert g&#39;(r)\rvert = 0.2\cos r \approx 0.075\)</span> per step, much better than the guaranteed <span class="math inline">\(L = 0.2\)</span>.</p></li>
+</ol>
+</details>
+<p><span id="problem-6"></span><strong>6. (Physics.)</strong> A particle of mass <span class="math inline">\(m\)</span> and speed <span class="math inline">\(v\)</span> has kinetic energy <span class="math inline">\(\mathrm{KE} = mc^2\big((1 - v^2/c^2)^{-1/2} - 1\big)\)</span>, where <span class="math inline">\(c\)</span> is the speed of light.</p>
+<ol type="a">
+<li><p>Let <span class="math inline">\(x = v^2/c^2\)</span> and <span class="math inline">\(\phi(x) = (1 - x)^{-1/2}\)</span>. Write Taylor’s theorem for <span class="math inline">\(\phi\)</span> about <span class="math inline">\(0\)</span> with <span class="math inline">\(n = 1\)</span> and its Lagrange remainder.</p></li>
+<li><p>Deduce that <span class="math inline">\(\mathrm{KE} = \tfrac12 mv^2\,\big(1 + \tfrac34 x\,(1 - \xi)^{-5/2}\big)\)</span> for some <span class="math inline">\(\xi\)</span> in <span class="math inline">\((0, x)\)</span>.</p></li>
+<li><p>At <span class="math inline">\(v = 0.1c\)</span>, bound from below and above the fraction <span class="math inline">\((\text{KE} - \tfrac12 mv^2)/\tfrac12 mv^2\)</span> by which the classical formula falls short. (Use <span class="math inline">\(0.99^{-5/2} \approx 1.0254\)</span>.)</p></li>
+</ol>
+<details>
+<summary>
+Answer
+</summary>
+<ol type="a">
+<li><p><span class="math inline">\(\phi&#39;(x) = \tfrac12(1 - x)^{-3/2}\)</span> and <span class="math inline">\(\phi&#39;&#39;(x) = \tfrac34(1 - x)^{-5/2}\)</span>, so <span class="math inline">\(\phi(x) = 1 + \tfrac12 x + \tfrac38(1 - \xi)^{-5/2}x^2\)</span> for some <span class="math inline">\(\xi\)</span> between <span class="math inline">\(0\)</span> and <span class="math inline">\(x\)</span>. This needs <span class="math inline">\(\phi\)</span> twice differentiable on an interval containing <span class="math inline">\(0\)</span> and <span class="math inline">\(x\)</span>, which holds for <span class="math inline">\(0 \le x &lt; 1\)</span>.</p></li>
+<li><p><span class="math inline">\(\mathrm{KE} = mc^2\big(\tfrac12 x + \tfrac38(1 - \xi)^{-5/2}x^2\big)\)</span>. Since <span class="math inline">\(mc^2x = mv^2\)</span>, this is <span class="math inline">\(\tfrac12 mv^2\big(1 + \tfrac34 x(1 - \xi)^{-5/2}\big)\)</span>.</p></li>
+<li><p>The kinetic energy exceeds <span class="math inline">\(\tfrac12mv^2\)</span> by the fraction <span class="math inline">\(\tfrac34 x(1 - \xi)^{-5/2}\)</span> with <span class="math inline">\(x = 0.01\)</span> and <span class="math inline">\(0 &lt; \xi &lt; 0.01\)</span>. The factor <span class="math inline">\((1 - \xi)^{-5/2}\)</span> lies between <span class="math inline">\(1\)</span> and <span class="math inline">\(0.99^{-5/2}\)</span>, so the relative error lies between <span class="math inline">\(0.0075\)</span> and <span class="math inline">\(0.0075\cdot 0.99^{-5/2} \approx 0.00769\)</span>. (The exact value is <span class="math inline">\(0.00756\)</span>, within the bounds.) At <span class="math inline">\(v = 0.1c\)</span> the classical formula is low by under <span class="math inline">\(1\%\)</span>.</p></li>
+</ol>
+</details>
+<p><span id="problem-7"></span><strong>7. (Chemistry.)</strong> The enthalpy needed to heat one mole of a substance from <span class="math inline">\(T_1\)</span> to <span class="math inline">\(T_2\)</span> at constant pressure is <span class="math inline">\(\Delta H = \int_{T_1}^{T_2} C_p(T)\,dT\)</span>. Take the heat capacity <span class="math inline">\(C_p(T) = a + bT + c/T^2\)</span> with the hypothetical coefficients <span class="math inline">\(a = 30\)</span> J/(mol K), <span class="math inline">\(b = 0.01\)</span> J/(mol K²) and <span class="math inline">\(c = -2\times10^5\)</span> J K/mol, and <span class="math inline">\([T_1, T_2] = [300, 500]\)</span> K.</p>
+<ol type="a">
+<li><p>Find <span class="math inline">\(\Delta H\)</span> exactly with the fundamental theorem of calculus.</p></li>
+<li><p>On <span class="math inline">\([T_1, T_2]\)</span>, the composite trapezoid rule with <span class="math inline">\(n\)</span> panels of width <span class="math inline">\(h = (T_2 - T_1)/n\)</span> has the error (exact minus rule) <span class="math inline">\(-\tfrac{T_2 - T_1}{12}h^2 C_p&#39;&#39;(\eta)\)</span> for some <span class="math inline">\(\eta\)</span> in <span class="math inline">\([T_1, T_2]\)</span>. Show that the trapezoid value is too low for every <span class="math inline">\(n\)</span>.</p></li>
+<li><p>Find the smallest <span class="math inline">\(n\)</span> for which this formula guarantees an error below <span class="math inline">\(5\)</span> J/mol.</p></li>
+</ol>
+<details>
+<summary>
+Answer
+</summary>
+<ol type="a">
+<li><p>An antiderivative is <span class="math inline">\(aT + \tfrac b2T^2 - c/T\)</span>. So <span class="math inline">\(\Delta H = 30(200) + 0.005(500^2 - 300^2) - c\big(\tfrac1{500} - \tfrac1{300}\big) = 6000 + 800 - 266.\overline{6} \approx 6533.3\)</span> J/mol.</p></li>
+<li><p><span class="math inline">\(C_p&#39;&#39;(T) = 6c/T^4 &lt; 0\)</span>, because <span class="math inline">\(c &lt; 0\)</span>. So the error, exact minus trapezoid, is <span class="math inline">\(-\tfrac{200}{12}h^2C_p&#39;&#39;(\eta) &gt; 0\)</span>: the rule underestimates. (A concave integrand lies above its chords.)</p></li>
+<li><p><span class="math inline">\(\lvert C_p&#39;&#39;\rvert = 6\lvert c\rvert/T^4\)</span> is largest at <span class="math inline">\(T = 300\)</span>: <span class="math inline">\(1.2\times10^6/300^4 \approx 1.48\times10^{-4}\)</span>. The bound is <span class="math inline">\(\tfrac{200}{12}\big(\tfrac{200}{n}\big)^2(1.48\times10^{-4}) \approx 98.8/n^2\)</span>. It is below <span class="math inline">\(5\)</span> when <span class="math inline">\(n^2 &gt; 19.8\)</span>, so <span class="math inline">\(n = 5\)</span> (bound <span class="math inline">\(\approx 3.95\)</span>). With <span class="math inline">\(n = 4\)</span> the actual error is <span class="math inline">\(2.40\)</span> J/mol: the bound uses the worst value of <span class="math inline">\(C_p&#39;&#39;\)</span>, and is pessimistic.</p></li>
+</ol>
+</details>
+<p><span id="problem-8"></span><strong>8. (Neuroscience.)</strong> A neuron receives one input spike every <span class="math inline">\(\Delta = 10\)</span> ms. Each spike raises the membrane potential by <span class="math inline">\(A = 0.5\)</span> mV, and that bump then decays like <span class="math inline">\(e^{-t/\tau}\)</span> with <span class="math inline">\(\tau = 20\)</span> ms. Assume the bumps add linearly (a simplification; the numbers are hypothetical).</p>
+<ol type="a">
+<li><p>Just after the <span class="math inline">\(n\)</span>th spike, the potential above rest is <span class="math inline">\(V_n = \sum_{k=0}^{n-1} A r^k\)</span>. What is <span class="math inline">\(r\)</span>? Find <span class="math inline">\(V_n\)</span> in closed form and its limit <span class="math inline">\(V_\infty\)</span>.</p></li>
+<li><p>After how many spikes is <span class="math inline">\(V_n\)</span> within <span class="math inline">\(1\%\)</span> of <span class="math inline">\(V_\infty\)</span>?</p></li>
+<li><p>If the spikes came twice as often, would <span class="math inline">\(V_\infty\)</span> double? Explain with the formula.</p></li>
+</ol>
+<p>(Use <span class="math inline">\(e^{-1/2} \approx 0.6065\)</span>, <span class="math inline">\(e^{-1/4} \approx 0.7788\)</span> and <span class="math inline">\(\ln 10 \approx 2.303\)</span>.)</p>
+<details>
+<summary>
+Answer
+</summary>
+<ol type="a">
+<li><p>A bump from <span class="math inline">\(k\)</span> spikes earlier has decayed for <span class="math inline">\(k\Delta\)</span>, by the factor <span class="math inline">\(e^{-k\Delta/\tau} = r^k\)</span> with <span class="math inline">\(r = e^{-\Delta/\tau} = e^{-1/2} \approx 0.6065\)</span>. This is a geometric sum, <span class="math inline">\(V_n = A\,\dfrac{1 - r^n}{1 - r}\)</span>, and since <span class="math inline">\(0 &lt; r &lt; 1\)</span>, <span class="math inline">\(V_\infty = \dfrac{A}{1 - r} \approx \dfrac{0.5}{0.3935} \approx 1.271\)</span> mV.</p></li>
+<li><p><span class="math inline">\(V_\infty - V_n = V_\infty r^n\)</span>, so the relative gap is <span class="math inline">\(r^n = e^{-n/2}\)</span>. It is below <span class="math inline">\(0.01\)</span> when <span class="math inline">\(n &gt; 2\ln 100 \approx 9.21\)</span>, so after <span class="math inline">\(10\)</span> spikes (<span class="math inline">\(e^{-5} \approx 0.0067\)</span>; after <span class="math inline">\(9\)</span> it is <span class="math inline">\(e^{-4.5} \approx 0.011\)</span>).</p></li>
+<li><p>No. With <span class="math inline">\(\Delta = 5\)</span> ms, <span class="math inline">\(r = e^{-1/4} \approx 0.779\)</span> and <span class="math inline">\(V_\infty = 0.5/0.221 \approx 2.26\)</span> mV, less than twice <span class="math inline">\(1.27\)</span>. For <span class="math inline">\(\Delta \ll \tau\)</span>, <span class="math inline">\(1 - r \approx \Delta/\tau\)</span>, so <span class="math inline">\(V_\infty \approx A\tau/\Delta\)</span>, and then halving <span class="math inline">\(\Delta\)</span> does nearly double it.</p></li>
+</ol>
+</details>
+<p><strong>9.</strong> True or false? Give a one-line reason for each.</p>
+<ol type="a">
+<li><p><span class="math inline">\(h^2 = o(h)\)</span> as <span class="math inline">\(h \to 0\)</span>.</p></li>
+<li><p><span class="math inline">\(h = O(h^2)\)</span> as <span class="math inline">\(h \to 0\)</span>.</p></li>
+<li><p><span class="math inline">\(1 - \cos h = O(h^2)\)</span> and <span class="math inline">\(1 - \cos h = o(h)\)</span> as <span class="math inline">\(h \to 0\)</span>.</p></li>
+<li><p><span class="math inline">\(n\log n = o(n^2)\)</span> as <span class="math inline">\(n \to \infty\)</span>.</p></li>
+<li><p>If <span class="math inline">\(E(h) = o(h^2)\)</span>, then <span class="math inline">\(E(h)/E(h/2) \to 4\)</span> as <span class="math inline">\(h \to 0\)</span>.</p></li>
+</ol>
+<details>
+<summary>
+Answer
+</summary>
+<ol type="a">
+<li><p>True: <span class="math inline">\(h^2/h = h \to 0\)</span>.</p></li>
+<li><p>False: <span class="math inline">\(h/h^2 = 1/h\)</span> is unbounded as <span class="math inline">\(h \to 0\)</span>. (The reverse, <span class="math inline">\(h^2 = O(h)\)</span>, is true.)</p></li>
+<li><p>Both true: <span class="math inline">\(1 - \cos h = h^2/2 + O(h^4)\)</span>, so <span class="math inline">\((1 - \cos h)/h^2 \to \tfrac12\)</span>, which is bounded, and <span class="math inline">\((1 - \cos h)/h \to 0\)</span>.</p></li>
+<li><p>True: <span class="math inline">\(n\log n/n^2 = \log n/n \to 0\)</span>.</p></li>
+<li><p>False. Little-o says only that <span class="math inline">\(E\)</span> is small compared with <span class="math inline">\(h^2\)</span>, not how it behaves. <span class="math inline">\(E(h) = h^3\)</span> is <span class="math inline">\(o(h^2)\)</span> and gives the ratio <span class="math inline">\(8\)</span>; <span class="math inline">\(E(h) = h^4\)</span> gives <span class="math inline">\(16\)</span>. The ratio test for the order needs <span class="math inline">\(E(h) \approx Ch^p\)</span> with <span class="math inline">\(C \ne 0\)</span>, which is a statement about the leading term, not a big-O or little-o bound.</p></li>
+</ol>
+</details>
+<nav class="pager" aria-label="Previous and next page">
+<a href="rubric.html">← Q&A Rubric</a>
+<a href="B-multivariable.html">Calculus of Several Variables →</a>
+</nav>
+<footer>Some material adapted with permission from MATH 3350 materials by Dr. Yi Jiang, Georgia State University (Spring 2026).</footer>
+</main>
+<aside class="toc"><p class="group">On this page</p><ul>
+<li><a href="#limits" id="toc-limits">Limits and continuity</a></li>
+<li><a href="#derivative" id="toc-derivative">The derivative</a></li>
+<li><a href="#taylor" id="toc-taylor">Taylor’s theorem</a>
+<ul>
+<li><a href="#where-taylors-theorem-appears" id="toc-where-taylors-theorem-appears">Where Taylor’s theorem appears</a></li>
+<li><a href="#big-o" id="toc-big-o">Big-O and little-o notation</a></li>
+</ul></li>
+<li><a href="#contraction" id="toc-contraction">Fixed points and contractions</a></li>
+<li><a href="#integrals" id="toc-integrals">Integrals</a></li>
+<li><a href="#series" id="toc-series">Sequences and series</a>
+<ul>
+<li><a href="#taylor-series" id="toc-taylor-series">Taylor series</a></li>
+</ul></li>
+<li><a href="#practice" id="toc-practice">Practice</a></li>
+</ul></aside>
+</div>
+<script src="static/vendor/codemirror.js"></script><script src="static/vendor/python.js"></script>
+<script src="static/live.js"></script>
+<script src="static/anim.js"></script>
+</body></html>

@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Google Colab – MATH 3350</title>
+<link rel="stylesheet" href="static/vendor/codemirror.css">
+<link rel="stylesheet" href="static/style.css">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="topbar">
+  <button id="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="sidebar">☰</button>
+  <a class="brand" href="index.html">MATH 3350 – Scientific Computing</a>
+  <span class="term">Spring 2027</span>
+  <nav class="toplinks"><a href="files/Math3350_S27_Syllabus.pdf">Syllabus PDF</a><a href="https://github.com/tlstellGSU/math3350-sp27">GitHub</a></nav>
+</header>
+<div class="layout">
+<nav id="sidebar" aria-label="Course pages">
+<p class="group">Course</p><ul>
+<li><a href="index.html">Home</a></li>
+<li><a href="syllabus.html">Syllabus</a></li>
+<li><a href="schedule.html">Schedule</a></li>
+</ul><p class="group">Part I: Foundations</p><ul>
+<li><a href="01-foundations.html">1  Foundations of Scientific Computing</a></li>
+</ul><p class="group">Part II: Numerical Recipes</p><ul>
+<li><a href="02-roots.html">2  Root-Finding and Nonlinear Systems</a></li>
+<li><a href="03-fitting.html">3  Interpolation and Least Squares</a></li>
+<li><a href="04-calculus.html">4  Numerical Differentiation and Integration</a></li>
+<li><a href="05-linear.html">5  Linear Systems</a></li>
+<li><a href="06-eigen.html">6  Eigenvalues, QR and the SVD</a></li>
+<li><a href="07-optimization.html">7  Optimization</a></li>
+</ul><p class="group">Part III: Models in Time and Chance</p><ul>
+<li><a href="08-odes.html">8  Solving Differential Equations</a></li>
+<li><a href="09-dynamics.html">9  Oscillations, Chaos and Neurons</a></li>
+<li><a href="10-markov.html">10  Markov Chains and Probability</a></li>
+</ul><p class="group">Assignments</p><ul>
+<li><a href="assignment-0.html">Assignment 0</a></li>
+<li><a href="assignment-1.html">Assignment 1  (Ch. 1)</a></li>
+<li><a href="assignment-2.html">Assignment 2  (Ch. 2)</a></li>
+<li><a href="assignment-3.html">Assignment 3  (Ch. 3)</a></li>
+<li><a href="assignment-4.html">Assignment 4  (Ch. 4)</a></li>
+<li><a href="assignment-5.html">Assignment 5  (Ch. 5–6)</a></li>
+<li><a href="assignment-6.html">Assignment 6  (Ch. 7–8)</a></li>
+<li><a href="assignment-7.html">Assignment 7  (Ch. 9)</a></li>
+</ul><p class="group">Project</p><ul>
+<li><a href="project.html">Instructions</a></li>
+<li><a href="rubric.html">Q&amp;A Rubric</a></li>
+</ul><p class="group">Appendix A: Mathematical Background</p><ul>
+<li><a href="A-calculus.html">A.1  Calculus of One Variable</a></li>
+<li><a href="B-multivariable.html">A.2  Calculus of Several Variables</a></li>
+<li><a href="C-linear-algebra.html">A.3  Linear Algebra</a></li>
+<li><a href="D-odes.html">A.4  Differential Equations</a></li>
+<li><a href="Q-probability.html">A.5  Probability</a></li>
+<li><a href="N-error-analysis.html">A.6  Error Analysis and Conditioning</a></li>
+</ul><p class="group">Appendix B: Computing Tools</p><ul>
+<li><a href="E-terminal.html">B.1  The Terminal</a></li>
+<li><a href="F-vscode.html">B.2  Setting Up Python and VS Code</a></li>
+<li><a href="I-colab.html" aria-current="page">B.3  Google Colab</a></li>
+<li><a href="J-github.html">B.4  Git and GitHub</a></li>
+<li><a href="G-coding.html">B.5  Coding Tutorials</a></li>
+<li><a href="O-numpy.html">B.6  From Mathematics to NumPy</a></li>
+<li><a href="H-debugging.html">B.7  Debugging</a></li>
+</ul><p class="group">Appendix C: Course Resources</p><ul>
+<li><a href="M-readiness.html">C.1  Readiness Check</a></li>
+<li><a href="P-notation.html">C.2  Notation and Symbols</a></li>
+<li><a href="X-examples.html">C.3  Index of Worked Examples</a></li>
+<li><a href="K-figures.html">C.4  How the Figures Are Made</a></li>
+<li><a href="L-references.html">C.5  References</a></li>
+</ul>
+</nav>
+<main id="main">
+<h1><span class="num">B.3</span> Google Colab</h1>
+
+
+
+<div class="callout objectives"><p class="callout-title">After this appendix you can</p><ul>
+<li>Open Google Colab, and run a course notebook in it.</li>
+<li>Start a notebook of your own for an assignment.</li>
+<li>Save your work to Google Drive, download it as a notebook, and submit it.</li>
+<li>Use data files, install packages and keep a Colab session working.</li>
+<li>Open notebooks from GitHub, and share a notebook with your team.</li>
+</ul>
+</div>
+<p><strong>Google Colab</strong> runs Jupyter notebooks on Google’s computers, in your browser. It is free, needs no installation, and has NumPy, SciPy, Matplotlib and pandas already installed. You can do every assignment in Colab, from any computer, including a Chromebook or a library computer. <a href="F-vscode.html#where">Appendix B.2</a> compares it with the other ways to run code.</p>
+<h2 id="start">Getting started</h2>
+<ol type="1">
+<li>You need a Google account. A personal Gmail account works. If you prefer, make a new account just for coursework.</li>
+<li>Go to <a href="https://colab.research.google.com">colab.research.google.com</a> and sign in.</li>
+<li>A window offers recent notebooks and examples. Close it, or choose <strong>New notebook</strong> to try a blank one.</li>
+</ol>
+<p>A notebook is a list of <strong>cells</strong>. A code cell runs Python; a text cell holds notes, and can use the same math notation as this website, between dollar signs.</p>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Action</th>
+<th style="text-align: left;">How</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Run the current cell</td>
+<td style="text-align: left;">Shift+Enter (runs and moves to the next), or the ▶ button</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Run everything</td>
+<td style="text-align: left;"><strong>Runtime → Run all</strong></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Add a code cell or text cell</td>
+<td style="text-align: left;"><strong>+ Code</strong> or <strong>+ Text</strong> at the top</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Start again with nothing in memory</td>
+<td style="text-align: left;"><strong>Runtime → Restart session</strong></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Stop a cell that runs too long</td>
+<td style="text-align: left;">the ■ button on the cell, or <strong>Runtime → Interrupt execution</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>Try it: in a code cell, type <code>import numpy as np; print(np.pi)</code> and press Shift+Enter. The first run takes a few seconds while Colab connects to a computer, called the <strong>runtime</strong>. The status at the top right shows <strong>Connected</strong>, with RAM and disk bars, when it is ready.</p>
+<h2 id="open">Opening a course notebook</h2>
+<p>Each chapter page on this site has a <strong>Download notebook</strong> button. The chapter notebook holds the chapter’s text and examples, for reading and experimenting. Then, in Colab:</p>
+<ol type="1">
+<li><strong>File → Upload notebook</strong>, and choose the downloaded <code>.ipynb</code> file.</li>
+<li><strong>Runtime → Run all</strong> to run the examples, or run cells one by one as you read.</li>
+<li>Change the examples and rerun them as much as you like. Your copy is yours.</li>
+</ol>
+<p>Assignments are <strong>not</strong> done in the chapter notebook. Each assignment gets a new notebook of your own, described next.</p>
+<h2 id="own-notebook">Your own assignment notebook</h2>
+<p>For every assignment, start a new, empty notebook. Writing your own notebook from the start is how you will work on the project and after the course, and it keeps your submission short: only your work, not the chapter.</p>
+<ol type="1">
+<li><p><strong>Create it.</strong> In Colab, <strong>File → New notebook in Drive</strong>. (In VS Code: open the Command Palette with Ctrl+Shift+P, or ⌘⇧P on a Mac, and run <strong>Create: New Jupyter Notebook</strong>.)</p></li>
+<li><p><strong>Name it</strong> <code>A3_Lastname_Firstname.ipynb</code>, with the assignment number. In Colab, click the name at the top left to change it.</p></li>
+<li><p><strong>Title cell.</strong> Add a text cell with the assignment, your name and the date:</p>
+<pre class="text"><code># Assignment 3: Interpolation and Least Squares
+Ada Lovelace, February 9, 2027</code></pre></li>
+<li><p><strong>Start cell.</strong> Each assignment page on the website begins with a code cell headed <code># Start of the notebook</code>. Copy it into your first code cell and run it. It imports the libraries and defines the functions and data from the chapter that the assignment uses. Assignments 5 and 6 cover two chapters in one notebook: add the second chapter’s start cell where its parts begin (Part 5 in both).</p></li>
+<li><p><strong>One section per part.</strong> For each part, add a text cell with a heading such as <code>## Part 2. A function with a test</code>. If the part shows starter code, copy it into a code cell and complete it. If it shows a check cell, copy that too, run it after your code, and keep its output. Put written answers in text cells, in full sentences. The theory part of each assignment is a short proof or derivation: write it in a text cell, with math between <code>$</code> signs, for example <code>$|e_{n+1}| \le L|e_n|$</code>, or <code>$$ ... $$</code> for a displayed line.</p></li>
+<li><p><strong>AI Acknowledgement.</strong> End with a text cell headed <code>## AI Acknowledgement</code>, as the syllabus requires.</p></li>
+<li><p><strong>Check and submit.</strong> <strong>Runtime → Restart session and run all</strong>. Every cell must run, in order, with its output showing. Then <strong>File → Download → Download .ipynb</strong>, and upload that file to iCollege.</p></li>
+</ol>
+<p>You may copy any code from the chapters into your notebook and change it: the examples are there to be reused. Say in a comment where it came from, for example <code># adapted from Chapter 3, spline example</code>.</p>
+<p>The <strong>Run all</strong> in step 7 is the real test. A notebook that only works because of cells you ran earlier, in another notebook or before you deleted them, fails there, and then fails for whoever grades it (<a href="H-debugging.html#notebooks">Appendix B.7</a>).</p>
+<p>Uploading puts a copy in your Google Drive, in a folder named <strong>Colab Notebooks</strong>. From then on, open it from <strong>File → Open notebook</strong> or from Drive.</p>
+<h2 id="save">Saving and submitting</h2>
+<p>Colab saves notebooks in Google Drive automatically while you are connected. Three things to know:</p>
+<ul>
+<li><strong>Submitting.</strong> iCollege needs the notebook file. Choose <strong>File → Download → Download .ipynb</strong> and upload that file. A link to the Colab notebook is not a submission.</li>
+<li><strong>Restart and run before you submit.</strong> Choose <strong>Runtime → Restart session and run all</strong>, check that every cell runs, then download. The downloaded file keeps the output, which is what is graded.</li>
+<li><strong>Copies.</strong> <strong>File → Save a copy in Drive</strong> makes a separate copy, useful before you try something risky. Drive also keeps older versions: <strong>File → Revision history</strong>.</li>
+</ul>
+<h2 id="files">Data files</h2>
+<p>The runtime is a temporary computer. Its files, including any you upload, are <strong>deleted</strong> when the session ends. Notebooks survive because they are in Drive; data files do not, unless you put them there too.</p>
+<p><strong>For one session.</strong> Click the folder icon on the left to open the <strong>Files</strong> panel, and drag a file into it. It appears in <code>/content</code>, so <code>np.loadtxt("data.csv", delimiter=",")</code> finds it.</p>
+<p><strong>To keep files.</strong> Put them in Google Drive, and connect Drive to the session:</p>
+<pre class="python"><code>from google.colab import drive
+drive.mount(&quot;/content/drive&quot;)          # asks you to allow access, once per session
+
+import numpy as np
+data = np.loadtxt(&quot;/content/drive/MyDrive/math3350/cooling.csv&quot;, delimiter=&quot;,&quot;, skiprows=1)</code></pre>
+<p>Results you write under <code>/content/drive/MyDrive/</code> are saved in Drive. Everything else in <code>/content</code> disappears with the session.</p>
+<h2 id="packages">Packages</h2>
+<p>The common scientific packages are already installed. To add another for this session, run in a cell:</p>
+<pre class="python"><code>%pip install nbformat</code></pre>
+<p>Installed packages also disappear when the session ends, so keep the install cell at the top of the notebook. To see a version, run <code>import scipy; print(scipy.__version__)</code>. Colab’s versions can differ from those on this website and on your own computer. The course code avoids features that differ between them; if something behaves differently, see <a href="H-debugging.html#help">Appendix B.7</a>.</p>
+<h2 id="limits">Keeping a session working</h2>
+<p>Colab is free, but its resources are not unlimited or guaranteed.</p>
+<ul>
+<li>A session <strong>ends when you are idle</strong> for a while, and in any case after at most about 12 hours. You then reconnect, and must <strong>run the cells again</strong>: variables do not survive, even though the notebook text does.</li>
+<li>If Colab says that a <strong>GPU</strong> is available or offers to change the runtime type, ignore it. This course never needs one, and the default CPU runtime is right.</li>
+<li>If the notebook behaves strangely after many edits, choose <strong>Runtime → Restart session</strong> and run from the top. That clears hidden state, as in <a href="H-debugging.html#notebooks">Appendix B.7</a>.</li>
+<li>If you cannot connect at all, wait a few minutes or use another way to run code (<a href="F-vscode.html#where">Appendix B.2</a>). A busy Colab is not an excuse for late work, so do not start an assignment an hour before it is due.</li>
+</ul>
+<h2 id="github">Notebooks on GitHub</h2>
+<p>Colab can open any notebook stored on GitHub. Replace <code>github.com</code> in the notebook’s address by <code>colab.research.google.com/github</code>:</p>
+<pre class="text"><code>https://github.com/OWNER/REPOSITORY/blob/main/notebook.ipynb
+https://colab.research.google.com/github/OWNER/REPOSITORY/blob/main/notebook.ipynb</code></pre>
+<p>Public notebooks open at once. For a <strong>private</strong> repository, such as your course repository, go to <strong>File → Open notebook</strong>, choose the <strong>GitHub</strong> tab, tick <strong>Include private repos</strong>, and allow Colab to read your repositories when GitHub asks.</p>
+<p>To put your changed notebook back on GitHub, the simplest way is to download it (<strong>File → Download → Download .ipynb</strong>) and upload it to the repository (<a href="J-github.html#upload">Appendix B.4</a>). Colab also has <strong>File → Save a copy to GitHub</strong>, which makes the commit for you once you authorize it.</p>
+<h2 id="share">Sharing with your team</h2>
+<p>The <strong>Share</strong> button at the top right works as in Google Docs: add your teammates’ email addresses and choose <strong>Editor</strong> or <strong>Commenter</strong>.</p>
+<ul>
+<li><strong>Comments</strong> are the best way to ask a teammate about a cell: select the cell and click the comment icon.</li>
+<li><strong>Editing at the same time</strong> works, but each person runs code on their own runtime, and two people changing the same cell can overwrite each other. Agree who edits which part, or each work in a copy.</li>
+<li><strong>For the project</strong>, keep the shared, final version of code and data in your team’s GitHub repository (<a href="J-github.html">Appendix B.4</a>), and use Colab to run and explore it.</li>
+</ul>
+<h2 id="ai">AI features in Colab</h2>
+<p>Colab offers a built-in AI assistant that can write and explain code. Under the course AI policy you may use it for coursework, not on exams, and you must describe how you used it in your AI Acknowledgement (<a href="syllabus.html#ai">syllabus</a>). Check what it writes as you would check any code: run tests, compare with a known answer, look at the plot.</p>
+<h2 id="practice">Practice</h2>
+<p><strong>1.</strong> In a new notebook, put <code>x = 2</code> in one code cell and <code>print(x)</code> in the next, and run both. Then restart the session and run only the second cell. What happens, and why?</p>
+<details>
+<summary>
+Answer
+</summary>
+It fails with <code>NameError: name 'x' is not defined</code>. Restarting cleared every variable and function, although the text of the cells is still there. Run from the top to rebuild them. This is why you restart and run all before submitting.
+</details>
+<p><strong>2.</strong> Put a small CSV file in a folder <code>math3350</code> in your Google Drive, mount Drive in Colab, and load it with <code>np.loadtxt</code>. Then end the session (<strong>Runtime → Disconnect and delete runtime</strong>), reconnect, and check that the file is still in Drive but not in <code>/content</code>.</p>
+<details>
+<summary>
+Answer
+</summary>
+After reconnecting, <code>/content/drive</code> is gone until you mount Drive again, and any file you had uploaded directly to <code>/content</code> is gone for good. The file in Drive is still there.
+</details>
+<nav class="pager" aria-label="Previous and next page">
+<a href="F-vscode.html">← Setting Up Python and VS Code</a>
+<a href="J-github.html">Git and GitHub →</a>
+</nav>
+<footer>Some material adapted with permission from MATH 3350 materials by Dr. Yi Jiang, Georgia State University (Spring 2026).</footer>
+</main>
+<aside class="toc"><p class="group">On this page</p><ul>
+<li><a href="#start" id="toc-start">Getting started</a></li>
+<li><a href="#open" id="toc-open">Opening a course notebook</a></li>
+<li><a href="#own-notebook" id="toc-own-notebook">Your own assignment notebook</a></li>
+<li><a href="#save" id="toc-save">Saving and submitting</a></li>
+<li><a href="#files" id="toc-files">Data files</a></li>
+<li><a href="#packages" id="toc-packages">Packages</a></li>
+<li><a href="#limits" id="toc-limits">Keeping a session working</a></li>
+<li><a href="#github" id="toc-github">Notebooks on GitHub</a></li>
+<li><a href="#share" id="toc-share">Sharing with your team</a></li>
+<li><a href="#ai" id="toc-ai">AI features in Colab</a></li>
+<li><a href="#practice" id="toc-practice">Practice</a></li>
+</ul></aside>
+</div>
+
+<script src="static/live.js"></script>
+
+</body></html>

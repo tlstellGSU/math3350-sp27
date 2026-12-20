@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the Figures Are Made – MATH 3350</title>
+<link rel="stylesheet" href="static/vendor/codemirror.css">
+<link rel="stylesheet" href="static/style.css">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="topbar">
+  <button id="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="sidebar">☰</button>
+  <a class="brand" href="index.html">MATH 3350 – Scientific Computing</a>
+  <span class="term">Spring 2027</span>
+  <nav class="toplinks"><a href="files/Math3350_S27_Syllabus.pdf">Syllabus PDF</a><a href="https://github.com/tlstellGSU/math3350-sp27">GitHub</a></nav>
+</header>
+<div class="layout">
+<nav id="sidebar" aria-label="Course pages">
+<p class="group">Course</p><ul>
+<li><a href="index.html">Home</a></li>
+<li><a href="syllabus.html">Syllabus</a></li>
+<li><a href="schedule.html">Schedule</a></li>
+</ul><p class="group">Part I: Foundations</p><ul>
+<li><a href="01-foundations.html">1  Foundations of Scientific Computing</a></li>
+</ul><p class="group">Part II: Numerical Recipes</p><ul>
+<li><a href="02-roots.html">2  Root-Finding and Nonlinear Systems</a></li>
+<li><a href="03-fitting.html">3  Interpolation and Least Squares</a></li>
+<li><a href="04-calculus.html">4  Numerical Differentiation and Integration</a></li>
+<li><a href="05-linear.html">5  Linear Systems</a></li>
+<li><a href="06-eigen.html">6  Eigenvalues, QR and the SVD</a></li>
+<li><a href="07-optimization.html">7  Optimization</a></li>
+</ul><p class="group">Part III: Models in Time and Chance</p><ul>
+<li><a href="08-odes.html">8  Solving Differential Equations</a></li>
+<li><a href="09-dynamics.html">9  Oscillations, Chaos and Neurons</a></li>
+<li><a href="10-markov.html">10  Markov Chains and Probability</a></li>
+</ul><p class="group">Assignments</p><ul>
+<li><a href="assignment-0.html">Assignment 0</a></li>
+<li><a href="assignment-1.html">Assignment 1  (Ch. 1)</a></li>
+<li><a href="assignment-2.html">Assignment 2  (Ch. 2)</a></li>
+<li><a href="assignment-3.html">Assignment 3  (Ch. 3)</a></li>
+<li><a href="assignment-4.html">Assignment 4  (Ch. 4)</a></li>
+<li><a href="assignment-5.html">Assignment 5  (Ch. 5–6)</a></li>
+<li><a href="assignment-6.html">Assignment 6  (Ch. 7–8)</a></li>
+<li><a href="assignment-7.html">Assignment 7  (Ch. 9)</a></li>
+</ul><p class="group">Project</p><ul>
+<li><a href="project.html">Instructions</a></li>
+<li><a href="rubric.html">Q&amp;A Rubric</a></li>
+</ul><p class="group">Appendix A: Mathematical Background</p><ul>
+<li><a href="A-calculus.html">A.1  Calculus of One Variable</a></li>
+<li><a href="B-multivariable.html">A.2  Calculus of Several Variables</a></li>
+<li><a href="C-linear-algebra.html">A.3  Linear Algebra</a></li>
+<li><a href="D-odes.html">A.4  Differential Equations</a></li>
+<li><a href="Q-probability.html">A.5  Probability</a></li>
+<li><a href="N-error-analysis.html">A.6  Error Analysis and Conditioning</a></li>
+</ul><p class="group">Appendix B: Computing Tools</p><ul>
+<li><a href="E-terminal.html">B.1  The Terminal</a></li>
+<li><a href="F-vscode.html">B.2  Setting Up Python and VS Code</a></li>
+<li><a href="I-colab.html">B.3  Google Colab</a></li>
+<li><a href="J-github.html">B.4  Git and GitHub</a></li>
+<li><a href="G-coding.html">B.5  Coding Tutorials</a></li>
+<li><a href="O-numpy.html">B.6  From Mathematics to NumPy</a></li>
+<li><a href="H-debugging.html">B.7  Debugging</a></li>
+</ul><p class="group">Appendix C: Course Resources</p><ul>
+<li><a href="M-readiness.html">C.1  Readiness Check</a></li>
+<li><a href="P-notation.html">C.2  Notation and Symbols</a></li>
+<li><a href="X-examples.html">C.3  Index of Worked Examples</a></li>
+<li><a href="K-figures.html" aria-current="page">C.4  How the Figures Are Made</a></li>
+<li><a href="L-references.html">C.5  References</a></li>
+</ul>
+</nav>
+<main id="main">
+<h1><span class="num">C.4</span> How the Figures Are Made</h1>
+
+
+
+<div class="callout objectives"><p class="callout-title">After this appendix you can</p><ul>
+<li>Explain how the figures and animations on this site are produced.</li>
+<li>Reproduce any figure, and change it.</li>
+<li>Use the same techniques for the figures in your project report.</li>
+</ul>
+</div>
+<p>Every figure and animation on this site is made by a short Python program using Matplotlib and NumPy, and sometimes SciPy. Nothing is drawn by hand: each number in a figure, and each number in an animation’s captions, is computed by the program that draws it. This is the same rule as for the rest of the course: if a picture claims something, you can rerun the code that makes the claim.</p>
+<p>This page shows the programs <strong>exactly as they are run</strong> to build the site. The page itself is assembled from those files each time the site is built, so the code below can never be out of date.</p>
+<h2 id="how">How it works</h2>
+<ul>
+<li><strong>One program per chapter.</strong> <code>ch02.py</code> makes all of the figures in Chapter 2, <code>appA.py</code> those in Appendix A.1, and so on. Each one starts with <code>from common import *</code>.</li>
+<li><strong>A shared style.</strong> <code>common.py</code> sets the colors and fonts. The basic plot style is the dictionary <code>_STYLE</code> in the site’s file <code>static/worker.js</code>, which also styles the plots made by the example boxes, so the figures and your own plots share colors, line widths and fonts (the figures leave out the grid). <code>common.py</code> reads that dictionary when it runs inside the course files, and otherwise uses a copy of it.</li>
+<li><strong>Saving.</strong> <code>save("name")</code> writes <code>name.svg</code> for the website and <code>name.png</code> for the notebooks. The text of a chapter places a figure with the line <code>![caption](fig:name)</code>.</li>
+<li><strong>Animations.</strong> An animation is a single Matplotlib figure. The class <code>Anim</code> records, for each line, point or label, the steps in which it is visible: <code>A.step("caption")</code> starts a step, and <code>A.show(artists)</code> shows those artists in that step only (<code>keep=True</code>: in every later step too). <code>A.save()</code> writes the full drawing with each piece tagged, the captions, and a still picture of the last step for the notebooks and for printing. In the browser, a small script shows and hides the tagged pieces as you step. Nothing moves that the program did not compute.</li>
+<li><strong>When they run.</strong> The build runs a program again only when it, or <code>common.py</code>, has changed.</li>
+</ul>
+<h2 id="run">Running one yourself</h2>
+<p><strong>As a script.</strong> Copy <code>common.py</code> and, for example, <code>ch02.py</code> from this page into two files of those names, in one folder. Then, in a terminal in that folder (<a href="E-terminal.html">Appendix B.1</a>):</p>
+<pre class="text"><code>&gt; mkdir out
+&gt; python ch02.py out</code></pre>
+<p>The figures of Chapter 2 appear in the folder <code>out</code>. With the versions this site was built with they are identical to the ones here; with newer versions of Matplotlib they may differ slightly in detail. (Inside the course’s own files, <code>common.py</code> reads the plot style from the website’s code; anywhere else it uses the same style, written out in the file.)</p>
+<p><strong>In a notebook.</strong> Save <code>common.py</code> in the same folder as the notebook, and run <code>from common import *</code> in the first cell. Then copy the lines of one figure into a cell, together with any definitions near the top of the script that they use (if you miss one, the <code>NameError</code> names it), and replace the final <code>save("name")</code> or <code>A.save()</code> by <code>plt.show()</code>. An animation then shows all of its steps at once.</p>
+<h2 id="yours">Making figures for your report</h2>
+<p>The same habits make good figures for the project:</p>
+<ul>
+<li><strong>Generate every figure from a script</strong> that loads the data and computes what is plotted. When the data or the model changes, rerun it; never edit an image by hand.</li>
+<li><strong>Label the axes with units</strong>, and keep text large enough to read when the figure is printed at the width of a column.</li>
+<li><strong>Put the numbers that matter on the figure</strong>, such as an error, a rate or a fitted parameter, and compute them in the same script, so that the figure and the text cannot disagree.</li>
+<li><strong>Use color for identity, not decoration</strong>, and keep the same color for the same thing in every figure. Do not rely on color alone: vary line style or label lines directly, for readers who print in black and white or see colors differently.</li>
+<li><strong>Save as SVG or PDF</strong> for a report, which stay sharp at any size, and PNG for slides if needed.</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<p><strong>Software.</strong> Every figure is drawn with Matplotlib and computed with NumPy, and some with SciPy. The site was built with Matplotlib 3.6.3, NumPy 1.26.4 and SciPy 1.11.4. If you use these libraries in your report, cite them:</p>
+<ul>
+<li>J. D. Hunter, “Matplotlib: A 2D Graphics Environment,” <em>Computing in Science &amp; Engineering</em> 9(3), 90–95 (2007). <a href="https://doi.org/10.1109/MCSE.2007.55">doi:10.1109/MCSE.2007.55</a></li>
+<li>C. R. Harris, K. J. Millman, S. J. van der Walt et al., “Array programming with NumPy,” <em>Nature</em> 585(7825), 357–362 (2020). <a href="https://doi.org/10.1038/s41586-020-2649-2">doi:10.1038/s41586-020-2649-2</a></li>
+<li>P. Virtanen et al., “SciPy 1.0: Fundamental Algorithms for Scientific Computing in Python,” <em>Nature Methods</em> 17(3), 261–272 (2020). <a href="https://doi.org/10.1038/s41592-019-0686-2">doi:10.1038/s41592-019-0686-2</a></li>
+</ul>
+<p><strong>Designs.</strong> The figures were drawn for this course. None is copied or traced from a book or another website. The <em>kinds</em> of diagram are standard in numerical analysis and appear in many textbooks: cobweb diagrams for fixed-point iteration, tangent and secant lines for Newton’s and the secant method, phase portraits, Gershgorin discs, the unit circle mapped to an ellipse for the SVD, and so on. Each chapter’s <strong>Further reading</strong> list names the books, listed in the <a href="syllabus.html#textbooks">syllabus</a>, that treat the same methods.</p>
+<p><strong>Style.</strong> The plot settings are Matplotlib’s defaults with a few changes, in <code>_STYLE</code> and <code>common.py</code>: no top or right axis lines, no grid, no legend frames, lines 2 points wide, and math in the Computer Modern font so that labels match the equations on the page. The six colors (blue <code>#257de0</code>, orange <code>#f47230</code>, aqua <code>#00b894</code>, violet <code>#6a4ce2</code>, yellow <code>#f2a600</code>, green <code>#008a17</code>) are six of the eight colors of the default categorical palette, in a different order, in the data-visualization guidelines that come with Claude Code, Anthropic’s AI coding assistant, which helped prepare these materials. It was chosen because neighboring colors stay distinguishable for the common forms of color blindness; the guidelines’ checking script confirms this for the order used here. Orange, aqua and yellow have low contrast against a white background, so in your own figures do not let these colors carry meaning alone: label the lines, or vary their style as well. The same guidelines supply the habits listed <a href="#yours">above</a>: color for identity, one color per quantity across figures, a single vertical scale per panel, and labels on the lines where possible. A published account of these practices is N. P. Rougier, M. Droettboom and P. E. Bourne, “Ten Simple Rules for Better Figures,” <em>PLoS Computational Biology</em> 10(9), e1003833 (2014), <a href="https://doi.org/10.1371/journal.pcbi.1003833">doi:10.1371/journal.pcbi.1003833</a>. It is free to read, and a good guide for the figures in your project report.</p>
+<p><strong>Data.</strong> No figure uses real measurements. Each figure shows one of three kinds of numbers:</p>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Kind</th>
+<th style="text-align: left;">Figures</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Computed from a formula or a model, exactly as the text describes</td>
+<td style="text-align: left;">all figures not listed below, and all animations</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Invented values, chosen to illustrate a method</td>
+<td style="text-align: left;"><a href="04-calculus.html#fig-energy">Figure 4.8</a> (the text says the numbers are invented), and the few data points in <a href="03-fitting.html#fig-least-squares">Figure 3.5</a>, <a href="03-fitting.html#fig-lagrange">Figure 3.2</a> and <a href="03-fitting.html#fig-spline">Figure 3.4</a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Simulated with a fixed random seed, so that every build gives the same picture</td>
+<td style="text-align: left;"><a href="03-fitting.html#fig-interp-vs-fit">Figure 3.1</a>, <a href="03-fitting.html#fig-overfitting">Figure 3.6</a>, <a href="04-calculus.html#fig-monte-carlo">Figure 4.9</a>, <a href="05-linear.html#fig-iterative">Figure 5.6</a> (a random right-hand side), <a href="06-eigen.html#fig-qr-iteration">Figure 6.5</a> (a random symmetric matrix), <a href="06-eigen.html#fig-pca">Figure 6.7</a>, <a href="07-optimization.html#fig-lm">Figure 7.6</a> (the simulated Holling measurements of Chapter 7) and <a href="07-optimization.html#fig-multistart">Figure 7.7</a> (a simulated noisy sine)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Real data sets, such as the U.S. census in Chapter 3, appear in the example boxes and assignments, where the source is given next to the data.</p>
+<h2 id="programs">The programs</h2>
+<h3 id="common">The shared style: <code>common.py</code></h3>
+<p>Every script starts with <code>from common import *</code>. This file sets the colors and fonts, reads the plot style from <code>static/worker.js</code> (so that figures match the plots made by the example boxes), and defines the helpers <code>panels</code>, <code>clean</code>, <code>note</code>, <code>box</code>, <code>arrow</code>, <code>save</code> and the <code>Anim</code> class for animations.</p>
+<pre class="python"><code>&quot;&quot;&quot;Shared style for the method figures. The style is the one the live boxes use (static/worker.js).&quot;&quot;&quot;
+import re
+import sys
+from pathlib import Path
+
+import matplotlib
+if &quot;ipykernel&quot; not in sys.modules:     # a script: draw to files only; in a notebook, keep the inline display
+    matplotlib.use(&quot;Agg&quot;)
+import matplotlib.pyplot as plt
+import numpy as np
+
+OUT = Path(sys.argv[1]) if len(sys.argv) &gt; 1 else Path(&quot;out&quot;)
+_web = Path(__file__).resolve().parent.parent / &quot;static/worker.js&quot;
+if _web.exists():      # in the course repository: use the style of the example boxes on the website
+    exec(re.search(r&quot;^_STYLE = \{.*?^ +\&quot;image.cmap\&quot;.*?\}$&quot;, _web.read_text(encoding=&quot;utf-8&quot;), re.S | re.M)[0])
+else:                  # anywhere else: the same style, copied here
+    _STYLE = {&quot;axes.prop_cycle&quot;: &quot;cycler(&#39;color&#39;, [&#39;#257de0&#39;, &#39;#f47230&#39;, &#39;#00b894&#39;, &#39;#6a4ce2&#39;, &#39;#f2a600&#39;, &#39;#008a17&#39;])&quot;,
+              &quot;lines.linewidth&quot;: 2, &quot;lines.markersize&quot;: 5, &quot;axes.grid&quot;: True, &quot;grid.color&quot;: &quot;#e6e9ec&quot;, &quot;grid.linewidth&quot;: 0.8,
+              &quot;axes.axisbelow&quot;: True, &quot;axes.spines.top&quot;: False, &quot;axes.spines.right&quot;: False, &quot;axes.edgecolor&quot;: &quot;#9aa5b0&quot;,
+              &quot;axes.titlesize&quot;: &quot;medium&quot;, &quot;xtick.color&quot;: &quot;#4a5560&quot;, &quot;ytick.color&quot;: &quot;#4a5560&quot;, &quot;legend.frameon&quot;: False,
+              &quot;image.cmap&quot;: &quot;Blues&quot;}
+plt.rcParams.update(_STYLE)
+plt.rcParams.update({&quot;font.size&quot;: 10.5, &quot;mathtext.fontset&quot;: &quot;cm&quot;, &quot;svg.hashsalt&quot;: &quot;math3350&quot;, &quot;axes.grid&quot;: False})
+BLUE, ORANGE, AQUA, VIOLET, YELLOW, GREEN = &quot;#257de0&quot;, &quot;#f47230&quot;, &quot;#00b894&quot;, &quot;#6a4ce2&quot;, &quot;#f2a600&quot;, &quot;#008a17&quot;
+INK, MUTED, LINE = &quot;#24303c&quot;, &quot;#5b6875&quot;, &quot;#c8d1d9&quot;
+
+
+def panels(n=1, w=None, h=3.1, **kw):
+    &quot;&quot;&quot;n panels side by side.&quot;&quot;&quot;
+    return plt.subplots(1, n, figsize=(w or {1: 5.6, 2: 8}.get(n, 8.6), h), **kw)
+
+
+def clean(ax):
+    &quot;&quot;&quot;A bare canvas for diagrams.&quot;&quot;&quot;
+    ax.set_xticks([]); ax.set_yticks([])
+    for s in ax.spines.values():
+        s.set_visible(False)
+    ax.set_facecolor(&quot;none&quot;)
+
+
+def note(ax, text, xy, xytext, **kw):
+    kw = {&quot;color&quot;: INK, &quot;fontsize&quot;: 10, &quot;ha&quot;: &quot;center&quot;, &quot;va&quot;: &quot;center&quot;, **kw}
+    ax.annotate(text, xy, xytext, arrowprops=dict(arrowstyle=&quot;-&gt;&quot;, color=MUTED, lw=1), **kw)
+
+
+def box(ax, x, y, text, w=1.6, h=0.7, fc=&quot;#eef3f8&quot;, ec=LINE, **kw):
+    ax.add_patch(matplotlib.patches.FancyBboxPatch((x - w / 2, y - h / 2), w, h, boxstyle=&quot;round,pad=0.02,rounding_size=0.08&quot;, fc=fc, ec=ec, lw=1.2))
+    ax.text(x, y, text, ha=&quot;center&quot;, va=&quot;center&quot;, **{&quot;fontsize&quot;: 10, &quot;color&quot;: INK, **kw})
+
+
+def arrow(ax, a, b, color=MUTED, lw=1.5, style=&quot;-&gt;&quot;, **kw):
+    return ax.annotate(&quot;&quot;, b, a, arrowprops=dict(arrowstyle=style, color=color, lw=lw, shrinkA=0, shrinkB=0, **kw))
+
+
+def save(name, fig=None):
+    fig = fig or plt.gcf()
+    fig.tight_layout()
+    fig.savefig(OUT / f&quot;{name}.svg&quot;, metadata={&quot;Date&quot;: None})
+    fig.savefig(OUT / f&quot;{name}.png&quot;, dpi=110)
+    plt.close(fig)
+
+
+def _flat(items):
+    for a in items:
+        if isinstance(a, (list, tuple)) or type(a).__name__.endswith(&quot;Container&quot;):
+            yield from _flat(list(a))
+        elif a is not None:
+            yield a
+
+
+class Anim:
+    &quot;&quot;&quot;A step-through animation: one figure whose artists are tagged with the steps in which they are visible.
+
+    Usage: k = A.step(&quot;caption&quot;); A.show(artists) shows them in step k only,
+    A.show(artists, keep=True) from step k on, A.show(artists, until=j) in steps k..j.
+    Artists never passed to show() form the background, visible in every step.
+    save() writes NAME.svg and NAME.png (the last step, for notebooks and the no-script view),
+    NAME.anim.svg (every artist, tagged) and NAME.json (the captions).
+    &quot;&quot;&quot;
+
+    def __init__(self, name, fig=None):
+        self.name, self.fig, self.caps, self.tagged = name, fig or plt.gcf(), [], []
+
+    def step(self, caption):
+        self.caps.append(caption)
+        return len(self.caps) - 1
+
+    def show(self, *artists, keep=False, until=None):
+        k = len(self.caps) - 1
+        assert k &gt;= 0, &quot;call step() before show()&quot;
+        end = 10**6 if keep else (k if until is None else until)
+        self.tagged += [(a, k, end) for a in _flat(artists)]
+
+    def save(self):
+        import json
+        n, fig = len(self.caps), self.fig
+        last = n - 1
+        for i, (a, k0, k1) in enumerate(self.tagged):
+            gid = f&quot;anim-{k0}-{min(k1, last)}-{i}&quot;
+            a.set_gid(gid)
+            if getattr(a, &quot;arrow_patch&quot;, None) is not None:
+                a.arrow_patch.set_gid(gid + &quot;a&quot;)
+        fig.tight_layout()
+        for a, k0, k1 in self.tagged:
+            a.set_visible(k0 &lt;= last &lt;= k1)
+        fig.savefig(OUT / f&quot;{self.name}.svg&quot;, metadata={&quot;Date&quot;: None})
+        fig.savefig(OUT / f&quot;{self.name}.png&quot;, dpi=110)
+        for a, k0, k1 in self.tagged:
+            a.set_visible(True)
+        fig.savefig(OUT / f&quot;{self.name}.anim.svg&quot;, metadata={&quot;Date&quot;: None})
+        (OUT / f&quot;{self.name}.json&quot;).write_text(json.dumps(self.caps, ensure_ascii=False), encoding=&quot;utf-8&quot;)
+        plt.close(fig)</code></pre>
+<h3 id="ch01">Chapter 1: <code>ch01.py</code></h3>
+<p>Makes <a href="01-foundations.html#fig-framework">Figure 1.1</a>, <a href="01-foundations.html#fig-indexing">Figure 1.2</a>, <a href="01-foundations.html#fig-axes">Figure 1.3</a>, <a href="01-foundations.html#fig-bits">Figure 1.4</a>, <a href="01-foundations.html#fig-spacing">Figure 1.5</a>, <a href="01-foundations.html#fig-cancellation">Figure 1.6</a>, <a href="01-foundations.html#fig-growth">Figure 1.7</a> and <a href="01-foundations.html#fig-views">Figure 1.8</a>.</p>
+<pre class="python"><code>from common import *
+import matplotlib.patches as mp
+fig, ax = panels(1, w=7, h=3.3); clean(ax); ax.set_xlim(0, 10); ax.set_ylim(0, 4.6)
+box(ax, 5, 4.1, &quot;Scientific question&quot;, 2.8); box(ax, 1.9, 2.5, &quot;Model-driven\nequations, mechanism&quot;, 3, 1, fc=&quot;#dceafb&quot;); box(ax, 8.1, 2.5, &quot;Data-driven\nmeasurements, patterns&quot;, 3, 1, fc=&quot;#fde6d9&quot;)
+box(ax, 5, 1.25, &quot;Compute&quot;, 1.8); box(ax, 5, .3, &quot;Verify and validate&quot;, 2.8, .55, fc=&quot;#d9f4ee&quot;)
+arrow(ax, (3.7, 3.9), (2.3, 3.1)); arrow(ax, (6.3, 3.9), (7.7, 3.1)); arrow(ax, (2.6, 1.95), (4.0, 1.35)); arrow(ax, (7.4, 1.95), (6.0, 1.35)); arrow(ax, (5, .88), (5, .6))
+arrow(ax, (3.45, 2.6), (6.55, 2.6)); arrow(ax, (6.55, 2.4), (3.45, 2.4)); ax.text(5, 2.78, &quot;predictions&quot;, ha=&quot;center&quot;, fontsize=9); ax.text(5, 2.08, &quot;parameters&quot;, ha=&quot;center&quot;, fontsize=9)
+ax.plot([6.45, 10.3, 10.3], [.3, .3, 4.1], color=MUTED, lw=1.5); arrow(ax, (10.3, 4.1), (6.45, 4.1)); ax.set_xlim(0, 10.6); ax.text(8.4, .5, &quot;revise the question or the model&quot;, fontsize=9, ha=&quot;center&quot;); save(&quot;framework&quot;)
+
+fig, ax = panels(1, w=6.4, h=1.7); clean(ax); ax.set_xlim(-.4, 6.2); ax.set_ylim(-.9, 1.7)
+for k in range(6):
+    ax.add_patch(mp.Rectangle((k, 0), 1, .7, fc=&quot;#dceafb&quot; if 1 &lt;= k &lt; 4 else &quot;#f4f6f8&quot;, ec=MUTED)); ax.text(k + .5, .35, f&quot;{k/5:.1f}&quot;, ha=&quot;center&quot;, va=&quot;center&quot;); ax.text(k + .5, .95, k, ha=&quot;center&quot;, fontsize=9); ax.text(k + .5, -.3, k - 6, ha=&quot;center&quot;, fontsize=9, color=MUTED)
+ax.annotate(&quot;&quot;, (1, 1.25), (4, 1.25), arrowprops=dict(arrowstyle=&quot;|-|,widthA=.25,widthB=.25&quot;, color=BLUE)); ax.text(2.5, 1.45, &quot;x[1:4]&quot;, ha=&quot;center&quot;, family=&quot;monospace&quot;); save(&quot;indexing&quot;)
+
+fig, ax = panels(1, w=6.4, h=2.1); clean(ax); ax.set_xlim(-2.4, 6); ax.set_ylim(-1.5, 2.3); ax.set_aspect(&quot;equal&quot;)
+for i in range(2):
+    for j in range(3): ax.add_patch(mp.Rectangle((j, 1 - i), 1, 1, fc=&quot;#f4f6f8&quot;, ec=MUTED)); ax.text(j + .5, 1.5 - i, 3 * i + j + 1, ha=&quot;center&quot;, va=&quot;center&quot;)
+for j, v in enumerate((5, 7, 9)): ax.add_patch(mp.Rectangle((j, -1.4), 1, .8, fc=&quot;#dceafb&quot;, ec=BLUE)); ax.text(j + .5, -1, v, ha=&quot;center&quot;, va=&quot;center&quot;)
+for i, v in enumerate((6, 15)): ax.add_patch(mp.Rectangle((3.6, 1 - i), 1, 1, fc=&quot;#fde6d9&quot;, ec=ORANGE)); ax.text(4.1, 1.5 - i, v, ha=&quot;center&quot;, va=&quot;center&quot;)
+arrow(ax, (-.3, 1.9), (-.3, .1)); ax.text(-.5, 1, &quot;axis 0&quot;, ha=&quot;right&quot;, va=&quot;center&quot;); arrow(ax, (0.1, 2.15), (2.9, 2.15)); ax.text(3.05, 2.2, &quot;axis 1&quot;, va=&quot;center&quot;); ax.text(-.5, -1, &quot;sum(axis=0)&quot;, ha=&quot;right&quot;, va=&quot;center&quot;, family=&quot;monospace&quot;, fontsize=9); ax.text(4.8, 1, &quot;sum(axis=1)&quot;, va=&quot;center&quot;, family=&quot;monospace&quot;, fontsize=9); ax.set_xlim(-2.8, 7.2); save(&quot;axes&quot;)
+
+import struct
+bits = f&quot;{struct.unpack(&#39;&gt;Q&#39;, struct.pack(&#39;&gt;d&#39;, .1))[0]:064b}&quot;
+fig, ax = panels(1, w=8.6, h=1.6); clean(ax); ax.set_xlim(-.5, 64.5); ax.set_ylim(-2.2, 3.4)
+for k, ch in enumerate(bits):
+    col = &quot;#e3d9fb&quot; if k == 0 else &quot;#fde6d9&quot; if k &lt; 12 else &quot;#dceafb&quot;
+    ax.add_patch(mp.Rectangle((k, 0), 1, 1.8, fc=col, ec=&quot;w&quot;, lw=1)); ax.text(k + .5, .85, ch, ha=&quot;center&quot;, va=&quot;center&quot;, fontsize=8.5, family=&quot;monospace&quot;)
+ax.text(.5, 2.2, &quot;sign&quot;, ha=&quot;center&quot;, fontsize=9); ax.text(6.5, 2.2, &quot;exponent (11)&quot;, ha=&quot;center&quot;, fontsize=9); ax.text(38, 2.2, &quot;fraction (52)&quot;, ha=&quot;center&quot;, fontsize=9)
+ax.text(6.5, -1.1, f&quot;{int(bits[1:12], 2)} = 1023 − 4&quot;, ha=&quot;center&quot;, fontsize=9); ax.text(38, -1.1, &quot;1001 repeats, then rounds up at the last place&quot;, ha=&quot;center&quot;, fontsize=9); save(&quot;bits&quot;)
+
+fig, ax = panels(1, w=8.2, h=1.35); v = sorted((1 + k / 8) * 2.0**e for e in range(-2, 3) for k in range(8)); ax.vlines(v, 0, 1, color=BLUE, lw=1.4); ax.axhline(0, color=MUTED, lw=1)
+for e in range(-2, 4): ax.axvline(2.0**e, 0, 1, color=ORANGE, lw=2) if e &lt; 3 else None
+ax.set_yticks([]); ax.spines[&quot;left&quot;].set_visible(False); ax.set_xticks([.25, .5, 1, 2, 4, 7.5]); ax.set_xticklabels([&quot;¼&quot;, &quot;½&quot;, &quot;1&quot;, &quot;2&quot;, &quot;4&quot;, &quot;7.5&quot;]); ax.set_xlim(0, 7.8); save(&quot;spacing&quot;)
+
+fig, ax = panels(1); x = np.logspace(-8, 0, 400); ex = 2 * (np.sin(x / 2) / x)**2; d = (1 - np.cos(x)) / x**2
+import math
+from fractions import Fraction
+true = np.array([float(sum(Fraction((-1)**(k + 1), math.factorial(2 * k)) * Fraction(z)**(2 * k - 2) for k in range(1, 10))) for z in x])
+ax.loglog(x, np.maximum(abs(d / true - 1), 1e-17), &quot;.&quot;, color=ORANGE, ms=4, label=&quot;direct: $(1-\\cos x)/x^2$&quot;); ax.loglog(x, np.maximum(abs(ex / true - 1), 1e-17), &quot;.&quot;, color=BLUE, ms=4, label=&quot;rewritten: $2\\,\\sin^2(x/2)/x^2$&quot;); ax.loglog(x, np.minimum(4 * 1.1e-16 / x**2, 1), &quot;--&quot;, color=MUTED, lw=1.3, label=&quot;prediction $4u/x^2$&quot;)
+ax.set_xlabel(&quot;$x$&quot;); ax.set_ylabel(&quot;relative error&quot;); ax.legend(fontsize=9); ax.set_ylim(1e-18, 10); save(&quot;cancellation&quot;)
+
+fig, ax = panels(1, w=6, h=3.6); n = np.logspace(.3, 6, 200)
+for y, l, col, yy in ((np.log2(n), &quot;$\\log n$&quot;, GREEN, 0), (n, &quot;$n$&quot;, AQUA, 0), (n * np.log2(n), &quot;$n\\,\\log n$&quot;, VIOLET, 0), (n**2, &quot;$n^2$&quot;, ORANGE, 0), (n**3, &quot;$n^3$&quot;, BLUE, 0)):
+    ax.loglog(n, y, color=col); ax.text(1.25e6, y[-1] * (.4 if l == &quot;$n$&quot; else 1.6 if &quot;log n&quot; in l and &quot;n\\,&quot; in l else 1), l, va=&quot;center&quot;, fontsize=11)
+ax.axhline(1e9, ls=&quot;--&quot;, color=MUTED, lw=1.3); ax.text(2.2, 2.2e9, &quot;one second at $10^9$ per second&quot;, fontsize=9); ax.set_xlabel(&quot;problem size $n$&quot;); ax.set_ylabel(&quot;operations&quot;); ax.set_xlim(2, 2e7); save(&quot;growth&quot;)
+
+fig, ax = panels(1, w=6.4, h=2.1); clean(ax); ax.set_xlim(-2.2, 7); ax.set_ylim(-2.1, 1.2)
+for k in range(6): ax.add_patch(mp.Rectangle((k, 0), 1, .8, fc=&quot;#dceafb&quot; if k &lt; 3 else &quot;#f4f6f8&quot;, ec=MUTED)); ax.text(k + .5, .4, k, ha=&quot;center&quot;, va=&quot;center&quot;)
+for k in range(3): ax.add_patch(mp.Rectangle((k + 3.6, -1.9), 1, .8, fc=&quot;#fde6d9&quot;, ec=ORANGE)); ax.text(k + 4.1, -1.5, k, ha=&quot;center&quot;, va=&quot;center&quot;)
+ax.text(-.2, .4, &quot;x&quot;, ha=&quot;right&quot;, va=&quot;center&quot;, family=&quot;monospace&quot;); ax.text(1.2, -1.5, &quot;x[:3]\na view&quot;, ha=&quot;center&quot;, va=&quot;center&quot;, fontsize=9.5); arrow(ax, (1.2, -1.0), (1.4, -.05)); ax.text(3.4, -1.5, &quot;copy&quot;, ha=&quot;right&quot;, va=&quot;center&quot;, fontsize=9.5); save(&quot;views&quot;)</code></pre>
+<h3 id="ch02">Chapter 2: <code>ch02.py</code></h3>
+<p>Makes <a href="02-roots.html#fig-bisection">Figure 2.1</a>, <a href="02-roots.html#fig-cobweb-cos">Figure 2.2</a>, <a href="02-roots.html#fig-cobweb">Figure 2.3</a>, <a href="02-roots.html#fig-newton">Figure 2.4</a>, <a href="02-roots.html#fig-newton-fails">Figure 2.5</a>, <a href="02-roots.html#fig-secant">Figure 2.6</a>, <a href="02-roots.html#fig-root-conditioning">Figure 2.7</a>, <a href="02-roots.html#fig-kepler">Figure 2.8</a> and <a href="02-roots.html#fig-newton-2d">Figure 2.9</a>.</p>
+<pre class="python"><code>from common import *
+from scipy.optimize import brentq
+f = lambda x: x - np.cos(x); r = brentq(f, 0, 1)
+
+fig, (ax, bx) = plt.subplots(2, 1, figsize=(6.4, 4.6), sharex=True, gridspec_kw={&quot;height_ratios&quot;: [2.2, 1]}); A = Anim(&quot;bisection&quot;, fig)
+x = np.linspace(-0.05, 1.05, 300); ax.axhline(0, color=MUTED, lw=.8); ax.plot(x, f(x), color=BLUE, label=&quot;$f(x) = x - \\cos x$&quot;); ax.set_ylabel(&quot;$f(x)$&quot;); ax.legend(loc=&quot;upper left&quot;, fontsize=9)
+bx.set_ylim(7.6, -.6); bx.set_yticks(range(7)); bx.set_ylabel(&quot;step&quot;); bx.set_xlabel(&quot;$x$&quot;); bx.set_xlim(-.05, 1.05)
+a, b = 0.0, 1.0
+A.step(f&quot;Start: $f(0) = {f(0):.4f}$ and $f(1) = {f(1):.4f}$ have opposite signs, so a root lies in $[0, 1]$.&quot;)
+A.show(ax.axvspan(a, b, color=BLUE, alpha=.12, lw=0), ax.plot([a, b], [f(a), f(b)], &quot;o&quot;, color=INK, ms=6))
+A.show(bx.plot([a, b], [0, 0], color=BLUE, lw=6, alpha=.45, solid_capstyle=&quot;butt&quot;), keep=True)
+for k in range(1, 7):
+    m = (a + b) / 2; fm = f(m); right = f(a) * fm &gt; 0
+    A.step(f&quot;Step {k}: $m = {m:g}$ and $f(m) = {fm:+.4f}$. &quot; + (f&quot;$f(m)$ has the sign of $f(a)$, so the root is in the right half: keep $[{m:g}, {b:g}]$.&quot; if right else f&quot;$f(m)$ has the sign of $f(b)$, so the root is in the left half: keep $[{a:g}, {m:g}]$.&quot;))
+    A.show(ax.axvspan(a, b, color=BLUE, alpha=.12, lw=0), ax.plot([a, b], [f(a), f(b)], &quot;o&quot;, color=INK, ms=6), ax.plot(m, fm, &quot;o&quot;, color=ORANGE, ms=9, mec=&quot;w&quot;), ax.plot([m, m], [0, fm], &quot;:&quot;, color=ORANGE, lw=1.4))
+    a, b = (m, b) if right else (a, m)
+    A.show(bx.plot([a, b], [k, k], color=BLUE, lw=6, alpha=.45, solid_capstyle=&quot;butt&quot;), keep=True); A.show(bx.plot(m, k - 1, &quot;|&quot;, color=ORANGE, ms=12, mew=2), keep=True)
+A.step(f&quot;After 6 steps the root is trapped in $[{a:g}, {b:g}]$, an interval of width $2^{{-6}} = {b - a:g}$. The root is $r = {r:.6f}$.&quot;)
+A.show(ax.axvspan(a, b, color=BLUE, alpha=.12, lw=0), ax.plot(r, 0, &quot;*&quot;, color=INK, ms=13), ax.plot([a, b], [f(a), f(b)], &quot;o&quot;, color=INK, ms=6))
+A.save()
+
+fig, ax = panels(4, w=8.8, h=2.7)
+for A, s in zip(ax, (.6, -.6, 1.3, -1.25)):
+    g = lambda x: 1 + s * (x - 1) + .12 * np.sign(s) * (x - 1)**2 * (abs(s) &lt; 1); xs = np.linspace(-.4, 2.4, 100)
+    A.plot(xs, g(xs), color=BLUE); A.plot(xs, xs, color=MUTED, lw=1); z = .0 if abs(s) &lt; 1 else .85; path = [(z, z)]
+    for _ in range(9): w = g(z); path += [(z, w), (w, w)]; z = w
+    P = np.array(path); A.plot(P[:, 0], P[:, 1], color=ORANGE, lw=1.3); A.plot(*P[0], &quot;o&quot;, color=ORANGE, ms=7, mec=&quot;w&quot;)
+    A.set_xlim(-.4, 2.4); A.set_ylim(-.4, 2.4); A.set_aspect(&quot;equal&quot;); A.set_xlabel(&quot;$x_n$&quot;)
+    A.set_title(f&quot;$g&#39;(r) = {s}$\n&quot; + (&quot;converges&quot; if abs(s) &lt; 1 else &quot;diverges&quot;), fontsize=10)
+ax[0].set_ylabel(&quot;$x_{n+1}$&quot;); save(&quot;cobweb&quot;)
+
+# Newton&#39;s method on x^2 - 2 from x0 = 1: the worked example (table) in the chapter
+F = lambda x: x * x - 2; r2 = 2**.5
+fig, (ax, bx) = plt.subplots(2, 1, figsize=(6.4, 4.8), gridspec_kw={&quot;height_ratios&quot;: [2.2, 1.3]}); A = Anim(&quot;newton&quot;, fig)
+x = np.linspace(.9, 1.65, 300); ax.axhline(0, color=MUTED, lw=.8); ax.plot(x, F(x), color=BLUE, label=&quot;$f(x) = x^2 - 2$&quot;)
+ax.set_xlim(.9, 1.65); ax.set_ylim(-1.3, 0.8); ax.set_xlabel(&quot;$x$&quot;); ax.set_ylabel(&quot;$f(x)$&quot;); ax.legend(loc=&quot;upper left&quot;, fontsize=9)
+bx.set_yscale(&quot;log&quot;); bx.set_xlim(-.5, 4.5); bx.set_ylim(1e-13, 1); bx.set_xticks(range(5)); bx.set_xlabel(&quot;step $n$&quot;); bx.set_ylabel(&quot;error $|e_n|$&quot;)
+z = 1.0; errs = []
+A.step(f&quot;Start at $x_0 = 1$, where $f(x_0) = -1$. The error is $|x_0 - \\sqrt2| = {abs(1 - r2):.1e}$.&quot;)
+A.show(ax.plot(z, F(z), &quot;o&quot;, color=ORANGE, ms=8, mec=&quot;w&quot;), ax.plot([z, z], [0, F(z)], &quot;:&quot;, color=MUTED, lw=1))
+A.show(bx.plot(0, abs(z - r2), &quot;o&quot;, color=ORANGE, ms=7, mec=&quot;w&quot;), keep=True)
+for n in range(1, 5):
+    w = z - F(z) / (2 * z); e = abs(w - r2)
+    cap = {1: f&quot;Step 1: the tangent at $x_0$ has slope $f&#39;(1) = 2$ and crosses zero at $x_1 = {w:g}$. Error {e:.1e}.&quot;,
+           2: f&quot;Step 2: the tangent at $x_1 = 1.5$ crosses zero at $x_2 = {w:.7f}$. Error {e:.1e}: the number of correct digits roughly doubles.&quot;,
+           3: f&quot;Step 3: $x_3 = {w:.7f}$, error {e:.1e}. The tangent and the curve now look the same at this scale.&quot;,
+           4: f&quot;Step 4: $x_4 = {w:.7f}$, error {e:.1e}. The error is about $0.354\\,e_3^2$, as the theory predicts.&quot;}[n]
+    A.step(cap)
+    xs = np.array([min(z, w) - .03, max(z, w) + .03])
+    A.show(ax.plot(xs, F(z) + 2 * z * (xs - z), color=ORANGE, lw=1.6), ax.plot(z, F(z), &quot;o&quot;, color=ORANGE, ms=8, mec=&quot;w&quot;),
+           ax.plot(w, 0, &quot;o&quot;, color=INK, ms=6), ax.plot([w, w], [0, F(w)], &quot;:&quot;, color=MUTED, lw=1))
+    A.show(ax.plot(z, F(z), &quot;o&quot;, color=MUTED, ms=4), ax.plot(xs, F(z) + 2 * z * (xs - z), color=ORANGE, lw=1, alpha=.35), keep=True)
+    A.show(bx.plot(n, e, &quot;o&quot;, color=ORANGE, ms=7, mec=&quot;w&quot;), bx.plot([n - 1, n], [max(abs(z - r2), 1e-13), max(e, 1e-13)], color=ORANGE, lw=1.2), keep=True)
+    z = w
+A.save()
+
+fig, ax = panels(3, h=2.9)
+def steps(A, F, D, z, n, lo, hi, yl):
+    x = np.linspace(lo, hi, 400); A.axhline(0, color=MUTED, lw=.8); A.plot(x, F(x), color=BLUE)
+    for k in range(n):
+        w = z - F(z) / D(z); A.plot([z, w], [F(z), 0], color=ORANGE, lw=1.3); A.plot([z, z], [0, F(z)], &quot;:&quot;, color=MUTED, lw=1); A.plot(z, F(z), &quot;o&quot;, color=ORANGE, ms=6, mec=&quot;w&quot;); z = w
+    A.set_xlim(lo, hi); A.set_ylim(*yl); A.set_xlabel(&quot;$x$&quot;)
+steps(ax[0], np.arctan, lambda x: 1 / (1 + x * x), 1.5, 3, -3.4, 5.5, (-1.8, 1.8)); ax[0].set_title(&quot;jumps away&quot;, fontsize=10)
+steps(ax[1], lambda x: x**3 - 3 * x + 3, lambda x: 3 * x * x - 3, 1.12, 1, -3, 2.2, (-5, 7)); ax[1].set_title(&quot;flat tangent&quot;, fontsize=10)
+steps(ax[2], lambda x: x**3 - 2 * x + 2, lambda x: 3 * x * x - 2, 0., 4, -2, 1.6, (-2, 4)); ax[2].set_title(&quot;cycles&quot;, fontsize=10); save(&quot;newton-fails&quot;)
+
+# Secant method on x - cos x from x0 = 0, x1 = 1
+fig, ax = panels(1, w=6.2, h=3.8); A = Anim(&quot;secant&quot;, fig)
+x = np.linspace(-.05, 1.1, 200); ax.axhline(0, color=MUTED, lw=.8); ax.plot(x, f(x), color=BLUE, label=&quot;$f(x) = x - \\cos x$&quot;)
+ax.set_xlim(-.05, 1.1); ax.set_ylim(-1.15, .6); ax.set_xlabel(&quot;$x$&quot;); ax.set_ylabel(&quot;$f(x)$&quot;); ax.legend(loc=&quot;upper left&quot;, fontsize=9)
+a, b = 0., 1.
+A.step(f&quot;Start with two guesses: $x_0 = 0$, $f(x_0) = {f(0):.4f}$, and $x_1 = 1$, $f(x_1) = {f(1):.4f}$.&quot;)
+A.show(ax.plot([a, b], [f(a), f(b)], &quot;o&quot;, color=INK, ms=7, mec=&quot;w&quot;))
+for k in range(2, 6):
+    w = b - f(b) * (b - a) / (f(b) - f(a)); sl = (f(b) - f(a)) / (b - a); lo, hi = min(a, b, w) - .05, max(a, b, w) + .05
+    A.step(f&quot;Step {k - 1}: the line through $x_{{{k-2}}}$ and $x_{{{k-1}}}$ crosses zero at $x_{{{k}}} = {w:.7f}$, error {abs(w - r):.1e}.&quot;)
+    A.show(ax.plot([lo, hi], [f(a) + sl * (lo - a), f(a) + sl * (hi - a)], color=ORANGE, lw=1.5),
+           ax.plot([a, b], [f(a), f(b)], &quot;o&quot;, color=INK, ms=7, mec=&quot;w&quot;), ax.plot(w, 0, &quot;o&quot;, color=ORANGE, ms=8, mec=&quot;w&quot;),
+           ax.plot([w, w], [0, f(w)], &quot;:&quot;, color=MUTED, lw=1))
+    A.show(ax.plot([lo, hi], [f(a) + sl * (lo - a), f(a) + sl * (hi - a)], color=ORANGE, lw=1, alpha=.35), keep=True)
+    a, b = b, w
+A.save()
+
+# Fixed-point iteration x = cos x from x0 = -1 (the default of the example box)
+fig, ax = panels(1, w=5.2, h=4.6); A = Anim(&quot;cobweb-cos&quot;, fig)
+g = np.linspace(-1.2, 1.2, 200); ax.plot(g, np.cos(g), color=BLUE, label=&quot;$y = \\cos x$&quot;); ax.plot(g, g, color=MUTED, lw=1, label=&quot;$y = x$&quot;)
+ax.set_xlim(-1.2, 1.2); ax.set_ylim(-1.2, 1.2); ax.set_aspect(&quot;equal&quot;); ax.set_xlabel(&quot;$x_n$&quot;); ax.set_ylabel(&quot;$x_{n+1}$&quot;); ax.legend(loc=&quot;lower right&quot;, fontsize=9)
+z = -1.0
+A.step(&quot;Start at $x_0 = -1$, on the line $y = x$.&quot;)
+A.show(ax.plot(z, z, &quot;o&quot;, color=ORANGE, ms=8, mec=&quot;w&quot;))
+for n in range(1, 9):
+    w = np.cos(z)
+    A.step(f&quot;Step {n}: up (or down) to the curve gives $x_{{{n}}} = \\cos x_{{{n-1}}} = {w:.4f}$, then across to the line. Error {abs(w - r):.1e}&quot; + (&quot;. The iterates now lie on both sides of the root, so the path spirals.&quot; if n == 2 else &quot;.&quot;))
+    A.show(ax.plot([z, z, w], [z, w, w], color=ORANGE, lw=1.4), keep=True)
+    A.show(ax.plot(w, w, &quot;o&quot;, color=ORANGE, ms=8, mec=&quot;w&quot;))
+    z = w
+A.step(f&quot;The iterates spiral in to $r = {r:.6f}$. The slope there is $g&#39;(r) = -\\sin r \\approx {-np.sin(r):.3f}$: negative, so the path spirals, and less than 1 in size, so it converges.&quot;)
+A.show(ax.plot(r, r, &quot;*&quot;, color=INK, ms=13))
+A.save()
+
+fig, ax = panels(2, h=2.7, sharey=True); x = np.linspace(-1, 1, 100)
+for A, s in zip(ax, (1.6, .25)):
+    A.fill_between(x, s * x - .12, s * x + .12, color=BLUE, alpha=.18, lw=0); A.plot(x, s * x, color=BLUE); A.axhline(0, color=MUTED, lw=.8)
+    A.plot([-.12 / s, .12 / s], [0, 0], color=ORANGE, lw=5, solid_capstyle=&quot;round&quot;); A.set_ylim(-.8, .8); A.set_title(&quot;steep: well-conditioned&quot; if s &gt; 1 else &quot;shallow: ill-conditioned&quot;, fontsize=10); A.set_xlabel(&quot;$x$&quot;)
+note(ax[1], &quot;possible roots&quot;, (.3, .02), (.45, .55)); save(&quot;root-conditioning&quot;)
+
+e, E = .6, 1.1; fig, ax = panels(2, w=8.4, h=3.6); t = np.linspace(0, 2 * np.pi, 300); A = ax[0]; clean(A); A.set_aspect(&quot;equal&quot;)
+A.plot(np.cos(t), np.sin(t), color=LINE, lw=1.2); A.plot(np.cos(t), .8 * np.sin(t), color=BLUE)
+P, Q = (np.cos(E), .8 * np.sin(E)), (np.cos(E), np.sin(E)); A.plot([0, Q[0]], [0, Q[1]], color=MUTED, lw=1.2); A.plot([Q[0]] * 2, [0, Q[1]], &quot;:&quot;, color=MUTED, lw=1.2); A.plot([0, 1], [0, 0], color=MUTED, lw=1)
+A.plot([e, P[0]], [0, P[1]], color=ORANGE, lw=1.3); s = np.linspace(0, E, 40); A.plot(.2 * np.cos(s), .2 * np.sin(s), color=INK, lw=1.2); A.text(.27, .13, &quot;$E$&quot;, fontsize=13)
+A.plot(*P, &quot;o&quot;, color=ORANGE, ms=9, mec=&quot;w&quot;); A.plot(e, 0, &quot;*&quot;, color=INK, ms=12); A.text(e + .03, -.16, &quot;planet&quot;, ha=&quot;center&quot;, fontsize=9.5); A.text(P[0] - .06, P[1] - .04, &quot;satellite&quot;, ha=&quot;right&quot;, fontsize=9.5); A.text(0, -.14, &quot;center&quot;, ha=&quot;center&quot;, fontsize=9.5); A.plot(0, 0, &quot;.&quot;, color=INK)
+for q, col in ((0, MUTED), (.3, AQUA), (.6, BLUE), (.9, ORANGE)): ax[1].plot(t, t - q * np.sin(t), color=col, label=f&quot;$e = {q}$&quot;, lw=1.2 if q == 0 else 2)
+ax[1].set_xlabel(&quot;$E$&quot;); ax[1].set_ylabel(&quot;$M = E - e\\,\\sin E$&quot;); ax[1].legend(); save(&quot;kepler&quot;)
+
+fig, ax = panels(1, w=5.4, h=4.4); t = np.linspace(0, 2 * np.pi, 300); ax.plot(2 * np.cos(t), 2 * np.sin(t), color=BLUE, label=&quot;$x^2 + y^2 = 4$&quot;); x = np.linspace(-2.4, 1.25, 200); ax.plot(x, np.exp(x) - 1, color=AQUA, label=&quot;$y = e^x - 1$&quot;)
+for z, lab in (((1., 1.), &quot;Newton iterates&quot;), ((-1., -1.), None)):
+    z = np.array(z); pts = [z]
+    for _ in range(6): z = z + np.linalg.solve([[2 * z[0], 2 * z[1]], [-np.exp(z[0]), 1]], [4 - z @ z, np.exp(z[0]) - 1 - z[1]]); pts.append(z)
+    P = np.array(pts); ax.plot(P[:, 0], P[:, 1], &quot;o-&quot;, color=ORANGE, lw=1.3, ms=6, mec=&quot;w&quot;, label=lab); ax.text(P[0, 0] + .1, P[0, 1] - .12, &quot;start&quot;, fontsize=9.5)
+ax.set_aspect(&quot;equal&quot;); ax.set_xlabel(&quot;$x$&quot;); ax.set_ylabel(&quot;$y$&quot;); ax.legend(loc=&quot;lower right&quot;, fontsize=9); save(&quot;newton-2d&quot;)</code></pre>
+<h3 id="ch03">Chapter 3: <code>ch03.py</code></h3>
+<p>Makes <a href="03-fitting.html#fig-interp-vs-fit">Figure 3.1</a>, <a href="03-fitting.html#fig-lagrange">Figure 3.2</a>, <a href="03-fitting.html#fig-node-polynomial">Figure 3.3</a>, <a href="03-fitting.html#fig-spline">Figure 3.4</a>, <a href="03-fitting.html#fig-least-squares">Figure 3.5</a> and <a href="03-fitting.html#fig-overfitting">Figure 3.6</a>.</p>
+<pre class="python"><code>from common import *
+from scipy.interpolate import CubicSpline, lagrange as L
+rng = np.random.default_rng(5)
+fig, ax = panels(2, h=2.7, sharey=True); x = np.linspace(0, 8, 9); y = 1 + .5 * x + rng.normal(0, .5, 9); xx = np.linspace(0, 8, 400)
+ax[0].plot(xx, CubicSpline(x, y)(xx), color=BLUE); ax[1].plot(xx, np.polyval(np.polyfit(x, y, 1), xx), color=BLUE)
+for A, t in zip(ax, (&quot;interpolation&quot;, &quot;fitting&quot;)): A.plot(x, y, &quot;o&quot;, color=INK); A.set_title(t, fontsize=10); A.set_xlabel(&quot;$x$&quot;)
+save(&quot;interp-vs-fit&quot;)
+
+fig, ax = panels(2, h=3); xn = np.arange(4.); yn = np.array([1, 3, 2, 2.5]); xx = np.linspace(-.1, 3.1, 300); tot = 0
+for i, col in enumerate((BLUE, ORANGE, AQUA, VIOLET)):
+    l = np.prod([(xx - xn[j]) / (xn[i] - xn[j]) for j in range(4) if j != i], axis=0); ax[0].plot(xx, l, color=col, label=f&quot;$\\ell_{i}$&quot;); ax[0].plot(i, 1, &quot;o&quot;, color=col, ms=7, mec=&quot;w&quot;); ax[1].plot(xx, yn[i] * l, color=col, lw=1, alpha=.8); tot = tot + yn[i] * l
+ax[0].plot(xn, 0 * xn, &quot;o&quot;, color=INK, ms=4); ax[0].axhline(0, color=MUTED, lw=.8); ax[0].legend(ncol=4, loc=&quot;lower center&quot;, fontsize=9, bbox_to_anchor=(.5, 1)); ax[1].plot(xx, tot, color=INK, lw=2.4, label=&quot;$p(x)=\\sum y_i\\,\\ell_i(x)$&quot;); ax[1].plot(xn, yn, &quot;o&quot;, color=INK, ms=7); ax[1].axhline(0, color=MUTED, lw=.8); ax[1].legend(loc=&quot;lower center&quot;, bbox_to_anchor=(.5, 1))
+for A in ax: A.set_xlabel(&quot;$x$&quot;)
+save(&quot;lagrange&quot;)
+
+fig, ax = panels(1, w=6.6, h=2.8); xx = np.linspace(-1, 1, 2000)
+for pts, n, col in ((np.linspace(-1, 1, 11), &quot;equally spaced&quot;, ORANGE), (np.cos((2 * np.arange(11) + 1) * np.pi / 22), &quot;Chebyshev&quot;, BLUE)): ax.plot(xx, np.prod([xx - q for q in pts], axis=0), color=col, label=n); ax.plot(pts, 0 * pts, &quot;o&quot;, color=col, ms=5, mec=&quot;w&quot;)
+ax.set_xlabel(&quot;$x$&quot;); ax.set_ylabel(&quot;$\\prod_i (x - x_i)$&quot;); ax.legend(loc=&quot;lower center&quot;); save(&quot;node-polynomial&quot;)
+
+fig, ax = panels(2, h=3); xs = np.array([0, 1, 2.5, 3.5, 5.]); ys = np.array([0, 2, 1, 1.6, 3.]); s = CubicSpline(xs, ys, bc_type=&quot;natural&quot;); xx = np.linspace(0, 5, 400)
+ax[0].plot(xs, ys, color=MUTED, lw=1.4, label=&quot;straight lines&quot;); ax[0].plot(xx, s(xx), color=BLUE, label=&quot;cubic spline&quot;); ax[0].plot(xs, ys, &quot;o&quot;, color=INK); ax[0].legend()
+for i, col in enumerate((BLUE, ORANGE, AQUA, VIOLET)):
+    f = lambda z: np.polyval(s.c[:, i], z - xs[i]); o = np.linspace(xs[i] - .9, xs[i + 1] + .9, 100); ax[1].plot(o, f(o), &quot;--&quot;, color=col, lw=1, alpha=.7); o = np.linspace(xs[i], xs[i + 1], 60); ax[1].plot(o, f(o), color=col, lw=2.6)
+ax[1].plot(xs, ys, &quot;o&quot;, color=INK); ax[1].set_ylim(-1, 4); ax[1].set_xlim(-.3, 5.3)
+for A in ax: A.set_xlabel(&quot;$x$&quot;)
+save(&quot;spline&quot;)
+
+fig, ax = panels(2, w=8, h=3.4); x = np.array([.5, 1.4, 2.6, 3.6, 4.6]); y = np.array([1.1, 2.4, 1.9, 3.7, 3.3]); c = np.polyfit(x, y, 1); A = ax[0]
+for a, b in zip(x, y): r = b - np.polyval(c, a); A.add_patch(plt.Rectangle((a, min(b, b - r)), abs(r), abs(r), fc=ORANGE, alpha=.25)); A.plot([a, a], [b, b - r], color=ORANGE)
+A.plot([0, 5.3], np.polyval(c, [0, 5.3]), color=BLUE); A.plot(x, y, &quot;o&quot;, color=INK); A.set_aspect(&quot;equal&quot;); A.set_xlim(0, 5.6); A.set_ylim(0, 4.6); A.set_xlabel(&quot;$x$&quot;); A.set_ylabel(&quot;$y$&quot;)
+A = ax[1]; clean(A); A.add_patch(plt.Polygon([[0, 0], [5, .3], [6.6, 2.2], [1.6, 1.9]], fc=BLUE, alpha=.13)); o, pr, yy = (1.6, .8), (4.6, 1.3), (4.6, 3.8)
+arrow(A, o, pr, BLUE, 2.2); arrow(A, o, yy, INK, 2.2); arrow(A, pr, yy, ORANGE, 2.2); A.plot([4.3, 4.3, 4.6], [1.25, 1.6, 1.65], color=MUTED, lw=1); A.text(2.7, 2.6, &quot;$\\mathbf{y}$&quot;, fontsize=14); A.text(3.2, .65, &quot;$A\\mathbf{c}$&quot;, fontsize=13); A.text(4.75, 2.6, &quot;$\\mathbf{r} = \\mathbf{y} - A\\mathbf{c}$&quot;, fontsize=12); A.text(5.1, .6, &quot;columns of $A$&quot;, fontsize=9.5); A.set_xlim(0, 7.2); A.set_ylim(-.2, 4.2); save(&quot;least-squares&quot;)
+
+fig, ax = panels(1); f = lambda x: np.sin(2 * x); x = np.linspace(-1, 1, 15); z = np.linspace(-.95, .95, 60); D = range(0, 12); tr = np.zeros(12); te = np.zeros(12)
+for _ in range(400):
+    y = f(x) + rng.normal(0, .25, 15); w = f(z) + rng.normal(0, .25, 60)
+    for d in D: p = np.polynomial.Polynomial.fit(x, y, d); tr[d] += np.mean((p(x) - y)**2); te[d] += np.mean((p(z) - w)**2)
+ax.semilogy(D, np.sqrt(tr / 400), &quot;o-&quot;, color=BLUE, label=&quot;points used in the fit&quot;); ax.semilogy(D, np.sqrt(te / 400), &quot;o-&quot;, color=ORANGE, label=&quot;new points&quot;); ax.axhline(.25, ls=&quot;--&quot;, color=MUTED, lw=1.3); ax.text(11.1, .262, &quot;noise level&quot;, ha=&quot;right&quot;, fontsize=9)
+ax.set_xlabel(&quot;degree&quot;); ax.set_ylabel(&quot;RMS error (simulated)&quot;); ax.legend(); save(&quot;overfitting&quot;)</code></pre>
+<h3 id="ch04">Chapter 4: <code>ch04.py</code></h3>
+<p>Makes <a href="04-calculus.html#fig-differences">Figure 4.1</a>, <a href="04-calculus.html#fig-step-tradeoff">Figure 4.2</a>, <a href="04-calculus.html#fig-rules">Figure 4.3</a>, <a href="04-calculus.html#fig-trapezoid-refine">Figure 4.4</a>, <a href="04-calculus.html#fig-romberg">Figure 4.5</a>, <a href="04-calculus.html#fig-gauss">Figure 4.6</a>, <a href="04-calculus.html#fig-adaptive">Figure 4.7</a>, <a href="04-calculus.html#fig-energy">Figure 4.8</a> and <a href="04-calculus.html#fig-monte-carlo">Figure 4.9</a>.</p>
+<pre class="python"><code>from common import *
+from scipy.integrate import quad, trapezoid
+fig, ax = panels(1, w=5.8, h=3.4); f = lambda x: np.sin(x) + .15 * x; x = np.linspace(.2, 2.6, 200); a, h = 1.3, .8; ax.plot(x, f(x), color=INK, lw=2.4)
+for p, q, col, l in ((a, a + h, ORANGE, &quot;forward&quot;), (a - h, a, AQUA, &quot;backward&quot;), (a - h, a + h, BLUE, &quot;centered&quot;)):
+    s = (f(q) - f(p)) / (q - p); t = np.array([p - .25, q + .25]); ax.plot(t, f(p) + s * (t - p), color=col, lw=1.7, label=l)
+d = np.cos(a) + .15; t = np.array([a - .9, a + .9]); ax.plot(t, f(a) + d * (t - a), &quot;--&quot;, color=MUTED, lw=1.4, label=&quot;true tangent&quot;); ax.plot([a - h, a, a + h], f(np.array([a - h, a, a + h])), &quot;o&quot;, color=INK, ms=7, mec=&quot;w&quot;); ax.set_xticks([a - h, a, a + h]); ax.set_xticklabels([&quot;$x-h$&quot;, &quot;$x$&quot;, &quot;$x+h$&quot;]); ax.set_yticks([]); ax.legend(fontsize=9, loc=&quot;lower right&quot;); save(&quot;differences&quot;)
+
+fig, ax = panels(1); h = np.logspace(-11, 0, 200); u = 1.1e-16; T = h**2 / 6 * np.cos(1); R = u * np.sin(1) / h; hs = np.logspace(-11, 0, 70)
+ax.loglog(hs, np.maximum(abs((np.sin(1 + hs) - np.sin(1 - hs)) / (2 * hs) - np.cos(1)), 1e-16), &quot;.&quot;, color=MUTED, label=&quot;measured&quot;); ax.loglog(h, T, color=BLUE, label=&quot;truncation $\\frac{h^2}{6}|f&#39;&#39;&#39;|$&quot;); ax.loglog(h, R, color=ORANGE, label=&quot;rounding $u|f|/h$&quot;); ax.loglog(h, T + R, color=INK, lw=1.4, label=&quot;sum&quot;); ax.set_ylim(1e-14, 1e0); ax.set_xlabel(&quot;$h$&quot;); ax.set_ylabel(&quot;error&quot;); ax.legend(fontsize=9, loc=&quot;upper center&quot;); save(&quot;step-tradeoff&quot;)
+
+fig, ax = panels(4, w=8.8, h=2.5, sharey=True); f = lambda x: 1 + x + .8 * np.sin(2.4 * x); xx = np.linspace(0, 2, 300)
+for k, (A, t) in enumerate(zip(ax, (&quot;left endpoint&quot;, &quot;midpoint&quot;, &quot;trapezoid&quot;, &quot;Simpson&quot;))):
+    for i in range(2):
+        a = float(i)
+        if k &lt; 2: v = f(a + .5 * k); A.fill([a, a, a + 1, a + 1], [0, v, v, 0], fc=BLUE, alpha=.2, ec=BLUE); A.plot(a + .5 * k, v, &quot;o&quot;, color=ORANGE, ms=7, mec=&quot;w&quot;)
+        if k == 2: A.fill([a, a, a + 1, a + 1], [0, f(a), f(a + 1), 0], fc=BLUE, alpha=.2, ec=BLUE)
+    n = np.arange(3.)
+    if k == 3: A.fill_between(xx, np.polyval(np.polyfit(n, f(n), 2), xx), color=BLUE, alpha=.2); A.plot(xx, np.polyval(np.polyfit(n, f(n), 2), xx), color=BLUE, lw=1.3)
+    if k &gt; 1: A.plot(n, f(n), &quot;o&quot;, color=ORANGE, ms=7, mec=&quot;w&quot;)
+    A.plot(xx, f(xx), color=INK); A.set_title(t, fontsize=10); A.set_ylim(0, 3.6); A.set_xticks([0, 1, 2]); A.set_xlabel(&quot;$x$&quot;)
+save(&quot;rules&quot;)
+
+fig, ax = panels(1); K = 7; R = np.zeros((K, K)); g = np.sin
+for k in range(K):
+    n = 2**k; z = np.linspace(0, np.pi, n + 1); R[k, 0] = np.pi / n * (g(z).sum() - (g(0) + g(np.pi)) / 2)
+    for j in range(1, k + 1): R[k, j] = R[k, j-1] + (R[k, j-1] - R[k-1, j-1]) / (4**j - 1)
+for j, col in zip(range(4), (BLUE, ORANGE, AQUA, VIOLET)): k = np.arange(j, K); ax.loglog(2.0**k, np.maximum(abs(R[k, j] - 2), 1e-16), &quot;o-&quot;, color=col, label=[&quot;trapezoid, order 2&quot;, &quot;Simpson, order 4&quot;, &quot;$j=2$, order 6&quot;, &quot;$j=3$, order 8&quot;][j])
+ax.set_xlabel(&quot;intervals&quot;); ax.set_ylabel(&quot;error&quot;); ax.set_xscale(&quot;log&quot;, base=2); ax.legend(fontsize=9); save(&quot;romberg&quot;)
+
+fig, ax = panels(1, w=6, h=2.5)
+for n in range(2, 7): x, w = np.polynomial.legendre.leggauss(n); ax.scatter(x, 0 * x + n, s=260 * w, color=BLUE, ec=&quot;w&quot;)
+ax.set_yticks(range(2, 7)); ax.set_ylabel(&quot;points&quot;); ax.set_xlabel(&quot;$x$&quot;); ax.set_xlim(-1.08, 1.08); ax.set_ylim(1.4, 6.6); ax.invert_yaxis(); save(&quot;gauss&quot;)
+
+fig, ax = panels(1, w=6.6, h=3.2); f = lambda x: 1 / (1e-3 + (x - .35)**2) / 400 + np.sin(3 * x); P = set(); LOG = []
+def S(a, b): P.update((a, b, (a + b) / 2)); return (b - a) / 6 * (f(a) + 4 * f((a + b) / 2) + f(b))
+def Q(a, b, d, depth=0):
+    m = (a + b) / 2; s1, s2 = S(a, b), S(a, m) + S(m, b); ok = abs(s2 - s1) &lt; 15 * d; LOG.append((a, b, depth, ok, len(P)))
+    return s2 + (s2 - s1) / 15 if ok else Q(a, m, d / 2, depth + 1) + Q(m, b, d / 2, depth + 1)
+v = Q(0., 2., 1e-4); assert abs(v - quad(f, 0, 2, points=[.35])[0]) &lt; 1e-4
+x = np.linspace(0, 2, 2000); ax.plot(x, f(x), color=BLUE); ax.set_ylim(-2.75, 3.6); ax.set_xlim(-.02, 2.02); ax.set_xlabel(&quot;$x$&quot;); ax.set_yticks([-1, 0, 1, 2, 3])
+A = Anim(&quot;adaptive&quot;, fig); D = max(L[2] for L in LOG)
+for k in range(D + 1):
+    here = [L for L in LOG if L[2] == k]; acc = sum(L[3] for L in here); done = sum(1 for L in LOG if L[2] &lt;= k and L[3])
+    A.step(f&quot;Level {k}: {len(here)} interval{&#39;s&#39; if len(here) &gt; 1 else &#39;&#39;} of width {2 / 2**k:g} tested. {acc} pass{&#39;es&#39; if acc == 1 else &#39;&#39;} the error test and {&#39;are&#39; if acc != 1 else &#39;is&#39;} accepted; {len(here) - acc} fail{&#39;s&#39; if len(here) - acc == 1 else &#39;&#39;} and {&#39;are&#39; if len(here) - acc != 1 else &#39;is&#39;} split in half.&quot; if k &lt; D else
+           f&quot;Level {k}: the last {len(here)} intervals pass. In all, {len(P)} function evaluations, crowded around the peak at $x = 0.35$, give the integral to within $10^{{-4}}$.&quot;)
+    for (a_, b_, d_, ok, _) in here:
+        A.show(ax.plot([a_, b_], [-2.1, -2.1], color=AQUA if ok else ORANGE, lw=7, solid_capstyle=&quot;butt&quot;), keep=False)
+        if ok: A.show(ax.plot([a_, b_], [-1.6, -1.6], color=AQUA, lw=7, solid_capstyle=&quot;butt&quot;), keep=True)
+        A.show(ax.plot([a_, a_], [-2.3, -1.45], color=MUTED, lw=.7), ax.plot([b_, b_], [-2.3, -1.45], color=MUTED, lw=.7), keep=False)
+A.show(ax.plot(sorted(P), [-2.55] * len(P), &quot;|&quot;, color=INK, ms=8, mew=1), ax.text(2.02, -2.45, &quot;evaluations&quot;, ha=&quot;right&quot;, va=&quot;bottom&quot;, fontsize=8.5, color=INK))
+ax.text(2.02, -1.5, &quot;accepted&quot;, ha=&quot;right&quot;, va=&quot;bottom&quot;, fontsize=8.5, color=INK); ax.text(2.02, -2.0, &quot;tested at this level&quot;, ha=&quot;right&quot;, va=&quot;bottom&quot;, fontsize=8.5, color=INK)
+ax.plot([], [], color=AQUA, lw=7, label=&quot;passes the test&quot;); ax.plot([], [], color=ORANGE, lw=7, label=&quot;fails: split&quot;); ax.legend(loc=&quot;upper right&quot;, fontsize=8.5, frameon=False)
+A.save()
+print(&quot;adaptive levels&quot;, D, &quot;evaluations&quot;, len(P), [(k, sum(1 for L in LOG if L[2] == k), sum(1 for L in LOG if L[2] == k and L[3])) for k in range(D + 1)])
+
+# Trapezoid refinement on sin over [0, pi]: the first column of the Romberg table
+fig, ax = panels(1, w=6.2, h=3.4); A = Anim(&quot;trapezoid-refine&quot;, fig)
+x = np.linspace(0, np.pi, 300); ax.plot(x, np.sin(x), color=BLUE, lw=2, label=r&quot;$\sin x$&quot;, zorder=4)
+ax.set_xlim(-.05, np.pi + .05); ax.set_ylim(0, 1.15); ax.set_xlabel(&quot;$x$&quot;); ax.legend(loc=&quot;upper right&quot;, fontsize=9, frameon=False)
+prev = None
+for k in range(5):
+    n = 2**k; t = np.linspace(0, np.pi, n + 1); T = np.pi / n * (np.sin(t).sum() - (np.sin(t[0]) + np.sin(t[-1])) / 2); err = 2 - T
+    cap = f&quot;$n = {n}$: $T_{{{n}}} = {T:.6f}$, error {err:.1e}&quot; + (&quot;.&quot; if prev is None or prev == 0 else f&quot;, which is {prev / err:.2f} times smaller than before.&quot; if k &gt; 1 else &quot;.&quot;)
+    if k == 0: cap = &quot;$n = 1$: one trapezoid through $(0, 0)$ and $(\\pi, 0)$ has area $0$, an error of $2$. Both ends of $\\sin x$ are zero.&quot;
+    if k == 1: cap = f&quot;$n = 2$: $T_2 = \\pi/2 \\approx {T:.6f}$, error {err:.3f}. Halving $h$ reuses the old points and adds the new midpoints.&quot;
+    if k == 4: cap += &quot; Since the error shrinks by 4 when $h$ halves, Richardson extrapolation can remove it, which is Romberg&#39;s idea.&quot;
+    A.step(cap)
+    A.show(ax.fill_between(t, np.sin(t), color=ORANGE, alpha=.18, lw=0), ax.plot(t, np.sin(t), &quot;-o&quot;, color=ORANGE, lw=1.4, ms=5, mec=&quot;w&quot;),
+           *[ax.plot([ti, ti], [0, np.sin(ti)], color=ORANGE, lw=.8, alpha=.6) for ti in t[1:-1]])
+    prev = err
+A.save()
+
+fig, ax = panels(1, w=6.2, h=2.8); t = np.array([0, 2, 5, 7, 11, 15, 18, 24, 30]); w = np.array([120, 180, 210, 260, 240, 300, 220, 190, 110]); ax.fill_between(t, w, color=BLUE, alpha=.18); ax.vlines(t, 0, w, color=&quot;w&quot;, lw=1.5); ax.plot(t, w, &quot;o-&quot;, color=BLUE)
+m = trapezoid(w, t) / 30; ax.axhline(m, ls=&quot;--&quot;, color=MUTED, lw=1.5); ax.text(29.8, m + 6, f&quot;average over time: {m:.0f} W&quot;, ha=&quot;right&quot;, fontsize=9); ax.set_ylim(0, 330); ax.set_xlabel(&quot;time (min)&quot;); ax.set_ylabel(&quot;power (W)&quot;); save(&quot;energy&quot;)
+
+fig, ax = panels(2, w=8, h=3.4); r = np.random.default_rng(3); p = r.random((800, 2)); i = (p**2).sum(1) &lt; 1; ax[0].plot(*p[i].T, &quot;.&quot;, color=BLUE, ms=4); ax[0].plot(*p[~i].T, &quot;.&quot;, color=ORANGE, ms=4); t = np.linspace(0, np.pi / 2, 100); ax[0].plot(np.cos(t), np.sin(t), color=INK); ax[0].set_aspect(&quot;equal&quot;); ax[0].set_title(f&quot;{i.sum()} of 800 inside: $\\pi \\approx {4*i.mean():.3f}$&quot;, fontsize=10)
+N = np.unique(np.logspace(1, 5, 60).astype(int))
+for k in range(10): c = np.cumsum((r.random((10**5, 2))**2).sum(1) &lt; 1); ax[1].loglog(N, np.maximum(abs(4 * c[N - 1] / N - np.pi), 1e-6), color=BLUE, lw=.8, alpha=.6, label=&quot;ten runs&quot; if k == 0 else None)
+ax[1].loglog(N, 4 * np.sqrt(np.pi / 4 * (1 - np.pi / 4) / N), &quot;--&quot;, color=INK, label=&quot;standard error&quot;); ax[1].set_ylim(1e-5, 3); ax[1].set_xlabel(&quot;$N$&quot;); ax[1].set_ylabel(&quot;error&quot;); ax[1].legend(fontsize=9, loc=&quot;lower left&quot;); save(&quot;monte-carlo&quot;)</code></pre>
+<h3 id="ch05">Chapter 5: <code>ch05.py</code></h3>
+<p>Makes <a href="05-linear.html#fig-circuit">Figure 5.1</a>, <a href="05-linear.html#fig-elimination">Figure 5.2</a>, <a href="05-linear.html#fig-conditioning">Figure 5.3</a>, <a href="05-linear.html#fig-sparsity">Figure 5.4</a>, <a href="05-linear.html#fig-jacobi-gs">Figure 5.5</a> and <a href="05-linear.html#fig-iterative">Figure 5.6</a>.</p>
+<pre class="python"><code>from common import *
+import scipy.sparse as sp, scipy.sparse.linalg as sl, scipy.linalg as la
+fig, ax = panels(1, w=7.4, h=3.0); clean(ax); ax.set_xlim(-1.1, 8.0); ax.set_ylim(-.85, 2.95); ax.set_aspect(&quot;equal&quot;)
+def res(a, b, l, off):
+    a, b = np.array(a, float), np.array(b, float); d = b - a; n = np.array([-d[1], d[0]]) / np.hypot(*d); s = [.2] + [.2 + .6 * k / 8 for k in range(9)] + [.8]; amp = [0, 0] + [(-1)**k * .17 for k in range(7)] + [0, 0]
+    P = np.array([a] + [a + u * d + v * n for u, v in zip(s, amp)] + [b]); ax.plot(P[:, 0], P[:, 1], color=INK, lw=1.6, solid_joinstyle=&quot;miter&quot;); m = (a + b) / 2 + np.array(off); ax.text(*m, l, ha=&quot;center&quot;, va=&quot;center&quot;, fontsize=16)
+X = [2.2, 4.7, 7.2]; res((0, 2.2), (X[0], 2.2), &quot;$R_a$&quot;, (0, .42)); res((X[0], 2.2), (X[1], 2.2), &quot;$R_c$&quot;, (0, .42)); res((X[1], 2.2), (X[2], 2.2), &quot;$R_e$&quot;, (0, .42))
+for x, l, k in zip(X, &quot;bdf&quot;, (1, 2, 3)): res((x, 2.2), (x, 0), f&quot;$R_{l}$&quot;, (.5, 0)); ax.plot(x, 2.2, &quot;o&quot;, color=BLUE, ms=11, mec=&quot;w&quot;, mew=1.5, zorder=3); ax.text(x + .12, 2.42, f&quot;$v_{k}$&quot;, ha=&quot;left&quot;, va=&quot;bottom&quot;, fontsize=16)
+ax.plot([0, X[2]], [0, 0], color=INK, lw=1.6); ax.plot([0, 0], [2.2, 1.25], color=INK, lw=1.6); ax.plot([0, 0], [.95, 0], color=INK, lw=1.6); ax.plot([-.4, .4], [1.25, 1.25], color=INK, lw=1.6); ax.plot([-.2, .2], [.95, .95], color=INK, lw=4); ax.text(-.55, 1.1, &quot;$10\\,\\mathrm{V}$&quot;, ha=&quot;right&quot;, va=&quot;center&quot;, fontsize=15)
+for k, w in enumerate((.4, .26, .12)): ax.plot([3.45 - w, 3.45 + w], [-.3 - .14 * k] * 2, color=INK, lw=1.6)
+ax.plot([3.45, 3.45], [0, -.3], color=INK, lw=1.6); ax.text(3.95, -.45, &quot;ground, $0\\,\\mathrm{V}$&quot;, ha=&quot;left&quot;, va=&quot;center&quot;, fontsize=13, color=MUTED); save(&quot;circuit&quot;)
+
+fig, ax = panels(4, w=8.6, h=2.5); n = 6
+for k, A in zip((0, 1, 2, 5), ax):
+    clean(A); A.set_aspect(&quot;equal&quot;); A.set_xlim(-.1, 6.1); A.set_ylim(6.1, -.1); A.set_title(&quot;start&quot; if k == 0 else f&quot;after column {k}&quot;, fontsize=10)
+    for i in range(n):
+        for j in range(n): z = j &lt; k and i &gt; j; A.add_patch(plt.Rectangle((j, i), 1, 1, fc=&quot;#f4f6f8&quot; if z else ORANGE if (k and i &gt;= k and j &gt;= k and k &lt; 5) else BLUE, alpha=1 if z else .6, ec=&quot;w&quot;, lw=2)); A.text(j + .5, i + .52, &quot;0&quot; if z else &quot;&quot;, ha=&quot;center&quot;, va=&quot;center&quot;, fontsize=8, color=MUTED)
+save(&quot;elimination&quot;)
+
+fig, ax = panels(2, w=8, h=3.2); t = np.linspace(0, 2 * np.pi, 200); C = np.array([np.cos(t), np.sin(t)])
+for A, M in zip(ax, (np.array([[1.5, .3], [.3, 1.1]]), np.array([[1., 1.], [1., 1.25]]))):
+    U, s, V = np.linalg.svd(M); A.plot(*C, color=MUTED, lw=1.3, label=&quot;unit circle&quot;); A.plot(*(M @ C), color=BLUE, label=&quot;after $A$&quot;)
+    for k, c in enumerate((ORANGE, AQUA)): arrow(A, (0, 0), U[:, k] * s[k], c, 2)
+    A.set_aspect(&quot;equal&quot;); A.set_title(f&quot;$\\kappa$ = {s[0]/s[1]:.1f}&quot;, fontsize=10)
+ax[0].legend(fontsize=9, loc=&quot;lower right&quot;); save(&quot;conditioning&quot;)
+
+def lap(n): return sp.diags([-np.ones(n - 1), 2 * np.ones(n), -np.ones(n - 1)], [-1, 0, 1], format=&quot;csc&quot;)
+m = 7; T = lap(m); P = sp.kron(sp.eye(m), T) + sp.kron(T, sp.eye(m)); L = la.cholesky(P.toarray(), lower=True); fig, ax = panels(3, h=3.6)
+for A, M, t in zip(ax, (lap(49).toarray(), P.toarray(), L), (&quot;rod&quot;, &quot;plate&quot;, &quot;factor $L$ of the plate&quot;)): A.spy(abs(M) &gt; 1e-12, markersize=1.9, color=BLUE); A.set_xticks([]); A.set_yticks([]); A.set_title(f&quot;{t}\n{(abs(M) &gt; 1e-12).sum()} of {M.size} nonzero&quot;, fontsize=10); A.spines[:].set_visible(True)
+save(&quot;sparsity&quot;)
+
+fig, ax = panels(1); n = 30; A = lap(n).toarray(); b = np.random.default_rng(0).normal(size=n); nb = np.linalg.norm(b)
+x = np.zeros(n); J = []; y = np.zeros(n); G = []; Lo = np.tril(A)
+for _ in range(1500): J.append(np.linalg.norm(b - A @ x) / nb); x = x + (b - A @ x) / 2; G.append(np.linalg.norm(b - A @ y) / nb); y = y + la.solve_triangular(Lo, b - A @ y, lower=True)
+x = np.zeros(n); r = b.copy(); p = r.copy(); CG = [1.]
+while CG[-1] &gt; 1e-11 and len(CG) &lt; 60: q = A @ p; a = r @ r / (p @ q); x += a * p; w = r - a * q; p = w + (w @ w) / (r @ r) * p; r = w; CG.append(np.linalg.norm(r) / nb)
+for h, l, c in ((J, &quot;Jacobi&quot;, BLUE), (G, &quot;Gauss–Seidel&quot;, ORANGE), (CG, &quot;conjugate gradient&quot;, AQUA)): ax.semilogy(np.maximum(h, 1e-11), color=c, label=l)
+ax.set_ylim(1e-10, 5); ax.set_xlabel(&quot;step&quot;); ax.set_ylabel(&quot;relative residual&quot;); ax.legend(fontsize=9); save(&quot;iterative&quot;); print(&quot;CG steps&quot;, len(CG) - 1, &quot;J&quot;, next(i for i, v in enumerate(J) if v &lt; 1e-3), &quot;GS&quot;, next(i for i, v in enumerate(G) if v &lt; 1e-3))
+
+# Jacobi against Gauss-Seidel on a 2x2 system, drawn in the plane
+A2 = np.array([[3., 1.], [1., 2.]]); b2 = np.array([5., 5.]); xs = np.linalg.solve(A2, b2)
+fig, ax = panels(2, w=6.6, h=4.0, sharey=True); An = Anim(&quot;jacobi-gs&quot;, fig)
+g = np.linspace(-.3, 2.3, 2)
+for a_, t_ in zip(ax, (&quot;Jacobi&quot;, &quot;Gauss–Seidel&quot;)):
+    a_.plot(g, 5 - 3 * g, color=BLUE, lw=1.6, label=&quot;equation 1: $3x_1 + x_2 = 5$&quot;); a_.plot(g, (5 - g) / 2, color=VIOLET, lw=1.6, label=&quot;equation 2: $x_1 + 2x_2 = 5$&quot;)
+    a_.plot(*xs, &quot;*&quot;, color=INK, ms=13, zorder=5); a_.set_xlim(-.3, 2.3); a_.set_ylim(-.3, 2.9); a_.set_aspect(&quot;equal&quot;); a_.set_xlabel(&quot;$x_1$&quot;); a_.set_title(t_, fontsize=10)
+ax[0].set_ylabel(&quot;$x_2$&quot;); ax[0].legend(fontsize=8.5, loc=&quot;upper left&quot;, bbox_to_anchor=(0.0, -0.2), ncol=2, frameon=False)
+xj = np.zeros(2); xg = np.zeros(2)
+An.step(&quot;Both start at $(0, 0)$. The solution $(1, 2)$ is where the two lines cross. Solving equation 1 for $x_1$ moves horizontally onto its line; solving equation 2 for $x_2$ moves vertically onto its line.&quot;)
+An.show(ax[0].plot(*xj, &quot;o&quot;, color=ORANGE, ms=8, mec=&quot;w&quot;), ax[1].plot(*xg, &quot;o&quot;, color=ORANGE, ms=8, mec=&quot;w&quot;))
+for k in range(1, 7):
+    nj = np.array([(5 - xj[1]) / 3, (5 - xj[0]) / 2])
+    g1 = (5 - xg[1]) / 3; g2 = (5 - g1) / 2; ng = np.array([g1, g2])
+    An.step(f&quot;Sweep {k}: Jacobi updates both from the old values, to $({nj[0]:.4f}, {nj[1]:.4f})$, error {np.linalg.norm(nj - xs):.1e}. &quot;
+            f&quot;Gauss–Seidel uses the new $x_1 = {g1:.4f}$ at once, to $({g1:.4f}, {g2:.4f})$, error {np.linalg.norm(ng - xs):.1e}.&quot;
+            + (&quot; The errors shrink by about $1/\\sqrt6 \\approx 0.41$ and $1/6 \\approx 0.17$ per sweep, the spectral radii of the two iteration matrices.&quot; if k == 6 else &quot;&quot;))
+    An.show(ax[0].plot([xj[0], nj[0]], [xj[1], nj[1]], color=ORANGE, lw=1.4), ax[1].plot([xg[0], g1, g1], [xg[1], xg[1], g2], color=ORANGE, lw=1.4), keep=True)
+    An.show(ax[0].plot(*nj, &quot;o&quot;, color=ORANGE, ms=8, mec=&quot;w&quot;), ax[1].plot(*ng, &quot;o&quot;, color=ORANGE, ms=8, mec=&quot;w&quot;))
+    xj, xg = nj, ng
+An.save()
+print(&quot;jacobi-gs&quot;, xj, xg, np.abs(np.linalg.eigvals(np.eye(2) - np.diag(1 / np.diag(A2)) @ A2)).max(), np.abs(np.linalg.eigvals(-np.linalg.solve(np.tril(A2), np.triu(A2, 1)))).max())</code></pre>
+<h3 id="ch06">Chapter 6: <code>ch06.py</code></h3>
+<p>Makes <a href="06-eigen.html#fig-springs">Figure 6.1</a>, <a href="06-eigen.html#fig-power">Figure 6.2</a>, <a href="06-eigen.html#fig-markov">Figure 6.3</a>, <a href="06-eigen.html#fig-gram-schmidt">Figure 6.4</a>, <a href="06-eigen.html#fig-qr-iteration">Figure 6.5</a>, <a href="06-eigen.html#fig-svd">Figure 6.6</a> and <a href="06-eigen.html#fig-pca">Figure 6.7</a>.</p>
+<pre class="python"><code>from common import *
+from matplotlib.patches import FancyArrowPatch, Rectangle
+fig, ax = panels(1, w=7.2, h=1.7); clean(ax); ax.set_xlim(-.5, 8.5); ax.set_ylim(-1.2, 1); ax.set_aspect(&quot;equal&quot;)
+for k in range(4):
+    a, b = 2 * k + (.3 if k else 0), 2 * k + 2 - (.3 if k &lt; 3 else 0); u = np.linspace(0, 1, 300); z = np.where((u &gt; .12) &amp; (u &lt; .88), .16 * np.sin((u - .12) / .76 * 2 * np.pi * 6), 0); ax.plot(a + u * (b - a), z, color=MUTED, lw=1.3); ax.text((a + b) / 2, .38, &quot;$k$&quot;, ha=&quot;center&quot;, fontsize=11)
+for x in (0, 8):
+    ax.plot([x, x], [-.6, .6], color=INK, lw=2.5); s = -1 if x == 0 else 1
+    for y in np.linspace(-.5, .5, 5): ax.plot([x, x + .2 * s], [y, y - .14], color=MUTED, lw=1)
+for k in range(1, 4): ax.add_patch(Rectangle((2 * k - .3, -.3), .6, .6, fc=BLUE, ec=&quot;w&quot;)); ax.text(2 * k, 0, &quot;$m$&quot;, color=&quot;w&quot;, ha=&quot;center&quot;, va=&quot;center&quot;, fontsize=12); ax.plot([2 * k] * 2, [-.4, -.75], color=MUTED, lw=1); arrow(ax, (2 * k, -.65), (2 * k + .65, -.65), ORANGE); ax.text(2 * k + .8, -.67, f&quot;$x_{k}$&quot;, va=&quot;center&quot;, fontsize=12)
+save(&quot;springs&quot;)
+
+A = np.array([[2., 1], [1, 3]]); lam, V = np.linalg.eigh(A); v1 = V[:, 1] * np.sign(V[0, 1]); fig, ax = panels(2, w=8, h=3.4)
+An = Anim(&quot;power&quot;, fig)
+ax[0].plot([-.25 * v1[0], 1.2 * v1[0]], [-.25 * v1[1], 1.2 * v1[1]], &quot;--&quot;, color=MUTED, lw=1.4); ax[0].text(*(1.27 * v1), &quot;$\\mathbf{v}_1$&quot;, fontsize=13, ha=&quot;center&quot;, va=&quot;center&quot;)
+ax[0].set_aspect(&quot;equal&quot;); ax[0].set_xlim(-.2, 1.2); ax[0].set_ylim(-.2, 1.2); ax[0].set_xlabel(&quot;$x_1$&quot;); ax[0].set_ylabel(&quot;$x_2$&quot;)
+q = lam[0] / lam[1]; kk = np.arange(12)
+ax[1].semilogy(kk, 1.5 * q**kk, &quot;--&quot;, color=MUTED, lw=1.2, label=&quot;slope $|\\lambda_2/\\lambda_1|^k$&quot;)
+ax[1].set_xlim(-.5, 11.5); ax[1].set_ylim(1e-9, 3); ax[1].set_xlabel(&quot;step $k$&quot;)
+ax[1].plot([], [], &quot;o-&quot;, color=BLUE, label=&quot;sine of angle to $\\mathbf{v}_1$&quot;); ax[1].plot([], [], &quot;o-&quot;, color=ORANGE, label=&quot;error in $\\rho$&quot;); ax[1].legend(fontsize=8.5, loc=&quot;lower left&quot;)
+y = np.array([1., 0.]); raw = np.array([1., 0.]); prev = None
+for k in range(12):
+    rho = y @ A @ y; sn = abs(y @ V[:, 0]); er = abs(rho - lam[1])
+    if k &lt;= 4:
+        cap = f&quot;Step {k}: $\\mathbf x = ({raw[0]:g}, {raw[1]:g})$ &quot; + (&quot;&quot; if k == 0 else &quot;after rescaling, &quot;) + f&quot;and $\\rho(\\mathbf x) = {rho:.5g}$, an error of {er:.2g}.&quot;
+        if k == 0: cap += &quot; Each step multiplies by $A$; the arrow turns toward $\\mathbf v_1$.&quot;
+    elif k == 5: cap = f&quot;Step 5: $\\rho = {rho:.6f}$. From here the arrow is indistinguishable from $\\mathbf v_1$. Each step shrinks the angle by $|\\lambda_2/\\lambda_1| = {q:.3f}$.&quot;
+    else: cap = f&quot;Step {k}: $\\rho = {rho:.8f}$, error {er:.1e}. The eigenvalue error shrinks twice as fast on this log scale, by ${q:.3f}^2 = {q*q:.3f}$ per step.&quot;
+    if k in (5, 6, 7, 8, 9, 10, 11) and k not in (5, 11): cap = f&quot;Step {k}: $\\rho = {rho:.8f}$, error {er:.1e}.&quot;
+    An.step(cap)
+    An.show(arrow(ax[0], (0, 0), y, ORANGE, 2.4))
+    if k: An.show(arrow(ax[0], (0, 0), prev, plt.cm.Blues(.35 + .05 * min(k, 8)), 1.4), keep=True)
+    An.show(ax[1].semilogy(k, sn, &quot;o&quot;, color=BLUE, ms=6, mec=&quot;w&quot;), ax[1].semilogy(k, max(er, 1e-16), &quot;o&quot;, color=ORANGE, ms=6, mec=&quot;w&quot;), keep=True)
+    prev = y.copy(); raw = A @ raw; g = np.gcd.reduce(raw.astype(int)) if np.all(raw == np.round(raw)) and raw.max() &lt; 1e6 else 1; raw = raw / g; y = A @ y; y /= np.linalg.norm(y)
+An.save()
+
+fig, ax = panels(1, w=5.8, h=3.5); clean(ax); ax.set_xlim(-2.9, 2.9); ax.set_ylim(-1.35, 2.5); ax.set_aspect(&quot;equal&quot;); N = {&quot;library&quot;: (-1.6, 0), &quot;café&quot;: (1.6, 0), &quot;home&quot;: (0, 1.75)}; P_ = {(&quot;library&quot;, &quot;café&quot;): .2, (&quot;library&quot;, &quot;home&quot;): .1, (&quot;café&quot;, &quot;library&quot;): .3, (&quot;café&quot;, &quot;home&quot;): .3, (&quot;home&quot;, &quot;library&quot;): .2, (&quot;home&quot;, &quot;café&quot;): .2}
+for (a, b), w in P_.items():
+    p, q = np.array(N[a]), np.array(N[b]); ax.add_patch(FancyArrowPatch(p, q, connectionstyle=&quot;arc3,rad=.16&quot;, arrowstyle=&quot;-|&gt;&quot;, mutation_scale=12, color=MUTED, lw=1.3, shrinkA=24, shrinkB=25)); d = q - p; m = (p + q) / 2 + np.array([d[1], -d[0]]) * .145; ax.text(*m, w, ha=&quot;center&quot;, va=&quot;center&quot;, fontsize=10)
+for n, (x, y), s, o in ((&quot;library&quot;, N[&quot;library&quot;], .7, (-1, -.3)), (&quot;café&quot;, N[&quot;café&quot;], .4, (1, -.3)), (&quot;home&quot;, N[&quot;home&quot;], .6, (.95, .3))):
+    sx = np.sign(o[0]); ax.add_patch(FancyArrowPatch((x + sx * .3, y + .28), (x + sx * .3, y - .28), connectionstyle=f&quot;arc3,rad={-1.5*sx}&quot;, arrowstyle=&quot;-|&gt;&quot;, mutation_scale=12, color=MUTED, lw=1.3)); ax.text(x + sx * 1.0, y, s, ha=&quot;center&quot;, va=&quot;center&quot;, fontsize=10)
+    ax.add_patch(plt.Circle((x, y), .42, fc=&quot;#dceafb&quot;, ec=BLUE, lw=1.3, zorder=3)); ax.text(x, y, n, ha=&quot;center&quot;, va=&quot;center&quot;, fontsize=9.5, zorder=4)
+save(&quot;markov&quot;)
+
+fig, ax = panels(1, w=5.6, h=3); clean(ax); ax.set_aspect(&quot;equal&quot;); a1, a2 = np.array([3., .6]), np.array([1.7, 2.]); q = a1 / np.linalg.norm(a1); pr = (a2 @ q) * q; w = a2 - pr; arrow(ax, (0, 0), a1, MUTED, 2); arrow(ax, (0, 0), a2, INK, 2.2); arrow(ax, (0, 0), pr, BLUE, 2.4); arrow(ax, pr, a2, ORANGE, 2.2)
+s = .16; c = np.array([pr - s * q, pr - s * q + s * w / np.linalg.norm(w), pr + s * w / np.linalg.norm(w)]); ax.plot(*c.T, color=MUTED, lw=1); ax.text(3.1, .62, &quot;$\\mathbf{a}_1$&quot;, fontsize=13, va=&quot;center&quot;); ax.text(1.6, 2.15, &quot;$\\mathbf{a}_2$&quot;, fontsize=13); ax.text(1.15, -.12, &quot;$(\\mathbf{q}_1^\\mathsf{T}\\mathbf{a}_2)\\,\\mathbf{q}_1$&quot;, fontsize=12, ha=&quot;center&quot;); ax.text(2.02, 1.3, &quot;$\\mathbf{w}$, perpendicular to $\\mathbf{q}_1$&quot;, fontsize=12); ax.set_xlim(-.1, 4.3); ax.set_ylim(-.35, 2.4); save(&quot;gram-schmidt&quot;)
+
+r = np.random.default_rng(1); Q, _ = np.linalg.qr(r.normal(size=(6, 6))); M = Q @ np.diag([10, 6, 3.5, 2, 1, .4]) @ Q.T; fig, ax = panels(4, w=8.8, h=2.5); k = 0
+for A_, stop in zip(ax, (0, 3, 10, 40)):
+    while k &lt; stop: Q, R = np.linalg.qr(M); M = R @ Q; k += 1
+    im = A_.imshow(np.log10(np.maximum(abs(M), 1e-8)), cmap=&quot;Blues&quot;, vmin=-8, vmax=1); A_.set_xticks([]); A_.set_yticks([]); A_.set_title(&quot;start&quot; if stop == 0 else f&quot;step {stop}&quot;, fontsize=10)
+print(&quot;QR diag&quot;, np.round(np.diag(M), 6)); cb = fig.colorbar(im, ax=ax.tolist(), ticks=[-8, -4, 0], shrink=.8, pad=.02); cb.ax.set_yticklabels([&quot;$\\leq 10^{-8}$&quot;, &quot;$10^{-4}$&quot;, &quot;1&quot;]); fig.savefig(OUT / &quot;qr-iteration.svg&quot;, metadata={&quot;Date&quot;: None}, bbox_inches=&quot;tight&quot;); fig.savefig(OUT / &quot;qr-iteration.png&quot;, dpi=110, bbox_inches=&quot;tight&quot;); plt.close(fig)
+
+fig, ax = panels(4, w=8.8, h=2.6, sharex=True, sharey=True); A = np.array([[1.3, .9], [.2, 1.1]]); U, s, Vt = np.linalg.svd(A); U[:, 0] *= -1; Vt[0] *= -1   # same A; now det U = det V = +1, true rotations
+assert np.allclose(U @ np.diag(s) @ Vt, A) and np.linalg.det(U) &gt; 0 and np.linalg.det(Vt) &gt; 0
+t = np.linspace(0, 2 * np.pi, 200); C = np.array([np.cos(t), np.sin(t)]); T = np.eye(2)
+for A_, M, l in zip(ax, (np.eye(2), Vt, np.diag(s) @ Vt, A), (&quot;unit circle&quot;, &quot;rotate: $V^\\mathsf{T}$&quot;, &quot;stretch: $\\Sigma$&quot;, &quot;rotate: $U$&quot;)):
+    A_.plot(*(M @ C), color=MUTED, lw=1.6); [arrow(A_, (0, 0), M @ Vt[i], c, 2.2) for i, c in enumerate((BLUE, ORANGE))]; A_.set_aspect(&quot;equal&quot;); A_.set_title(l, fontsize=10); A_.set_xlim(-1.9, 1.9); A_.set_ylim(-1.9, 1.9)
+save(&quot;svd&quot;)
+
+r = np.random.default_rng(4); X = r.multivariate_normal([0, 0], [[2.2, 1.2], [1.2, 1.]], 90); X -= X.mean(0); U, s, Vt = np.linalg.svd(X, full_matrices=False); Vt *= np.sign(Vt[:, :1]); sd = s / np.sqrt(89); fig, ax = panels(2, w=8, h=3.2, sharex=True, sharey=True)
+ax[0].plot(*X.T, &quot;.&quot;, color=MUTED, ms=6, alpha=.7); [arrow(ax[0], (0, 0), 2 * sd[i] * Vt[i], c, 2.6) for i, c in enumerate((BLUE, ORANGE))]; ax[0].text(*(2 * sd[0] * Vt[0] + [.15, .15]), &quot;$\\mathbf{v}_1$&quot;, fontsize=13); ax[0].text(*(2 * sd[1] * Vt[1] + [.1, -.45]), &quot;$\\mathbf{v}_2$&quot;, fontsize=13)
+Pj = np.outer(X @ Vt[0], Vt[0]); ax[1].plot([X[:, 0], Pj[:, 0]], [X[:, 1], Pj[:, 1]], color=LINE, lw=.9); ax[1].plot(*X.T, &quot;.&quot;, color=MUTED, ms=5, alpha=.6, label=&quot;data&quot;); ax[1].plot(*Pj.T, &quot;.&quot;, color=BLUE, ms=6, label=f&quot;first component: {100*s[0]**2/(s@s):.0f}% of variance&quot;); ax[1].legend(fontsize=9, loc=&quot;lower right&quot;)
+for A_ in ax: A_.set_aspect(&quot;equal&quot;); A_.set_xlabel(&quot;variable 1&quot;)
+ax[0].set_ylabel(&quot;variable 2&quot;); save(&quot;pca&quot;)</code></pre>
+<h3 id="ch07">Chapter 7: <code>ch07.py</code></h3>
+<p>Makes <a href="07-optimization.html#fig-critical-points">Figure 7.1</a>, <a href="07-optimization.html#fig-golden">Figure 7.2</a>, <a href="07-optimization.html#fig-gd-steps">Figure 7.3</a>, <a href="07-optimization.html#fig-backtracking">Figure 7.4</a>, <a href="07-optimization.html#fig-descent-paths">Figure 7.5</a>, <a href="07-optimization.html#fig-lm">Figure 7.6</a>, <a href="07-optimization.html#fig-multistart">Figure 7.7</a> and <a href="07-optimization.html#fig-lagrange-multiplier">Figure 7.8</a>.</p>
+<pre class="python"><code>from common import *
+from scipy.optimize import least_squares
+fig, ax = panels(3, w=8.6, h=2.8); g = np.linspace(-1.5, 1.5, 150); X, Y = np.meshgrid(g, g)
+for A, Z, t in zip(ax, (X**2 + .5 * Y**2, -X**2 - .5 * Y**2, X**2 - .7 * Y**2), (&quot;minimum: $\\lambda$ = 2, 1&quot;, &quot;maximum: $\\lambda$ = −2, −1&quot;, &quot;saddle: $\\lambda$ = 2, −1.4&quot;)): A.contourf(X, Y, Z, 14, cmap=&quot;viridis&quot;); A.plot(0, 0, &quot;o&quot;, color=ORANGE, ms=8, mec=&quot;w&quot;); A.set_aspect(&quot;equal&quot;); A.set_xticks([]); A.set_yticks([]); A.set_title(t, fontsize=10)
+save(&quot;critical-points&quot;)
+
+f = lambda x: (x - 2)**2; w = (5**.5 - 1) / 2; a, b = 0., 5.; c, d = b - w * (b - a), a + w * (b - a); new = (c, d)
+fig, (tx, ax) = plt.subplots(2, 1, figsize=(6.4, 4.6), sharex=True, gridspec_kw={&quot;height_ratios&quot;: [1.3, 1.6]}); An = Anim(&quot;golden&quot;, fig)
+xx = np.linspace(-.1, 5.1, 300); tx.plot(xx, f(xx), color=BLUE, label=&quot;$f(x) = (x - 2)^2$&quot;); tx.set_ylim(-.4, 9.5); tx.set_ylabel(&quot;$f(x)$&quot;); tx.legend(loc=&quot;upper right&quot;, fontsize=9, frameon=False)
+ax.axvline(2, ls=&quot;--&quot;, color=MUTED, lw=1.2); ax.text(2.04, -.62, &quot;minimum&quot;, fontsize=9, va=&quot;center&quot;); ax.set_ylim(5.6, -.95); ax.set_xlabel(&quot;$x$&quot;); ax.set_ylabel(&quot;step&quot;); ax.set_yticks(range(6)); ax.set_yticklabels(range(1, 7))
+for k in range(6):
+    print(f&quot;golden {a:.3f} {b:.3f} {c:.3f} {d:.3f} {f(c):.3f} {f(d):.3f}&quot;)
+    keep_left = f(c) &lt; f(d)
+    cap = (f&quot;Step {k + 1}: the bracket is $[{a:.3f}, {b:.3f}]$. &quot; + (&quot;Two interior points are evaluated: &quot; if k == 0 else &quot;One new point is evaluated (orange). &quot;)
+           + f&quot;$f({c:.3f}) = {f(c):.3f}$ and $f({d:.3f}) = {f(d):.3f}$, so &quot; + (f&quot;the minimum is left of {d:.3f}: drop $({d:.3f}, {b:.3f}]$.&quot; if keep_left else f&quot;the minimum is right of {c:.3f}: drop $[{a:.3f}, {c:.3f})$.&quot;))
+    An.step(cap)
+    An.show(ax.plot([a, b], [k, k], color=BLUE, lw=5, alpha=.3, solid_capstyle=&quot;butt&quot;), ax.plot([c, d], [k, k], &quot;o&quot;, color=BLUE, ms=8, mec=&quot;w&quot;), ax.plot(new, [k] * len(new), &quot;o&quot;, color=ORANGE, ms=8, mec=&quot;w&quot;), keep=True)
+    An.show(tx.axvspan(a, b, color=BLUE, alpha=.1, lw=0), tx.plot([c, d], [f(c), f(d)], &quot;o&quot;, color=BLUE, ms=8, mec=&quot;w&quot;), tx.plot(new, [f(z) for z in new], &quot;o&quot;, color=ORANGE, ms=8, mec=&quot;w&quot;))
+    if keep_left: b, d = d, c; c = b - w * (b - a); new = (c,)
+    else: a, c = c, d; d = a + w * (b - a); new = (d,)
+An.step(f&quot;After six steps the bracket is $[{a:.3f}, {b:.3f}]$, of width {b - a:.3f} = $5 \\times 0.618^6$, and it still contains the minimum at 2. Seven function evaluations were used.&quot;)
+An.show(tx.axvspan(a, b, color=BLUE, alpha=.1, lw=0))
+An.save()
+
+fig, ax = panels(3, w=8.8, h=2.6, sharey=True); G1, G2 = np.meshgrid(np.linspace(-9, 9, 200), np.linspace(-3.2, 3.2, 200)); An = Anim(&quot;gd-steps&quot;, fig)
+ALS = (.03, 2 / 11, .205); paths = []
+for A_, al in zip(ax, ALS):
+    x = np.array([8., 1.5]); pth = [x]
+    for _ in range(25): x = x - al * np.array([1, 10]) * x; pth.append(x)
+    paths.append(np.array(pth)); A_.contour(G1, G2, .5 * (G1**2 + 10 * G2**2), levels=np.geomspace(.2, 80, 9), colors=LINE, linewidths=1); A_.plot(0, 0, &quot;x&quot;, color=ORANGE, ms=8, mew=2); A_.set_ylim(-3.2, 3.2); A_.set_xlim(-9, 9); A_.set_xlabel(&quot;$x_1$&quot;)
+    A_.set_title(f&quot;$\\alpha$ = {al:.3f}&quot;, fontsize=10)
+ax[0].set_ylabel(&quot;$x_2$&quot;)
+shown = 0
+for K in (1, 2, 3, 5, 10, 25):
+    errs = &quot;, &quot;.join(f&quot;{np.linalg.norm(P[K]):.2g}&quot; for P in paths)
+    cap = {1: &quot;Step 1 from $(8, 1.5)$. Each step goes along $-\\nabla f$, which points mostly across the narrow valley.&quot;,
+           2: &quot;Step 2. The middle step size, the best fixed one, already zigzags across the valley.&quot;,
+           3: &quot;Step 3. With $\\alpha = 0.205$, just above $2/L = 0.2$, each step overshoots further: the $x_2$ error grows by $|1 - 10\\alpha| = 1.05$ per step.&quot;,
+           5: &quot;Step 5.&quot;, 10: &quot;Step 10.&quot;, 25: &quot;Step 25.&quot;}[K]
+    An.step(cap + f&quot; Distances from the minimum: {errs}.&quot;)
+    for A_, P in zip(ax, paths):
+        An.show(A_.plot(*P[shown:K + 1].T, &quot;.-&quot;, color=BLUE, lw=1, ms=6), keep=True)
+        An.show(A_.plot(*P[K], &quot;o&quot;, color=ORANGE, ms=7, mec=&quot;w&quot;))
+    shown = K
+An.save()
+
+fig, ax = panels(1, w=6, h=3.2); h = lambda a: 2.2 - 3 * a + 6.2 * a**2 - 3.4 * a**3 + .9 * a**4; a = np.linspace(0, 1.12, 200); ax.plot(a, h(a), color=BLUE, label=&quot;$f(\\mathbf{x} - \\alpha\\nabla f)$&quot;); ax.plot(a, 2.2 - 3 * a, &quot;:&quot;, color=MUTED, lw=1.4, label=&quot;tangent&quot;); ax.plot(a, 2.2 - 1.5 * a, &quot;--&quot;, color=MUTED, lw=1.4, label=&quot;half the slope, $c = 1/2$&quot;)
+for q in (1, .5, .25, .125):
+    ok = h(q) &lt;= 2.2 - 1.5 * q; ax.plot(q, h(q), &quot;o&quot;, color=GREEN if ok else ORANGE, ms=9, mec=&quot;w&quot;); ax.text(q, h(q) + .22, &quot;accept&quot; if ok else &quot;reject&quot;, ha=&quot;center&quot;, fontsize=9)
+    if ok: break
+ax.set_ylim(.4, 3.4); ax.set_xlabel(&quot;step size $\\alpha$&quot;); ax.set_xticks([0, .25, .5, 1]); ax.legend(fontsize=9, loc=&quot;upper center&quot;); save(&quot;backtracking&quot;)
+
+F = lambda x: (1 - x[0])**2 + 100 * (x[1] - x[0]**2)**2; g = lambda x: np.array([-2 * (1 - x[0]) - 400 * x[0] * (x[1] - x[0]**2), 200 * (x[1] - x[0]**2)]); H = lambda x: np.array([[2 + 1200 * x[0]**2 - 400 * x[1], -400 * x[0]], [-400 * x[0], 200.]])
+def run(nt, K):
+    x = np.array([-1.2, 1.]); p = [x]
+    for _ in range(K):
+        q = g(x)
+        if np.linalg.norm(q) &lt; 1e-10: break
+        s = np.linalg.solve(H(x), -q) if nt else -q; c = 1e-4 if nt else .5; t = 1.
+        while F(x + t * s) &gt; F(x) + c * t * (q @ s): t /= 2
+        x = x + t * s; p.append(x)
+    return np.array(p)
+fig, ax = panels(2, w=8.4, h=3.2); G1, G2 = np.meshgrid(np.linspace(-1.5, 1.5, 250), np.linspace(-.5, 1.7, 250)); gd, nt = run(0, 100), run(1, 100); print(&quot;newton steps&quot;, len(nt) - 1, &quot;gd err&quot;, np.linalg.norm(gd[-1] - 1)); ax[0].contour(G1, G2, F([G1, G2]), levels=np.geomspace(.1, 900, 10), colors=LINE, linewidths=1)
+for p, l, c in ((gd, &quot;gradient descent&quot;, BLUE), (nt, &quot;Newton&quot;, ORANGE)): ax[0].plot(*p.T, &quot;.-&quot;, color=c, lw=1.2, ms=6, label=l); ax[1].semilogy(np.maximum(np.linalg.norm(p - 1, axis=1), 1e-16), color=c, label=l)
+ax[0].plot(1, 1, &quot;*&quot;, color=INK, ms=12); ax[0].set_xlabel(&quot;$x_1$&quot;); ax[0].set_ylabel(&quot;$x_2$&quot;); ax[1].set_xlabel(&quot;step&quot;); ax[1].set_ylabel(&quot;distance from the minimum&quot;); ax[1].legend(fontsize=9); save(&quot;descent-paths&quot;)
+
+r = np.random.default_rng(7); S = np.array([.5, 1, 2, 4, 8, 16, 32, 64.]); m = lambda p, S: p[0] * S / (p[1] + S); v = m((10, 5), S) + r.normal(0, .3, 8); p, l = np.array([5., 1.]), 1e-2; path = [p]
+for _ in range(60):
+    R = m(p, S) - v; J = np.column_stack([S / (p[1] + S), -p[0] * S / (p[1] + S)**2]); s = np.linalg.solve(J.T @ J + l * np.eye(2), -J.T @ R); n = m(p + s, S) - v
+    if n @ n &lt; R @ R: p = p + s; l /= 10; path.append(p)
+    else: l *= 10
+path = np.array(path); fig, ax = panels(2, w=8.4, h=3.2); z = np.linspace(0, 68, 300)
+for k, c in zip(range(4), plt.cm.Blues([.35, .5, .7, 1.])): ax[0].plot(z, m(path[k], z), color=c, label=&quot;start&quot; if k == 0 else f&quot;step {k}&quot;)
+ax[0].plot(S, v, &quot;o&quot;, color=ORANGE, ms=7, mec=&quot;w&quot;, label=&quot;data&quot;); ax[0].legend(fontsize=9, loc=&quot;lower right&quot;); ax[0].set_xlabel(&quot;prey density $S$&quot;); ax[0].set_ylabel(&quot;feeding rate $v$&quot;)
+VV, KK = np.meshgrid(np.linspace(4, 12, 150), np.linspace(0, 8, 150)); Z = sum((VV * s / (KK + s) - q)**2 for s, q in zip(S, v)); ax[1].contour(VV, KK, Z, levels=np.geomspace(.5, 300, 12), colors=LINE, linewidths=1); ax[1].plot(*path.T, &quot;o-&quot;, color=BLUE, lw=1.2, ms=6, mec=&quot;w&quot;); ax[1].plot(*path[-1], &quot;*&quot;, color=ORANGE, ms=14); ax[1].set_xlabel(&quot;$V$&quot;); ax[1].set_ylabel(&quot;$K$&quot;); save(&quot;lm&quot;); print(&quot;LM&quot;, path[:6])
+
+t = np.linspace(0, 10, 60); y = np.sin(3 * t) + np.random.default_rng(1).normal(0, .2, 60); cost = lambda w: np.sum((np.sin(w * t) - y)**2); ww = np.linspace(.2, 6.2, 900); fig, ax = panels(1, w=7.2, h=3.2); ax.plot(ww, [cost(w) for w in ww], color=BLUE, lw=1.6); n = 0; st = np.linspace(.5, 6, 60)
+for q in st: e = least_squares(lambda w: np.sin(w[0] * t) - y, [q]).x[0]; good = abs(e - 3) &lt; .05; n += good; ax.plot([q, e], [-8, cost(e)], color=LINE, lw=.8, zorder=0); ax.plot(q, -8, &quot;|&quot;, color=MUTED, ms=8); ax.plot(e, cost(e), &quot;o&quot;, color=GREEN if good else ORANGE, ms=8 if good else 6, mec=&quot;w&quot;)
+print(&quot;good starts&quot;, n, [q for q in st if 0]); ax.plot([], [], &quot;o&quot;, color=GREEN, label=f&quot;best fit ({n} of 60 starts)&quot;); ax.plot([], [], &quot;o&quot;, color=ORANGE, label=&quot;other finishes&quot;); ax.set_xlim(.2, 6.2); ax.set_xlabel(&quot;frequency&quot;); ax.set_ylabel(&quot;sum of squares&quot;); ax.legend(fontsize=9, loc=&quot;center right&quot;); save(&quot;multistart&quot;)
+
+fig, ax = panels(1, w=5.6, h=3.6); X, Y = np.meshgrid(np.linspace(0, 52, 200), np.linspace(0, 100, 200)); cs = ax.contour(X, Y, X * Y, levels=[300, 700, 1250, 2000, 3000], colors=[LINE, LINE, BLUE, LINE, LINE], linewidths=[1, 1, 2, 1, 1]); ax.clabel(cs, fmt=&quot;%d&quot;, fontsize=8.5, manual=[(8, 38), (12, 58), (17, 73), (27, 75), (36, 83)]); ax.plot([0, 50], [100, 0], color=ORANGE, label=&quot;$2x + y = 100$&quot;); ax.plot(25, 50, &quot;o&quot;, color=INK, ms=8, mec=&quot;w&quot;); arrow(ax, (25, 50), (35, 55), BLUE, 2.2); ax.text(36, 54, &quot;$\\nabla f$, $\\nabla g$&quot;, fontsize=12); ax.set_xlabel(&quot;$x$ (m)&quot;); ax.set_ylabel(&quot;$y$ (m)&quot;); ax.legend(fontsize=9, loc=&quot;upper right&quot;); save(&quot;lagrange-multiplier&quot;)</code></pre>
+<h3 id="ch08">Chapter 8: <code>ch08.py</code></h3>
+<p>Makes <a href="08-odes.html#fig-euler">Figure 8.1</a>, <a href="08-odes.html#fig-stages">Figure 8.2</a>, <a href="08-odes.html#fig-ode-order">Figure 8.3</a>, <a href="08-odes.html#fig-adaptive-steps">Figure 8.4</a>, <a href="08-odes.html#fig-stability">Figure 8.5</a>, <a href="08-odes.html#fig-sir-flow">Figure 8.6</a>, <a href="08-odes.html#fig-sir-phase">Figure 8.7</a>, <a href="08-odes.html#fig-stencil">Figure 8.8</a> and <a href="08-odes.html#fig-fin">Figure 8.9</a>.</p>
+<pre class="python"><code>from common import *
+from scipy.integrate import solve_ivp
+f = lambda t, x: x * (1 - x / 10); ex = lambda t: 10 / (1 + 9 * np.exp(-t))
+fig, ax = panels(1, w=6.2, h=3.4); T, X = np.meshgrid(np.linspace(0, 5, 21), np.linspace(.3, 11, 17)); D = f(T, X); n = np.hypot(1, D); ax.quiver(T, X, 1 / n, D / n, color=LINE, angles=&quot;xy&quot;, headwidth=0, headlength=0, headaxislength=0, pivot=&quot;mid&quot;, scale=28, width=.004)
+tt = np.linspace(0, 5, 200); ax.plot(tt, ex(tt), color=INK, label=&quot;exact solution&quot;); ax.set_xlabel(&quot;$t$&quot;); ax.set_ylabel(&quot;$x$&quot;); ax.set_ylim(0, 11.5); ax.set_xlim(-.1, 5.2)
+ax.plot([], [], &quot;o-&quot;, color=ORANGE, ms=7, mec=&quot;w&quot;, label=&quot;Euler, $h = 1$&quot;); ax.legend(loc=&quot;lower right&quot;)
+An = Anim(&quot;euler&quot;, fig); t, x = 0., 1.
+An.step(&quot;Start at $t = 0$ with $x_0 = 1$, on the exact solution. The short gray segments show the slope $f(t, x)$ at each point.&quot;)
+An.show(ax.plot(t, x, &quot;o&quot;, color=ORANGE, ms=7, mec=&quot;w&quot;), keep=True)
+for k in range(1, 6):
+    sl = f(0, x); xn = x + sl
+    An.step(f&quot;Step {k}: the slope at $x_{{{k-1}}} = {x:.4g}$ is ${x:.4g}(1 - {x:.4g}/10) = {sl:.4g}$, so $x_{{{k}}} = {xn:.4g}$. The exact value is {ex(t + 1):.4g}, an error of {xn - ex(t + 1):+.3f}.&quot;)
+    An.show(ax.plot([t, t + 1], [x, xn], &quot;-&quot;, color=ORANGE, lw=2), ax.plot(t + 1, xn, &quot;o&quot;, color=ORANGE, ms=7, mec=&quot;w&quot;), keep=True)
+    An.show(ax.plot([t + 1, t + 1], [xn, ex(t + 1)], &quot;:&quot;, color=ORANGE, lw=1.2))
+    t, x = t + 1, xn
+An.save()
+
+fig, ax = panels(2, w=8.6, h=3.4, sharey=True); g = lambda t, y: 1.2 * np.cos(1.2 * t) - .3 * y; t0, y0, h = 0., 1., 1.
+sol = solve_ivp(g, (0, 1.15), [1.], rtol=1e-10, dense_output=True); tt = np.linspace(-.05, 1.15, 200); Y1 = sol.sol(1)[0]
+def seg(A, t, y, k, c): return [A.plot([t - .09, t + .09], [y - .09 * k, y + .09 * k], color=c, lw=3, solid_capstyle=&quot;round&quot;), A.plot(t, y, &quot;o&quot;, color=c, ms=6, mec=&quot;w&quot;)]
+for A in ax: A.plot(tt, sol.sol(tt)[0], color=MUTED, lw=1.3); A.plot(1, Y1, &quot;*&quot;, color=INK, ms=11); A.set_xticks([0, .5, 1]); A.set_xticklabels([&quot;$t_n$&quot;, &quot;$t_n + h/2$&quot;, &quot;$t_n + h$&quot;])
+ax[0].set_title(&quot;Heun&quot;, fontsize=10); ax[1].set_title(&quot;RK4&quot;, fontsize=10); ax[0].set_ylabel(&quot;$y$&quot;)
+for c_, l_ in ((BLUE, &quot;$k_1$&quot;), (ORANGE, &quot;$k_2$&quot;), (VIOLET, &quot;$k_3$&quot;), (YELLOW, &quot;$k_4$&quot;)): ax[0].plot([], [], &quot;o-&quot;, color=c_, lw=3, ms=6, mec=&quot;w&quot;, label=l_)
+ax[0].plot([], [], &quot;D&quot;, color=AQUA, ms=8, mec=&quot;w&quot;, label=&quot;$y_{n+1}$&quot;); ax[0].plot([], [], &quot;*&quot;, color=INK, ms=11, label=&quot;exact&quot;); ax[0].legend(fontsize=8.5, loc=&quot;lower right&quot;, ncol=2, frameon=False)
+An = Anim(&quot;stages&quot;, fig)
+k1 = g(0, 1); k2 = g(1, 1 + k1); yH = 1 + (k1 + k2) / 2
+An.step(f&quot;Heun, stage 1: the slope at the start is $k_1 = f(t_n, y_n) = {k1:.4f}$.&quot;)
+An.show(*seg(ax[0], 0, 1, k1, BLUE), keep=True)
+An.step(f&quot;Heun, stage 2: an Euler step to $t_n + h$ lands at $y_n + hk_1 = {1 + k1:.4f}$, where the slope is $k_2 = {k2:.4f}$.&quot;)
+An.show(*seg(ax[0], 1, 1 + k1, k2, ORANGE), ax[0].plot([0, 1], [1, 1 + k1], &quot;:&quot;, color=BLUE, lw=1.2), keep=True)
+An.step(f&quot;Heun&#39;s step uses the average slope: $y_{{n+1}} = y_n + \\tfrac h2(k_1 + k_2) = {yH:.4f}$. The exact value is {Y1:.4f}, an error of {abs(yH - Y1):.2f}.&quot;)
+An.show(ax[0].plot(1, yH, &quot;D&quot;, color=AQUA, ms=8, mec=&quot;w&quot;), keep=True)
+k1 = g(0, 1); k2 = g(.5, 1 + .5 * k1); k3 = g(.5, 1 + .5 * k2); k4 = g(1, 1 + k3); yR = 1 + (k1 + 2 * k2 + 2 * k3 + k4) / 6
+An.step(f&quot;RK4, stage 1: the same starting slope, $k_1 = {k1:.4f}$.&quot;)
+An.show(*seg(ax[1], 0, 1, k1, BLUE), keep=True)
+An.step(f&quot;RK4, stage 2: half an Euler step with $k_1$ reaches $y = {1 + .5 * k1:.4f}$ at the midpoint, where the slope is $k_2 = {k2:.4f}$.&quot;)
+An.show(*seg(ax[1], .5, 1 + .5 * k1, k2, ORANGE), ax[1].plot([0, .5], [1, 1 + .5 * k1], &quot;:&quot;, color=BLUE, lw=1.2), keep=True)
+An.step(f&quot;RK4, stage 3: half a step with $k_2$ instead reaches $y = {1 + .5 * k2:.4f}$, where the slope is $k_3 = {k3:.4f}$.&quot;)
+An.show(*seg(ax[1], .5, 1 + .5 * k2, k3, VIOLET), ax[1].plot([0, .5], [1, 1 + .5 * k2], &quot;:&quot;, color=ORANGE, lw=1.2), keep=True)
+An.step(f&quot;RK4, stage 4: a full step with $k_3$ reaches $y = {1 + k3:.4f}$ at $t_n + h$, where the slope is $k_4 = {k4:.4f}$.&quot;)
+An.show(*seg(ax[1], 1, 1 + k3, k4, YELLOW), ax[1].plot([0, 1], [1, 1 + k3], &quot;:&quot;, color=VIOLET, lw=1.2), keep=True)
+An.step(f&quot;RK4 combines the four: $y_{{n+1}} = y_n + \\tfrac h6(k_1 + 2k_2 + 2k_3 + k_4) = {yR:.4f}$. The error is {abs(yR - Y1):.1e}, against {abs(yH - Y1):.2f} for Heun.&quot;)
+An.show(ax[1].plot(1, yR, &quot;D&quot;, color=AQUA, ms=8, mec=&quot;w&quot;), keep=True)
+An.save()
+
+def step(m, x, h):
+    if m == 0: return x + h * f(0, x)
+    if m == 1: k = f(0, x); return x + h / 2 * (k + f(0, x + h * k))
+    a = f(0, x); b = f(0, x + h / 2 * a); c = f(0, x + h / 2 * b); d = f(0, x + h * c); return x + h / 6 * (a + 2 * b + 2 * c + d)
+fig, ax = panels(1, w=5.8); H = 10 / 2.0**np.arange(2, 15)
+for m, (l, c, p) in enumerate(((&quot;Euler&quot;, BLUE, 1), (&quot;Heun&quot;, ORANGE, 2), (&quot;RK4&quot;, AQUA, 4))):
+    E = []
+    for h in H:
+        x = 1.; e = 0
+        for k in range(1, round(10 / h) + 1): x = step(m, x, h); e = max(e, abs(x - ex(k * h)))
+        E.append(e)
+    ax.loglog(H, E, &quot;o-&quot;, color=c, label=f&quot;{l}: slope {p}&quot;, ms=6, mec=&quot;w&quot;)
+ax.set_xlabel(&quot;step $h$&quot;); ax.set_ylabel(&quot;largest error&quot;); ax.legend(fontsize=9); save(&quot;ode-order&quot;)
+
+def sir(t, y): S, I, R = y; return [-.35 * S * I / 1e6, .35 * S * I / 1e6 - .1 * I, .1 * I]
+s = solve_ivp(sir, (0, 200), [1e6 - 100, 100, 0]); fig, ax = panels(2, w=8.4, h=3, sharex=True); ax[0].plot(s.t, s.y[1] / 1e3, &quot;.-&quot;, color=BLUE, ms=6, lw=1.2); ax[0].set_ylabel(&quot;infected (thousands)&quot;); ax[1].semilogy(s.t[1:], np.diff(s.t), &quot;o&quot;, color=ORANGE, ms=5); ax[1].set_ylabel(&quot;step size (days)&quot;)
+for A in ax: A.set_xlabel(&quot;time (days)&quot;)
+ax[0].set_title(f&quot;{len(s.t) - 1} steps&quot;, fontsize=10); save(&quot;adaptive-steps&quot;)
+
+fig, ax = panels(1, w=6, h=4); X, Y = np.meshgrid(np.linspace(-4.2, 2.2, 500), np.linspace(-3.4, 3.4, 500)); Z = X + 1j * Y
+ax.contourf(X, Y, abs(1 / (1 - Z)), [0, 1], colors=[&quot;#fde6d9&quot;], alpha=.0); ax.contourf(X, Y, abs(1 / (1 - Z)), [1, 1e9], colors=[ORANGE], alpha=.15)
+for R, c, l in ((1 + Z, BLUE, &quot;Euler&quot;), (1 + Z + Z**2 / 2, AQUA, &quot;Heun&quot;), (1 + Z + Z**2 / 2 + Z**3 / 6 + Z**4 / 24, VIOLET, &quot;RK4&quot;)): ax.contour(X, Y, abs(R), [1], colors=[c], linewidths=2); ax.plot([], [], color=c, label=l)
+ax.contour(X, Y, abs(1 / (1 - Z)), [1], colors=[ORANGE], linewidths=2); ax.plot([], [], color=ORANGE, label=&quot;backward Euler (outside)&quot;); ax.axhline(0, color=MUTED, lw=.8); ax.axvline(0, color=MUTED, lw=.8); ax.set_aspect(&quot;equal&quot;); ax.set_xlabel(&quot;Re $h\\lambda$&quot;); ax.set_ylabel(&quot;Im $h\\lambda$&quot;); ax.legend(fontsize=8.5, loc=&quot;upper right&quot;); ax.set_ylim(-3.4, 4.6); save(&quot;stability&quot;)
+
+fig, ax = panels(1, w=6.4, h=1.6); clean(ax); ax.set_xlim(0, 10); ax.set_ylim(0, 1.6)
+for x, l, c in ((1.3, &quot;$S$\nsusceptible&quot;, &quot;#dceafb&quot;), (5, &quot;$I$\ninfected&quot;, &quot;#fde6d9&quot;), (8.7, &quot;$R$\nrecovered&quot;, &quot;#d9f4ee&quot;)): box(ax, x, .8, l, 2, 1.1, fc=c)
+arrow(ax, (2.35, .8), (3.95, .8), INK, 1.8); arrow(ax, (6.05, .8), (7.65, .8), INK, 1.8); ax.text(3.15, 1.05, &quot;$\\beta SI/N$&quot;, ha=&quot;center&quot;, fontsize=12); ax.text(6.85, 1.05, &quot;$\\gamma I$&quot;, ha=&quot;center&quot;, fontsize=12); save(&quot;sir-flow&quot;)
+
+fig, ax = panels(1, w=6, h=3.4); N = 1.
+for R0, c in zip((1.5, 2, 3, 5), (BLUE, ORANGE, AQUA, VIOLET)):
+    s = solve_ivp(lambda t, y: [-R0 * y[0] * y[1], R0 * y[0] * y[1] - y[1]], (0, 200), [.999, .001], rtol=1e-9, atol=1e-12, dense_output=True); t = np.linspace(0, 200, 4000); S, I = s.sol(t); ax.plot(S, I, color=c, label=f&quot;$R_0$ = {R0}&quot;); ax.plot(1 / R0, I[np.argmax(I)], &quot;o&quot;, color=c, ms=7, mec=&quot;w&quot;)
+ax.set_xlabel(&quot;$S/N$&quot;); ax.set_ylabel(&quot;$I/N$&quot;); ax.legend(fontsize=9); ax.set_xlim(0, 1.02); save(&quot;sir-phase&quot;)
+
+# Boundary value problems (moved from the old Chapter 10): the stencil and the cooling fin
+fig, ax = panels(1, w=6.6, h=1.5); clean(ax); ax.set_xlim(-.6, 8.6); ax.set_ylim(-.7, .9); ax.plot([0, 8], [0, 0], color=MUTED, lw=1)
+for i in range(9): k = i in (0, 8); act = i in (3, 4, 5); ax.plot(i, 0, &quot;s&quot; if k else &quot;o&quot;, color=INK if k else (BLUE if act else &quot;w&quot;), mec=INK if k else BLUE, ms=11, mew=1.5)
+for i, w in ((3, &quot;$-1$&quot;), (4, &quot;$2$&quot;), (5, &quot;$-1$&quot;)): ax.text(i, .42, w, ha=&quot;center&quot;, fontsize=12)
+ax.text(0, -.48, &quot;$u_0$ known&quot;, ha=&quot;center&quot;, fontsize=9); ax.text(8, -.48, &quot;$u_{n+1}$ known&quot;, ha=&quot;center&quot;, fontsize=9); ax.text(4, -.48, &quot;$u_i$&quot;, ha=&quot;center&quot;, fontsize=11); ax.text(6.6, .42, &quot;$\\times\\,1/h^2$&quot;, fontsize=11); save(&quot;stencil&quot;)
+fig, ax = panels(1, w=6.4, h=2.4); clean(ax); ax.set_xlim(-1.4, 7.2); ax.set_ylim(-1.4, 1.5); ax.add_patch(plt.Rectangle((-1.2, -1.2), 1.2, 2.4, fc=&quot;#fde6d9&quot;, ec=ORANGE)); ax.text(-.6, 0, &quot;engine\n$T_b$&quot;, ha=&quot;center&quot;, va=&quot;center&quot;, fontsize=10)
+xs = np.linspace(0, 6, 120); th = np.cosh(1.5 * (1 - xs / 6)) / np.cosh(1.5); ax.imshow(th[None, :], extent=(0, 6, -.25, .25), cmap=&quot;Oranges&quot;, vmin=0, vmax=1.15, aspect=&quot;auto&quot;); ax.add_patch(plt.Rectangle((0, -.25), 6, .5, fc=&quot;none&quot;, ec=INK))
+for x in np.linspace(.5, 5.5, 6): a = .25 + .45 * np.cosh(1.5 * (1 - x / 6)) / np.cosh(1.5); arrow(ax, (x, .3), (x, .3 + a), BLUE, 1.3); arrow(ax, (x, -.3), (x, -.3 - a), BLUE, 1.3)
+arrow(ax, (.15, 0), (1.3, 0), INK, 2); ax.text(6.2, 0, &quot;tip:\n$\\theta&#39; = 0$&quot;, va=&quot;center&quot;, fontsize=9.5); ax.text(3, 1.25, &quot;loss to air at $T_a$&quot;, ha=&quot;center&quot;, fontsize=9.5); ax.text(0, -.55, &quot;$x = 0$&quot;, ha=&quot;center&quot;, fontsize=9); ax.text(6, -.55, &quot;$x = \\ell$&quot;, ha=&quot;center&quot;, fontsize=9); ax.set_xlim(-1.4, 7.3); save(&quot;fin&quot;)</code></pre>
+<h3 id="ch09">Chapter 9: <code>ch09.py</code></h3>
+<p>Makes <a href="09-dynamics.html#fig-pendulum">Figure 9.1</a>, <a href="09-dynamics.html#fig-phase-portrait">Figure 9.2</a>, <a href="09-dynamics.html#fig-strobe">Figure 9.3</a>, <a href="09-dynamics.html#fig-divergence">Figure 9.4</a>, <a href="09-dynamics.html#fig-membrane">Figure 9.5</a>, <a href="09-dynamics.html#fig-gates">Figure 9.6</a>, <a href="09-dynamics.html#fig-spike">Figure 9.7</a> and <a href="09-dynamics.html#fig-fhn">Figure 9.8</a>.</p>
+<pre class="python"><code>from common import *
+from scipy.integrate import solve_ivp
+from math import exp
+from matplotlib.patches import Arc
+fig, ax = panels(1, w=4.2, h=3.6); clean(ax); ax.set_aspect(&quot;equal&quot;); th = .6; L = 2.4; b = np.array([L * np.sin(th), -L * np.cos(th)])
+ax.plot([-.8, .8], [0, 0], color=INK, lw=2.5); [ax.plot([x, x - .15], [0, .15], color=MUTED, lw=1) for x in np.linspace(-.7, .8, 8)]; ax.plot([0, 0], [0, -L - .3], &quot;--&quot;, color=MUTED, lw=1); ax.plot([0, b[0]], [0, b[1]], color=INK, lw=1.8); ax.add_patch(plt.Circle(b, .16, color=BLUE, zorder=3))
+ax.add_patch(Arc((0, 0), 1.6, 1.6, theta1=-90, theta2=-90 + np.degrees(th), color=ORANGE, lw=1.6)); ax.text(.28, -.95, &quot;$\\theta$&quot;, fontsize=13); ax.text(b[0] / 2 + .14, b[1] / 2 + .08, &quot;$\\ell$&quot;, fontsize=13)
+arrow(ax, b, b + [0, -1], INK, 1.8); ax.text(b[0] + .1, b[1] - 1, &quot;$mg$&quot;, fontsize=12, va=&quot;center&quot;); t = np.array([np.cos(th), np.sin(th)]); arrow(ax, b, b - .9 * np.sin(th) * t * 1.6, ORANGE, 2); ax.text(*(b - .9 * np.sin(th) * t * 1.6 + [-.15, .18]), &quot;$-mg\\sin\\theta$&quot;, fontsize=11, ha=&quot;right&quot;, color=INK)
+ax.set_xlim(-1.6, 2.4); ax.set_ylim(-3.6, .4); save(&quot;pendulum&quot;)
+
+fig, ax = panels(1, w=6.6, h=3.4); T, W = np.meshgrid(np.linspace(-2 * np.pi, 2 * np.pi, 400), np.linspace(-3.2, 3.2, 300)); E = .5 * W**2 + 1 - np.cos(T)
+ax.contour(T, W, E, levels=[.2, .6, 1.2, 1.7, 2.6, 3.6, 4.8], colors=BLUE, linewidths=1.3); ax.contour(T, W, E, levels=[2], colors=ORANGE, linewidths=2.2); ax.plot([-2 * np.pi, 0, 2 * np.pi], [0, 0, 0], &quot;o&quot;, color=INK, ms=7); ax.plot([-np.pi, np.pi], [0, 0], &quot;o&quot;, color=&quot;w&quot;, mec=INK, ms=7, mew=1.6)
+ax.set_xticks(np.arange(-2, 3) * np.pi); ax.set_xticklabels([&quot;$-2\\pi$&quot;, &quot;$-\\pi$&quot;, &quot;0&quot;, &quot;$\\pi$&quot;, &quot;$2\\pi$&quot;]); ax.set_xlabel(&quot;angle $\\theta$&quot;); ax.set_ylabel(&quot;angular velocity $\\omega$&quot;); save(&quot;phase-portrait&quot;)
+
+q, Om = .5, 2 / 3; P = 2 * np.pi / Om; pend = lambda t, y, F: [y[1], -np.sin(y[0]) - q * y[1] + F * np.cos(Om * t)]; fig, ax = panels(2, w=8.6, h=2.9, sharey=True)
+for A, F in zip(ax, (1.35, 1.2)):
+    t = np.linspace(60 * P, 72 * P, 3000); y = solve_ivp(pend, (0, t[-1]), [.2, 0], args=(F,), t_eval=t, rtol=1e-9, atol=1e-9, method=&quot;DOP853&quot;).y; ts = np.arange(60, 73) * P; ys = solve_ivp(pend, (0, ts[-1]), [.2, 0], args=(F,), t_eval=ts, rtol=1e-9, atol=1e-9, method=&quot;DOP853&quot;).y
+    A.plot(t / P, y[1], color=BLUE, lw=1.2); [A.axvline(k, color=LINE, lw=.8, zorder=0) for k in range(60, 73)]; A.plot(ts / P, ys[1], &quot;o&quot;, color=ORANGE, ms=7, mec=&quot;w&quot;); A.set_title(f&quot;$F$ = {F}&quot;, fontsize=10); A.set_xlabel(&quot;time (periods of the push)&quot;)
+ax[0].set_ylabel(&quot;$\\omega$&quot;); save(&quot;strobe&quot;)
+
+fig, ax = panels(2, w=8.6, h=3.1); t = np.linspace(0, 150, 3001); a = solve_ivp(pend, (0, 150), [.2, 0], args=(1.2,), t_eval=t, rtol=1e-12, atol=1e-12, method=&quot;DOP853&quot;).y; b_ = solve_ivp(pend, (0, 150), [.2 + 1e-8, 0], args=(1.2,), t_eval=t, rtol=1e-12, atol=1e-12, method=&quot;DOP853&quot;).y
+ax[0].plot(t, a[0], color=BLUE, label=&quot;start at 0.2&quot;); ax[0].plot(t, b_[0], &quot;--&quot;, color=ORANGE, label=&quot;start at 0.2 + $10^{-8}$&quot;); ax[0].set_xlabel(&quot;time&quot;); ax[0].set_ylabel(&quot;angle (not wrapped)&quot;); ax[0].legend(fontsize=9, loc=&quot;lower left&quot;)
+d = np.hypot(a[0] - b_[0], a[1] - b_[1]); ax[1].semilogy(t, d, color=INK, lw=1.2); ax[1].set_xlabel(&quot;time&quot;); ax[1].set_ylabel(&quot;distance&quot;); save(&quot;divergence&quot;); print(&quot;diverge&quot;, t[np.argmax(d &gt; .1)])
+
+fig, ax = panels(1, w=7, h=2.9); clean(ax); ax.set_xlim(-.4, 9.4); ax.set_ylim(-.5, 3.6); ax.plot([0, 9], [3.2, 3.2], color=INK, lw=1.4); ax.plot([0, 9], [0, 0], color=INK, lw=1.4); ax.text(4.5, 3.4, &quot;outside&quot;, ha=&quot;center&quot;, fontsize=10); ax.text(4.5, -.35, &quot;inside&quot;, ha=&quot;center&quot;, fontsize=10)
+def resistor(x, y0, y1, var):
+    u = np.linspace(0, 1, 13); z = np.r_[0, .1, .1 + .8 * u, .9, 1]; xs = np.r_[0, 0, .16 * np.where(np.arange(13) % 2, 1, -1) * (np.arange(13) % 12 != 0), 0, 0]; ax.plot(x + xs, y0 + (y1 - y0) * z, color=INK, lw=1.3)
+    if var: arrow(ax, (x - .35, y0 + .1 * (y1 - y0)), (x + .35, y0 + .9 * (y1 - y0)), ORANGE, 1.5)
+def battery(x, y): ax.plot([x - .28, x + .28], [y + .08, y + .08], color=INK, lw=1.4); ax.plot([x - .15, x + .15], [y - .08, y - .08], color=INK, lw=3)
+ax.plot([1, 1], [0, 1.25], color=INK, lw=1.4); ax.plot([1, 1], [1.95, 3.2], color=INK, lw=1.4); ax.plot([.65, 1.35], [1.25, 1.25], color=INK, lw=2); ax.plot([.65, 1.35], [1.95, 1.95], color=INK, lw=2); ax.text(1.5, 1.6, &quot;$C$&quot;, fontsize=12, va=&quot;center&quot;)
+for x, g, e, var in ((3.2, &quot;$g_{Na}$&quot;, &quot;$E_{Na}$&quot;, 1), (5.2, &quot;$g_K$&quot;, &quot;$E_K$&quot;, 1), (7.2, &quot;$g_L$&quot;, &quot;$E_L$&quot;, 0)): resistor(x, 3.2, 1.7, var); ax.plot([x, x], [1.7, 1.08], color=INK, lw=1.3); battery(x, 1.0); ax.plot([x, x], [.92, 0], color=INK, lw=1.3); ax.text(x + .45, 2.45, g, fontsize=12, va=&quot;center&quot;); ax.text(x + .45, 1.0, e, fontsize=12, va=&quot;center&quot;)
+arrow(ax, (8.6, 3.75), (8.6, 3.2), BLUE, 1.8); ax.text(8.75, 3.55, &quot;$I$&quot;, fontsize=12); save(&quot;membrane&quot;)
+
+def ratio(x, k): return k if abs(x) &lt; 1e-7 else x / (1 - exp(-x / k))
+def rates(V): return ((.1 * ratio(V + 40, 10), 4 * exp(-(V + 65) / 18)), (.07 * exp(-(V + 65) / 20), 1 / (1 + exp(-(V + 35) / 10))), (.01 * ratio(V + 55, 10), .125 * exp(-(V + 65) / 80)))
+Vs = np.linspace(-100, 40, 300); R = np.array([[[a, b] for a, b in rates(V)] for V in Vs]); fig, ax = panels(2, w=8.4, h=3.1)
+for i, (n, c) in enumerate(zip(&quot;mhn&quot;, (BLUE, ORANGE, AQUA))): a, b = R[:, i, 0], R[:, i, 1]; ax[0].plot(Vs, a / (a + b), color=c, label=f&quot;${n}_\\infty$&quot;); ax[1].semilogy(Vs, 1 / (a + b), color=c, label=f&quot;$\\tau_{n}$&quot;)
+ax[0].set_xlabel(&quot;$V$ (mV)&quot;); ax[1].set_xlabel(&quot;$V$ (mV)&quot;); ax[0].set_ylabel(&quot;steady value&quot;); ax[1].set_ylabel(&quot;time constant (ms)&quot;); ax[0].legend(fontsize=9); ax[1].legend(fontsize=9); save(&quot;gates&quot;)
+
+C, gNa, gK, gL, ENa, EK, EL = 1, 120, 36, .3, 50, -77, -54.387
+def hh(t, y, I):
+    V, m, h, n = y; (am, bm), (ah, bh), (an, bn) = rates(V); return [(I - gNa * m**3 * h * (V - ENa) - gK * n**4 * (V - EK) - gL * (V - EL)) / C, am * (1 - m) - bm * m, ah * (1 - h) - bh * h, an * (1 - n) - bn * n]
+from scipy.optimize import brentq
+gi = lambda V: [a / (a + b) for a, b in rates(V)]; rest = brentq(lambda V: hh(0, [V, *gi(V)], 0)[0], -80, -50); t = np.linspace(0, 22, 2000); y = solve_ivp(hh, (0, 22), [rest, *gi(rest)], args=(10.,), t_eval=t, rtol=1e-9, atol=1e-9).y
+fig, ax = plt.subplots(2, 1, figsize=(6.4, 4.4), sharex=True, gridspec_kw={&quot;height_ratios&quot;: [1.3, 1]}); ax[0].plot(t, y[0], color=INK); ax[0].axhline(rest, ls=&quot;:&quot;, color=MUTED, lw=1); ax[0].text(21.8, rest + 3, &quot;rest&quot;, ha=&quot;right&quot;, fontsize=9); ax[0].set_ylabel(&quot;$V$ (mV)&quot;)
+for k, (n, c) in enumerate(zip(&quot;mhn&quot;, (BLUE, ORANGE, AQUA))): ax[1].plot(t, y[k + 1], color=c, label=n)
+ax[1].legend(fontsize=9, ncol=3, loc=&quot;upper right&quot;); ax[1].set_ylabel(&quot;gates&quot;); ax[1].set_xlabel(&quot;time (ms)&quot;); k = np.argmax(y[0]); ax[0].annotate(&quot;sodium in: $m$ opens&quot;, (t[k] - .35, 0), (t[k] + 1.4, 25), fontsize=9, arrowprops=dict(arrowstyle=&quot;-&gt;&quot;, color=MUTED)); j = k + np.argmin(y[0][k:k + 700]); ax[0].annotate(&quot;potassium out:\n$n$ open, $h$ closed&quot;, (t[j], y[0][j]), (t[j] + 1.8, -40), fontsize=9, arrowprops=dict(arrowstyle=&quot;-&gt;&quot;, color=MUTED)); save(&quot;spike&quot;)
+
+a_, b, gm = .1, .01, .02; fh = lambda t, y, I: [y[0] * (a_ - y[0]) * (y[0] - 1) - y[1] + I, b * y[0] - gm * y[1]]
+def fp(I): v = brentq(lambda v: v * (a_ - v) * (v - 1) - b * v / gm + I, -2, 2); return v, b * v / gm
+fig, ax = panels(2, w=8.6, h=3.3); I = .1; vs = np.linspace(-.4, 1.15, 300); V_, W_ = np.meshgrid(np.linspace(-.4, 1.15, 20), np.linspace(-.1, .5, 16)); dv, dw = fh(0, [V_, W_], I); n = np.hypot(dv, dw * 10) + 1e-12
+ax[0].quiver(V_, W_, dv / n, dw * 10 / n, color=LINE, angles=&quot;xy&quot;, scale=30, width=.004); s = solve_ivp(fh, (0, 1500), [0, 0], args=(I,), t_eval=np.linspace(600, 1500, 3000), rtol=1e-8).y; ax[0].plot(*s, color=INK, lw=1.4, label=&quot;solution&quot;); ax[0].plot(vs, vs * (a_ - vs) * (vs - 1) + I, color=BLUE, label=&quot;$v&#39; = 0$&quot;); ax[0].plot(vs, b * vs / gm, color=ORANGE, label=&quot;$w&#39; = 0$&quot;); ax[0].plot(*fp(I), &quot;o&quot;, color=&quot;w&quot;, mec=INK, ms=8, mew=1.6); ax[0].set_ylim(-.1, .5); ax[0].set_xlabel(&quot;$v$&quot;); ax[0].set_ylabel(&quot;$w$&quot;); ax[0].legend(fontsize=8.5, loc=&quot;upper left&quot;)
+Is = np.linspace(0, .25, 300); re = []
+for I in Is: v, _ = fp(I); re.append(np.linalg.eigvals(np.array([[-3 * v**2 + 2 * (1 + a_) * v - a_, -1], [b, -gm]])).real)
+re = np.array(re); ax[1].plot(Is, re.max(1), color=BLUE); ax[1].axhline(0, color=MUTED, lw=.9); on, off = brentq(lambda I: np.linalg.eigvals(np.array([[-3 * fp(I)[0]**2 + 2.2 * fp(I)[0] - .1, -1], [b, -gm]])).real.max(), 0, .1), brentq(lambda I: np.linalg.eigvals(np.array([[-3 * fp(I)[0]**2 + 2.2 * fp(I)[0] - .1, -1], [b, -gm]])).real.max(), .1, .3)
+ax[1].axvspan(on, off, color=ORANGE, alpha=.1); ax[1].text((on + off) / 2, .05, &quot;unstable rest:\nfiring&quot;, ha=&quot;center&quot;, fontsize=9); ax[1].set_xlabel(&quot;current $I$&quot;); ax[1].set_ylabel(&quot;largest real part&quot;); save(&quot;fhn&quot;); print(&quot;hopf&quot;, on, off)</code></pre>
+<h3 id="ch10">Chapter 10: <code>ch10.py</code></h3>
+<p>Makes <a href="10-markov.html#fig-inverse-transform">Figure 10.1</a>, <a href="10-markov.html#fig-ehrenfest">Figure 10.2</a>, <a href="10-markov.html#fig-ehrenfest-rate">Figure 10.3</a>, <a href="10-markov.html#fig-fixation">Figure 10.4</a>, <a href="10-markov.html#fig-gillespie">Figure 10.5</a>, <a href="10-markov.html#fig-mean-field">Figure 10.6</a> and <a href="10-markov.html#fig-dry-spells">Figure 10.7</a>.</p>
+<pre class="python"><code>from common import *
+from math import comb
+from scipy.linalg import expm
+from scipy.integrate import solve_ivp
+
+# inverse-transform: a continuous cdf and a staircase
+fig, ax = panels(2, w=8.6, h=3.2); x = np.linspace(0, 2.5, 300); F = 1 - np.exp(-2 * x); ax[0].plot(x, F, color=BLUE); us = (.25, .55, .85)
+for u in us: xs = -np.log(1 - u) / 2; ax[0].plot([0, xs], [u, u], color=ORANGE, lw=1.2); ax[0].annotate(&quot;&quot;, (xs, 0), (xs, u), arrowprops=dict(arrowstyle=&quot;-&gt;&quot;, color=ORANGE, lw=1.2)); ax[0].plot(0, u, &quot;o&quot;, color=ORANGE, ms=5)
+ax[0].set_xlabel(&quot;$x$&quot;); ax[0].set_ylabel(&quot;$F(x) = 1 - e^{-2x}$&quot;); ax[0].set_xlim(0, 2.5); ax[0].set_ylim(0, 1.02); ax[0].text(1.3, .45, &quot;$x = -\\ln(1 - u)/2$&quot;, fontsize=10, color=INK)
+p = [.2, .5, .3]; c = np.cumsum(p); ax[1].step([-.5, 0, 1, 2, 2.5], [0, c[0], c[1], c[2], 1], where=&quot;post&quot;, color=BLUE)
+for k in range(3): ax[1].plot(k, c[k], &quot;o&quot;, color=BLUE, ms=6); ax[1].plot(k, c[k] - p[k], &quot;o&quot;, color=&quot;w&quot;, mec=BLUE, ms=6)
+for u in (.1, .45, .8): k = int(np.searchsorted(c, u, side=&quot;right&quot;)); ax[1].plot([-.5, k], [u, u], color=ORANGE, lw=1.2); ax[1].annotate(&quot;&quot;, (k, -.0), (k, u), arrowprops=dict(arrowstyle=&quot;-&gt;&quot;, color=ORANGE, lw=1.2))
+ax[1].set_xticks([0, 1, 2]); ax[1].set_xlabel(&quot;state $k$&quot;); ax[1].set_ylabel(&quot;$F(k) = p_0 + \\cdots + p_k$&quot;); ax[1].set_xlim(-.5, 2.5); ax[1].set_ylim(0, 1.02); save(&quot;inverse-transform&quot;)
+
+# the Ehrenfest chain
+def ehrenfest(N, lazy=False):
+    P = np.zeros((N + 1, N + 1))
+    for j in range(N + 1):
+        if j &gt; 0: P[j - 1, j] = j / N
+        if j &lt; N: P[j + 1, j] = (N - j) / N
+    return .5 * np.eye(N + 1) + .5 * P if lazy else P
+N = 10; st = np.array([comb(N, i) for i in range(N + 1)]) / 2**N; PL, P0 = ehrenfest(N, True), ehrenfest(N)
+fig, ax = panels(1, w=6, h=3.3); ax.bar(range(N + 1), st, width=.8, fill=False, edgecolor=INK, lw=1.2, label=&quot;steady state (binomial)&quot;); ax.set_xlabel(&quot;molecules on the left, $i$&quot;); ax.set_ylabel(&quot;probability&quot;); ax.set_ylim(0, 1.02); ax.set_xticks(range(0, N + 1, 2)); ax.legend(fontsize=9, loc=&quot;upper left&quot;)
+An = Anim(&quot;ehrenfest&quot;, fig); p = np.zeros(N + 1); p[N] = 1; k = 0
+for s_ in (0, 1, 2, 3, 5, 10, 20, 40, 80):
+    while k &lt; s_: p = PL @ p; k += 1
+    d = np.abs(p - st).sum()
+    An.step(f&quot;After {s_} step{&#39;s&#39; if s_ != 1 else &#39;&#39;}: distance to the steady state {d:.3g}.&quot; + {0: &quot; Every molecule starts on the left.&quot;, 1: &quot; With probability 1/2 nothing happens; otherwise one molecule moves right.&quot;, 10: &quot; The distance now shrinks by about $|\\lambda_2| = 0.9$ per step.&quot;, 80: &quot; $0.9^{80} \\approx 2\\times10^{-4}$: the chain has forgotten its start.&quot;}.get(s_, &quot;&quot;))
+    An.show(ax.bar(range(N + 1), p, width=.6, color=BLUE, alpha=.85))
+An.save()
+
+fig, ax = panels(1, w=5.8, h=3.2); K = 80; dl, dp = [], []; pl = np.zeros(N + 1); pl[N] = 1; pp = pl.copy()
+for k in range(K + 1): dl.append(np.abs(pl - st).sum()); dp.append(np.abs(pp - st).sum()); pl, pp = PL @ pl, P0 @ pp
+ks = np.arange(K + 1); ax.semilogy(ks, dp, color=ORANGE, label=&quot;periodic chain&quot;); ax.semilogy(ks, dl, &quot;o&quot;, color=BLUE, ms=3.5, label=&quot;lazy chain&quot;); C = dl[60] / .9**60; ax.semilogy(ks, C * .9**ks, &quot;--&quot;, color=MUTED, lw=1.2, label=f&quot;${C:.2f}\\,(0.9)^k$&quot;)
+ax.set_xlabel(&quot;step $k$&quot;); ax.set_ylabel(&quot;$\\|\\mathbf{p}_k - \\mathbf{p}\\|_1$&quot;); ax.legend(fontsize=9); save(&quot;ehrenfest-rate&quot;); print(&quot;ehrenfest C&quot;, C, dl[20] / .9**20)
+
+# Moran fixation and absorption times
+def moran(M, r):
+    P = np.zeros((M + 1, M + 1))
+    for i in range(1, M):
+        b = r * i / (r * i + M - i) * (M - i) / M; d = (M - i) / (r * i + M - i) * i / M; P[i + 1, i], P[i - 1, i], P[i, i] = b, d, 1 - b - d
+    P[0, 0] = P[M, M] = 1; return P
+M = 10; fig, ax = panels(2, w=8.6, h=3.2); T = np.arange(1, M); ii = np.linspace(0, M, 200)
+for r, col in ((1.0, INK), (1.1, BLUE), (1.5, ORANGE)):
+    P = moran(M, r); Q, R = P[np.ix_(T, T)], P[np.ix_([0, M], T)]; B = np.linalg.solve((np.eye(M - 1) - Q).T, R.T).T; tau = np.linalg.solve(np.eye(M - 1) - Q.T, np.ones(M - 1))
+    ax[0].plot(T, B[1], &quot;o&quot;, color=col, ms=5); ax[0].plot(ii, ii / M if r == 1 else (1 - r**-ii) / (1 - r**-M), color=col, lw=1.3, label=f&quot;$r = {r}$&quot;); ax[1].plot(T, tau, &quot;o-&quot;, color=col, ms=5, lw=1.3, label=f&quot;$r = {r}$&quot;)
+ax[0].set_xlabel(&quot;copies of A at the start, $i$&quot;); ax[0].set_ylabel(&quot;probability that A fixes&quot;); ax[0].legend(fontsize=9); ax[1].set_xlabel(&quot;copies of A at the start, $i$&quot;); ax[1].set_ylabel(&quot;expected steps to absorption&quot;); ax[1].legend(fontsize=9); save(&quot;fixation&quot;)
+
+# Gillespie, step by step, for N = 6 gates
+al, be, Ng = .3157, .07582, 6; rng = np.random.default_rng(6); x, t = 1, 0.0; ev = []
+while len(ev) &lt; 8:
+    a = np.array([al * (Ng - x), be * x]); c = np.cumsum(a); u1, u2 = rng.random(2); tau = -np.log(1 - u1) / c[-1]; r = int(np.searchsorted(c, u2 * c[-1], side=&quot;right&quot;)); ev.append((t, x, a, u1, tau, u2, r)); t += tau; x += 1 if r == 0 else -1
+fig, ax = panels(1, w=6.4, h=3.3); ax.set_xlim(0, t * 1.04); ax.set_ylim(-.3, Ng + .3); ax.set_xlabel(&quot;time (ms)&quot;); ax.set_ylabel(&quot;open gates $O$&quot;); ax.set_yticks(range(Ng + 1)); An = Anim(&quot;gillespie&quot;, fig)
+An.step(f&quot;Start: $O = 1$ of {Ng} gates open, at $-25$ mV, where $\\alpha_n = 0.316$ and $\\beta_n = 0.0758$ per ms.&quot;); An.show(ax.plot(0, 1, &quot;o&quot;, color=INK, ms=6), keep=True)
+for k, (t0, x0, a, u1, tau, u2, r) in enumerate(ev):
+    a0 = a.sum(); x1 = x0 + (1 if r == 0 else -1)
+    An.step(f&quot;Event {k + 1}. In state $O = {x0}$: opening has propensity ${a[0]:.3f}$, closing ${a[1]:.3f}$, total $a_0 = {a0:.3f}$ per ms. &quot;
+            f&quot;$u_1 = {u1:.3f}$ gives the wait $-\\ln(1 - u_1)/a_0 = {tau:.3f}$ ms. $u_2 a_0 = {u2 * a0:.3f}$ is &quot; + (f&quot;below {a[0]:.3f}, so a gate opens.&quot; if r == 0 else f&quot;above {a[0]:.3f}, so a gate closes.&quot;))
+    An.show(ax.plot([t0, t0 + tau], [x0, x0], color=BLUE, lw=2), ax.plot([t0 + tau, t0 + tau], [x0, x1], color=BLUE, lw=2), ax.plot(t0 + tau, x1, &quot;o&quot;, color=BLUE, ms=6), keep=True)
+    An.show(ax.annotate(f&quot;wait {tau:.2f} ms&quot;, (t0 + tau / 2, x0), (t0 + tau / 2, x0 + (.55 if x1 &gt; x0 else -.55)), ha=&quot;center&quot;, fontsize=9, color=ORANGE))
+An.save(); print(&quot;gillespie events&quot;, [(round(e[0], 3), e[1], e[6]) for e in ev], t)
+
+# mean field: gates (affine) and dimerization (quadratic)
+fig, ax = panels(2, w=8.6, h=3.3); Nc, O0 = 50, 16; G = np.zeros((Nc + 1, Nc + 1))
+for o in range(Nc + 1):
+    if o &lt; Nc: G[o + 1, o] += al * (Nc - o)
+    if o &gt; 0: G[o - 1, o] += be * o
+    G[o, o] = -(al * (Nc - o) + be * o)
+tg = np.linspace(0, 10, 101); q0 = np.zeros(Nc + 1); q0[O0] = 1; Em = np.array([np.arange(Nc + 1) @ expm(G * s) @ q0 for s in tg]); ninf, tn = al / (al + be), 1 / (al + be); ode = Nc * (ninf - (ninf - O0 / Nc) * np.exp(-tg / tn))
+rng = np.random.default_rng(3)
+for k in range(3):
+    x, s, ts, xs = O0, 0.0, [0.0], [O0]
+    while True:
+        a = np.array([al * (Nc - x), be * x]); s += -np.log(1 - rng.random()) / a.sum()
+        if s &gt; 10: break
+        x += 1 if rng.random() * a.sum() &lt; a[0] else -1; ts.append(s); xs.append(x)
+    ts.append(10); xs.append(x); ax[0].step(ts, xs, where=&quot;post&quot;, color=LINE, lw=1)
+ax[0].plot(tg, Em, color=BLUE, lw=2.5, label=&quot;exact mean&quot;); ax[0].plot(tg, ode, &quot;--&quot;, color=ORANGE, lw=2, label=&quot;$N\\,n(t)$, gate equation&quot;); ax[0].set_xlabel(&quot;time (ms)&quot;); ax[0].set_ylabel(&quot;open gates&quot;); ax[0].legend(fontsize=9, loc=&quot;lower right&quot;); print(&quot;gates max diff&quot;, np.abs(Em - ode).max())
+X0, c1, c2 = 10, .05, .1; ys = np.arange(X0 // 2 + 1); xs_ = X0 - 2 * ys; Gd = np.zeros((ys.size, ys.size))
+for j, (x, y) in enumerate(zip(xs_, ys)):
+    a1, a2 = c1 * x * (x - 1) / 2, c2 * y
+    if j + 1 &lt; ys.size: Gd[j + 1, j] += a1
+    if j &gt; 0: Gd[j - 1, j] += a2
+    Gd[j, j] = -(a1 + a2)
+td = np.linspace(0, 20, 201); q0 = np.zeros(ys.size); q0[0] = 1; Ed = np.array([xs_ @ expm(Gd * s) @ q0 for s in td]); od = solve_ivp(lambda s, x: [-c1 * x[0] * (x[0] - 1) + c2 * (X0 - x[0])], (0, 20), [X0], t_eval=td, rtol=1e-10, atol=1e-10).y[0]
+ax[1].plot(td, Ed, color=BLUE, lw=2.5, label=&quot;exact mean&quot;); ax[1].plot(td, od, &quot;--&quot;, color=ORANGE, lw=2, label=&quot;rate equation&quot;); ax[1].set_xlabel(&quot;time (s)&quot;); ax[1].set_ylabel(&quot;molecules of A&quot;); ax[1].legend(fontsize=9); save(&quot;mean-field&quot;); print(&quot;dimer at 20&quot;, Ed[-1], od[-1])
+w, V = np.linalg.eig(Gd); k = np.argmin(abs(w)); sd = V[:, k].real / V[:, k].real.sum(); print(&quot;dimer stationary mean&quot;, xs_ @ sd)
+
+# wet and dry days: the same simulated record as the example box in the chapter
+P_true = np.array([[.75, .45], [.25, .55]]); rng = np.random.default_rng(42); days = np.zeros(4 * 365, dtype=int)
+for k in range(days.size - 1): days[k + 1] = rng.random() &lt; P_true[1, days[k]]
+fit, test = days[:3 * 365], days[3 * 365:]; cnt = np.zeros((2, 2)); np.add.at(cnt, (fit[1:], fit[:-1]), 1); Ph = cnt / cnt.sum(0)
+edges = np.flatnonzero(np.diff(np.r_[-1, test, -1])); runs = np.diff(edges); vals = np.r_[-1, test][edges[:-1] + 1]; keep = vals == 0; keep[0] = keep[-1] = False; dry = runs[keep]
+fig, ax = panels(1, w=5.8, h=3.2); s_ = np.arange(1, 16); ax.bar(s_, [np.mean(dry == k) for k in s_], color=LINE, label=f&quot;held-out year ({dry.size} spells)&quot;); ax.plot(s_, Ph[0, 0]**(s_ - 1) * (1 - Ph[0, 0]), &quot;o-&quot;, color=BLUE, ms=5, label=f&quot;geometric, $\\hat P_{{00}} = {Ph[0, 0]:.3f}$&quot;)
+ax.set_xlabel(&quot;length of dry spell (days)&quot;); ax.set_ylabel(&quot;fraction of spells&quot;); ax.legend(fontsize=9); save(&quot;dry-spells&quot;); print(&quot;weather&quot;, Ph, dry.mean(), dry.size)</code></pre>
+<h3 id="appA">Appendix A.1: <code>appA.py</code></h3>
+<p>Makes <a href="A-calculus.html#fig-mvt">Figure A.1.1</a> and <a href="A-calculus.html#fig-taylor">Figure A.1.2</a>.</p>
+<pre class="python"><code>from common import *
+from math import factorial
+# Mean value theorem picture
+f = lambda x: x**3 - x
+fig, ax = panels(1, w=5.6, h=3.4)
+x = np.linspace(-0.2, 2.15, 300); xi = 2 / np.sqrt(3)
+ax.plot(x, f(x), color=BLUE, lw=2, label=&quot;$f(x) = x^3 - x$&quot;)
+ax.plot([0, 2], [f(0), f(2)], &quot;--&quot;, color=INK, lw=1.6, label=&quot;chord, slope 3&quot;)
+tt = np.linspace(xi - 0.75, xi + 0.75, 2)
+ax.plot(tt, f(xi) + 3 * (tt - xi), color=ORANGE, lw=2, label=r&quot;tangent at $\xi$, slope 3&quot;)
+ax.plot([0, 2], [f(0), f(2)], &quot;o&quot;, color=INK, ms=7, mec=&quot;white&quot;, mew=1.5, zorder=5)
+ax.plot([xi], [f(xi)], &quot;o&quot;, color=ORANGE, ms=8, mec=&quot;white&quot;, mew=1.5, zorder=5)
+ax.annotate(r&quot;$\xi \approx 1.155$&quot;, (xi, f(xi)), (xi + 0.15, f(xi) - 1.4), color=INK, fontsize=10,
+            arrowprops=dict(arrowstyle=&quot;-&quot;, color=MUTED, lw=1))
+ax.set_xlabel(&quot;$x$&quot;); ax.set_ylabel(&quot;$f(x)$&quot;); ax.legend(loc=&quot;upper left&quot;, frameon=False)
+save(&quot;mvt&quot;)
+
+# Taylor polynomials of cos, animated
+fig, ax = panels(1, w=6.2, h=3.6)
+x = np.linspace(-3 * np.pi, 3 * np.pi, 600)
+ax.plot(x, np.cos(x), color=INK, lw=2.4, label=r&quot;$\cos x$&quot;)
+ax.set_ylim(-2.2, 2.2); ax.set_xlim(x[0], x[-1]); ax.axhline(0, color=LINE, lw=1)
+ax.set_xticks(np.arange(-3, 4) * np.pi); ax.set_xticklabels([r&quot;$-3\pi$&quot;, r&quot;$-2\pi$&quot;, r&quot;$-\pi$&quot;, &quot;0&quot;, r&quot;$\pi$&quot;, r&quot;$2\pi$&quot;, r&quot;$3\pi$&quot;])
+ax.set_xlabel(&quot;$x$&quot;)
+A = Anim(&quot;taylor&quot;, fig)
+for n in range(0, 13, 2):
+    p = sum((-1)**k * x**(2*k) / factorial(2*k) for k in range(n // 2 + 1))
+    good = np.abs(p - np.cos(x)) &lt; 0.01
+    w = x[good &amp; (np.abs(x) &lt; 10)]
+    k = A.step(f&quot;Degree {n}: the polynomial is within 0.01 of $\\cos x$ in the shaded band, $|x| &lt; {w.max():.2f}$.&quot; if n else
+               &quot;Degree 0: the constant $1$ matches $\\cos x$ only at $x = 0$.&quot;)
+    line, = ax.plot(x, np.clip(p, -5, 5), color=BLUE, lw=2)
+    A.show(line)
+    if n:
+        band = ax.axvspan(-w.max(), w.max(), color=BLUE, alpha=0.08, lw=0)
+        A.show(band)
+    lab = ax.text(0.02, 0.95, f&quot;degree {n}&quot;, transform=ax.transAxes, color=INK, fontsize=11, va=&quot;top&quot;)
+    A.show(lab)
+from matplotlib.lines import Line2D
+ax.legend(handles=[Line2D([], [], color=INK, lw=2.4, label=r&quot;$\cos x$&quot;), Line2D([], [], color=BLUE, lw=2, label=&quot;Taylor polynomial about 0&quot;)], loc=&quot;lower left&quot;, frameon=False)
+A.save()</code></pre>
+<h3 id="appB">Appendix A.2: <code>appB.py</code></h3>
+<p>Makes <a href="B-multivariable.html#fig-gradient-field">Figure A.2.1</a>.</p>
+<pre class="python"><code>from common import *
+fig, ax = panels(1, w=6.2, h=3.7)
+x = np.linspace(-3.2, 3.2, 300); y = np.linspace(-1.7, 1.7, 200)
+X, Y = np.meshgrid(x, y); Z = X**2 + 4 * Y**2
+ax.contour(X, Y, Z, levels=[0.5, 1.5, 3, 5, 7.5, 10.5], colors=LINE, linewidths=1.3)
+pts = [(2.5, 0), (0, 1.3), (2, 1), (-1.5, 0.9), (-2.2, -0.8), (1, -1.2), (0.6, 0.5)]
+for (px, py) in pts:
+    g = np.array([2 * px, 8 * py]); d = -0.09 * g
+    ax.annotate(&quot;&quot;, (px + d[0], py + d[1]), (px, py), arrowprops=dict(arrowstyle=&quot;-|&gt;&quot;, color=ORANGE, lw=1.8, mutation_scale=12))
+    ax.plot(px, py, &quot;o&quot;, color=ORANGE, ms=6, mec=&quot;white&quot;, mew=1.2, zorder=5)
+ax.plot(0, 0, &quot;*&quot;, color=INK, ms=12, mec=&quot;white&quot;, zorder=5)
+ax.text(0.12, -0.22, &quot;minimum&quot;, color=INK, fontsize=9.5)
+ax.set_aspect(&quot;equal&quot;); ax.set_xlabel(&quot;$x$&quot;); ax.set_ylabel(&quot;$y$&quot;)
+ax.plot([], [], color=ORANGE, lw=1.8, label=r&quot;$-\nabla f$, scaled by 0.09&quot;)
+ax.plot([], [], color=LINE, lw=1.3, label=&quot;contours of $f$&quot;)
+ax.legend(loc=&quot;lower center&quot;, bbox_to_anchor=(0.5, 1.0), ncol=2, frameon=False, fontsize=9.5)
+save(&quot;gradient-field&quot;)</code></pre>
+<h3 id="appC">Appendix A.3: <code>appC.py</code></h3>
+<p>Makes <a href="C-linear-algebra.html#fig-svd-ellipse">Figure A.3.1</a>.</p>
+<pre class="python"><code>from common import *
+A = np.array([[3.0, 0.0], [4.0, 5.0]])
+U, s, Vt = np.linalg.svd(A)
+t = np.linspace(0, 2 * np.pi, 400); C = np.vstack([np.cos(t), np.sin(t)]); E = A @ C
+fig, ax = panels(2, w=8.6, h=4.0)
+v1, v2 = Vt[0], Vt[1]
+if v1[0] &lt; 0: v1 = -v1
+if v2[1] &lt; 0: v2 = -v2
+u1, u2 = A @ v1 / s[0], A @ v2 / s[1]
+def arrow(a, p, col, lab, off):
+    a.annotate(&quot;&quot;, p, (0, 0), arrowprops=dict(arrowstyle=&quot;-|&gt;&quot;, color=col, lw=2, mutation_scale=14))
+    a.text(p[0] + off[0], p[1] + off[1], lab, color=INK, fontsize=11)
+ax[0].plot(*C, color=BLUE, lw=2); ax[1].plot(*E, color=BLUE, lw=2)
+arrow(ax[0], v1, ORANGE, r&quot;$\mathbf{v}_1$&quot;, (0.06, 0.04)); arrow(ax[0], v2, VIOLET, r&quot;$\mathbf{v}_2$&quot;, (-0.3, 0.08))
+arrow(ax[1], s[0] * u1, ORANGE, r&quot;$\sigma_1\mathbf{u}_1$&quot;, (0.2, -0.3)); arrow(ax[1], s[1] * u2, VIOLET, r&quot;$\sigma_2\mathbf{u}_2$&quot;, (0.2, 0.2))
+ax[0].set_xlim(-1.4, 1.4); ax[0].set_ylim(-1.4, 1.4)
+ax[1].set_xlim(-7, 7); ax[1].set_ylim(-7, 7)
+for a, ttl in zip(ax, [&quot;unit circle&quot;, r&quot;its image under $A$&quot;]):
+    a.set_aspect(&quot;equal&quot;); a.axhline(0, color=LINE, lw=1); a.axvline(0, color=LINE, lw=1); a.set_title(ttl, color=INK, fontsize=11)
+save(&quot;svd-ellipse&quot;)
+print(s, v1, v2, u1, u2)</code></pre>
+<h3 id="appD">Appendix A.4: <code>appD.py</code></h3>
+<p>Makes <a href="D-odes.html#fig-phase-types">Figure A.4.1</a>.</p>
+<pre class="python"><code>from common import *
+from scipy.integrate import solve_ivp
+cases = [(&quot;saddle&quot;, [[1, 0.5], [0.5, -1]]), (&quot;stable node&quot;, [[-2, 0.5], [0.3, -1]]),
+         (&quot;stable spiral&quot;, [[-0.3, 1.2], [-1.2, -0.3]]), (&quot;center&quot;, [[0, 1.2], [-1.2, 0]])]
+fig, axs = plt.subplots(1, 4, figsize=(10.5, 3.0))
+rng = np.linspace(0, 2 * np.pi, 13)[:-1]
+for ax, (name, J) in zip(axs, cases):
+    J = np.array(J, float); tau, det = np.trace(J), np.linalg.det(J)
+    starts = [1.45 * np.array([np.cos(a), np.sin(a)]) for a in rng] if name != &quot;center&quot; else [np.array([r, 0]) for r in (0.35, 0.7, 1.05, 1.4)]
+    if name == &quot;saddle&quot;:
+        starts += [0.05 * np.array([np.cos(a), np.sin(a)]) for a in rng]
+    for x0 in starts:
+        T = 6 if name != &quot;center&quot; else 2 * np.pi / 1.2
+        for sgn in ([1] if name != &quot;saddle&quot; else [1, -1]):
+            sol = solve_ivp(lambda t, x: sgn * J @ x, (0, T), x0, max_step=0.02)
+            xs = sol.y; keep = np.all(np.abs(xs) &lt; 1.6, axis=0)
+            xs = xs[:, keep]
+            if xs.shape[1] &lt; 5: continue
+            ax.plot(*xs, color=MUTED, lw=1)
+            arc = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(xs, axis=1)))])
+            i = min(int(np.searchsorted(arc, 0.45 * arc[-1])), len(arc) - 2)
+            a0, a1 = (xs[:, i], xs[:, i + 1]) if sgn == 1 else (xs[:, i + 1], xs[:, i])
+            ax.annotate(&quot;&quot;, a1, a0, arrowprops=dict(arrowstyle=&quot;-|&gt;&quot;, color=BLUE, lw=1.2, mutation_scale=10))
+    ax.plot(0, 0, &quot;o&quot;, color=INK, ms=5)
+    ax.set_xlim(-1.5, 1.5); ax.set_ylim(-1.5, 1.5); ax.set_aspect(&quot;equal&quot;); ax.set_xticks([]); ax.set_yticks([])
+    for s_ in ax.spines.values(): s_.set_color(LINE)
+    ax.set_title(f&quot;{name}\n$\\tau = {tau:+.1f},\\ \\delta = {det:+.2f}$&quot;.replace(&quot;+0.0&quot;, &quot;0&quot;).replace(&quot;-0.0&quot;, &quot;0&quot;), color=INK, fontsize=10)
+save(&quot;phase-types&quot;)
+for name, J in cases: print(name, np.linalg.eigvals(np.array(J, float)))</code></pre>
+<h3 id="appE">Appendix B.1: <code>appE.py</code></h3>
+<p>Makes <a href="E-terminal.html#fig-folder-tree">Figure B.1.1</a>.</p>
+<pre class="python"><code>from common import *
+fig, ax = panels(1, w=6.2, h=3.0); clean(ax); ax.set_xlim(0, 10); ax.set_ylim(0, 7.2)
+rows = [(0, &quot;C:\\Users\\ada   or   /Users/ada&quot;, &quot;home folder, ~&quot;, MUTED), (1, &quot;math3350&quot;, &quot;working directory, .&quot;, BLUE), (2, &quot;ch01&quot;, &quot;&quot;, INK), (3, &quot;cooling.py&quot;, &quot;ch01/cooling.py&quot;, ORANGE), (3, &quot;data.csv&quot;, &quot;ch01/data.csv&quot;, INK), (2, &quot;ch02&quot;, &quot;&quot;, INK), (3, &quot;roots.py&quot;, &quot;ch02/roots.py&quot;, INK), (1, &quot;Downloads&quot;, &quot;../Downloads&quot;, INK)]
+for k, (lv, name, note, col) in enumerate(rows):
+    y = 6.7 - .85 * k; x = .3 + 1.1 * lv
+    if lv: ax.plot([x - .75, x - .75, x - .15], [y + .55, y, y], color=LINE, lw=1.3)
+    folder = &quot;.&quot; not in name or name.startswith(&quot;C:&quot;)
+    ax.text(x, y, (&quot;▸ &quot; if folder else &quot;&quot;) + name, va=&quot;center&quot;, fontsize=10.5, color=col, family=&quot;monospace&quot;, fontweight=&quot;bold&quot; if col in (BLUE, ORANGE) else &quot;normal&quot;)
+    if note: ax.text(6.4, y, note, va=&quot;center&quot;, fontsize=9.5, color=col if col != INK else MUTED, family=&quot;monospace&quot; if &quot;/&quot; in note else None)
+save(&quot;folder-tree&quot;)</code></pre>
+<h3 id="appJ">Appendix B.4: <code>appJ.py</code></h3>
+<p>Makes <a href="J-github.html#fig-git-branches">Figure B.4.1</a>.</p>
+<pre class="python"><code>from common import *
+fig, ax = panels(1, w=6.4, h=2.4); clean(ax); ax.set_xlim(-.4, 7.6); ax.set_ylim(-1.55, .9)
+main_x = [0, 1, 2, 5.5, 6.5]; br_x = [3, 4]
+ax.plot([0, 6.5], [0, 0], color=BLUE, lw=2.4, zorder=1)
+ax.plot([2, 2.6, 3, 4, 4.9, 5.5], [0, -1, -1, -1, -1, 0], color=ORANGE, lw=2.4, zorder=1)
+for x in main_x: ax.plot(x, 0, &quot;o&quot;, color=BLUE, ms=13, mec=&quot;w&quot;, mew=2, zorder=3)
+for x in br_x: ax.plot(x, -1, &quot;o&quot;, color=ORANGE, ms=13, mec=&quot;w&quot;, mew=2, zorder=3)
+ax.text(-.35, .38, &quot;main&quot;, color=INK, fontsize=10.5, family=&quot;monospace&quot;)
+ax.text(3, -1.45, &quot;add-function&quot;, color=INK, fontsize=10.5, family=&quot;monospace&quot;, ha=&quot;left&quot;)
+ax.annotate(&quot;branch&quot;, (2.35, -.5), (1.2, -.85), fontsize=9.5, color=INK, arrowprops=dict(arrowstyle=&quot;-&quot;, color=MUTED, lw=1))
+ax.annotate(&quot;pull request,\nreviewed and merged&quot;, (5.2, -.5), (5.7, -1.2), fontsize=9.5, color=INK, arrowprops=dict(arrowstyle=&quot;-&quot;, color=MUTED, lw=1))
+ax.text(5.5, .38, &quot;merge commit&quot;, fontsize=9.5, color=INK, ha=&quot;center&quot;)
+ax.text(3.5, -.62, &quot;two commits&quot;, fontsize=9.5, color=INK, ha=&quot;center&quot;)
+save(&quot;git-branches&quot;)</code></pre>
+<nav class="pager" aria-label="Previous and next page">
+<a href="X-examples.html">← Index of Worked Examples</a>
+<a href="L-references.html">References →</a>
+</nav>
+<footer>Some material adapted with permission from MATH 3350 materials by Dr. Yi Jiang, Georgia State University (Spring 2026).</footer>
+</main>
+<aside class="toc"><p class="group">On this page</p><ul>
+<li><a href="#how" id="toc-how">How it works</a></li>
+<li><a href="#run" id="toc-run">Running one yourself</a></li>
+<li><a href="#yours" id="toc-yours">Making figures for your report</a></li>
+<li><a href="#sources" id="toc-sources">Sources</a></li>
+<li><a href="#programs" id="toc-programs">The programs</a>
+<ul>
+<li><a href="#common" id="toc-common">The shared style: <code>common.py</code></a></li>
+<li><a href="#ch01" id="toc-ch01">Chapter 1: <code>ch01.py</code></a></li>
+<li><a href="#ch02" id="toc-ch02">Chapter 2: <code>ch02.py</code></a></li>
+<li><a href="#ch03" id="toc-ch03">Chapter 3: <code>ch03.py</code></a></li>
+<li><a href="#ch04" id="toc-ch04">Chapter 4: <code>ch04.py</code></a></li>
+<li><a href="#ch05" id="toc-ch05">Chapter 5: <code>ch05.py</code></a></li>
+<li><a href="#ch06" id="toc-ch06">Chapter 6: <code>ch06.py</code></a></li>
+<li><a href="#ch07" id="toc-ch07">Chapter 7: <code>ch07.py</code></a></li>
+<li><a href="#ch08" id="toc-ch08">Chapter 8: <code>ch08.py</code></a></li>
+<li><a href="#ch09" id="toc-ch09">Chapter 9: <code>ch09.py</code></a></li>
+<li><a href="#ch10" id="toc-ch10">Chapter 10: <code>ch10.py</code></a></li>
+<li><a href="#appA" id="toc-appA">Appendix A.1: <code>appA.py</code></a></li>
+<li><a href="#appB" id="toc-appB">Appendix A.2: <code>appB.py</code></a></li>
+<li><a href="#appC" id="toc-appC">Appendix A.3: <code>appC.py</code></a></li>
+<li><a href="#appD" id="toc-appD">Appendix A.4: <code>appD.py</code></a></li>
+<li><a href="#appE" id="toc-appE">Appendix B.1: <code>appE.py</code></a></li>
+<li><a href="#appJ" id="toc-appJ">Appendix B.4: <code>appJ.py</code></a></li>
+</ul></li>
+</ul></aside>
+</div>
+
+<script src="static/live.js"></script>
+
+</body></html>

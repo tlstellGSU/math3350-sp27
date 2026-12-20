@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Index of Worked Examples – MATH 3350</title>
+<link rel="stylesheet" href="static/vendor/codemirror.css">
+<link rel="stylesheet" href="static/style.css">
+<script>window.MathJax={tex:{tags:'ams'}}</script>
+<script defer src="static/vendor/mathjax/tex-chtml.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="topbar">
+  <button id="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="sidebar">☰</button>
+  <a class="brand" href="index.html">MATH 3350 – Scientific Computing</a>
+  <span class="term">Spring 2027</span>
+  <nav class="toplinks"><a href="files/Math3350_S27_Syllabus.pdf">Syllabus PDF</a><a href="https://github.com/tlstellGSU/math3350-sp27">GitHub</a></nav>
+</header>
+<div class="layout">
+<nav id="sidebar" aria-label="Course pages">
+<p class="group">Course</p><ul>
+<li><a href="index.html">Home</a></li>
+<li><a href="syllabus.html">Syllabus</a></li>
+<li><a href="schedule.html">Schedule</a></li>
+</ul><p class="group">Part I: Foundations</p><ul>
+<li><a href="01-foundations.html">1  Foundations of Scientific Computing</a></li>
+</ul><p class="group">Part II: Numerical Recipes</p><ul>
+<li><a href="02-roots.html">2  Root-Finding and Nonlinear Systems</a></li>
+<li><a href="03-fitting.html">3  Interpolation and Least Squares</a></li>
+<li><a href="04-calculus.html">4  Numerical Differentiation and Integration</a></li>
+<li><a href="05-linear.html">5  Linear Systems</a></li>
+<li><a href="06-eigen.html">6  Eigenvalues, QR and the SVD</a></li>
+<li><a href="07-optimization.html">7  Optimization</a></li>
+</ul><p class="group">Part III: Models in Time and Chance</p><ul>
+<li><a href="08-odes.html">8  Solving Differential Equations</a></li>
+<li><a href="09-dynamics.html">9  Oscillations, Chaos and Neurons</a></li>
+<li><a href="10-markov.html">10  Markov Chains and Probability</a></li>
+</ul><p class="group">Assignments</p><ul>
+<li><a href="assignment-0.html">Assignment 0</a></li>
+<li><a href="assignment-1.html">Assignment 1  (Ch. 1)</a></li>
+<li><a href="assignment-2.html">Assignment 2  (Ch. 2)</a></li>
+<li><a href="assignment-3.html">Assignment 3  (Ch. 3)</a></li>
+<li><a href="assignment-4.html">Assignment 4  (Ch. 4)</a></li>
+<li><a href="assignment-5.html">Assignment 5  (Ch. 5–6)</a></li>
+<li><a href="assignment-6.html">Assignment 6  (Ch. 7–8)</a></li>
+<li><a href="assignment-7.html">Assignment 7  (Ch. 9)</a></li>
+</ul><p class="group">Project</p><ul>
+<li><a href="project.html">Instructions</a></li>
+<li><a href="rubric.html">Q&amp;A Rubric</a></li>
+</ul><p class="group">Appendix A: Mathematical Background</p><ul>
+<li><a href="A-calculus.html">A.1  Calculus of One Variable</a></li>
+<li><a href="B-multivariable.html">A.2  Calculus of Several Variables</a></li>
+<li><a href="C-linear-algebra.html">A.3  Linear Algebra</a></li>
+<li><a href="D-odes.html">A.4  Differential Equations</a></li>
+<li><a href="Q-probability.html">A.5  Probability</a></li>
+<li><a href="N-error-analysis.html">A.6  Error Analysis and Conditioning</a></li>
+</ul><p class="group">Appendix B: Computing Tools</p><ul>
+<li><a href="E-terminal.html">B.1  The Terminal</a></li>
+<li><a href="F-vscode.html">B.2  Setting Up Python and VS Code</a></li>
+<li><a href="I-colab.html">B.3  Google Colab</a></li>
+<li><a href="J-github.html">B.4  Git and GitHub</a></li>
+<li><a href="G-coding.html">B.5  Coding Tutorials</a></li>
+<li><a href="O-numpy.html">B.6  From Mathematics to NumPy</a></li>
+<li><a href="H-debugging.html">B.7  Debugging</a></li>
+</ul><p class="group">Appendix C: Course Resources</p><ul>
+<li><a href="M-readiness.html">C.1  Readiness Check</a></li>
+<li><a href="P-notation.html">C.2  Notation and Symbols</a></li>
+<li><a href="X-examples.html" aria-current="page">C.3  Index of Worked Examples</a></li>
+<li><a href="K-figures.html">C.4  How the Figures Are Made</a></li>
+<li><a href="L-references.html">C.5  References</a></li>
+</ul>
+</nav>
+<main id="main">
+<h1><span class="num">C.3</span> Index of Worked Examples</h1>
+
+
+
+<p>This index lists every worked example in the chapters, and every practice problem by the field it comes from. It is generated from the chapters when the site is built, so it is always complete. Use it to find an example close to your project, or problems to practice before an exam.</p>
+<h2 id="chapters">Worked examples in the chapters</h2>
+<p>The chapters work through these examples in full, with code you can run. A model-driven example starts from equations for a mechanism; a data-driven one starts from measurements; some do both.</p>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Chapter</th>
+<th style="text-align: left;">Example</th>
+<th style="text-align: left;">Kind</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><a href="01-foundations.html">1</a></td>
+<td style="text-align: left;"><a href="01-foundations.html#coffee">one question, answered three ways</a></td>
+<td style="text-align: left;">both</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="02-roots.html">2</a></td>
+<td style="text-align: left;"><a href="02-roots.html#kepler">where is the satellite?</a></td>
+<td style="text-align: left;">model</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="02-roots.html">2</a></td>
+<td style="text-align: left;"><a href="02-roots.html#match">find the parameter that matches a measurement</a></td>
+<td style="text-align: left;">data</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="03-fitting.html">3</a></td>
+<td style="text-align: left;"><a href="03-fitting.html#census">filling in the census</a></td>
+<td style="text-align: left;">data</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="03-fitting.html">3</a></td>
+<td style="text-align: left;"><a href="03-fitting.html#forecast">forecasting</a></td>
+<td style="text-align: left;">both</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="04-calculus.html">4</a></td>
+<td style="text-align: left;"><a href="04-calculus.html#noisy">differentiating measurements</a></td>
+<td style="text-align: left;">data</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="04-calculus.html">4</a></td>
+<td style="text-align: left;"><a href="04-calculus.html#debye">the heat capacity of a solid</a></td>
+<td style="text-align: left;">model</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="04-calculus.html">4</a></td>
+<td style="text-align: left;"><a href="04-calculus.html#sampled">integrating measurements</a></td>
+<td style="text-align: left;">data</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="05-linear.html">5</a></td>
+<td style="text-align: left;"><a href="05-linear.html#circuit">a circuit</a></td>
+<td style="text-align: left;">model</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="05-linear.html">5</a></td>
+<td style="text-align: left;"><a href="05-linear.html#inverse">recovering a hidden cause</a></td>
+<td style="text-align: left;">data</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="06-eigen.html">6</a></td>
+<td style="text-align: left;"><a href="06-eigen.html#modes">how a structure vibrates</a></td>
+<td style="text-align: left;">model</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="06-eigen.html">6</a></td>
+<td style="text-align: left;"><a href="06-eigen.html#pca">patterns in measurements</a></td>
+<td style="text-align: left;">data</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="07-optimization.html">7</a></td>
+<td style="text-align: left;"><a href="07-optimization.html#can">the cheapest can</a></td>
+<td style="text-align: left;">model</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="07-optimization.html">7</a></td>
+<td style="text-align: left;"><a href="07-optimization.html#nonlinear-fit">fitting a nonlinear model</a></td>
+<td style="text-align: left;">data</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="08-odes.html">8</a></td>
+<td style="text-align: left;"><a href="08-odes.html#sir">the SIR equations</a></td>
+<td style="text-align: left;">model</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="08-odes.html">8</a></td>
+<td style="text-align: left;"><a href="08-odes.html#influenza">a real outbreak</a></td>
+<td style="text-align: left;">data</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="08-odes.html">8</a></td>
+<td style="text-align: left;"><a href="08-odes.html#fin">a cooling fin</a></td>
+<td style="text-align: left;">both</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="09-dynamics.html">9</a></td>
+<td style="text-align: left;"><a href="09-dynamics.html#pendulum">the driven pendulum</a></td>
+<td style="text-align: left;">model</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="09-dynamics.html">9</a></td>
+<td style="text-align: left;"><a href="09-dynamics.html#lyapunov">how fast do errors grow?</a></td>
+<td style="text-align: left;">data</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="09-dynamics.html">9</a></td>
+<td style="text-align: left;"><a href="09-dynamics.html#hh">the Hodgkin–Huxley neuron</a></td>
+<td style="text-align: left;">model</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="09-dynamics.html">9</a></td>
+<td style="text-align: left;"><a href="09-dynamics.html#fourth-power">where does the fourth power come from?</a></td>
+<td style="text-align: left;">data</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="10-markov.html">10</a></td>
+<td style="text-align: left;"><a href="10-markov.html#ehrenfest">the Ehrenfest model of diffusion</a></td>
+<td style="text-align: left;">model</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="10-markov.html">10</a></td>
+<td style="text-align: left;"><a href="10-markov.html#drift">genetic drift and fixation</a></td>
+<td style="text-align: left;">model</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="10-markov.html">10</a></td>
+<td style="text-align: left;"><a href="10-markov.html#channels">ion channels and the Hodgkin–Huxley gate</a></td>
+<td style="text-align: left;">model</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="10-markov.html">10</a></td>
+<td style="text-align: left;"><a href="10-markov.html#dimer">a dimerization reaction</a></td>
+<td style="text-align: left;">model</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="10-markov.html">10</a></td>
+<td style="text-align: left;"><a href="10-markov.html#weather">wet and dry days</a></td>
+<td style="text-align: left;">data</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="by-field">Practice problems by field</h2>
+<p>Practice problems with a stated field, grouped by field. Each takes about 10–15 minutes by hand, like an exam question, and has a hidden solution.</p>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Field</th>
+<th style="text-align: right;">Problems</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><a href="#astronomy">Astronomy</a></td>
+<td style="text-align: right;">11</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="#biology-and-ecology">Biology and ecology</a></td>
+<td style="text-align: right;">13</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="#chemistry">Chemistry</a></td>
+<td style="text-align: right;">17</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="#climate-science">Climate science</a></td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="#earth-science">Earth science</a></td>
+<td style="text-align: right;">11</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="#engineering">Engineering</a></td>
+<td style="text-align: right;">16</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="#epidemiology">Epidemiology</a></td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="#materials-science">Materials science</a></td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="#neuroscience">Neuroscience</a></td>
+<td style="text-align: right;">11</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="#nuclear-science">Nuclear science</a></td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="#physics">Physics</a></td>
+<td style="text-align: right;">12</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Total</strong></td>
+<td style="text-align: right;"><strong>95</strong></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="astronomy">Astronomy</h3>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Where</th>
+<th style="text-align: left;">Problem</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><a href="01-foundations.html#problem-2">Chapter 1, Problem 2</a></td>
+<td style="text-align: left;">positions in single precision</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="02-roots.html#problem-1">Chapter 2, Problem 1</a></td>
+<td style="text-align: left;">Kepler’s equation</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="03-fitting.html#problem-4">Chapter 3, Problem 4</a></td>
+<td style="text-align: left;">interpolating an almanac</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="04-calculus.html#problem-3">Chapter 4, Problem 3</a></td>
+<td style="text-align: left;">the energy of a stellar flare</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="07-optimization.html#problem-5">Chapter 7, Problem 5</a></td>
+<td style="text-align: left;">the color of a star</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="08-odes.html#problem-4">Chapter 8, Problem 4</a></td>
+<td style="text-align: left;">the energy of an orbit</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="10-markov.html#problem-1">Chapter 10, Problem 1</a></td>
+<td style="text-align: left;">drawing the masses of stars</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="A-calculus.html#problem-5">Appendix A.1, Problem 5</a></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="B-multivariable.html#problem-8">Appendix A.2, Problem 8</a></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="Q-probability.html#problem-6">Appendix A.5, Problem 6</a></td>
+<td style="text-align: left;">A camera collects photons from a faint star.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="N-error-analysis.html#problem-2">Appendix A.6, Problem 2</a></td>
+<td style="text-align: left;">relativistic correction</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="biology-and-ecology">Biology and ecology</h3>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Where</th>
+<th style="text-align: left;">Problem</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><a href="01-foundations.html#problem-5">Chapter 1, Problem 5</a></td>
+<td style="text-align: left;">comparing DNA sequences</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="03-fitting.html#problem-5">Chapter 3, Problem 5</a></td>
+<td style="text-align: left;">choosing a model for growth data</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="04-calculus.html#problem-7">Chapter 4, Problem 7</a></td>
+<td style="text-align: left;">the volume of a cell nucleus</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="05-linear.html#problem-5">Chapter 5, Problem 5</a></td>
+<td style="text-align: left;">fish in two connected lakes</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="06-eigen.html#problem-2">Chapter 6, Problem 2</a></td>
+<td style="text-align: left;">a Leslie matrix</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="07-optimization.html#problem-4">Chapter 7, Problem 4</a></td>
+<td style="text-align: left;">the period of a daily rhythm</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="09-dynamics.html#problem-3">Chapter 9, Problem 3</a></td>
+<td style="text-align: left;">predators and prey</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="10-markov.html#problem-2">Chapter 10, Problem 2</a></td>
+<td style="text-align: left;">substitutions in DNA</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="B-multivariable.html#problem-7">Appendix A.2, Problem 7</a></td>
+<td style="text-align: left;">A culture’s bacterial count is measured every hour.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="D-odes.html#problem-7">Appendix A.4, Problem 7</a></td>
+<td style="text-align: left;">A fish population <span class="math inline">\(x(t)\)</span> (in tonnes) grows logistically and is harvested at a constant rate <span class="math inline">\(H\)</span>: <span class="math inline">\(x&#39; = rx(1 - x/K) - H\)</span>.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="Q-probability.html#problem-1">Appendix A.5, Problem 1</a></td>
+<td style="text-align: left;">Two parents are both carriers (<span class="math inline">\(Aa\)</span>) of a recessive allele <span class="math inline">\(a\)</span>.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="Q-probability.html#problem-8">Appendix A.5, Problem 8</a></td>
+<td style="text-align: left;">In a study area, <span class="math inline">\(60\%\)</span> of a bird species’ nests are in forest and <span class="math inline">\(40\%\)</span> in grassland.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="N-error-analysis.html#problem-5">Appendix A.6, Problem 5</a></td>
+<td style="text-align: left;">harvesting a population</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="chemistry">Chemistry</h3>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Where</th>
+<th style="text-align: left;">Problem</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><a href="01-foundations.html#problem-3">Chapter 1, Problem 3</a></td>
+<td style="text-align: left;">how accurate is a pH?</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="02-roots.html#problem-2">Chapter 2, Problem 2</a></td>
+<td style="text-align: left;">the van der Waals equation</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="03-fitting.html#problem-2">Chapter 3, Problem 2</a></td>
+<td style="text-align: left;">an Arrhenius fit</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="04-calculus.html#problem-5">Chapter 4, Problem 5</a></td>
+<td style="text-align: left;">a reaction rate from concentration readings</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="05-linear.html#problem-2">Chapter 5, Problem 2</a></td>
+<td style="text-align: left;">reactors with recycle</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="05-linear.html#problem-6">Chapter 5, Problem 6</a></td>
+<td style="text-align: left;">balancing a reaction</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="06-eigen.html#problem-4">Chapter 6, Problem 4</a></td>
+<td style="text-align: left;">a molecule with three shapes</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="07-optimization.html#problem-3">Chapter 7, Problem 3</a></td>
+<td style="text-align: left;">a first-order rate constant</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="07-optimization.html#problem-6">Chapter 7, Problem 6</a></td>
+<td style="text-align: left;">the length of a bond</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="08-odes.html#problem-1">Chapter 8, Problem 1</a></td>
+<td style="text-align: left;">the reaction chain A → B → C</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="09-dynamics.html#problem-2">Chapter 9, Problem 2</a></td>
+<td style="text-align: left;">the Brusselator</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="10-markov.html#problem-4">Chapter 10, Problem 4</a></td>
+<td style="text-align: left;">when the rate equation fails</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="A-calculus.html#problem-7">Appendix A.1, Problem 7</a></td>
+<td style="text-align: left;">The enthalpy needed to heat one mole of a substance from <span class="math inline">\(T_1\)</span> to <span class="math inline">\(T_2\)</span> at constant pressure is <span class="math inline">\(\Delta H = \int_{T_1}^{T_2} C_p(T)\,dT\)</span>.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="C-linear-algebra.html#problem-5">Appendix A.3, Problem 5</a></td>
+<td style="text-align: left;">Balance the combustion of propane, <span class="math inline">\(x_1\,\mathrm{C_3H_8} + x_2\,\mathrm{O_2} \to x_3\,\mathrm{CO_2} + x_4\,\mathrm{H_2O}\)</span>.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="D-odes.html#problem-6">Appendix A.4, Problem 6</a></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="Q-probability.html#problem-4">Appendix A.5, Problem 4</a></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="N-error-analysis.html#problem-1">Appendix A.6, Problem 1</a></td>
+<td style="text-align: left;">an acid that is almost fully dissociated</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="climate-science">Climate science</h3>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Where</th>
+<th style="text-align: left;">Problem</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><a href="02-roots.html#problem-4">Chapter 2, Problem 4</a></td>
+<td style="text-align: left;">an ice–albedo feedback</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="earth-science">Earth science</h3>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Where</th>
+<th style="text-align: left;">Problem</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><a href="02-roots.html#problem-3">Chapter 2, Problem 3</a></td>
+<td style="text-align: left;">a lead–lead age</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="03-fitting.html#problem-1">Chapter 3, Problem 1</a></td>
+<td style="text-align: left;">temperature in a borehole</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="04-calculus.html#problem-4">Chapter 4, Problem 4</a></td>
+<td style="text-align: left;">heat lost by the ocean floor</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="05-linear.html#problem-3">Chapter 5, Problem 3</a></td>
+<td style="text-align: left;">travel times through two layers</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="08-odes.html#problem-3">Chapter 8, Problem 3</a></td>
+<td style="text-align: left;">the lead-210 decay chain</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="08-odes.html#problem-8">Chapter 8, Problem 8</a></td>
+<td style="text-align: left;">a geotherm with radioactive heating</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="09-dynamics.html#problem-5">Chapter 9, Problem 5</a></td>
+<td style="text-align: left;">the limits of weather prediction</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="10-markov.html#problem-6">Chapter 10, Problem 6</a></td>
+<td style="text-align: left;">a sequence of rock layers</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="B-multivariable.html#problem-6">Appendix A.2, Problem 6</a></td>
+<td style="text-align: left;">A hypothetical hill has elevation <span class="math inline">\(h(x, y) = 400 - 0.0002x^2 - 0.0008y^2\)</span> meters, where <span class="math inline">\(x\)</span> points east and <span class="math inline">\(y\)</span> points north, both in meters.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="C-linear-algebra.html#problem-7">Appendix A.3, Problem 7</a></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="N-error-analysis.html#problem-3">Appendix A.6, Problem 3</a></td>
+<td style="text-align: left;">mixing of two sediment sources</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="engineering">Engineering</h3>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Where</th>
+<th style="text-align: left;">Problem</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><a href="01-foundations.html#problem-4">Chapter 1, Problem 4</a></td>
+<td style="text-align: left;">a data logger’s clock</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="01-foundations.html#problem-6">Chapter 1, Problem 6</a></td>
+<td style="text-align: left;">a calibration polynomial</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="01-foundations.html#problem-8">Chapter 1, Problem 8</a></td>
+<td style="text-align: left;">arithmetic on a low-precision chip</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="02-roots.html#problem-6">Chapter 2, Problem 6</a></td>
+<td style="text-align: left;">a two-link robot arm</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="03-fitting.html#problem-6">Chapter 3, Problem 6</a></td>
+<td style="text-align: left;">a drafting spline</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="05-linear.html#problem-1">Chapter 5, Problem 1</a></td>
+<td style="text-align: left;">a three-story frame</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="06-eigen.html#problem-5">Chapter 6, Problem 5</a></td>
+<td style="text-align: left;">strain gauges and the SVD</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="06-eigen.html#problem-6">Chapter 6, Problem 6</a></td>
+<td style="text-align: left;">the lowest vibration frequency of a building</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="07-optimization.html#problem-1">Chapter 7, Problem 1</a></td>
+<td style="text-align: left;">an open water tank</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="07-optimization.html#problem-7">Chapter 7, Problem 7</a></td>
+<td style="text-align: left;">the strongest beam from a log</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="08-odes.html#problem-7">Chapter 8, Problem 7</a></td>
+<td style="text-align: left;">a cable under a uniform load</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="09-dynamics.html#problem-6">Chapter 9, Problem 6</a></td>
+<td style="text-align: left;">the van der Pol oscillator</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="B-multivariable.html#problem-5">Appendix A.2, Problem 5</a></td>
+<td style="text-align: left;">A closed cylindrical tank must hold a volume <span class="math inline">\(V\)</span>.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="C-linear-algebra.html#problem-6">Appendix A.3, Problem 6</a></td>
+<td style="text-align: left;">Three equal masses hang in a vertical line between a fixed ceiling and a fixed floor, joined by four springs of stiffness <span class="math inline">\(k = 100\)</span> N/m.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="D-odes.html#problem-5">Appendix A.4, Problem 5</a></td>
+<td style="text-align: left;">The charge <span class="math inline">\(q(t)\)</span> on the capacitor of a series circuit with inductance <span class="math inline">\(L\)</span>, resistance <span class="math inline">\(R\)</span> and capacitance <span class="math inline">\(C\)</span>, and no source, obeys <span class="math inline">\(Lq&#39;&#39; + Rq&#39; + q/C = 0\)</span>.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="N-error-analysis.html#problem-6">Appendix A.6, Problem 6</a></td>
+<td style="text-align: left;">single precision</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="epidemiology">Epidemiology</h3>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Where</th>
+<th style="text-align: left;">Problem</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><a href="10-markov.html#problem-5">Chapter 10, Problem 5</a></td>
+<td style="text-align: left;">an outbreak in a household</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="materials-science">Materials science</h3>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Where</th>
+<th style="text-align: left;">Problem</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><a href="04-calculus.html#problem-2">Chapter 4, Problem 2</a></td>
+<td style="text-align: left;">stretching a polymer</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="neuroscience">Neuroscience</h3>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Where</th>
+<th style="text-align: left;">Problem</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><a href="02-roots.html#problem-5">Chapter 2, Problem 5</a></td>
+<td style="text-align: left;">a resting potential</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="03-fitting.html#problem-3">Chapter 3, Problem 3</a></td>
+<td style="text-align: left;">a firing-rate curve</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="04-calculus.html#problem-6">Chapter 4, Problem 6</a></td>
+<td style="text-align: left;">the charge carried by a synaptic current</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="06-eigen.html#problem-3">Chapter 6, Problem 3</a></td>
+<td style="text-align: left;">principal components of two neurons</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="08-odes.html#problem-5">Chapter 8, Problem 5</a></td>
+<td style="text-align: left;">the leaky integrate-and-fire neuron</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="09-dynamics.html#problem-4">Chapter 9, Problem 4</a></td>
+<td style="text-align: left;">a potassium gate under voltage clamp</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="10-markov.html#problem-3">Chapter 10, Problem 3</a></td>
+<td style="text-align: left;">a channel that inactivates</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="A-calculus.html#problem-8">Appendix A.1, Problem 8</a></td>
+<td style="text-align: left;">A neuron receives one input spike every <span class="math inline">\(\Delta = 10\)</span> ms.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="C-linear-algebra.html#problem-8">Appendix A.3, Problem 8</a></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="Q-probability.html#problem-3">Appendix A.5, Problem 3</a></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="N-error-analysis.html#problem-4">Appendix A.6, Problem 4</a></td>
+<td style="text-align: left;">a two-compartment neuron</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="nuclear-science">Nuclear science</h3>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Where</th>
+<th style="text-align: left;">Problem</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><a href="08-odes.html#problem-6">Chapter 8, Problem 6</a></td>
+<td style="text-align: left;">a radioactive decay chain</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="physics">Physics</h3>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Where</th>
+<th style="text-align: left;">Problem</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><a href="01-foundations.html#problem-1">Chapter 1, Problem 1</a></td>
+<td style="text-align: left;">relativistic kinetic energy</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="01-foundations.html#problem-7">Chapter 1, Problem 7</a></td>
+<td style="text-align: left;">the Stefan–Boltzmann constant</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="03-fitting.html#problem-7">Chapter 3, Problem 7</a></td>
+<td style="text-align: left;">a spring constant</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="04-calculus.html#problem-1">Chapter 4, Problem 1</a></td>
+<td style="text-align: left;">velocity and acceleration from positions</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="05-linear.html#problem-4">Chapter 5, Problem 4</a></td>
+<td style="text-align: left;">steady heat in a rod</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="06-eigen.html#problem-1">Chapter 6, Problem 1</a></td>
+<td style="text-align: left;">two coupled oscillators</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="07-optimization.html#problem-2">Chapter 7, Problem 2</a></td>
+<td style="text-align: left;">equilibrium of two springs</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="08-odes.html#problem-2">Chapter 8, Problem 2</a></td>
+<td style="text-align: left;">a falling body with drag</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="09-dynamics.html#problem-1">Chapter 9, Problem 1</a></td>
+<td style="text-align: left;">a spring with two rest positions</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="A-calculus.html#problem-6">Appendix A.1, Problem 6</a></td>
+<td style="text-align: left;">A particle of mass <span class="math inline">\(m\)</span> and speed <span class="math inline">\(v\)</span> has kinetic energy <span class="math inline">\(\mathrm{KE} = mc^2\big((1 - v^2/c^2)^{-1/2} - 1\big)\)</span>, where <span class="math inline">\(c\)</span> is the speed of light.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="D-odes.html#problem-8">Appendix A.4, Problem 8</a></td>
+<td style="text-align: left;">An ideal tank with vertical sides and cross-section area <span class="math inline">\(A_t\)</span> drains through a small hole of area <span class="math inline">\(a\)</span> at the bottom.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="Q-probability.html#problem-2">Appendix A.5, Problem 2</a></td>
+<td style="text-align: left;">A Geiger counter near a weak source records decays at an average of <span class="math inline">\(2\)</span> per <span class="math inline">\(10\)</span> seconds.</td>
+</tr>
+</tbody>
+</table></div>
+<nav class="pager" aria-label="Previous and next page">
+<a href="P-notation.html">← Notation and Symbols</a>
+<a href="K-figures.html">How the Figures Are Made →</a>
+</nav>
+<footer>Some material adapted with permission from MATH 3350 materials by Dr. Yi Jiang, Georgia State University (Spring 2026).</footer>
+</main>
+<aside class="toc"><p class="group">On this page</p><ul>
+<li><a href="#chapters" id="toc-chapters">Worked examples in the chapters</a></li>
+<li><a href="#by-field" id="toc-by-field">Practice problems by field</a>
+<ul>
+<li><a href="#astronomy" id="toc-astronomy">Astronomy</a></li>
+<li><a href="#biology-and-ecology" id="toc-biology-and-ecology">Biology and ecology</a></li>
+<li><a href="#chemistry" id="toc-chemistry">Chemistry</a></li>
+<li><a href="#climate-science" id="toc-climate-science">Climate science</a></li>
+<li><a href="#earth-science" id="toc-earth-science">Earth science</a></li>
+<li><a href="#engineering" id="toc-engineering">Engineering</a></li>
+<li><a href="#epidemiology" id="toc-epidemiology">Epidemiology</a></li>
+<li><a href="#materials-science" id="toc-materials-science">Materials science</a></li>
+<li><a href="#neuroscience" id="toc-neuroscience">Neuroscience</a></li>
+<li><a href="#nuclear-science" id="toc-nuclear-science">Nuclear science</a></li>
+<li><a href="#physics" id="toc-physics">Physics</a></li>
+</ul></li>
+</ul></aside>
+</div>
+
+<script src="static/live.js"></script>
+
+</body></html>

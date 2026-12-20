@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assignment 0: Setting Up and Working Together – MATH 3350</title>
+<link rel="stylesheet" href="static/vendor/codemirror.css">
+<link rel="stylesheet" href="static/style.css">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="topbar">
+  <button id="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="sidebar">☰</button>
+  <a class="brand" href="index.html">MATH 3350 – Scientific Computing</a>
+  <span class="term">Spring 2027</span>
+  <nav class="toplinks"><a href="files/Math3350_S27_Syllabus.pdf">Syllabus PDF</a><a href="https://github.com/tlstellGSU/math3350-sp27">GitHub</a></nav>
+</header>
+<div class="layout">
+<nav id="sidebar" aria-label="Course pages">
+<p class="group">Course</p><ul>
+<li><a href="index.html">Home</a></li>
+<li><a href="syllabus.html">Syllabus</a></li>
+<li><a href="schedule.html">Schedule</a></li>
+</ul><p class="group">Part I: Foundations</p><ul>
+<li><a href="01-foundations.html">1  Foundations of Scientific Computing</a></li>
+</ul><p class="group">Part II: Numerical Recipes</p><ul>
+<li><a href="02-roots.html">2  Root-Finding and Nonlinear Systems</a></li>
+<li><a href="03-fitting.html">3  Interpolation and Least Squares</a></li>
+<li><a href="04-calculus.html">4  Numerical Differentiation and Integration</a></li>
+<li><a href="05-linear.html">5  Linear Systems</a></li>
+<li><a href="06-eigen.html">6  Eigenvalues, QR and the SVD</a></li>
+<li><a href="07-optimization.html">7  Optimization</a></li>
+</ul><p class="group">Part III: Models in Time and Chance</p><ul>
+<li><a href="08-odes.html">8  Solving Differential Equations</a></li>
+<li><a href="09-dynamics.html">9  Oscillations, Chaos and Neurons</a></li>
+<li><a href="10-markov.html">10  Markov Chains and Probability</a></li>
+</ul><p class="group">Assignments</p><ul>
+<li><a href="assignment-0.html" aria-current="page">Assignment 0</a></li>
+<li><a href="assignment-1.html">Assignment 1  (Ch. 1)</a></li>
+<li><a href="assignment-2.html">Assignment 2  (Ch. 2)</a></li>
+<li><a href="assignment-3.html">Assignment 3  (Ch. 3)</a></li>
+<li><a href="assignment-4.html">Assignment 4  (Ch. 4)</a></li>
+<li><a href="assignment-5.html">Assignment 5  (Ch. 5–6)</a></li>
+<li><a href="assignment-6.html">Assignment 6  (Ch. 7–8)</a></li>
+<li><a href="assignment-7.html">Assignment 7  (Ch. 9)</a></li>
+</ul><p class="group">Project</p><ul>
+<li><a href="project.html">Instructions</a></li>
+<li><a href="rubric.html">Q&amp;A Rubric</a></li>
+</ul><p class="group">Appendix A: Mathematical Background</p><ul>
+<li><a href="A-calculus.html">A.1  Calculus of One Variable</a></li>
+<li><a href="B-multivariable.html">A.2  Calculus of Several Variables</a></li>
+<li><a href="C-linear-algebra.html">A.3  Linear Algebra</a></li>
+<li><a href="D-odes.html">A.4  Differential Equations</a></li>
+<li><a href="Q-probability.html">A.5  Probability</a></li>
+<li><a href="N-error-analysis.html">A.6  Error Analysis and Conditioning</a></li>
+</ul><p class="group">Appendix B: Computing Tools</p><ul>
+<li><a href="E-terminal.html">B.1  The Terminal</a></li>
+<li><a href="F-vscode.html">B.2  Setting Up Python and VS Code</a></li>
+<li><a href="I-colab.html">B.3  Google Colab</a></li>
+<li><a href="J-github.html">B.4  Git and GitHub</a></li>
+<li><a href="G-coding.html">B.5  Coding Tutorials</a></li>
+<li><a href="O-numpy.html">B.6  From Mathematics to NumPy</a></li>
+<li><a href="H-debugging.html">B.7  Debugging</a></li>
+</ul><p class="group">Appendix C: Course Resources</p><ul>
+<li><a href="M-readiness.html">C.1  Readiness Check</a></li>
+<li><a href="P-notation.html">C.2  Notation and Symbols</a></li>
+<li><a href="X-examples.html">C.3  Index of Worked Examples</a></li>
+<li><a href="K-figures.html">C.4  How the Figures Are Made</a></li>
+<li><a href="L-references.html">C.5  References</a></li>
+</ul>
+</nav>
+<main id="main">
+<h1>Assignment 0: Setting Up and Working Together</h1>
+
+
+
+<div class="callout objectives"><p class="callout-title">After this assignment you can</p><ul>
+<li>Run a course notebook in Google Colab, save it, and submit it with its output.</li>
+<li>Keep your work in a private GitHub repository, and record changes as commits.</li>
+<li>Work on shared code with a partner: branches, pull requests, reviews and merges.</li>
+<li>Fix a merge conflict.</li>
+</ul>
+</div>
+<p>Assignment 0 is <strong>ungraded</strong>. It prepares you for the assignments and, above all, for the team project, where two to four people edit the same code. It has two parts with two deadlines.</p>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Part</th>
+<th style="text-align: left;">What</th>
+<th style="text-align: left;">Due</th>
+<th style="text-align: left;">Counts for</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">Setup Check in Google Colab (or on your own computer)</td>
+<td style="text-align: left;">Fri, Jan 15, 11:59 PM</td>
+<td style="text-align: left;">roll verification</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">B</td>
+<td style="text-align: left;">GitHub and working with a partner</td>
+<td style="text-align: left;">Thu, Jan 21, 11:59 PM</td>
+<td style="text-align: left;">preparation for the project</td>
+</tr>
+</tbody>
+</table></div>
+<p>Part A is required for roll verification: if you do not attend a class in your first week <em>or</em> do not submit Part A, you may be withdrawn for “never attended” (<a href="syllabus.html#participation">syllabus</a>). Late days do not apply to Assignment 0, and it does not count toward the assignment minimum. Submit Part B even if it is late, because the project depends on it.</p>
+<h2 id="part-a">Part A. Setup Check</h2>
+<ol type="1">
+<li>Follow <a href="I-colab.html#start">Appendix B.3</a> to open Google Colab with any Google account.</li>
+<li>Open the <a href="notebooks/00-setup.ipynb">Setup Check notebook</a> in Colab: download it, then in Colab choose <strong>File → Upload notebook</strong>. (If you prefer your own computer, follow <a href="F-vscode.html">Appendix B.2</a> instead.)</li>
+<li>Choose <strong>Runtime → Run all</strong>. Every cell should finish without an error, and the last code cell prints <code>Setup complete.</code></li>
+<li>Answer the questions in the last cell.</li>
+<li>Choose <strong>File → Download → Download .ipynb</strong>, and upload that file to “Assignment 0, Part A” in iCollege.</li>
+</ol>
+<p>If a cell fails, do not stop. Submit the notebook with the error showing, and tell me in class. Submitting it with an error still counts for roll verification.</p>
+<h2 id="part-b">Part B. GitHub and working with a partner</h2>
+<p>You need a partner for Part B. Find one in class on Thu, Jan 14 or Tue, Jan 19, or ask me to pair you. <a href="J-github.html">Appendix B.4</a> explains every step below, with the web interface only. You do not need to install anything.</p>
+<p><strong>1. An account and a repository.</strong></p>
+<ul>
+<li>Create a free account at <a href="https://github.com">github.com</a>. You may choose a username that does not show your name. Do not reuse your GSU password.</li>
+<li>Create a <strong>private</strong> repository named <code>math3350</code>, with a README (<a href="J-github.html#repository">Appendix B.4</a>).</li>
+<li>Invite your partner <strong>and the instructor</strong> (GitHub username: <strong>tlstellGSU</strong>) as collaborators (<a href="J-github.html#collaborators">Appendix B.4</a>).</li>
+</ul>
+<p><strong>2. Your first commits.</strong></p>
+<ul>
+<li>Edit <code>README.md</code> on GitHub: write one line about what you hope to compute this semester. Commit it with a clear message.</li>
+<li>Upload your Setup Check notebook from Part A (<a href="J-github.html#upload">Appendix B.4</a>).</li>
+<li>Add a file named <code>.gitignore</code> with the lines below, so that Python’s temporary files never end up in the repository:</li>
+</ul>
+<pre class="text"><code>.venv/
+__pycache__/
+.ipynb_checkpoints/</code></pre>
+<p><strong>3. Open a notebook from GitHub in Colab.</strong> Open your uploaded notebook in Colab from the repository (<a href="I-colab.html#github">Appendix B.3</a>). Add a text cell at the top with today’s date, download the notebook, and upload it back to the repository as a new commit.</p>
+<p><strong>4. Review your partner’s code.</strong> In <em>your partner’s</em> repository:</p>
+<ul>
+<li>Create a branch named <code>add-function</code>.</li>
+<li>On that branch, add a file <code>tools.py</code> with a short Python function of your choice and a docstring, for example a conversion between units. Commit it.</li>
+<li>Open a <strong>pull request</strong> from <code>add-function</code> into <code>main</code> (<a href="J-github.html#pull-request">Appendix B.4</a>). Describe what the function does and how you tested it.</li>
+</ul>
+<p>Then, in <em>your</em> repository, review the pull request your partner opened: leave at least one comment on a specific line, then <strong>merge</strong> it.</p>
+<p><strong>5. Make and fix a merge conflict.</strong> Both partners, in the same repository (yours):</p>
+<ul>
+<li>Each create your own branch from <code>main</code>.</li>
+<li>Each change the <strong>same line</strong> of <code>README.md</code> in a different way, and commit.</li>
+<li>Open both pull requests. Merge the first. The second now has a conflict.</li>
+<li>Fix the conflict in the web editor (<a href="J-github.html#conflicts">Appendix B.4</a>), keeping something from both versions, and merge.</li>
+</ul>
+<p><strong>6. Submit.</strong> Upload to “Assignment 0, Part B” in iCollege a short text file or PDF with:</p>
+<ol type="1">
+<li>the link to your repository (it stays private; you have invited me);</li>
+<li>the link to the pull request you reviewed and merged, and the link to the one that had the conflict;</li>
+<li>two or three sentences: what was confusing, and how your team will use GitHub for the project.</li>
+</ol>
+<div class="callout note"><p class="callout-title">Privacy</p><p>Your repository is private, and only the people you invite can see it. Do not make course repositories public while the course is running, and do not put grades, other students’ personal information, or passwords in any repository. Your GitHub account is your own: you may keep using it after the course.</p>
+<p>If you would rather not create a GitHub account, tell me in the first week. You will do the same steps with Git on your own computer (<a href="J-github.html#local">Appendix B.4</a>) and submit the repository as a zip file instead.</p>
+</div>
+<h2 id="other-tools">Other ways to work together</h2>
+<p>GitHub is where the team’s code and report live. For writing code <em>at the same time</em>, two other tools help:</p>
+<ul>
+<li><strong>Colab sharing.</strong> The <strong>Share</strong> button gives others access to one notebook, like a shared document. Comments work well for questions. Two people editing the same notebook at once can overwrite each other’s cells, so take turns, or each work in a copy and merge through GitHub (<a href="I-colab.html#share">Appendix B.3</a>).</li>
+<li><strong>VS Code Live Share.</strong> The Live Share extension lets a partner edit and run code in your VS Code session from their own computer. It is good for pair programming and for debugging together (<a href="J-github.html#live-share">Appendix B.4</a>).</li>
+</ul>
+<p>The AI policy applies to all of these: if a tool’s built-in AI assistant helps you, say so in your AI Acknowledgement (<a href="syllabus.html#ai">syllabus</a>).</p>
+<nav class="pager" aria-label="Previous and next page">
+<a href="schedule.html">← Schedule</a>
+<a href="01-foundations.html">Foundations of Scientific Computing →</a>
+</nav>
+<footer>Some material adapted with permission from MATH 3350 materials by Dr. Yi Jiang, Georgia State University (Spring 2026).</footer>
+</main>
+<aside class="toc"><p class="group">On this page</p><ul>
+<li><a href="#part-a" id="toc-part-a">Part A. Setup Check</a></li>
+<li><a href="#part-b" id="toc-part-b">Part B. GitHub and working with a partner</a></li>
+<li><a href="#other-tools" id="toc-other-tools">Other ways to work together</a></li>
+</ul></aside>
+</div>
+
+<script src="static/live.js"></script>
+
+</body></html>

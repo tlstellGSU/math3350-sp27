@@ -1,0 +1,16 @@
+__pycache__/
+.ipynb_checkpoints/
+rubric/*.aux
+rubric/*.log
+rubric/*.out
+rubric/*.fls
+rubric/*.fdb_latexmk
+syllabus/*.aux
+syllabus/*.log
+syllabus/*.out
+syllabus/*.fls
+syllabus/*.fdb_latexmk
+
+# internal: compliance record and checks, not for students
+notes/
+.cache/

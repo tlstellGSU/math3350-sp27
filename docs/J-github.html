@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Git and GitHub – MATH 3350</title>
+<link rel="stylesheet" href="static/vendor/codemirror.css">
+<link rel="stylesheet" href="static/style.css">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="topbar">
+  <button id="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="sidebar">☰</button>
+  <a class="brand" href="index.html">MATH 3350 – Scientific Computing</a>
+  <span class="term">Spring 2027</span>
+  <nav class="toplinks"><a href="files/Math3350_S27_Syllabus.pdf">Syllabus PDF</a><a href="https://github.com/tlstellGSU/math3350-sp27">GitHub</a></nav>
+</header>
+<div class="layout">
+<nav id="sidebar" aria-label="Course pages">
+<p class="group">Course</p><ul>
+<li><a href="index.html">Home</a></li>
+<li><a href="syllabus.html">Syllabus</a></li>
+<li><a href="schedule.html">Schedule</a></li>
+</ul><p class="group">Part I: Foundations</p><ul>
+<li><a href="01-foundations.html">1  Foundations of Scientific Computing</a></li>
+</ul><p class="group">Part II: Numerical Recipes</p><ul>
+<li><a href="02-roots.html">2  Root-Finding and Nonlinear Systems</a></li>
+<li><a href="03-fitting.html">3  Interpolation and Least Squares</a></li>
+<li><a href="04-calculus.html">4  Numerical Differentiation and Integration</a></li>
+<li><a href="05-linear.html">5  Linear Systems</a></li>
+<li><a href="06-eigen.html">6  Eigenvalues, QR and the SVD</a></li>
+<li><a href="07-optimization.html">7  Optimization</a></li>
+</ul><p class="group">Part III: Models in Time and Chance</p><ul>
+<li><a href="08-odes.html">8  Solving Differential Equations</a></li>
+<li><a href="09-dynamics.html">9  Oscillations, Chaos and Neurons</a></li>
+<li><a href="10-markov.html">10  Markov Chains and Probability</a></li>
+</ul><p class="group">Assignments</p><ul>
+<li><a href="assignment-0.html">Assignment 0</a></li>
+<li><a href="assignment-1.html">Assignment 1  (Ch. 1)</a></li>
+<li><a href="assignment-2.html">Assignment 2  (Ch. 2)</a></li>
+<li><a href="assignment-3.html">Assignment 3  (Ch. 3)</a></li>
+<li><a href="assignment-4.html">Assignment 4  (Ch. 4)</a></li>
+<li><a href="assignment-5.html">Assignment 5  (Ch. 5–6)</a></li>
+<li><a href="assignment-6.html">Assignment 6  (Ch. 7–8)</a></li>
+<li><a href="assignment-7.html">Assignment 7  (Ch. 9)</a></li>
+</ul><p class="group">Project</p><ul>
+<li><a href="project.html">Instructions</a></li>
+<li><a href="rubric.html">Q&amp;A Rubric</a></li>
+</ul><p class="group">Appendix A: Mathematical Background</p><ul>
+<li><a href="A-calculus.html">A.1  Calculus of One Variable</a></li>
+<li><a href="B-multivariable.html">A.2  Calculus of Several Variables</a></li>
+<li><a href="C-linear-algebra.html">A.3  Linear Algebra</a></li>
+<li><a href="D-odes.html">A.4  Differential Equations</a></li>
+<li><a href="Q-probability.html">A.5  Probability</a></li>
+<li><a href="N-error-analysis.html">A.6  Error Analysis and Conditioning</a></li>
+</ul><p class="group">Appendix B: Computing Tools</p><ul>
+<li><a href="E-terminal.html">B.1  The Terminal</a></li>
+<li><a href="F-vscode.html">B.2  Setting Up Python and VS Code</a></li>
+<li><a href="I-colab.html">B.3  Google Colab</a></li>
+<li><a href="J-github.html" aria-current="page">B.4  Git and GitHub</a></li>
+<li><a href="G-coding.html">B.5  Coding Tutorials</a></li>
+<li><a href="O-numpy.html">B.6  From Mathematics to NumPy</a></li>
+<li><a href="H-debugging.html">B.7  Debugging</a></li>
+</ul><p class="group">Appendix C: Course Resources</p><ul>
+<li><a href="M-readiness.html">C.1  Readiness Check</a></li>
+<li><a href="P-notation.html">C.2  Notation and Symbols</a></li>
+<li><a href="X-examples.html">C.3  Index of Worked Examples</a></li>
+<li><a href="K-figures.html">C.4  How the Figures Are Made</a></li>
+<li><a href="L-references.html">C.5  References</a></li>
+</ul>
+</nav>
+<main id="main">
+<h1><span class="num">B.4</span> Git and GitHub</h1>
+
+
+
+<div class="callout objectives"><p class="callout-title">After this appendix you can</p><ul>
+<li>Explain what a repository, a commit, a branch and a pull request are.</li>
+<li>Create a private repository, invite collaborators, and upload and edit files, all in a web browser.</li>
+<li>Propose a change on a branch, review a partner’s change, and merge it.</li>
+<li>Resolve a merge conflict.</li>
+<li>Use Git from the terminal and from VS Code when you are ready.</li>
+</ul>
+</div>
+<p>Scientific code changes for months, and usually several people change it. <strong>Git</strong> records every version of a folder, so nothing is ever lost and every change has an author and a reason. <strong>GitHub</strong> is a website that stores Git repositories online and adds tools for teams: invitations, reviews, and a history you can browse. <a href="assignment-0.html#part-b">Assignment 0</a> walks through all of this with a partner. Your project team will use it for its code and report.</p>
+<h2 id="ideas">Five ideas</h2>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Idea</th>
+<th style="text-align: left;">What it means</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Repository</strong> (repo)</td>
+<td style="text-align: left;">a project folder whose whole history Git keeps</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Commit</strong></td>
+<td style="text-align: left;">a saved snapshot of the repository, with a message saying what changed and why</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Branch</strong></td>
+<td style="text-align: left;">a separate line of commits, for working on a change without disturbing <code>main</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Pull request</strong> (PR)</td>
+<td style="text-align: left;">a request to merge one branch into another, with a place to discuss and review it</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Merge</strong></td>
+<td style="text-align: left;">combining the commits of two branches; a <strong>conflict</strong> arises when both changed the same lines</td>
+</tr>
+</tbody>
+</table></div>
+<div id="fig-git-branches" class="figure">
+<img src="figures/git-branches.svg" alt="Two branches. Commits on main (blue) are the shared version. A teammate starts the branch add-function (orange), commits twice, and opens a pull request. After review it is merged, and main contains both lines of work." loading="lazy">
+<p><strong>Figure B.4.1.</strong> Two branches. Commits on <code>main</code> (blue) are the shared version. A teammate starts the branch <code>add-function</code> (orange), commits twice, and opens a pull request. After review it is merged, and <code>main</code> contains both lines of work.</p>
+</div>
+<p>The habit that makes Git useful is to <strong>commit small, related changes often, with messages that say why</strong>. “Fix sign error in the SIR recovery term” helps your team a month later. “update” does not.</p>
+<h2 id="account">An account</h2>
+<p>Create a free account at <a href="https://github.com">github.com</a>. The username is public, so it need not show your real name. Use a password that you use nowhere else, and turn on two-factor authentication when GitHub asks. As a student you can also apply for the free <strong>GitHub Student Developer Pack</strong>, but this course does not need it.</p>
+<h2 id="repository">A private repository</h2>
+<ol type="1">
+<li>Click <strong>+</strong> at the top right of any GitHub page, then <strong>New repository</strong>.</li>
+<li>Name it, for example <code>math3350</code>. Names use letters, digits, <code>-</code>, <code>_</code> and <code>.</code>.</li>
+<li>Choose <strong>Private</strong>.</li>
+<li>Tick the option to add a <strong>README</strong> file, so the repository is not empty.</li>
+<li>Click <strong>Create repository</strong>.</li>
+</ol>
+<p>The README is the front page of the repository, written in Markdown: <code>#</code> for headings, <code>*</code> for lists, and <code>$...$</code> for math, as on this website. For the project, say there what the code does and how to run it.</p>
+<h2 id="collaborators">Collaborators</h2>
+<p>In a private repository, only people you invite can see it:</p>
+<ol type="1">
+<li>Open the repository, and click <strong>Settings</strong>.</li>
+<li>In the sidebar, under <strong>Access</strong>, click <strong>Collaborators</strong>.</li>
+<li>Click <strong>Add people</strong>, search for the username, and confirm.</li>
+</ol>
+<p>The person receives an invitation by email, and has access once they accept. Collaborators can read the repository, push commits, and open and merge pull requests.</p>
+<h2 id="upload">Adding and editing files in the browser</h2>
+<ul>
+<li><strong>Upload files.</strong> On the repository’s main page, choose <strong>Add file → Upload files</strong>, drag in the files (for example a notebook downloaded from Colab), write a commit message, and click <strong>Commit changes</strong>. Uploading a file with an existing name replaces it, and the old version stays in the history.</li>
+<li><strong>Create a file.</strong> <strong>Add file → Create new file</strong>. Type a name such as <code>.gitignore</code> or <code>src/tools.py</code> (the <code>/</code> makes a folder).</li>
+<li><strong>Edit a file.</strong> Open it and click the pencil icon. When you commit, GitHub asks whether to commit to <code>main</code> or to <strong>create a new branch</strong> for this commit and start a pull request.</li>
+<li><strong>History.</strong> Click <strong>Commits</strong> (or the clock icon) to see every version, who made it and why. Any old version of a file can be viewed or restored.</li>
+</ul>
+<p>GitHub shows notebooks with their output, so teammates can read your results without running anything.</p>
+<h2 id="pull-request">Branches and pull requests</h2>
+<p>On a team, nobody commits straight to <code>main</code>. Instead:</p>
+<ol type="1">
+<li><strong>Make a branch.</strong> Click the branch menu (it shows <code>main</code>), type a new name such as <code>add-function</code>, and choose <strong>Create branch</strong>. Or let GitHub create one when you commit an edit.</li>
+<li><strong>Commit to the branch.</strong> Make your changes, choosing that branch when you commit.</li>
+<li><strong>Open a pull request.</strong> A yellow banner offers <strong>Compare &amp; pull request</strong>. Check that the <strong>base</strong> is <code>main</code> and the <strong>compare</strong> branch is yours. Give a title and a description: what changed, why, and how you checked it. Click <strong>Create pull request</strong>.</li>
+<li><strong>Review.</strong> A teammate opens the <strong>Files changed</strong> tab, clicks the <strong>+</strong> beside a line to comment on it, and finishes with <strong>Review changes</strong>: a comment, an approval, or a request for changes.</li>
+<li><strong>Merge.</strong> When the review is done, click <strong>Merge pull request</strong>, then delete the branch.</li>
+</ol>
+<p>A good review in this course asks the questions of the verification checklist: does the code run, is there a test, does the result agree with a case known by hand (<a href="H-debugging.html#silent">Appendix B.7</a>)? Reviewing is also the cheapest way to learn from your teammates.</p>
+<h2 id="conflicts">Merge conflicts</h2>
+<p>If two branches change the same lines, Git cannot know which version to keep, and the second pull request reports a <strong>conflict</strong>. On GitHub:</p>
+<ol type="1">
+<li><p>In the pull request, click <strong>Resolve conflicts</strong>.</p></li>
+<li><p>The editor shows both versions between markers:</p>
+<pre class="text"><code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; add-intro
+We model the spread of influenza in a boarding school.
+=======
+We fit the SIR model to data from a 1978 outbreak.
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; main</code></pre></li>
+<li><p>Edit the text into the version you want, for example by combining both sentences, and <strong>delete all three marker lines</strong>.</p></li>
+<li><p>Click <strong>Mark as resolved</strong>, then <strong>Commit merge</strong>. The pull request can now be merged.</p></li>
+</ol>
+<p>Conflicts are normal, not errors. They are rarest when everyone pulls the latest <code>main</code> before starting, keeps branches short-lived, and splits work by file.</p>
+<p><strong>Notebooks conflict badly.</strong> A notebook file stores code, output and metadata as one large text file, so two people editing one notebook almost always conflict, and the conflict is hard to read. For team projects, put shared functions in <code>.py</code> files, which merge cleanly, and give each person their own notebook that imports them (<a href="G-coding.html#reproducible">Appendix B.5</a>).</p>
+<h2 id="ignore">What not to commit</h2>
+<p>A file named <code>.gitignore</code> lists files that Git should skip:</p>
+<pre class="text"><code>.venv/
+__pycache__/
+.ipynb_checkpoints/
+*.zip</code></pre>
+<p>Never commit passwords, API keys, your GSU credentials, other students’ information, or data you are not allowed to share. Deleting such a file later does not remove it from the history. Keep large data files (more than a few megabytes) out of the repository too; put them in a shared Drive folder and say in the README where to get them.</p>
+<h2 id="local">Git on your own computer</h2>
+<p>When you work in VS Code (<a href="F-vscode.html">Appendix B.2</a>), it is faster to use Git directly. Install Git from <a href="https://git-scm.com/downloads">git-scm.com</a>, then tell it who you are, once:</p>
+<pre class="text"><code>&gt; git config --global user.name &quot;Your Name or Username&quot;
+&gt; git config --global user.email &quot;the email address of your GitHub account&quot;</code></pre>
+<p>The daily commands (<a href="E-terminal.html#git">Appendix B.1</a> introduces the terminal):</p>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Command</th>
+<th style="text-align: left;">Does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>git clone URL</code></td>
+<td style="text-align: left;">copy a repository from GitHub to your computer, once</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>git pull</code></td>
+<td style="text-align: left;">get your teammates’ latest commits; do this first, every session</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>git switch -c add-function</code></td>
+<td style="text-align: left;">create a branch and move to it</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>git status</code></td>
+<td style="text-align: left;">what has changed, and what is staged</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>git add file.py</code></td>
+<td style="text-align: left;">stage a change for the next commit</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>git commit -m "message"</code></td>
+<td style="text-align: left;">record the staged changes</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>git push</code></td>
+<td style="text-align: left;">send your commits to GitHub (the first push of a new branch needs <code>git push -u origin add-function</code>)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>git log --oneline</code></td>
+<td style="text-align: left;">the history, one line per commit</td>
+</tr>
+</tbody>
+</table></div>
+<p>The first time you push, GitHub asks you to sign in through the browser. VS Code does the same steps from its <strong>Source Control</strong> panel (the branching icon in the left bar): stage with <strong>+</strong>, type a message, click <strong>Commit</strong>, then <strong>Sync Changes</strong>. Conflicts open in a merge editor with buttons to accept one side, the other, or both.</p>
+<p><a href="https://desktop.github.com">GitHub Desktop</a> is another choice, with buttons instead of commands.</p>
+<h2 id="live-share">Pair programming with Live Share</h2>
+<p>The <strong>Live Share</strong> extension for VS Code (by Microsoft) lets a partner join your VS Code session from their own computer. Both of you see and edit the same files, follow each other’s cursor, and can share a terminal. It suits pair programming and debugging together, in person or remotely. Install it from the Extensions view, click <strong>Live Share</strong> in the status bar, and send the link. Only share sessions with people you trust, since a shared terminal runs commands on your computer.</p>
+<p>Live Share is for working <em>at the same time</em>. GitHub is still where the finished work goes.</p>
+<h2 id="workflow">A workflow for the project</h2>
+<ol type="1">
+<li>One teammate creates the team repository, private, with a README and a <code>.gitignore</code>, and invites the others and the instructor.</li>
+<li>Agree on a folder layout, such as the one in <a href="G-coding.html#reproducible">Appendix B.5</a>.</li>
+<li>Each piece of work gets its own branch and pull request. Another teammate reviews it before it is merged.</li>
+<li>Shared functions live in <code>.py</code> files with tests; notebooks import them.</li>
+<li>Pull before you start, and push at the end of every session, so nobody’s work exists only on one laptop.</li>
+</ol>
+<p>The commit history also shows each person’s contribution, which supports the individual project modifier (<a href="project.html">project instructions</a>).</p>
+<h2 id="practice">Practice</h2>
+<p><strong>1.</strong> You and a partner both edit <code>README.md</code> on separate branches: you change line 1, your partner changes line 5. Will merging both cause a conflict?</p>
+<details>
+<summary>
+Answer
+</summary>
+No. Git merges changes to different lines automatically. A conflict needs changes to the same lines, or to lines right next to each other.
+</details>
+<p><strong>2.</strong> A teammate committed <code>api_key.txt</code> and then deleted it in the next commit. Is the key safe?</p>
+<details>
+<summary>
+Answer
+</summary>
+No. The file is still in the history, and anyone with access can open the earlier commit. Treat the key as exposed: cancel it and make a new one. Then add the file name to <code>.gitignore</code>.
+</details>
+<p><strong>3.</strong> Why is it better for a team to keep shared functions in <code>.py</code> files than in one shared notebook?</p>
+<details>
+<summary>
+Answer
+</summary>
+A <code>.py</code> file is plain text, so Git can merge changes from different people line by line, and reviews show exactly what changed. A notebook also stores outputs and metadata, so almost any two edits conflict, and the differences are hard to read.
+</details>
+<nav class="pager" aria-label="Previous and next page">
+<a href="I-colab.html">← Google Colab</a>
+<a href="G-coding.html">Coding Tutorials →</a>
+</nav>
+<footer>Some material adapted with permission from MATH 3350 materials by Dr. Yi Jiang, Georgia State University (Spring 2026).</footer>
+</main>
+<aside class="toc"><p class="group">On this page</p><ul>
+<li><a href="#ideas" id="toc-ideas">Five ideas</a></li>
+<li><a href="#account" id="toc-account">An account</a></li>
+<li><a href="#repository" id="toc-repository">A private repository</a></li>
+<li><a href="#collaborators" id="toc-collaborators">Collaborators</a></li>
+<li><a href="#upload" id="toc-upload">Adding and editing files in the browser</a></li>
+<li><a href="#pull-request" id="toc-pull-request">Branches and pull requests</a></li>
+<li><a href="#conflicts" id="toc-conflicts">Merge conflicts</a></li>
+<li><a href="#ignore" id="toc-ignore">What not to commit</a></li>
+<li><a href="#local" id="toc-local">Git on your own computer</a></li>
+<li><a href="#live-share" id="toc-live-share">Pair programming with Live Share</a></li>
+<li><a href="#workflow" id="toc-workflow">A workflow for the project</a></li>
+<li><a href="#practice" id="toc-practice">Practice</a></li>
+</ul></aside>
+</div>
+
+<script src="static/live.js"></script>
+
+</body></html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title|striptags }} – {{ c.course }}</title>
+<link rel="stylesheet" href="static/vendor/codemirror.css">
+<link rel="stylesheet" href="static/style.css">
+{% if math %}<script>window.MathJax={tex:{tags:'ams'}}</script>
+<script defer src="static/vendor/mathjax/tex-chtml.js"></script>{% endif %}
+</head>
+<body{% if live %} data-pyodide="{{ c.pyodide }}"{% endif %}>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="topbar">
+  <button id="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="sidebar">☰</button>
+  <a class="brand" href="index.html">{{ c.course }} – {{ c.title }}</a>
+  <span class="term">{{ c.term }}</span>
+  <nav class="toplinks"><a href="files/Math3350_S27_Syllabus.pdf">Syllabus PDF</a>{% if c.repo_url %}<a href="{{ c.repo_url }}">GitHub</a>{% endif %}</nav>
+</header>
+<div class="layout">
+<nav id="sidebar" aria-label="Course pages">
+{% for g in nav %}<p class="group">{{ g.name }}</p><ul>
+{% for i in g['items'] %}<li>{% if i.href %}<a href="{{ i.href }}"{% if i.href == page %} aria-current="page"{% endif %}>{{ i.text }}</a>{% else %}<span class="soon">{{ i.text }}</span>{% endif %}</li>
+{% endfor %}</ul>{% endfor %}
+</nav>
+<main id="main">
+<h1>{% if num %}<span class="num">{{ num }}</span> {% endif %}{{ title }}</h1>
+{% if subtitle %}<p class="subtitle">{{ subtitle }}</p>{% endif %}
+{% if live %}<div class="toolbar">
+<button id="run-all">Run all examples</button>
+{% if nb %}<a class="btn" href="notebooks/{{ stem }}.ipynb" download>Download notebook</a>{% endif %}
+{% if colab and nb %}<a class="btn" href="{{ colab }}">Open in Colab</a>{% endif %}
+<span id="py-status" role="status">Python starts when you run a box.</span></div>{% endif %}
+{{ body }}
+<nav class="pager" aria-label="Previous and next page">
+{% if prev %}<a href="{{ prev.href }}">← {{ prev.text }}</a>{% else %}<span></span>{% endif %}
+{% if next %}<a href="{{ next.href }}">{{ next.text }} →</a>{% endif %}
+</nav>
+<footer>{{ c.credit }}</footer>
+</main>
+<aside class="toc">{% if toc %}<p class="group">On this page</p>{{ toc }}{% endif %}</aside>
+</div>
+{% if live %}<script src="static/vendor/codemirror.js"></script><script src="static/vendor/python.js"></script>{% endif %}
+<script src="static/live.js"></script>
+{% if "class=\"player\"" in body %}<script src="static/anim.js"></script>{% endif %}
+</body></html>

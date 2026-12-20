@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assignment 5: Linear Systems; Eigenvalues, QR and the SVD – MATH 3350</title>
+<link rel="stylesheet" href="static/vendor/codemirror.css">
+<link rel="stylesheet" href="static/style.css">
+<script>window.MathJax={tex:{tags:'ams'}}</script>
+<script defer src="static/vendor/mathjax/tex-chtml.js"></script>
+</head>
+<body data-pyodide="314.0.8">
+<a class="skip" href="#main">Skip to main content</a>
+<header class="topbar">
+  <button id="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="sidebar">☰</button>
+  <a class="brand" href="index.html">MATH 3350 – Scientific Computing</a>
+  <span class="term">Spring 2027</span>
+  <nav class="toplinks"><a href="files/Math3350_S27_Syllabus.pdf">Syllabus PDF</a><a href="https://github.com/tlstellGSU/math3350-sp27">GitHub</a></nav>
+</header>
+<div class="layout">
+<nav id="sidebar" aria-label="Course pages">
+<p class="group">Course</p><ul>
+<li><a href="index.html">Home</a></li>
+<li><a href="syllabus.html">Syllabus</a></li>
+<li><a href="schedule.html">Schedule</a></li>
+</ul><p class="group">Part I: Foundations</p><ul>
+<li><a href="01-foundations.html">1  Foundations of Scientific Computing</a></li>
+</ul><p class="group">Part II: Numerical Recipes</p><ul>
+<li><a href="02-roots.html">2  Root-Finding and Nonlinear Systems</a></li>
+<li><a href="03-fitting.html">3  Interpolation and Least Squares</a></li>
+<li><a href="04-calculus.html">4  Numerical Differentiation and Integration</a></li>
+<li><a href="05-linear.html">5  Linear Systems</a></li>
+<li><a href="06-eigen.html">6  Eigenvalues, QR and the SVD</a></li>
+<li><a href="07-optimization.html">7  Optimization</a></li>
+</ul><p class="group">Part III: Models in Time and Chance</p><ul>
+<li><a href="08-odes.html">8  Solving Differential Equations</a></li>
+<li><a href="09-dynamics.html">9  Oscillations, Chaos and Neurons</a></li>
+<li><a href="10-markov.html">10  Markov Chains and Probability</a></li>
+</ul><p class="group">Assignments</p><ul>
+<li><a href="assignment-0.html">Assignment 0</a></li>
+<li><a href="assignment-1.html">Assignment 1  (Ch. 1)</a></li>
+<li><a href="assignment-2.html">Assignment 2  (Ch. 2)</a></li>
+<li><a href="assignment-3.html">Assignment 3  (Ch. 3)</a></li>
+<li><a href="assignment-4.html">Assignment 4  (Ch. 4)</a></li>
+<li><a href="assignment-5.html" aria-current="page">Assignment 5  (Ch. 5–6)</a></li>
+<li><a href="assignment-6.html">Assignment 6  (Ch. 7–8)</a></li>
+<li><a href="assignment-7.html">Assignment 7  (Ch. 9)</a></li>
+</ul><p class="group">Project</p><ul>
+<li><a href="project.html">Instructions</a></li>
+<li><a href="rubric.html">Q&amp;A Rubric</a></li>
+</ul><p class="group">Appendix A: Mathematical Background</p><ul>
+<li><a href="A-calculus.html">A.1  Calculus of One Variable</a></li>
+<li><a href="B-multivariable.html">A.2  Calculus of Several Variables</a></li>
+<li><a href="C-linear-algebra.html">A.3  Linear Algebra</a></li>
+<li><a href="D-odes.html">A.4  Differential Equations</a></li>
+<li><a href="Q-probability.html">A.5  Probability</a></li>
+<li><a href="N-error-analysis.html">A.6  Error Analysis and Conditioning</a></li>
+</ul><p class="group">Appendix B: Computing Tools</p><ul>
+<li><a href="E-terminal.html">B.1  The Terminal</a></li>
+<li><a href="F-vscode.html">B.2  Setting Up Python and VS Code</a></li>
+<li><a href="I-colab.html">B.3  Google Colab</a></li>
+<li><a href="J-github.html">B.4  Git and GitHub</a></li>
+<li><a href="G-coding.html">B.5  Coding Tutorials</a></li>
+<li><a href="O-numpy.html">B.6  From Mathematics to NumPy</a></li>
+<li><a href="H-debugging.html">B.7  Debugging</a></li>
+</ul><p class="group">Appendix C: Course Resources</p><ul>
+<li><a href="M-readiness.html">C.1  Readiness Check</a></li>
+<li><a href="P-notation.html">C.2  Notation and Symbols</a></li>
+<li><a href="X-examples.html">C.3  Index of Worked Examples</a></li>
+<li><a href="K-figures.html">C.4  How the Figures Are Made</a></li>
+<li><a href="L-references.html">C.5  References</a></li>
+</ul>
+</nav>
+<main id="main">
+<h1>Assignment 5: Linear Systems; Eigenvalues, QR and the SVD</h1>
+
+<div class="toolbar">
+<button id="run-all">Run all examples</button>
+
+
+<span id="py-status" role="status">Python starts when you run a box.</span></div>
+
+<p><strong>Due</strong> Tue, Mar 9, at the start of class. <strong>Covers</strong> <a href="05-linear.html">Chapter 5</a>, <a href="06-eigen.html">Chapter 6</a>. Submit your <code>.ipynb</code> file in iCollege.</p>
+<p>This assignment goes with Chapters 5 and 6. Do it in <strong>one new notebook of your own</strong>, not in a chapter notebook. <a href="I-colab.html#own-notebook">Appendix B.3</a> shows how to set it up and name it. Start your notebook with the cell below. It loads the libraries and the parts of <a href="05-linear.html">Chapter 5</a> that Parts 1–3 use, so your notebook runs on its own. A second cell, before Part 4, adds what the Chapter 6 parts need.</p>
+<h2 id="chapter-5">Chapter 5 parts</h2>
+<pre class="python live start"><code># Start of the notebook: libraries and code from Chapter 5
+import numpy as np
+import matplotlib.pyplot as plt
+import scipy.linalg as sla
+import scipy.sparse as sp
+import scipy.sparse.linalg as spla
+
+def lu_no_pivot(A):
+    &quot;&quot;&quot;A = L U, without row exchanges. For teaching only.&quot;&quot;&quot;
+    U = np.array(A, dtype=float)
+    n = len(U)
+    L = np.eye(n)
+    for j in range(n - 1):
+        for i in range(j + 1, n):
+            L[i, j] = U[i, j] / U[j, j]
+            U[i, j:] -= L[i, j] * U[j, j:]
+            U[i, j] = 0.0
+    return L, U
+
+# the deblurring example
+noise = 0.001
+n = 60
+s = np.linspace(0, 1, n)
+A = np.exp(-((s[:, None] - s[None, :]) / 0.03)**2)
+A /= A.sum(axis=1, keepdims=True)                             # each row averages nearby values
+x_true = ((s &gt; 0.2) &amp; (s &lt; 0.4)) + np.exp(-((s - 0.7) / 0.06)**2)
+b = A @ x_true + noise * np.random.default_rng(0).normal(size=n)</code></pre>
+<p>For each part, add a heading, copy any starter code and check cell shown with it, and write your answer. Then continue in the same notebook with the <a href="#chapter-6">Chapter 6 parts</a>, and submit the one <code>.ipynb</code> file in iCollege.</p>
+<p><strong>Part 1. Triangular solves.</strong> Complete <code>forward_sub(L, b)</code> and <code>back_sub(U, b)</code> from <a href="05-linear.html#eq-substitution">(5.2)</a>, without calling a solver. Here <span class="math inline">\(L\)</span> need not have ones on its diagonal, so <code>forward_sub</code> also divides by <code>L[i, i]</code>, just as <code>back_sub</code> divides by <code>U[i, i]</code>. Each TODO is one line. The sum over <span class="math inline">\(j &lt; i\)</span> is <code>L[i, :i] @ y[:i]</code>, and the sum over <span class="math inline">\(j &gt; i\)</span> is <code>U[i, i+1:] @ x[i+1:]</code>.</p>
+<pre class="python live exercise"><code>def forward_sub(L, b):
+    &quot;&quot;&quot;Solve L y = b for lower-triangular L.&quot;&quot;&quot;
+    n = len(b)
+    y = np.zeros(n)
+    for i in range(n):
+        # TODO: y[i] = (b[i] - sum over j &lt; i of L[i, j] y[j]) / L[i, i]
+        pass
+    return y
+
+def back_sub(U, b):
+    &quot;&quot;&quot;Solve U x = b for upper-triangular U.&quot;&quot;&quot;
+    n = len(b)
+    x = np.zeros(n)
+    for i in reversed(range(n)):
+        # TODO: x[i] = (b[i] - sum over j &gt; i of U[i, j] x[j]) / U[i, i]
+        pass
+    return x</code></pre>
+<pre class="python live check"><code>M = np.random.default_rng(1).normal(size=(6, 6)) + 10 * np.eye(6)
+rhs = np.arange(1.0, 7.0)
+Lm, Um = lu_no_pivot(M)
+assert np.allclose(Lm @ forward_sub(Lm, rhs), rhs)
+Lt = np.tril(M)                                   # a lower triangle without ones on its diagonal
+assert np.allclose(Lt @ forward_sub(Lt, rhs), rhs)
+assert np.allclose(Um @ back_sub(Um, rhs), rhs)
+assert np.allclose(back_sub(Um, forward_sub(Lm, rhs)), np.linalg.solve(M, rhs))
+print(&quot;All checks passed.&quot;)</code></pre>
+<p><strong>Part 2. Model-driven: a longer ladder.</strong> Extend the <a href="05-linear.html#circuit">ladder circuit</a> to <span class="math inline">\(n\)</span> nodes. Each node has a 100 Ω resistor to the previous node (or to the 10 V battery, for node 1) and a 200 Ω resistor to ground. Complete the loop that builds the matrix, using the pattern below <a href="05-linear.html#eq-circuit">(5.1)</a>. With <span class="math inline">\(n = 3\)</span> you get the chapter’s circuit, which the check cell tests. Then run the plotting lines.</p>
+<p><em>Question:</em> away from the last node, by what factor does the voltage fall from one node to the next?</p>
+<pre class="python live exercise"><code>def ladder(n):
+    &quot;&quot;&quot;Matrix and right-hand side of Kirchhoff&#39;s current law for a ladder with n nodes.&quot;&quot;&quot;
+    G_s, G_g = 1 / 100, 1 / 200          # conductances (siemens) of the series and ground resistors
+    A = np.zeros((n, n))
+    b = np.zeros(n)
+    b[0] = 10 * G_s                      # node 1 is joined to the 10 V battery
+    for i in range(n):
+        # TODO: set A[i, i], the sum of the conductances that touch node i
+        #       (G_s behind it, G_g to ground, and G_s ahead of it unless it is the last node)
+        # TODO: if i &gt; 0, set A[i, i - 1] and A[i - 1, i] to minus the conductance between the two nodes
+        pass
+    return A, b
+
+plt.figure()
+for nodes in [3, 5, 10, 20]:
+    v = np.linalg.solve(*ladder(nodes))
+    plt.semilogy(np.arange(1, nodes + 1), v, &quot;o-&quot;, label=f&quot;{nodes} nodes&quot;)
+plt.xlabel(&quot;node&quot;); plt.ylabel(&quot;voltage (V)&quot;); plt.legend(); plt.tight_layout(); plt.show()
+v = np.linalg.solve(*ladder(20))
+print(&quot;v[i+1] / v[i] for 20 nodes:&quot;, np.round(v[1:] / v[:-1], 3))</code></pre>
+<pre class="python live check"><code>A3, b3 = ladder(3)
+assert np.allclose(A3, [[0.025, -0.01, 0], [-0.01, 0.025, -0.01], [0, -0.01, 0.015]]), &quot;the matrix for 3 nodes is wrong&quot;
+assert np.allclose(b3, [0.1, 0, 0])
+assert np.allclose(ladder(20)[0], ladder(20)[0].T), &quot;the matrix should be symmetric&quot;
+assert abs(np.linalg.solve(*ladder(5))[0] - 5.0073) &lt; 1e-4
+print(&quot;All checks passed.&quot;)</code></pre>
+<p><strong>Part 3. Data-driven: choosing λ.</strong> In the <a href="05-linear.html#inverse">deblurring example</a> with noise 0.001, the start cell has already built <code>A</code>, <code>b</code> and <code>x_true</code>. Complete the loop so that it solves the regularized system <a href="05-linear.html#eq-ridge">(5.5)</a> for each <span class="math inline">\(\lambda = 10^{-8}, 10^{-7}, \ldots, 10^{0}\)</span>. You should find the smallest error, about 0.36, at <span class="math inline">\(\lambda = 10^{-4}\)</span>, and an error of about 1.9 at <span class="math inline">\(\lambda = 10^{-8}\)</span>.</p>
+<p><em>Question:</em> why is the error so large when <span class="math inline">\(\lambda\)</span> is very small?</p>
+<pre class="python live exercise"><code>lams = 10.0 ** np.arange(-8, 1)          # 1e-8, 1e-7, ..., 1
+errors = []
+for lam in lams:
+    # TODO: solve (A^T A + lam I) x = A^T b with np.linalg.solve, and call the result x_reg
+    x_reg = ...
+    errors.append(np.linalg.norm(x_reg - x_true))
+
+plt.figure()
+plt.loglog(lams, errors, &quot;o-&quot;)
+plt.xlabel(&quot;lambda&quot;); plt.ylabel(&quot;error&quot;); plt.tight_layout(); plt.show()
+print(f&quot;smallest error {min(errors):.3f} at lambda = {lams[np.argmin(errors)]:.0e}&quot;)</code></pre>
+<h2 id="chapter-6">Chapter 6 parts</h2>
+<p>Continue in the same notebook. Add the cell below before Part 4; it loads the parts of <a href="06-eigen.html">Chapter 6</a> that these parts use.</p>
+<pre class="python live start"><code># Libraries and code from Chapter 6
+import numpy as np
+import matplotlib.pyplot as plt
+import scipy.linalg as sla
+
+rng = np.random.default_rng(6)
+pos = np.linspace(0, 1, 40)
+time = np.linspace(0, 10, 200)
+patterns = np.array([np.sin(np.pi * pos), np.sin(2 * np.pi * pos)])
+amounts = np.column_stack([3 * np.cos(2.0 * time), 1.2 * np.cos(4.1 * time)])
+data = amounts @ patterns + rng.normal(0, 0.3, (200, 40))</code></pre>
+<p><strong>Part 4. The power method.</strong> Complete <code>power_method(A, x0, tol, max_iter)</code>, following <a href="06-eigen.html#alg-power">Algorithm 6.1</a>. The loop and the final <code>RuntimeError</code> are written for you. Fill in the Rayleigh quotient <span class="math inline">\(\lambda = \mathbf x^{\mathsf T}A\mathbf x\)</span>, the stopping test <span class="math inline">\(\|A\mathbf x - \lambda\mathbf x\| &lt;\)</span> <code>tol</code> <span class="math inline">\(\cdot\,|\lambda|\)</span>, and the rescaling to length 1.</p>
+<pre class="python live exercise"><code>def power_method(A, x0, tol=1e-10, max_iter=10_000):
+    &quot;&quot;&quot;Eigenvalue of largest size, with its eigenvector. Returns (lam, x, steps).&quot;&quot;&quot;
+    x = np.asarray(x0, dtype=float)
+    x = x / np.linalg.norm(x)
+    for k in range(1, max_iter + 1):
+        z = A @ x
+        # TODO: lam = the Rayleigh quotient x^T z
+        # TODO: if ||z - lam x|| &lt; tol * |lam|, return lam, x, k
+        # TODO: rescale: x = z / ||z||
+        pass
+    raise RuntimeError(&quot;the power method did not converge&quot;)</code></pre>
+<pre class="python live check"><code>M = np.array([[4.0, 1.0, 0.0], [1.0, 3.0, 1.0], [0.0, 1.0, 2.0]])
+l1, x1, steps = power_method(M, np.ones(3))
+assert abs(l1 - np.max(np.linalg.eigvalsh(M))) &lt; 1e-9
+assert np.linalg.norm(M @ x1 - l1 * x1) &lt; 1e-8 and abs(np.linalg.norm(x1) - 1) &lt; 1e-12
+l2, _, _ = power_method(-M, np.ones(3))
+assert abs(l2 + np.max(np.linalg.eigvalsh(M))) &lt; 1e-9, &quot;a negative dominant eigenvalue should work too&quot;
+try:
+    power_method(np.array([[0.0, 1.0], [-1.0, 0.0]]), np.array([1.0, 0.0]), max_iter=200)
+except RuntimeError:
+    pass
+else:
+    raise AssertionError(&quot;a rotation has no real eigenvector; expected a RuntimeError&quot;)
+print(&quot;All checks passed.&quot;)</code></pre>
+<p><strong>Part 5. Model-driven: a structured population.</strong> A <strong>Leslie matrix</strong> moves a population with three age classes forward by one year. The first row holds births per female, and the entries below the diagonal hold survival probabilities (the numbers are made up):</p>
+<p><span class="math display">\[ L = \begin{pmatrix} 0 &amp; 1.2 &amp; 0.9\\ 0.5 &amp; 0 &amp; 0\\ 0 &amp; 0.6 &amp; 0 \end{pmatrix}. \]</span></p>
+<p>The largest eigenvalue is the long-term growth factor per year, and its eigenvector, scaled to add to 1, is the stable age distribution. Fill in the two TODO lines: one calls your <code>power_method</code>, and one advances the simulation by a year. The two printed growth rates should agree, and be close to 0.94.</p>
+<p><em>Question:</em> is the population growing or shrinking in the long run, and by about what percentage per year?</p>
+<pre class="python live exercise"><code>L = np.array([[0.0, 1.2, 0.9],
+              [0.5, 0.0, 0.0],
+              [0.0, 0.6, 0.0]])
+
+# TODO: run power_method on L from np.ones(3)
+lam, x, steps = ...
+ages = x / x.sum()                       # fractions in each age class
+print(f&quot;eigenvalue {lam:.4f} after {steps} steps; stable age distribution {np.round(ages, 3)}&quot;)
+
+# Check by simulation: 50 years, starting from 100 animals in each class
+pop = np.array([100.0, 100.0, 100.0])
+for year in range(50):
+    previous = pop
+    # TODO: one year later, pop is L times pop
+    pop = ...
+print(f&quot;simulated growth rate {pop.sum() / previous.sum():.4f}; age distribution {np.round(pop / pop.sum(), 3)}&quot;)</code></pre>
+<p><strong>Part 6. Data-driven: how many patterns?</strong> In the <a href="06-eigen.html#pca">sensor example</a>, raise the noise from 0.3 to 1, 2, 4, 6 and 8. The loop below rebuilds the data at each noise level. Fill in the line that computes the singular values, and run it. At noise 0.3 you should find <span class="math inline">\(\sigma_2/\sigma_3 \approx 9\)</span>: the second singular value stands well above the flat floor of noise values that starts at <span class="math inline">\(\sigma_3\)</span>.</p>
+<p><em>Question:</em> at which noise level does <span class="math inline">\(\sigma_2\)</span> stop standing out from that floor, so that the second pattern is lost in the noise? (More than one answer can be defended; say which level you choose and why.)</p>
+<pre class="python live exercise"><code>plt.figure()
+for level in [0.3, 1, 2, 4, 6, 8]:
+    noisy = amounts @ patterns + np.random.default_rng(6).normal(0, level, (200, 40))
+    X = noisy - noisy.mean(axis=0)
+    # TODO: the singular values of X, largest first (np.linalg.svd with compute_uv=False)
+    sig = ...
+    plt.semilogy(np.arange(1, 21), sig[:20], &quot;o-&quot;, ms=3, label=f&quot;noise {level}&quot;)
+    print(f&quot;noise {level}: first four singular values {np.round(sig[:4], 1)}, sigma_2 / sigma_3 = {sig[1] / sig[2]:.2f}&quot;)
+plt.xlabel(&quot;component&quot;); plt.ylabel(&quot;singular value&quot;); plt.legend(); plt.tight_layout(); plt.show()</code></pre>
+<p><strong>Part 7. Theory.</strong> <em>Gauss–Seidel for strictly diagonally dominant matrices.</em> <a href="05-linear.html#thm-ch5-jacobi">Theorem 5.6</a> proves that Jacobi converges when <span class="math inline">\(A\)</span> is strictly diagonally dominant. This part proves the same for Gauss–Seidel. One Gauss–Seidel sweep computes, for <span class="math inline">\(i = 1, \ldots, n\)</span> in order, <span class="math display">\[ x_i^{\text{new}} = \frac{1}{a_{ii}}\Big(b_i - \sum_{j&lt;i}a_{ij}x_j^{\text{new}} - \sum_{j&gt;i}a_{ij}x_j^{\text{old}}\Big). \]</span> Let <span class="math inline">\(\mathbf x\)</span> be the exact solution, let <span class="math inline">\(\mathbf e = \mathbf x^{\text{old}} - \mathbf x\)</span> and <span class="math inline">\(\mathbf e&#39; = \mathbf x^{\text{new}} - \mathbf x\)</span>, and let <span class="math inline">\(\alpha_i = \sum_{j&lt;i}|a_{ij}|/|a_{ii}|\)</span> and <span class="math inline">\(\beta_i = \sum_{j&gt;i}|a_{ij}|/|a_{ii}|\)</span>. Strict diagonal dominance says that <span class="math inline">\(\alpha_i + \beta_i &lt; 1\)</span> for every <span class="math inline">\(i\)</span>.</p>
+<ol type="a">
+<li><p><em>Fill in the missing step.</em> The exact solution satisfies row <span class="math inline">\(i\)</span> of <span class="math inline">\(A\mathbf x = \mathbf b\)</span>, which says <span class="math inline">\(x_i = \frac{1}{a_{ii}}\big(b_i - \sum_{j&lt;i}a_{ij}x_j - \sum_{j&gt;i}a_{ij}x_j\big)\)</span>. Subtract this from the sweep formula above, and show that <span class="math display">\[ e&#39;_i = -\frac{1}{a_{ii}}\Big(\sum_{j&lt;i}a_{ij}e&#39;_j + \sum_{j&gt;i}a_{ij}e_j\Big). \]</span></p></li>
+<li><p><em>Proof.</em> Prove that <span class="math inline">\(\|\mathbf e&#39;\|_\infty \le \gamma\,\|\mathbf e\|_\infty\)</span>, where <span class="math inline">\(\gamma = \max_i \beta_i/(1 - \alpha_i)\)</span>, and that <span class="math inline">\(\gamma &lt; 1\)</span>. <em>Hint:</em> choose <span class="math inline">\(i\)</span> with <span class="math inline">\(|e&#39;_i| = \|\mathbf e&#39;\|_\infty\)</span>, take absolute values in (a), and use <span class="math inline">\(|e&#39;_j| \le \|\mathbf e&#39;\|_\infty\)</span> and <span class="math inline">\(|e_j| \le \|\mathbf e\|_\infty\)</span>. This gives <span class="math inline">\(\|\mathbf e&#39;\|_\infty \le \alpha_i\|\mathbf e&#39;\|_\infty + \beta_i\|\mathbf e\|_\infty\)</span>.</p></li>
+<li><p><em>By hand.</em> For the system <span class="math inline">\(3x_1 + x_2 = 5\)</span>, <span class="math inline">\(x_1 + 2x_2 = 5\)</span>, whose solution is <span class="math inline">\((1, 2)\)</span>, compute <span class="math inline">\(\gamma\)</span>. Then do two Gauss–Seidel sweeps from <span class="math inline">\(\mathbf x = (0, 0)\)</span>, and check that <span class="math inline">\(\|\mathbf e_1\|_\infty \le \gamma\,\|\mathbf e_0\|_\infty\)</span> and <span class="math inline">\(\|\mathbf e_2\|_\infty \le \gamma\,\|\mathbf e_1\|_\infty\)</span>, where <span class="math inline">\(\mathbf e_k\)</span> is the error after <span class="math inline">\(k\)</span> sweeps.</p></li>
+</ol>
+<p>Write your answer in a Markdown cell of your notebook; math works between <code>$</code> signs.</p>
+<p><strong>Part 8. AI Acknowledgement.</strong> State which AI tools you used, what they assisted with, and how you verified the result. If you used none, write “AI Acknowledgement: none.”</p>
+<nav class="pager" aria-label="Previous and next page">
+<a href="06-eigen.html">← Eigenvalues, QR and the SVD</a>
+<a href="07-optimization.html">Optimization →</a>
+</nav>
+<footer>Some material adapted with permission from MATH 3350 materials by Dr. Yi Jiang, Georgia State University (Spring 2026).</footer>
+</main>
+<aside class="toc"><p class="group">On this page</p><ul>
+<li><a href="#chapter-5" id="toc-chapter-5">Chapter 5 parts</a></li>
+<li><a href="#chapter-6" id="toc-chapter-6">Chapter 6 parts</a></li>
+</ul></aside>
+</div>
+<script src="static/vendor/codemirror.js"></script><script src="static/vendor/python.js"></script>
+<script src="static/live.js"></script>
+
+</body></html>

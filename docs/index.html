@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MATH 3350 – Scientific Computing – MATH 3350</title>
+<link rel="stylesheet" href="static/vendor/codemirror.css">
+<link rel="stylesheet" href="static/style.css">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="topbar">
+  <button id="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="sidebar">☰</button>
+  <a class="brand" href="index.html">MATH 3350 – Scientific Computing</a>
+  <span class="term">Spring 2027</span>
+  <nav class="toplinks"><a href="files/Math3350_S27_Syllabus.pdf">Syllabus PDF</a><a href="https://github.com/tlstellGSU/math3350-sp27">GitHub</a></nav>
+</header>
+<div class="layout">
+<nav id="sidebar" aria-label="Course pages">
+<p class="group">Course</p><ul>
+<li><a href="index.html" aria-current="page">Home</a></li>
+<li><a href="syllabus.html">Syllabus</a></li>
+<li><a href="schedule.html">Schedule</a></li>
+</ul><p class="group">Part I: Foundations</p><ul>
+<li><a href="01-foundations.html">1  Foundations of Scientific Computing</a></li>
+</ul><p class="group">Part II: Numerical Recipes</p><ul>
+<li><a href="02-roots.html">2  Root-Finding and Nonlinear Systems</a></li>
+<li><a href="03-fitting.html">3  Interpolation and Least Squares</a></li>
+<li><a href="04-calculus.html">4  Numerical Differentiation and Integration</a></li>
+<li><a href="05-linear.html">5  Linear Systems</a></li>
+<li><a href="06-eigen.html">6  Eigenvalues, QR and the SVD</a></li>
+<li><a href="07-optimization.html">7  Optimization</a></li>
+</ul><p class="group">Part III: Models in Time and Chance</p><ul>
+<li><a href="08-odes.html">8  Solving Differential Equations</a></li>
+<li><a href="09-dynamics.html">9  Oscillations, Chaos and Neurons</a></li>
+<li><a href="10-markov.html">10  Markov Chains and Probability</a></li>
+</ul><p class="group">Assignments</p><ul>
+<li><a href="assignment-0.html">Assignment 0</a></li>
+<li><a href="assignment-1.html">Assignment 1  (Ch. 1)</a></li>
+<li><a href="assignment-2.html">Assignment 2  (Ch. 2)</a></li>
+<li><a href="assignment-3.html">Assignment 3  (Ch. 3)</a></li>
+<li><a href="assignment-4.html">Assignment 4  (Ch. 4)</a></li>
+<li><a href="assignment-5.html">Assignment 5  (Ch. 5–6)</a></li>
+<li><a href="assignment-6.html">Assignment 6  (Ch. 7–8)</a></li>
+<li><a href="assignment-7.html">Assignment 7  (Ch. 9)</a></li>
+</ul><p class="group">Project</p><ul>
+<li><a href="project.html">Instructions</a></li>
+<li><a href="rubric.html">Q&amp;A Rubric</a></li>
+</ul><p class="group">Appendix A: Mathematical Background</p><ul>
+<li><a href="A-calculus.html">A.1  Calculus of One Variable</a></li>
+<li><a href="B-multivariable.html">A.2  Calculus of Several Variables</a></li>
+<li><a href="C-linear-algebra.html">A.3  Linear Algebra</a></li>
+<li><a href="D-odes.html">A.4  Differential Equations</a></li>
+<li><a href="Q-probability.html">A.5  Probability</a></li>
+<li><a href="N-error-analysis.html">A.6  Error Analysis and Conditioning</a></li>
+</ul><p class="group">Appendix B: Computing Tools</p><ul>
+<li><a href="E-terminal.html">B.1  The Terminal</a></li>
+<li><a href="F-vscode.html">B.2  Setting Up Python and VS Code</a></li>
+<li><a href="I-colab.html">B.3  Google Colab</a></li>
+<li><a href="J-github.html">B.4  Git and GitHub</a></li>
+<li><a href="G-coding.html">B.5  Coding Tutorials</a></li>
+<li><a href="O-numpy.html">B.6  From Mathematics to NumPy</a></li>
+<li><a href="H-debugging.html">B.7  Debugging</a></li>
+</ul><p class="group">Appendix C: Course Resources</p><ul>
+<li><a href="M-readiness.html">C.1  Readiness Check</a></li>
+<li><a href="P-notation.html">C.2  Notation and Symbols</a></li>
+<li><a href="X-examples.html">C.3  Index of Worked Examples</a></li>
+<li><a href="K-figures.html">C.4  How the Figures Are Made</a></li>
+<li><a href="L-references.html">C.5  References</a></li>
+</ul>
+</nav>
+<main id="main">
+<h1>MATH 3350 – Scientific Computing</h1>
+<p class="subtitle">Spring 2027 · Georgia State University</p>
+
+
+<p>Scientific computing answers scientific questions with a computer, in a way that others can check. This course treats it as two kinds of work that need each other:</p>
+<ul>
+<li><strong>Model-driven</strong> tasks start from a mechanism written as equations, and ask what must happen.</li>
+<li><strong>Data-driven</strong> tasks start from measurements, and ask what pattern they contain.</li>
+</ul>
+<p><strong>Verification</strong> connects them: every answer in this course comes with a reason to believe it.</p>
+<p>Every code box with a <strong>Run</strong> button executes real Python in your browser: edit it, run it, break it, and reset it. Nothing to install, and nothing you type leaves your computer.</p>
+<h2 id="course-information">Course information</h2>
+<div class="table"><table>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Meetings</strong></td>
+<td style="text-align: left;">Tuesday and Thursday, 12:45 PM – 2:00 PM, Classroom South - Room 300</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Instructor</strong></td>
+<td style="text-align: left;">Tommy Stell</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Email</strong></td>
+<td style="text-align: left;">tstell@student.gsu.edu</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Office</strong></td>
+<td style="text-align: left;">25 Park Place - Room 1404</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Office hours</strong></td>
+<td style="text-align: left;">TBD</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Prerequisite</strong></td>
+<td style="text-align: left;">Grade of C or higher in Math 2215 or Math 2641</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="grade-distribution">Grade distribution</h2>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Component</th>
+<th style="text-align: right;">Weight</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Participation</td>
+<td style="text-align: right;">10%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Assignments</td>
+<td style="text-align: right;">10%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Two midterms (Thu, Feb 18; Thu, Apr 1)</td>
+<td style="text-align: right;">30%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Team project</td>
+<td style="text-align: right;">50%</td>
+</tr>
+</tbody>
+</table></div>
+<p>The <a href="syllabus.html">syllabus</a> has the full policies, including late work, attendance and AI use. It is also available as a <a href="files/Math3350_S27_Syllabus.pdf">PDF</a>.</p>
+<h2 id="chapters">Chapters</h2>
+<p>Each chapter asks a question, works on it from both sides, and checks the answer.</p>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;">Chapter</th>
+<th style="text-align: left;">Model-driven example</th>
+<th style="text-align: left;">Data-driven example</th>
+<th style="text-align: left;">Starts</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">1</td>
+<td style="text-align: left;"><a href="01-foundations.html">Foundations of Scientific Computing</a></td>
+<td style="text-align: left;">Law of cooling</td>
+<td style="text-align: left;">Predict from early measurements</td>
+<td style="text-align: left;">Jan 12</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2</td>
+<td style="text-align: left;"><a href="02-roots.html">Root-Finding and Nonlinear Systems</a></td>
+<td style="text-align: left;">Satellite orbits</td>
+<td style="text-align: left;">Match a parameter to a measurement</td>
+<td style="text-align: left;">Jan 26</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">3</td>
+<td style="text-align: left;"><a href="03-fitting.html">Interpolation and Least Squares</a></td>
+<td style="text-align: left;">Population growth law</td>
+<td style="text-align: left;">U.S. census</td>
+<td style="text-align: left;">Feb 2</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">4</td>
+<td style="text-align: left;"><a href="04-calculus.html">Numerical Differentiation and Integration</a></td>
+<td style="text-align: left;">The heat capacity of a solid (Debye model); pendulum period (Assignment 4)</td>
+<td style="text-align: left;">Speed and energy from sensors</td>
+<td style="text-align: left;">Feb 9</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">5</td>
+<td style="text-align: left;"><a href="05-linear.html">Linear Systems</a></td>
+<td style="text-align: left;">Electric circuits, heat in a rod</td>
+<td style="text-align: left;">Sharpen a blurred signal</td>
+<td style="text-align: left;">Feb 23</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">6</td>
+<td style="text-align: left;"><a href="06-eigen.html">Eigenvalues, QR and the SVD</a></td>
+<td style="text-align: left;">Vibration modes, Markov chains</td>
+<td style="text-align: left;">Patterns in sensor data</td>
+<td style="text-align: left;">Mar 2</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">7</td>
+<td style="text-align: left;"><a href="07-optimization.html">Optimization</a></td>
+<td style="text-align: left;">Best design, lowest energy</td>
+<td style="text-align: left;">Fit a predator’s feeding rate</td>
+<td style="text-align: left;">Mar 9</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">8</td>
+<td style="text-align: left;"><a href="08-odes.html">Solving Differential Equations</a></td>
+<td style="text-align: left;">SIR epidemic model</td>
+<td style="text-align: left;">A 1978 influenza outbreak</td>
+<td style="text-align: left;">Mar 23</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">9</td>
+<td style="text-align: left;"><a href="09-dynamics.html">Oscillations, Chaos and Neurons</a></td>
+<td style="text-align: left;">Pendulum, nerve cell</td>
+<td style="text-align: left;">Error growth, gate recordings</td>
+<td style="text-align: left;">Apr 6</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">10</td>
+<td style="text-align: left;"><a href="10-markov.html">Markov Chains and Probability</a></td>
+<td style="text-align: left;">Diffusion, genetic drift, ion channels, dimerization</td>
+<td style="text-align: left;">A transition matrix from a weather record</td>
+<td style="text-align: left;">Apr 13</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="first-week">First week</h2>
+<ol type="1">
+<li>Work through <a href="01-foundations.html">Chapter 1</a>, and take the ungraded <a href="M-readiness.html">Readiness Check</a>. Students arrive with different courses behind them, so most will find a topic or two to review; the check points to the appendix section for each one.</li>
+<li>Do Part A of <a href="assignment-0.html">Assignment 0</a>: run the Setup Check in <a href="I-colab.html">Google Colab</a> or on your own computer, and upload it with its output to iCollege by <strong>Fri, Jan 15, 11:59 PM</strong>. It is ungraded, but it is part of roll verification.</li>
+<li>In week 2, do Part B of <a href="assignment-0.html#part-b">Assignment 0</a> with a partner: GitHub, pull requests and a merge conflict, due <strong>Thu, Jan 21, 11:59 PM</strong>.</li>
+<li>Download the <a href="files/starter-kit.zip">starter kit</a> if you want to work on your own computer.</li>
+</ol>
+<h2 id="textbooks">Textbooks</h2>
+<p>The main texts are free online. The <a href="syllabus.html#textbooks">syllabus</a> lists optional references, and each chapter says which sections match it.</p>
+<ul>
+<li>Nelson, <a href="https://caam37830.github.io/book/00_python/using_python.html"><em>Scientific Computing with Python</em></a></li>
+<li>Severance, <a href="https://www.py4e.com/"><em>Python for Everybody</em></a></li>
+<li>Wentworth, Elkner, Downey and Meyers, <a href="https://openbookproject.net/thinkcs/python/english3e/"><em>How to Think Like a Computer Scientist</em></a></li>
+</ul>
+<h2 id="acknowledgement">Acknowledgement</h2>
+<p>Some material adapted with permission from MATH 3350 materials by Dr. Yi Jiang, Georgia State University (Spring 2026).</p>
+<nav class="pager" aria-label="Previous and next page">
+<span></span>
+<a href="syllabus.html">Syllabus →</a>
+</nav>
+<footer>Some material adapted with permission from MATH 3350 materials by Dr. Yi Jiang, Georgia State University (Spring 2026).</footer>
+</main>
+<aside class="toc"><p class="group">On this page</p><ul>
+<li><a href="#course-information" id="toc-course-information">Course information</a></li>
+<li><a href="#grade-distribution" id="toc-grade-distribution">Grade distribution</a></li>
+<li><a href="#chapters" id="toc-chapters">Chapters</a></li>
+<li><a href="#first-week" id="toc-first-week">First week</a></li>
+<li><a href="#textbooks" id="toc-textbooks">Textbooks</a></li>
+<li><a href="#acknowledgement" id="toc-acknowledgement">Acknowledgement</a></li>
+</ul></aside>
+</div>
+
+<script src="static/live.js"></script>
+
+</body></html>

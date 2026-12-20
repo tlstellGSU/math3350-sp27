@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linear Algebra – MATH 3350</title>
+<link rel="stylesheet" href="static/vendor/codemirror.css">
+<link rel="stylesheet" href="static/style.css">
+<script>window.MathJax={tex:{tags:'ams'}}</script>
+<script defer src="static/vendor/mathjax/tex-chtml.js"></script>
+</head>
+<body data-pyodide="314.0.8">
+<a class="skip" href="#main">Skip to main content</a>
+<header class="topbar">
+  <button id="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="sidebar">☰</button>
+  <a class="brand" href="index.html">MATH 3350 – Scientific Computing</a>
+  <span class="term">Spring 2027</span>
+  <nav class="toplinks"><a href="files/Math3350_S27_Syllabus.pdf">Syllabus PDF</a><a href="https://github.com/tlstellGSU/math3350-sp27">GitHub</a></nav>
+</header>
+<div class="layout">
+<nav id="sidebar" aria-label="Course pages">
+<p class="group">Course</p><ul>
+<li><a href="index.html">Home</a></li>
+<li><a href="syllabus.html">Syllabus</a></li>
+<li><a href="schedule.html">Schedule</a></li>
+</ul><p class="group">Part I: Foundations</p><ul>
+<li><a href="01-foundations.html">1  Foundations of Scientific Computing</a></li>
+</ul><p class="group">Part II: Numerical Recipes</p><ul>
+<li><a href="02-roots.html">2  Root-Finding and Nonlinear Systems</a></li>
+<li><a href="03-fitting.html">3  Interpolation and Least Squares</a></li>
+<li><a href="04-calculus.html">4  Numerical Differentiation and Integration</a></li>
+<li><a href="05-linear.html">5  Linear Systems</a></li>
+<li><a href="06-eigen.html">6  Eigenvalues, QR and the SVD</a></li>
+<li><a href="07-optimization.html">7  Optimization</a></li>
+</ul><p class="group">Part III: Models in Time and Chance</p><ul>
+<li><a href="08-odes.html">8  Solving Differential Equations</a></li>
+<li><a href="09-dynamics.html">9  Oscillations, Chaos and Neurons</a></li>
+<li><a href="10-markov.html">10  Markov Chains and Probability</a></li>
+</ul><p class="group">Assignments</p><ul>
+<li><a href="assignment-0.html">Assignment 0</a></li>
+<li><a href="assignment-1.html">Assignment 1  (Ch. 1)</a></li>
+<li><a href="assignment-2.html">Assignment 2  (Ch. 2)</a></li>
+<li><a href="assignment-3.html">Assignment 3  (Ch. 3)</a></li>
+<li><a href="assignment-4.html">Assignment 4  (Ch. 4)</a></li>
+<li><a href="assignment-5.html">Assignment 5  (Ch. 5–6)</a></li>
+<li><a href="assignment-6.html">Assignment 6  (Ch. 7–8)</a></li>
+<li><a href="assignment-7.html">Assignment 7  (Ch. 9)</a></li>
+</ul><p class="group">Project</p><ul>
+<li><a href="project.html">Instructions</a></li>
+<li><a href="rubric.html">Q&amp;A Rubric</a></li>
+</ul><p class="group">Appendix A: Mathematical Background</p><ul>
+<li><a href="A-calculus.html">A.1  Calculus of One Variable</a></li>
+<li><a href="B-multivariable.html">A.2  Calculus of Several Variables</a></li>
+<li><a href="C-linear-algebra.html" aria-current="page">A.3  Linear Algebra</a></li>
+<li><a href="D-odes.html">A.4  Differential Equations</a></li>
+<li><a href="Q-probability.html">A.5  Probability</a></li>
+<li><a href="N-error-analysis.html">A.6  Error Analysis and Conditioning</a></li>
+</ul><p class="group">Appendix B: Computing Tools</p><ul>
+<li><a href="E-terminal.html">B.1  The Terminal</a></li>
+<li><a href="F-vscode.html">B.2  Setting Up Python and VS Code</a></li>
+<li><a href="I-colab.html">B.3  Google Colab</a></li>
+<li><a href="J-github.html">B.4  Git and GitHub</a></li>
+<li><a href="G-coding.html">B.5  Coding Tutorials</a></li>
+<li><a href="O-numpy.html">B.6  From Mathematics to NumPy</a></li>
+<li><a href="H-debugging.html">B.7  Debugging</a></li>
+</ul><p class="group">Appendix C: Course Resources</p><ul>
+<li><a href="M-readiness.html">C.1  Readiness Check</a></li>
+<li><a href="P-notation.html">C.2  Notation and Symbols</a></li>
+<li><a href="X-examples.html">C.3  Index of Worked Examples</a></li>
+<li><a href="K-figures.html">C.4  How the Figures Are Made</a></li>
+<li><a href="L-references.html">C.5  References</a></li>
+</ul>
+</nav>
+<main id="main">
+<h1><span class="num">A.3</span> Linear Algebra</h1>
+
+<div class="toolbar">
+<button id="run-all">Run all examples</button>
+<a class="btn" href="notebooks/C-linear-algebra.ipynb" download>Download notebook</a>
+<a class="btn" href="https://colab.research.google.com/github/tlstellGSU/math3350-sp27/blob/main/docs/notebooks/C-linear-algebra.ipynb">Open in Colab</a>
+<span id="py-status" role="status">Python starts when you run a box.</span></div>
+
+<div class="callout objectives"><p class="callout-title">After this appendix you can</p><ul>
+<li>Decide when a linear system has a solution, and when it is unique.</li>
+<li>Compute and use vector and matrix norms, and relate them to the condition number.</li>
+<li>Explain least squares as an orthogonal projection, and say when its answer is unique.</li>
+<li>State when a matrix is diagonalizable, and what the spectral theorem and the SVD guarantee.</li>
+<li>Decide from the spectral radius whether a linear iteration converges, and bound eigenvalues with Gershgorin disks.</li>
+</ul>
+</div>
+<p>Chapters <a href="05-linear.html">5</a> and <a href="06-eigen.html">6</a> use linear algebra throughout, and most other chapters end in a linear system. This appendix collects the theory with its hypotheses. Matrices are real unless stated otherwise. A free textbook for more is Jim Hefferon’s <em>Linear Algebra</em>.</p>
+<pre class="python live setup"><code>import numpy as np
+import matplotlib.pyplot as plt
+np.set_printoptions(precision=4, suppress=True)</code></pre>
+<h2 id="maps">Matrices as maps</h2>
+<p>The product <span class="math inline">\(A\mathbf x\)</span> is a <strong>combination of the columns</strong> of <span class="math inline">\(A\)</span>, with the entries of <span class="math inline">\(\mathbf x\)</span> as weights:</p>
+<p><span id="eq-columns"></span><span class="math display">\[ A\mathbf x = x_1\mathbf a_1 + x_2\mathbf a_2 + \cdots + x_n\mathbf a_n. \tag{A.3.1}
+\]</span></p>
+<p>So solving <span class="math inline">\(A\mathbf x = \mathbf b\)</span> asks for the weights that build <span class="math inline">\(\mathbf b\)</span> out of the columns. The product <span class="math inline">\(AB\)</span> is the map “first <span class="math inline">\(B\)</span>, then <span class="math inline">\(A\)</span>”, which is why <span class="math inline">\((AB)^{-1} = B^{-1}A^{-1}\)</span> and <span class="math inline">\((AB)^{\mathsf T} = B^{\mathsf T}A^{\mathsf T}\)</span> reverse the order.</p>
+<p>Some vocabulary for an <span class="math inline">\(m \times n\)</span> matrix <span class="math inline">\(A\)</span>:</p>
+<ul>
+<li>The <strong>column space</strong> <span class="math inline">\(\operatorname{col}(A)\)</span> is the set of all <span class="math inline">\(A\mathbf x\)</span>: every combination of the columns.</li>
+<li>The <strong>null space</strong> <span class="math inline">\(\operatorname{null}(A)\)</span> is the set of all <span class="math inline">\(\mathbf x\)</span> with <span class="math inline">\(A\mathbf x = \mathbf 0\)</span>.</li>
+<li>Vectors are <strong>linearly independent</strong> if no combination of them with weights not all zero gives <span class="math inline">\(\mathbf 0\)</span>. The columns of <span class="math inline">\(A\)</span> are independent exactly when <span class="math inline">\(\operatorname{null}(A) = \{\mathbf 0\}\)</span>.</li>
+<li>The <strong>rank</strong> is the number of independent columns, which is also the number of independent rows.</li>
+</ul>
+<div class="callout note"><p class="callout-title">Rank–nullity</p><p>For an <span class="math inline">\(m \times n\)</span> matrix, <span class="math inline">\(\operatorname{rank}(A) + \dim\operatorname{null}(A) = n\)</span>.</p>
+</div>
+<p><strong>Solutions of <span class="math inline">\(A\mathbf x = \mathbf b\)</span>.</strong> A solution exists exactly when <span class="math inline">\(\mathbf b\)</span> is in <span class="math inline">\(\operatorname{col}(A)\)</span>. If <span class="math inline">\(\mathbf x_0\)</span> is one solution, all solutions are <span class="math inline">\(\mathbf x_0 + \mathbf z\)</span> with <span class="math inline">\(\mathbf z\)</span> in <span class="math inline">\(\operatorname{null}(A)\)</span>. So the solution is unique exactly when the null space is <span class="math inline">\(\{\mathbf 0\}\)</span>.</p>
+<div class="callout note"><p class="callout-title">Invertible matrix theorem (square matrices)</p><p>For an <span class="math inline">\(n \times n\)</span> matrix <span class="math inline">\(A\)</span>, these are equivalent:</p>
+<ol type="1">
+<li><span class="math inline">\(A\)</span> is invertible.</li>
+<li><span class="math inline">\(A\mathbf x = \mathbf b\)</span> has exactly one solution for every <span class="math inline">\(\mathbf b\)</span>.</li>
+<li><span class="math inline">\(A\mathbf x = \mathbf 0\)</span> only for <span class="math inline">\(\mathbf x = \mathbf 0\)</span>; the columns are independent.</li>
+<li><span class="math inline">\(\operatorname{rank}(A) = n\)</span>.</li>
+<li><span class="math inline">\(\det A \ne 0\)</span>.</li>
+<li><span class="math inline">\(0\)</span> is not an eigenvalue of <span class="math inline">\(A\)</span>.</li>
+<li>Gaussian elimination with row exchanges finds <span class="math inline">\(n\)</span> nonzero pivots, so <span class="math inline">\(PA = LU\)</span> with <span class="math inline">\(U\)</span> invertible.</li>
+</ol>
+</div>
+<p>The theorem is exact, but a computer works with rounded numbers, and “invertible” is not a yes-or-no question there. A matrix with <span class="math inline">\(\det A = 10^{-30}\)</span> can be perfectly well conditioned (take <span class="math inline">\(10^{-3}I\)</span> of size <span class="math inline">\(10\)</span>), and a matrix with determinant <span class="math inline">\(1\)</span> can be nearly singular. The condition number (<a href="05-linear.html#eq-condition">(5.4)</a>), not the determinant, measures how close to singular a matrix is.</p>
+<h2 id="norms">Norms</h2>
+<p>A <strong>norm</strong> measures size. It is positive except at <span class="math inline">\(\mathbf 0\)</span>, scales as <span class="math inline">\(\|c\mathbf x\| = |c|\,\|\mathbf x\|\)</span>, and satisfies the triangle inequality <span class="math inline">\(\|\mathbf x + \mathbf y\| \le \|\mathbf x\| + \|\mathbf y\|\)</span>. Three vector norms are common:</p>
+<p><span id="eq-vector-norms"></span><span class="math display">\[ \|\mathbf x\|_1 = \sum_i |x_i|, \qquad \|\mathbf x\|_2 = \Big(\sum_i x_i^2\Big)^{1/2}, \qquad \|\mathbf x\|_\infty = \max_i |x_i|. \tag{A.3.2}
+\]</span></p>
+<p>In <span class="math inline">\(\mathbb R^n\)</span> they differ by at most a factor of <span class="math inline">\(n\)</span>, so they agree on what converges. They disagree on how large an error is: an error of <span class="math inline">\(10^{-6}\)</span> in each of <span class="math inline">\(10^6\)</span> entries has <span class="math inline">\(\|\cdot\|_\infty = 10^{-6}\)</span>, <span class="math inline">\(\|\cdot\|_2 = 10^{-3}\)</span>, and <span class="math inline">\(\|\cdot\|_1 = 1\)</span>.</p>
+<p>The <strong>matrix norm</strong> induced by a vector norm is the largest stretch, <span class="math inline">\(\|A\| = \max_{\mathbf x \ne \mathbf 0} \|A\mathbf x\|/\|\mathbf x\|\)</span>. By definition <span class="math inline">\(\|A\mathbf x\| \le \|A\|\,\|\mathbf x\|\)</span>, and it follows that <span class="math inline">\(\|AB\| \le \|A\|\,\|B\|\)</span>. For the three norms above:</p>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Norm</th>
+<th style="text-align: left;">Formula</th>
+<th style="text-align: left;">Cost</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\|A\|_1\)</span></td>
+<td style="text-align: left;">the largest column sum of <span class="math inline">\(\lvert a_{ij}\rvert\)</span></td>
+<td style="text-align: left;">cheap</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\|A\|_\infty\)</span></td>
+<td style="text-align: left;">the largest row sum of <span class="math inline">\(\lvert a_{ij}\rvert\)</span></td>
+<td style="text-align: left;">cheap</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\|A\|_2\)</span></td>
+<td style="text-align: left;">the largest singular value <span class="math inline">\(\sigma_1\)</span> (<a href="#svd">below</a>)</td>
+<td style="text-align: left;">an SVD or an iteration</td>
+</tr>
+</tbody>
+</table></div>
+<p>The <strong>condition number</strong> <span class="math inline">\(\kappa(A) = \|A\|\,\|A^{-1}\|\)</span> in <a href="05-linear.html#eq-condition">(5.4)</a> uses one of these. In the 2-norm, <span class="math inline">\(\kappa_2(A) = \sigma_1/\sigma_n\)</span>.</p>
+<pre class="python live"><code>A = np.array([[3.0, 0.0], [4.0, 5.0]])
+print(&quot;1-norm  :&quot;, np.linalg.norm(A, 1),      &quot;= largest column sum&quot;, np.abs(A).sum(axis=0).max())
+print(&quot;inf-norm:&quot;, np.linalg.norm(A, np.inf), &quot;= largest row sum   &quot;, np.abs(A).sum(axis=1).max())
+print(&quot;2-norm  :&quot;, np.linalg.norm(A, 2),      &quot;= sigma_1           &quot;, np.linalg.svd(A, compute_uv=False)[0])
+print(&quot;kappa_2 :&quot;, np.linalg.cond(A))</code></pre><div class="saved"><pre>1-norm  : 7.0 = largest column sum 7.0
+inf-norm: 9.0 = largest row sum    9.0
+2-norm  : 6.70820393249937 = sigma_1            6.70820393249937
+kappa_2 : 3.000000000000001
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<h2 id="orthogonal">Orthogonality and least squares</h2>
+<p>A square matrix <span class="math inline">\(Q\)</span> with <strong>orthonormal columns</strong> has <span class="math inline">\(Q^{\mathsf T}Q = I\)</span>, so <span class="math inline">\(Q^{-1} = Q^{\mathsf T}\)</span>. It preserves lengths and angles: <span class="math inline">\(\|Q\mathbf x\|_2 = \|\mathbf x\|_2\)</span>. That is why algorithms built from orthogonal matrices, such as QR, do not amplify rounding errors. A tall <span class="math inline">\(m \times n\)</span> matrix <span class="math inline">\(Q\)</span> with orthonormal columns still has <span class="math inline">\(Q^{\mathsf T}Q = I_n\)</span>, and <span class="math inline">\(P = QQ^{\mathsf T}\)</span> is the <strong>orthogonal projection</strong> onto its column space.</p>
+<div class="callout note"><p class="callout-title">Least squares is a projection</p><p>For an <span class="math inline">\(m \times n\)</span> matrix <span class="math inline">\(A\)</span> and <span class="math inline">\(\mathbf b\)</span> in <span class="math inline">\(\mathbb R^m\)</span>, a vector <span class="math inline">\(\hat{\mathbf x}\)</span> minimizes <span class="math inline">\(\|A\mathbf x - \mathbf b\|_2\)</span> exactly when the residual is orthogonal to the column space, <span class="math inline">\(A^{\mathsf T}(\mathbf b - A\hat{\mathbf x}) = \mathbf 0\)</span>. That is the normal equation <a href="03-fitting.html#eq-normal">(3.9)</a>. A minimizer always exists. It is unique exactly when the columns of <span class="math inline">\(A\)</span> are independent.</p>
+</div>
+<p><strong>Proof.</strong> Write <span class="math inline">\(\mathbf r = \mathbf b - A\hat{\mathbf x}\)</span> with <span class="math inline">\(A^{\mathsf T}\mathbf r = \mathbf 0\)</span>. For any <span class="math inline">\(\mathbf x\)</span>, <span class="math inline">\(\mathbf b - A\mathbf x = \mathbf r + A(\hat{\mathbf x} - \mathbf x)\)</span>, and the two parts are orthogonal, so by Pythagoras <span class="math inline">\(\|\mathbf b - A\mathbf x\|^2 = \|\mathbf r\|^2 + \|A(\hat{\mathbf x} - \mathbf x)\|^2 \ge \|\mathbf r\|^2\)</span>. Equality holds exactly when <span class="math inline">\(A(\hat{\mathbf x} - \mathbf x) = \mathbf 0\)</span>, so the minimizer is unique exactly when the null space of <span class="math inline">\(A\)</span> is <span class="math inline">\(\{\mathbf 0\}\)</span>. In that case <span class="math inline">\(A^{\mathsf T}A\)</span> is invertible: if <span class="math inline">\(A^{\mathsf T}A\mathbf z = \mathbf 0\)</span>, then <span class="math inline">\(\|A\mathbf z\|^2 = \mathbf z^{\mathsf T}A^{\mathsf T}A\mathbf z = 0\)</span>, so <span class="math inline">\(\mathbf z = \mathbf 0\)</span>. (A solution of the normal equation always exists, since <span class="math inline">\(A^{\mathsf T}\mathbf b\)</span> lies in the column space of <span class="math inline">\(A^{\mathsf T}A\)</span>.)</p>
+<p>The proof explains the warning in <a href="06-eigen.html">Chapter 6</a>: forming <span class="math inline">\(A^{\mathsf T}A\)</span> squares the condition number, <span class="math inline">\(\kappa_2(A^{\mathsf T}A) = \kappa_2(A)^2\)</span>. QR solves the same problem through the projection, without squaring it.</p>
+<h2 id="determinants">Determinants</h2>
+<p>The determinant of a square matrix is the factor by which it scales volume, with a sign for orientation. The properties used in this course:</p>
+<ul>
+<li><span class="math inline">\(\det(AB) = \det A\,\det B\)</span>, and <span class="math inline">\(\det A^{\mathsf T} = \det A\)</span>.</li>
+<li>The determinant of a triangular matrix is the product of its diagonal. So with <span class="math inline">\(PA = LU\)</span>, <span class="math inline">\(\det A = \pm\prod u_{ii}\)</span>, which is how software computes it, in <span class="math inline">\(O(n^3)\)</span> operations. The cofactor formula takes <span class="math inline">\(O(n!)\)</span>.</li>
+<li>Exchanging two rows changes the sign. Adding a multiple of one row to another changes nothing.</li>
+<li><span class="math inline">\(\det A\)</span> is the product of the eigenvalues, and the trace <span class="math inline">\(\sum a_{ii}\)</span> is their sum.</li>
+<li>The Jacobian determinant is the local volume factor of a change of variables (<a href="B-multivariable.html#eq-change-of-variables">(A.2.5)</a>).</li>
+</ul>
+<p>The determinant is rarely the right tool numerically. <span class="math inline">\(\det(0.1 I_{100}) = 10^{-100}\)</span> for a perfectly conditioned matrix, and determinants of large matrices overflow or underflow easily.</p>
+<h2 id="eigen">Eigenvalues and diagonalization</h2>
+<p>A number <span class="math inline">\(\lambda\)</span> and a vector <span class="math inline">\(\mathbf v \ne \mathbf 0\)</span> with <span class="math inline">\(A\mathbf v = \lambda\mathbf v\)</span> are an <strong>eigenvalue</strong> and an <strong>eigenvector</strong>. The eigenvalues are the roots of the <strong>characteristic polynomial</strong> <span class="math inline">\(\det(A - \lambda I)\)</span>, which has degree <span class="math inline">\(n\)</span>. So an <span class="math inline">\(n \times n\)</span> matrix has exactly <span class="math inline">\(n\)</span> eigenvalues counted with multiplicity, possibly complex even when <span class="math inline">\(A\)</span> is real. The rotation <span class="math inline">\(\begin{pmatrix} 0 &amp; -1\\ 1 &amp; 0\end{pmatrix}\)</span> has eigenvalues <span class="math inline">\(\pm i\)</span>: no real vector keeps its direction.</p>
+<p>For a <span class="math inline">\(2 \times 2\)</span> matrix, with <span class="math inline">\(\tau = \operatorname{tr}A\)</span> and <span class="math inline">\(\delta = \det A\)</span>,</p>
+<p><span id="eq-eig-2x2"></span><span class="math display">\[ \lambda = \frac{\tau \pm \sqrt{\tau^2 - 4\delta}}{2}. \tag{A.3.3}
+\]</span></p>
+<p><a href="D-odes.html#stability">Appendix A.4</a> classifies equilibria of differential equations with this formula.</p>
+<div class="callout note"><p class="callout-title">Diagonalization</p><p>An <span class="math inline">\(n \times n\)</span> matrix <span class="math inline">\(A\)</span> can be written <span class="math inline">\(A = V\Lambda V^{-1}\)</span>, with <span class="math inline">\(\Lambda\)</span> diagonal, <strong>exactly when it has <span class="math inline">\(n\)</span> linearly independent eigenvectors</strong>. They are the columns of <span class="math inline">\(V\)</span>, and the eigenvalues are on the diagonal of <span class="math inline">\(\Lambda\)</span>. Eigenvectors for <em>distinct</em> eigenvalues are always independent, so <span class="math inline">\(n\)</span> distinct eigenvalues are enough. They are not necessary: the identity has one eigenvalue repeated <span class="math inline">\(n\)</span> times, and is diagonal already.</p>
+</div>
+<p>If <span class="math inline">\(A = V\Lambda V^{-1}\)</span>, then <span class="math inline">\(A^k = V\Lambda^kV^{-1}\)</span>, which is the expansion <a href="06-eigen.html#eq-powers">(6.1)</a> behind the power method, and <span class="math inline">\(e^{tA} = Ve^{t\Lambda}V^{-1}\)</span>, which solves <span class="math inline">\(\mathbf x&#39; = A\mathbf x\)</span> (<a href="D-odes.html#exact">Appendix A.4</a>).</p>
+<p>A matrix without <span class="math inline">\(n\)</span> independent eigenvectors is called <strong>defective</strong>. The simplest one is</p>
+<p><span id="eq-defective"></span><span class="math display">\[ J = \begin{pmatrix} 1 &amp; 1\\ 0 &amp; 1 \end{pmatrix}, \qquad J^k = \begin{pmatrix} 1 &amp; k\\ 0 &amp; 1\end{pmatrix}. \tag{A.3.4}
+\]</span></p>
+<p>Its only eigenvalue is <span class="math inline">\(1\)</span>, with the single eigenvector direction <span class="math inline">\((1, 0)\)</span>. Its powers grow like <span class="math inline">\(k\)</span>, although every eigenvalue has size <span class="math inline">\(1\)</span>. For defective matrices, the eigenvalues alone do not tell how fast powers grow or decay at first, and the eigenvalues themselves are sensitive to rounding.</p>
+<pre class="python live"><code>J = np.array([[1.0, 1.0], [0.0, 1.0]])
+print(&quot;J^10 =\n&quot;, np.linalg.matrix_power(J, 10))
+lam, V = np.linalg.eig(J)
+print(&quot;eigenvalues&quot;, lam, &quot;  eigenvector matrix has rank&quot;, np.linalg.matrix_rank(V, tol=1e-8))
+E = J + np.array([[0.0, 0.0], [1e-10, 0.0]])      # change one entry by 1e-10
+print(&quot;after a 1e-10 change:&quot;, np.linalg.eigvals(E))  # the eigenvalues move by about 1e-5</code></pre><div class="saved"><pre>J^10 =
+ [[ 1. 10.]
+ [ 0.  1.]]
+eigenvalues [1. 1.]   eigenvector matrix has rank 1
+after a 1e-10 change: [1. 1.]
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<h2 id="spectral">Symmetric matrices</h2>
+<div class="callout note"><p class="callout-title">Spectral theorem</p><p>If <span class="math inline">\(A\)</span> is real and symmetric, <span class="math inline">\(A = A^{\mathsf T}\)</span>, then all its eigenvalues are real, and it has an orthonormal basis of eigenvectors. That is, <span class="math inline">\(A = V\Lambda V^{\mathsf T}\)</span> with <span class="math inline">\(V^{\mathsf T}V = I\)</span>.</p>
+</div>
+<p>This is <a href="06-eigen.html#eq-spectral">(6.2)</a> in Chapter 6, where it is proved as <a href="06-eigen.html#thm-ch6-spectral">Theorem 6.1</a>. The theorem says more: even repeated eigenvalues come with a full set of orthogonal eigenvectors, so a symmetric matrix is never defective. Its eigenvalues are also well conditioned: changing <span class="math inline">\(A\)</span> by a symmetric <span class="math inline">\(E\)</span> moves each eigenvalue by at most <span class="math inline">\(\|E\|_2\)</span>.</p>
+<p>The <strong>Rayleigh quotient</strong> <span class="math inline">\(R(\mathbf x) = \mathbf x^{\mathsf T}A\mathbf x/\mathbf x^{\mathsf T}\mathbf x\)</span> of a symmetric matrix lies between its smallest and largest eigenvalues, and reaches them at the corresponding eigenvectors. <a href="06-eigen.html">Chapter 6</a> uses it to estimate an eigenvalue from an approximate eigenvector.</p>
+<h3 id="definite">Definite matrices</h3>
+<div class="callout note"><p class="callout-title">Positive definite matrices</p><p>For a symmetric matrix <span class="math inline">\(A\)</span>, these are equivalent:</p>
+<ol type="1">
+<li><span class="math inline">\(\mathbf x^{\mathsf T}A\mathbf x &gt; 0\)</span> for every <span class="math inline">\(\mathbf x \ne \mathbf 0\)</span>.</li>
+<li>Every eigenvalue of <span class="math inline">\(A\)</span> is positive.</li>
+<li><span class="math inline">\(A = LL^{\mathsf T}\)</span> with <span class="math inline">\(L\)</span> lower triangular and with positive diagonal entries (the Cholesky factorization, <a href="05-linear.html#alg-cholesky">Algorithm 5.3</a>).</li>
+</ol>
+</div>
+<p>Such a matrix is <strong>positive definite</strong>. With <span class="math inline">\(\ge\)</span> in place of <span class="math inline">\(&gt;\)</span> in 1 and 2, it is positive <strong>semidefinite</strong>. With both signs among its eigenvalues, it is <strong>indefinite</strong>. These are exactly the cases of the second-derivative test (<a href="B-multivariable.html#critical">Appendix A.2</a>), applied to the Hessian.</p>
+<p>Positive definite matrices are everywhere in this course. <span class="math inline">\(A^{\mathsf T}A\)</span> is positive semidefinite, and positive definite when the columns of <span class="math inline">\(A\)</span> are independent. The rod matrix of Chapters 5 and 6 is positive definite, with eigenvalues <span class="math inline">\(2 - 2\cos\frac{j\pi}{n+1} &gt; 0\)</span> (<a href="06-eigen.html#eq-rod-eigenvalues">(6.4)</a>). The conjugate gradient method (<a href="05-linear.html">Chapter 5</a>) requires positive definiteness, and Cholesky is the cheapest way to test for it: it succeeds exactly when the matrix is positive definite.</p>
+<h2 id="svd">The singular value decomposition</h2>
+<div class="callout note"><p class="callout-title">Existence of the SVD</p><p>Every real <span class="math inline">\(m \times n\)</span> matrix <span class="math inline">\(A\)</span> can be written <span class="math inline">\(A = U\Sigma V^{\mathsf T}\)</span>, with <span class="math inline">\(U\)</span> (<span class="math inline">\(m \times m\)</span>) and <span class="math inline">\(V\)</span> (<span class="math inline">\(n \times n\)</span>) orthogonal, and <span class="math inline">\(\Sigma\)</span> (<span class="math inline">\(m \times n\)</span>) zero except for the <strong>singular values</strong> <span class="math inline">\(\sigma_1 \ge \sigma_2 \ge \cdots \ge 0\)</span> on its diagonal.</p>
+</div>
+<p><strong>Where it comes from.</strong> <span class="math inline">\(A^{\mathsf T}A\)</span> is symmetric and positive semidefinite, so by the spectral theorem it has orthonormal eigenvectors <span class="math inline">\(\mathbf v_i\)</span> with eigenvalues <span class="math inline">\(\sigma_i^2 \ge 0\)</span>. For <span class="math inline">\(\sigma_i &gt; 0\)</span>, the vectors <span class="math inline">\(\mathbf u_i = A\mathbf v_i/\sigma_i\)</span> turn out to be orthonormal too, and <span class="math inline">\(A\mathbf v_i = \sigma_i\mathbf u_i\)</span>. (Forming <span class="math inline">\(A^{\mathsf T}A\)</span> is how to understand the SVD, not how to compute it, for the reason in <a href="#orthogonal">the least squares section</a>.)</p>
+<p>Geometrically, <span class="math inline">\(A\)</span> maps the unit sphere onto an ellipsoid whose semi-axes are <span class="math inline">\(\sigma_i\mathbf u_i\)</span>:</p>
+<div id="fig-svd-ellipse" class="figure">
+<img src="figures/svd-ellipse.svg" alt="The matrix A = begin{pmatrix} 3 &amp; 0 4 &amp; 5end{pmatrix} maps the unit circle (left) onto an ellipse (right). The right singular vectors mathbf v_1, mathbf v_2 go to the semi-axes sigma_1mathbf u_1 and sigma_2mathbf u_2, with sigma_1 = 3sqrt5 approx 6.71 and sigma_2 = sqrt5 approx 2.24. The ratio kappa_2 = 3 measures how flat the ellipse is." loading="lazy">
+<p><strong>Figure A.3.1.</strong> The matrix <span class="math inline">\(A = \begin{pmatrix} 3 &amp; 0\\ 4 &amp; 5\end{pmatrix}\)</span> maps the unit circle (left) onto an ellipse (right). The right singular vectors <span class="math inline">\(\mathbf v_1, \mathbf v_2\)</span> go to the semi-axes <span class="math inline">\(\sigma_1\mathbf u_1\)</span> and <span class="math inline">\(\sigma_2\mathbf u_2\)</span>, with <span class="math inline">\(\sigma_1 = 3\sqrt5 \approx 6.71\)</span> and <span class="math inline">\(\sigma_2 = \sqrt5 \approx 2.24\)</span>. The ratio <span class="math inline">\(\kappa_2 = 3\)</span> measures how flat the ellipse is.</p>
+</div>
+<p>What the singular values tell you:</p>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Quantity</th>
+<th style="text-align: left;">In terms of the SVD</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\|A\|_2\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(\sigma_1\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\kappa_2(A)\)</span>, square invertible <span class="math inline">\(A\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(\sigma_1/\sigma_n\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">rank</td>
+<td style="text-align: left;">the number of nonzero <span class="math inline">\(\sigma_i\)</span>; numerically, the number above a tolerance</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">best rank-<span class="math inline">\(r\)</span> approximation, in the 2-norm and the Frobenius norm</td>
+<td style="text-align: left;"><span class="math inline">\(A_r = \sum_{i \le r}\sigma_i\mathbf u_i\mathbf v_i^{\mathsf T}\)</span>, with <span class="math inline">\(\|A - A_r\|_2 = \sigma_{r+1}\)</span> and <span class="math inline">\(\|A - A_r\|_F = \big(\sigma_{r+1}^2 + \cdots + \sigma_p^2\big)^{1/2}\)</span>, <span class="math inline">\(p = \min(m, n)\)</span> (Eckart–Young)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\lvert\det A\rvert\)</span>, square <span class="math inline">\(A\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(\sigma_1\sigma_2\cdots\sigma_n\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">symmetric positive semidefinite <span class="math inline">\(A\)</span></td>
+<td style="text-align: left;">the singular values are the eigenvalues</td>
+</tr>
+</tbody>
+</table></div>
+<p>The low-rank approximation and principal component analysis of <a href="06-eigen.html#svd">Chapter 6</a> use the fourth row.</p>
+<pre class="python live"><code>A = np.array([[3.0, 0.0], [4.0, 5.0]])
+U, s, Vt = np.linalg.svd(A)
+print(&quot;singular values&quot;, s, &quot;  exact&quot;, [3*np.sqrt(5), np.sqrt(5)])
+print(&quot;eigenvalues of A^T A:&quot;, np.linalg.eigvalsh(A.T @ A), &quot; = squares&quot;, s[::-1]**2)
+print(&quot;U^T U =\n&quot;, U.T @ U)
+print(&quot;A v_1 =&quot;, A @ Vt[0], &quot; = sigma_1 u_1 =&quot;, s[0] * U[:, 0])
+print(&quot;|det A| =&quot;, abs(np.linalg.det(A)), &quot; = product of sigmas&quot;, s.prod())</code></pre><div class="saved"><pre>singular values [6.7082 2.2361]   exact [6.708203932499369, 2.23606797749979]
+eigenvalues of A^T A: [ 5. 45.]  = squares [ 5. 45.]
+U^T U =
+ [[1. 0.]
+ [0. 1.]]
+A v_1 = [-2.1213 -6.364 ]  = sigma_1 u_1 = [-2.1213 -6.364 ]
+|det A| = 15.0  = product of sigmas 15.0
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<h2 id="iterations">Linear iterations and the spectral radius</h2>
+<p>The <strong>spectral radius</strong> <span class="math inline">\(\rho(M)\)</span> is the largest size <span class="math inline">\(|\lambda|\)</span> of an eigenvalue of <span class="math inline">\(M\)</span>.</p>
+<div class="callout note"><p class="callout-title">Convergence of a linear iteration</p><p>The iteration <span class="math inline">\(\mathbf x_{k+1} = M\mathbf x_k + \mathbf c\)</span> converges to the solution of <span class="math inline">\(\mathbf x = M\mathbf x + \mathbf c\)</span> from <strong>every</strong> starting vector exactly when <span class="math inline">\(\rho(M) &lt; 1\)</span>. Also, <span class="math inline">\(\rho(M) \le \|M\|\)</span> for every induced norm, so <span class="math inline">\(\|M\| &lt; 1\)</span> in any one norm is enough.</p>
+</div>
+<p><strong>Proof sketch.</strong> The error obeys <span class="math inline">\(\mathbf e_{k+1} = M\mathbf e_k\)</span>, so <span class="math inline">\(\mathbf e_k = M^k\mathbf e_0\)</span>. If <span class="math inline">\(M\)</span> is diagonalizable, <span class="math inline">\(M^k = V\Lambda^kV^{-1}\)</span> tends to zero exactly when every <span class="math inline">\(|\lambda_i| &lt; 1\)</span>. For a defective <span class="math inline">\(M\)</span>, the powers carry extra factors like the <span class="math inline">\(k\)</span> in <a href="#eq-defective">(A.3.4)</a>, but <span class="math inline">\(k^j|\lambda|^k\)</span> still tends to zero when <span class="math inline">\(|\lambda| &lt; 1\)</span>. For the norm bound: if <span class="math inline">\(M\mathbf v = \lambda\mathbf v\)</span>, then <span class="math inline">\(|\lambda|\,\|\mathbf v\| = \|M\mathbf v\| \le \|M\|\,\|\mathbf v\|\)</span>.</p>
+<p>The Jacobi error <a href="05-linear.html#eq-jacobi-error">(5.7)</a> of Chapter 5 is such an iteration. Asymptotically, the error shrinks by the factor <span class="math inline">\(\rho(M)\)</span> per step, so reducing it by <span class="math inline">\(10^{-d}\)</span> takes about <span class="math inline">\(d/(-\log_{10}\rho)\)</span> steps. A spectral radius of <span class="math inline">\(0.99\)</span> needs about <span class="math inline">\(230\)</span> steps per factor of <span class="math inline">\(10\)</span>.</p>
+<div class="callout note"><p class="callout-title">Gershgorin&#39;s theorem</p><p>Every eigenvalue of an <span class="math inline">\(n \times n\)</span> matrix <span class="math inline">\(A\)</span> lies in at least one of the disks in the complex plane <span class="math display">\[ |z - a_{ii}| \le \sum_{j \ne i} |a_{ij}|, \qquad i = 1, \ldots, n. \]</span></p>
+</div>
+<p><strong>Proof.</strong> Let <span class="math inline">\(A\mathbf v = \lambda\mathbf v\)</span> and choose <span class="math inline">\(i\)</span> with <span class="math inline">\(|v_i|\)</span> largest. Row <span class="math inline">\(i\)</span> gives <span class="math inline">\((\lambda - a_{ii})v_i = \sum_{j\ne i} a_{ij}v_j\)</span>, so <span class="math inline">\(|\lambda - a_{ii}| \le \sum_{j \ne i}|a_{ij}|\,|v_j|/|v_i| \le \sum_{j\ne i}|a_{ij}|\)</span>.</p>
+<p>Two consequences used in Chapter 5:</p>
+<ul>
+<li>A <strong>strictly diagonally dominant</strong> matrix, <span class="math inline">\(|a_{ii}| &gt; \sum_{j\ne i}|a_{ij}|\)</span> in every row, is invertible: no disk contains <span class="math inline">\(0\)</span>.</li>
+<li>For such a matrix, <strong>Jacobi converges</strong>. Its matrix <span class="math inline">\(M = -D^{-1}R\)</span> has row sums <span class="math inline">\(\sum_{j\ne i}|a_{ij}|/|a_{ii}| &lt; 1\)</span>, so <span class="math inline">\(\|M\|_\infty &lt; 1\)</span>.</li>
+</ul>
+<p>For the rod matrix (2 on the diagonal, <span class="math inline">\(-1\)</span> beside it), every disk is centered at <span class="math inline">\(2\)</span> with radius at most <span class="math inline">\(2\)</span>, so its eigenvalues lie in <span class="math inline">\([0, 4]\)</span> (real, by symmetry). The exact values <a href="06-eigen.html#eq-rod-eigenvalues">(6.4)</a> fill that interval as <span class="math inline">\(n\)</span> grows. The rod matrix is not <em>strictly</em> dominant, and indeed its Jacobi matrix has <span class="math inline">\(\rho(M) = \cos\frac{\pi}{n+1}\)</span>, just below <span class="math inline">\(1\)</span>, which is why Jacobi is so slow on it.</p>
+<pre class="python live"><code>n = 30
+A = 2*np.eye(n) - np.eye(n, k=1) - np.eye(n, k=-1)
+M = np.eye(n) - A / 2                     # Jacobi: M = -D^{-1} R with D = 2I
+rho = np.abs(np.linalg.eigvals(M)).max()
+print(f&quot;rho(M) = {rho:.6f},  cos(pi/(n+1)) = {np.cos(np.pi/(n+1)):.6f}&quot;)
+print(f&quot;steps per factor of 10: {1/-np.log10(rho):.0f}&quot;)
+eig = np.linalg.eigvalsh(A)
+print(f&quot;eigenvalues of A in [{eig.min():.4f}, {eig.max():.4f}], inside the Gershgorin interval [0, 4]&quot;)</code></pre><div class="saved"><pre>rho(M) = 0.994869,  cos(pi/(n+1)) = 0.994869
+steps per factor of 10: 448
+eigenvalues of A in [0.0103, 3.9897], inside the Gershgorin interval [0, 4]
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<h2 id="practice">Practice</h2>
+<p><strong>1.</strong> Find the rank and a basis for the null space of <span class="math inline">\(\begin{pmatrix} 1 &amp; 2 &amp; 3\\ 2 &amp; 4 &amp; 6\end{pmatrix}\)</span>. Check rank–nullity.</p>
+<details>
+<summary>
+Answer
+</summary>
+The second row is twice the first, so the rank is <span class="math inline">\(1\)</span>. The null space is all <span class="math inline">\(\mathbf x\)</span> with <span class="math inline">\(x_1 + 2x_2 + 3x_3 = 0\)</span>, with basis <span class="math inline">\((-2, 1, 0)\)</span> and <span class="math inline">\((-3, 0, 1)\)</span>. Then <span class="math inline">\(1 + 2 = 3 = n\)</span>.
+</details>
+<p><strong>2.</strong> Show that <span class="math inline">\(\begin{pmatrix} 2 &amp; 1\\ 0 &amp; 2\end{pmatrix}\)</span> is not diagonalizable, but <span class="math inline">\(\begin{pmatrix} 2 &amp; 1\\ 0 &amp; 3\end{pmatrix}\)</span> is.</p>
+<details>
+<summary>
+Answer
+</summary>
+The first has the eigenvalue <span class="math inline">\(2\)</span> twice, and <span class="math inline">\(A - 2I = \begin{pmatrix} 0 &amp; 1\\ 0 &amp; 0\end{pmatrix}\)</span> has a one-dimensional null space, so there is only one independent eigenvector. The second has two distinct eigenvalues, <span class="math inline">\(2\)</span> and <span class="math inline">\(3\)</span>, which is enough.
+</details>
+<p><strong>3.</strong> Without computing eigenvalues, show that <span class="math inline">\(A = \begin{pmatrix} 4 &amp; 1 &amp; 0\\ 1 &amp; 5 &amp; 2\\ 0 &amp; 2 &amp; 6\end{pmatrix}\)</span> is positive definite.</p>
+<details>
+<summary>
+Answer
+</summary>
+It is symmetric, so its eigenvalues are real. Its Gershgorin disks are <span class="math inline">\([3, 5]\)</span>, <span class="math inline">\([2, 8]\)</span> and <span class="math inline">\([4, 8]\)</span>, all to the right of <span class="math inline">\(0\)</span>. So every eigenvalue is positive. (A Cholesky factorization succeeding is another proof.)
+</details>
+<p><strong>4.</strong> A matrix has singular values <span class="math inline">\(10\)</span>, <span class="math inline">\(1\)</span> and <span class="math inline">\(10^{-9}\)</span>. What is its 2-norm, its condition number, and its numerical rank with tolerance <span class="math inline">\(10^{-8}\)</span>? What is the error of the best rank-2 approximation?</p>
+<details>
+<summary>
+Answer
+</summary>
+<span class="math inline">\(\|A\|_2 = 10\)</span>, <span class="math inline">\(\kappa_2 = 10^{10}\)</span>, the numerical rank is <span class="math inline">\(2\)</span>, and <span class="math inline">\(\|A - A_2\|_2 = 10^{-9}\)</span>.
+</details>
+<p><span id="problem-5"></span><strong>5. (Chemistry.)</strong> Balance the combustion of propane, <span class="math inline">\(x_1\,\mathrm{C_3H_8} + x_2\,\mathrm{O_2} \to x_3\,\mathrm{CO_2} + x_4\,\mathrm{H_2O}\)</span>.</p>
+<ol type="a">
+<li><p>Write the conservation of carbon, hydrogen and oxygen as <span class="math inline">\(A\mathbf x = \mathbf 0\)</span> with a <span class="math inline">\(3 \times 4\)</span> matrix <span class="math inline">\(A\)</span>.</p></li>
+<li><p>Find the rank of <span class="math inline">\(A\)</span> and the dimension of its null space. What does the dimension mean chemically?</p></li>
+<li><p>Find the smallest balanced equation in whole numbers.</p></li>
+</ol>
+<details>
+<summary>
+Answer
+</summary>
+<ol type="a">
+<li><p>Count atoms, moving the products to the left side with a minus sign. Carbon: <span class="math inline">\(3x_1 - x_3 = 0\)</span>. Hydrogen: <span class="math inline">\(8x_1 - 2x_4 = 0\)</span>. Oxygen: <span class="math inline">\(2x_2 - 2x_3 - x_4 = 0\)</span>. So <span class="math display">\[ A = \begin{pmatrix} 3 &amp; 0 &amp; -1 &amp; 0\\ 8 &amp; 0 &amp; 0 &amp; -2\\ 0 &amp; 2 &amp; -2 &amp; -1\end{pmatrix}. \]</span></p></li>
+<li><p>The last three columns form the <span class="math inline">\(3 \times 3\)</span> matrix <span class="math inline">\(\begin{pmatrix} 0 &amp; -1 &amp; 0\\ 0 &amp; 0 &amp; -2\\ 2 &amp; -2 &amp; -1\end{pmatrix}\)</span>. Expanding along its first column, its determinant is <span class="math inline">\(2\big((-1)(-2) - 0\cdot 0\big) = 4 \ne 0\)</span>, so these columns are independent. A <span class="math inline">\(3 \times 4\)</span> matrix has rank at most <span class="math inline">\(3\)</span>, so the rank is <span class="math inline">\(3\)</span>, and by rank–nullity the null space has dimension <span class="math inline">\(4 - 3 = 1\)</span>. Every balanced equation is a multiple of one: the reaction is balanced up to a common factor.</p></li>
+<li><p>Set <span class="math inline">\(x_1 = 1\)</span>: then <span class="math inline">\(x_3 = 3\)</span>, <span class="math inline">\(x_4 = 4\)</span>, and <span class="math inline">\(2x_2 = 6 + 4\)</span>, so <span class="math inline">\(x_2 = 5\)</span>. The equation is <span class="math inline">\(\mathrm{C_3H_8} + 5\,\mathrm{O_2} \to 3\,\mathrm{CO_2} + 4\,\mathrm{H_2O}\)</span>.</p></li>
+</ol>
+</details>
+<p><span id="problem-6"></span><strong>6. (Engineering.)</strong> Three equal masses hang in a vertical line between a fixed ceiling and a fixed floor, joined by four springs of stiffness <span class="math inline">\(k = 100\)</span> N/m. A load <span class="math inline">\(\mathbf f\)</span> (in N) moves the masses by <span class="math inline">\(\mathbf u\)</span> (in m), where <span class="math inline">\(K\mathbf u = \mathbf f\)</span> and <span class="math display">\[ K = k\begin{pmatrix} 2 &amp; -1 &amp; 0\\ -1 &amp; 2 &amp; -1\\ 0 &amp; -1 &amp; 2\end{pmatrix}. \]</span></p>
+<ol type="a">
+<li><p>Show that <span class="math inline">\(K\)</span> is positive definite without computing its eigenvalues.</p></li>
+<li><p>Check that <span class="math inline">\(K^{-1} = \dfrac{1}{4k}\begin{pmatrix} 3 &amp; 2 &amp; 1\\ 2 &amp; 4 &amp; 2\\ 1 &amp; 2 &amp; 3\end{pmatrix}\)</span>, and find <span class="math inline">\(\mathbf u\)</span> for <span class="math inline">\(\mathbf f = (1, 1, 1)\)</span>.</p></li>
+<li><p>Compute <span class="math inline">\(\kappa_\infty(K)\)</span>. The eigenvalues of <span class="math inline">\(K/k\)</span> are <span class="math inline">\(2 - \sqrt2\)</span>, <span class="math inline">\(2\)</span> and <span class="math inline">\(2 + \sqrt2\)</span>. Compute <span class="math inline">\(\kappa_2(K)\)</span>.</p></li>
+</ol>
+<details>
+<summary>
+Answer
+</summary>
+<ol type="a">
+<li><p><span class="math inline">\(K\)</span> is symmetric, so its eigenvalues are real. Its Gershgorin intervals are <span class="math inline">\([100, 300]\)</span>, <span class="math inline">\([0, 400]\)</span> and <span class="math inline">\([100, 300]\)</span>, which allow <span class="math inline">\(0\)</span>, so Gershgorin alone is not enough. Use the quadratic form instead: <span class="math inline">\(\mathbf u^{\mathsf T}K\mathbf u = k\big(u_1^2 + (u_2 - u_1)^2 + (u_3 - u_2)^2 + u_3^2\big)\)</span>, one term per spring. It is <span class="math inline">\(\ge 0\)</span>, and it is <span class="math inline">\(0\)</span> only if <span class="math inline">\(u_1 = 0\)</span>, <span class="math inline">\(u_2 = u_1\)</span>, <span class="math inline">\(u_3 = u_2\)</span>, that is, <span class="math inline">\(\mathbf u = \mathbf 0\)</span>. So <span class="math inline">\(K\)</span> is positive definite. (A Cholesky factorization succeeding also proves it.)</p></li>
+<li><p>Multiply: for example, row 1 of <span class="math inline">\(K/k\)</span> times column 1 of <span class="math inline">\(4kK^{-1}\)</span> is <span class="math inline">\(2\cdot 3 - 2 = 4\)</span>, and row 1 times column 2 is <span class="math inline">\(2\cdot 2 - 4 = 0\)</span>. All nine entries of the product are <span class="math inline">\(4\)</span> on the diagonal and <span class="math inline">\(0\)</span> off it. Then <span class="math inline">\(\mathbf u = \frac{1}{400}(6, 8, 6) = (0.015, 0.02, 0.015)\)</span> m.</p></li>
+<li><p><span class="math inline">\(\lVert K\rVert_\infty = 4k = 400\)</span>, and <span class="math inline">\(\lVert K^{-1}\rVert_\infty = 8/(4k) = 0.02\)</span>, so <span class="math inline">\(\kappa_\infty = 8\)</span>. <span class="math inline">\(K\)</span> is symmetric positive definite, so its singular values are its eigenvalues and <span class="math inline">\(\kappa_2 = \dfrac{2 + \sqrt2}{2 - \sqrt2} = 3 + 2\sqrt2 \approx 5.83\)</span>.</p></li>
+</ol>
+</details>
+<p><span id="problem-7"></span><strong>7. (Geology.)</strong> Rubidium-87 decays to strontium-87 with decay constant <span class="math inline">\(\lambda_{\mathrm{Rb}} = 1.42\times10^{-11}\)</span> per year (the conventional value, adopted in 1977 by Steiger and Jäger). Minerals that formed together at time <span class="math inline">\(t\)</span> ago satisfy the <strong>isochron</strong> relation <span class="math display">\[ \frac{^{87}\mathrm{Sr}}{^{86}\mathrm{Sr}} = \Big(\frac{^{87}\mathrm{Sr}}{^{86}\mathrm{Sr}}\Big)_0 + \big(e^{\lambda_{\mathrm{Rb}} t} - 1\big)\,\frac{^{87}\mathrm{Rb}}{^{86}\mathrm{Sr}}, \]</span> a straight line in the measured ratios. Three minerals from one rock give the hypothetical data <span class="math inline">\(^{87}\mathrm{Rb}/^{86}\mathrm{Sr} = 1, 2, 3\)</span> and <span class="math inline">\(^{87}\mathrm{Sr}/^{86}\mathrm{Sr} = 0.710, 0.721, 0.730\)</span>.</p>
+<ol type="a">
+<li><p>Write the least-squares problem for the intercept <span class="math inline">\(c_0\)</span> and slope <span class="math inline">\(c_1\)</span> as <span class="math inline">\(A\mathbf c \approx \mathbf b\)</span>, and solve the normal equations.</p></li>
+<li><p>Compute the residual and check that it is orthogonal to the columns of <span class="math inline">\(A\)</span>.</p></li>
+<li><p>Find the age of the rock. (Use <span class="math inline">\(\ln 1.01 \approx 0.00995\)</span>.)</p></li>
+</ol>
+<details>
+<summary>
+Answer
+</summary>
+<ol type="a">
+<li><p><span class="math inline">\(A = \begin{pmatrix} 1 &amp; 1\\ 1 &amp; 2\\ 1 &amp; 3\end{pmatrix}\)</span> and <span class="math inline">\(\mathbf b = (0.710, 0.721, 0.730)\)</span>. The normal equations <span class="math inline">\(A^{\mathsf T}A\mathbf c = A^{\mathsf T}\mathbf b\)</span> are <span class="math inline">\(3c_0 + 6c_1 = 2.161\)</span> and <span class="math inline">\(6c_0 + 14c_1 = 4.342\)</span>. Subtracting twice the first from the second gives <span class="math inline">\(2c_1 = 0.020\)</span>, so <span class="math inline">\(c_1 = 0.010\)</span> and <span class="math inline">\(c_0 = (2.161 - 0.060)/3 \approx 0.70033\)</span>.</p></li>
+<li><p><span class="math inline">\(A\mathbf c = (0.71033, 0.72033, 0.73033)\)</span>, so <span class="math inline">\(\mathbf r = \mathbf b - A\mathbf c \approx (-0.00033, 0.00067, -0.00033)\)</span>, exactly <span class="math inline">\(\tfrac{1}{3000}(-1, 2, -1)\)</span>. Then <span class="math inline">\(\mathbf a_1^{\mathsf T}\mathbf r = (-1 + 2 - 1)/3000 = 0\)</span> and <span class="math inline">\(\mathbf a_2^{\mathsf T}\mathbf r = (-1 + 4 - 3)/3000 = 0\)</span>.</p></li>
+<li><p><span class="math inline">\(e^{\lambda_{\mathrm{Rb}} t} - 1 = c_1 = 0.010\)</span>, so <span class="math inline">\(t = \ln(1.010)/(1.42\times10^{-11}) \approx 7.0\times10^8\)</span> years, about <span class="math inline">\(700\)</span> million years. (The value recommended in 2015 by IUPAC and IUGS (Villa et al.), <span class="math inline">\(1.3972\times10^{-11}\)</span> per year, makes it about <span class="math inline">\(1.6\%\)</span> older.)</p></li>
+</ol>
+</details>
+<p><span id="problem-8"></span><strong>8. (Neuroscience.)</strong> A discrete-time linear model tracks the firing rates of an excitatory and an inhibitory population, <span class="math inline">\(\mathbf x = (x_E, x_I)\)</span>, through <span class="math inline">\(\mathbf x_{k+1} = W\mathbf x_k + \mathbf c\)</span>, with the hypothetical values <span class="math display">\[ W = \begin{pmatrix} 0.5 &amp; -0.4\\ 0.6 &amp; 0.1\end{pmatrix}, \qquad \mathbf c = \begin{pmatrix} 1\\ 0.5\end{pmatrix}. \]</span></p>
+<ol type="a">
+<li><p>Use a matrix norm to show that the iteration converges from every start.</p></li>
+<li><p>Find the eigenvalues of <span class="math inline">\(W\)</span> from its trace and determinant, and the spectral radius. Will the rates approach their limit monotonically or with oscillations?</p></li>
+<li><p>Find the limit <span class="math inline">\(\mathbf x^*\)</span>.</p></li>
+<li><p>About how many steps reduce the error by a factor of <span class="math inline">\(10\)</span>?</p></li>
+</ol>
+<p>(Use <span class="math inline">\(\sqrt{0.29} \approx 0.539\)</span> and <span class="math inline">\(\log_{10}0.539 \approx -0.269\)</span>.)</p>
+<details>
+<summary>
+Answer
+</summary>
+<ol type="a">
+<li><p><span class="math inline">\(\lVert W\rVert_\infty = \max(0.5 + 0.4,\ 0.6 + 0.1) = 0.9 &lt; 1\)</span>, so <span class="math inline">\(\rho(W) &lt; 1\)</span>, and the iteration converges from every start.</p></li>
+<li><p><span class="math inline">\(\tau = 0.6\)</span> and <span class="math inline">\(\delta = 0.05 + 0.24 = 0.29\)</span>. Since <span class="math inline">\(\tau^2 - 4\delta = 0.36 - 1.16 = -0.8 &lt; 0\)</span>, the eigenvalues are complex: <span class="math inline">\(\lambda = 0.3 \pm i\sqrt{0.2} \approx 0.3 \pm 0.447i\)</span>. For a complex pair, <span class="math inline">\(\lvert\lambda\rvert^2 = \lambda\bar\lambda = \delta\)</span>, so <span class="math inline">\(\rho(W) = \sqrt{0.29} \approx 0.539\)</span>. A complex pair rotates the error a bit each step, so the rates overshoot and approach the limit with damped oscillations.</p></li>
+<li><p><span class="math inline">\(\mathbf x^* = W\mathbf x^* + \mathbf c\)</span>, so <span class="math inline">\((I - W)\mathbf x^* = \mathbf c\)</span> with <span class="math inline">\(I - W = \begin{pmatrix} 0.5 &amp; 0.4\\ -0.6 &amp; 0.9\end{pmatrix}\)</span> and <span class="math inline">\(\det(I - W) = 0.45 + 0.24 = 0.69\)</span>. Then <span class="math inline">\(\mathbf x^* = \dfrac{1}{0.69}\begin{pmatrix} 0.9 &amp; -0.4\\ 0.6 &amp; 0.5\end{pmatrix}\begin{pmatrix} 1\\ 0.5\end{pmatrix} = \dfrac{1}{0.69}\begin{pmatrix} 0.7\\ 0.85\end{pmatrix} \approx \begin{pmatrix} 1.014\\ 1.232\end{pmatrix}\)</span>.</p></li>
+<li><p><span class="math inline">\(1/0.269 \approx 3.7\)</span>, so about <span class="math inline">\(4\)</span> steps per factor of <span class="math inline">\(10\)</span>.</p></li>
+</ol>
+</details>
+<nav class="pager" aria-label="Previous and next page">
+<a href="B-multivariable.html">← Calculus of Several Variables</a>
+<a href="D-odes.html">Differential Equations →</a>
+</nav>
+<footer>Some material adapted with permission from MATH 3350 materials by Dr. Yi Jiang, Georgia State University (Spring 2026).</footer>
+</main>
+<aside class="toc"><p class="group">On this page</p><ul>
+<li><a href="#maps" id="toc-maps">Matrices as maps</a></li>
+<li><a href="#norms" id="toc-norms">Norms</a></li>
+<li><a href="#orthogonal" id="toc-orthogonal">Orthogonality and least squares</a></li>
+<li><a href="#determinants" id="toc-determinants">Determinants</a></li>
+<li><a href="#eigen" id="toc-eigen">Eigenvalues and diagonalization</a></li>
+<li><a href="#spectral" id="toc-spectral">Symmetric matrices</a>
+<ul>
+<li><a href="#definite" id="toc-definite">Definite matrices</a></li>
+</ul></li>
+<li><a href="#svd" id="toc-svd">The singular value decomposition</a></li>
+<li><a href="#iterations" id="toc-iterations">Linear iterations and the spectral radius</a></li>
+<li><a href="#practice" id="toc-practice">Practice</a></li>
+</ul></aside>
+</div>
+<script src="static/vendor/codemirror.js"></script><script src="static/vendor/python.js"></script>
+<script src="static/live.js"></script>
+
+</body></html>

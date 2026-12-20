@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From Mathematics to NumPy – MATH 3350</title>
+<link rel="stylesheet" href="static/vendor/codemirror.css">
+<link rel="stylesheet" href="static/style.css">
+<script>window.MathJax={tex:{tags:'ams'}}</script>
+<script defer src="static/vendor/mathjax/tex-chtml.js"></script>
+</head>
+<body data-pyodide="314.0.8">
+<a class="skip" href="#main">Skip to main content</a>
+<header class="topbar">
+  <button id="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="sidebar">☰</button>
+  <a class="brand" href="index.html">MATH 3350 – Scientific Computing</a>
+  <span class="term">Spring 2027</span>
+  <nav class="toplinks"><a href="files/Math3350_S27_Syllabus.pdf">Syllabus PDF</a><a href="https://github.com/tlstellGSU/math3350-sp27">GitHub</a></nav>
+</header>
+<div class="layout">
+<nav id="sidebar" aria-label="Course pages">
+<p class="group">Course</p><ul>
+<li><a href="index.html">Home</a></li>
+<li><a href="syllabus.html">Syllabus</a></li>
+<li><a href="schedule.html">Schedule</a></li>
+</ul><p class="group">Part I: Foundations</p><ul>
+<li><a href="01-foundations.html">1  Foundations of Scientific Computing</a></li>
+</ul><p class="group">Part II: Numerical Recipes</p><ul>
+<li><a href="02-roots.html">2  Root-Finding and Nonlinear Systems</a></li>
+<li><a href="03-fitting.html">3  Interpolation and Least Squares</a></li>
+<li><a href="04-calculus.html">4  Numerical Differentiation and Integration</a></li>
+<li><a href="05-linear.html">5  Linear Systems</a></li>
+<li><a href="06-eigen.html">6  Eigenvalues, QR and the SVD</a></li>
+<li><a href="07-optimization.html">7  Optimization</a></li>
+</ul><p class="group">Part III: Models in Time and Chance</p><ul>
+<li><a href="08-odes.html">8  Solving Differential Equations</a></li>
+<li><a href="09-dynamics.html">9  Oscillations, Chaos and Neurons</a></li>
+<li><a href="10-markov.html">10  Markov Chains and Probability</a></li>
+</ul><p class="group">Assignments</p><ul>
+<li><a href="assignment-0.html">Assignment 0</a></li>
+<li><a href="assignment-1.html">Assignment 1  (Ch. 1)</a></li>
+<li><a href="assignment-2.html">Assignment 2  (Ch. 2)</a></li>
+<li><a href="assignment-3.html">Assignment 3  (Ch. 3)</a></li>
+<li><a href="assignment-4.html">Assignment 4  (Ch. 4)</a></li>
+<li><a href="assignment-5.html">Assignment 5  (Ch. 5–6)</a></li>
+<li><a href="assignment-6.html">Assignment 6  (Ch. 7–8)</a></li>
+<li><a href="assignment-7.html">Assignment 7  (Ch. 9)</a></li>
+</ul><p class="group">Project</p><ul>
+<li><a href="project.html">Instructions</a></li>
+<li><a href="rubric.html">Q&amp;A Rubric</a></li>
+</ul><p class="group">Appendix A: Mathematical Background</p><ul>
+<li><a href="A-calculus.html">A.1  Calculus of One Variable</a></li>
+<li><a href="B-multivariable.html">A.2  Calculus of Several Variables</a></li>
+<li><a href="C-linear-algebra.html">A.3  Linear Algebra</a></li>
+<li><a href="D-odes.html">A.4  Differential Equations</a></li>
+<li><a href="Q-probability.html">A.5  Probability</a></li>
+<li><a href="N-error-analysis.html">A.6  Error Analysis and Conditioning</a></li>
+</ul><p class="group">Appendix B: Computing Tools</p><ul>
+<li><a href="E-terminal.html">B.1  The Terminal</a></li>
+<li><a href="F-vscode.html">B.2  Setting Up Python and VS Code</a></li>
+<li><a href="I-colab.html">B.3  Google Colab</a></li>
+<li><a href="J-github.html">B.4  Git and GitHub</a></li>
+<li><a href="G-coding.html">B.5  Coding Tutorials</a></li>
+<li><a href="O-numpy.html" aria-current="page">B.6  From Mathematics to NumPy</a></li>
+<li><a href="H-debugging.html">B.7  Debugging</a></li>
+</ul><p class="group">Appendix C: Course Resources</p><ul>
+<li><a href="M-readiness.html">C.1  Readiness Check</a></li>
+<li><a href="P-notation.html">C.2  Notation and Symbols</a></li>
+<li><a href="X-examples.html">C.3  Index of Worked Examples</a></li>
+<li><a href="K-figures.html">C.4  How the Figures Are Made</a></li>
+<li><a href="L-references.html">C.5  References</a></li>
+</ul>
+</nav>
+<main id="main">
+<h1><span class="num">B.6</span> From Mathematics to NumPy</h1>
+
+<div class="toolbar">
+<button id="run-all">Run all examples</button>
+<a class="btn" href="notebooks/O-numpy.ipynb" download>Download notebook</a>
+<a class="btn" href="https://colab.research.google.com/github/tlstellGSU/math3350-sp27/blob/main/docs/notebooks/O-numpy.ipynb">Open in Colab</a>
+<span id="py-status" role="status">Python starts when you run a box.</span></div>
+
+<div class="callout objectives"><p class="callout-title">After this appendix you can</p><ul>
+<li>Translate a subscript, a sum or a matrix formula into NumPy, with the index shifts right.</li>
+<li>Predict the shape of the result of <code>@</code>, <code>*</code> and broadcasting before you run the code.</li>
+<li>Replace a loop over entries by one array operation, and know when not to.</li>
+<li>Pick the right <code>np.linalg</code> function, and read its output correctly.</li>
+<li>Compare floating-point numbers with a tolerance you can justify.</li>
+<li>Turn a pseudocode algorithm from the chapters into working Python, line by line.</li>
+</ul>
+</div>
+<p>The chapters state their algorithms in mathematical pseudocode, with indices that start at 1. Python starts at 0, and NumPy has its own rules for shapes. This appendix is the dictionary between the two. It assumes the basics of <a href="01-foundations.html#arrays">Chapter 1</a> and <a href="G-coding.html#numpy">Appendix B.5</a>; <a href="H-debugging.html">Appendix B.7</a> covers errors and tracebacks.</p>
+<pre class="python live setup"><code>import numpy as np
+import scipy.linalg as sla
+from scipy.integrate import solve_ivp</code></pre>
+<h2 id="indices">Indices</h2>
+<p>In mathematics an <span class="math inline">\(n\)</span>-vector has entries <span class="math inline">\(x_1, \ldots, x_n\)</span>, and a matrix has entries <span class="math inline">\(a_{ij}\)</span> with <span class="math inline">\(i, j = 1, \ldots, n\)</span>. In NumPy they are <code>x[0]</code>, …, <code>x[n-1]</code> and <code>A[i-1, j-1]</code>. Every subscript in a formula shifts down by one in code.</p>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Mathematics</th>
+<th style="text-align: left;">NumPy</th>
+<th style="text-align: left;">Note</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(x_1\)</span>, <span class="math inline">\(x_n\)</span></td>
+<td style="text-align: left;"><code>x[0]</code>, <code>x[n-1]</code> or <code>x[-1]</code></td>
+<td style="text-align: left;">negative indices count from the end</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(a_{ij}\)</span></td>
+<td style="text-align: left;"><code>A[i-1, j-1]</code></td>
+<td style="text-align: left;">one pair of brackets, not <code>A[i-1][j-1]</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">row <span class="math inline">\(i\)</span> of <span class="math inline">\(A\)</span>; column <span class="math inline">\(j\)</span></td>
+<td style="text-align: left;"><code>A[i-1, :]</code> (or <code>A[i-1]</code>); <code>A[:, j-1]</code></td>
+<td style="text-align: left;">shapes <code>(n,)</code> and <code>(m,)</code> for an <span class="math inline">\(m \times n\)</span> matrix</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(x_i, \ldots, x_n\)</span></td>
+<td style="text-align: left;"><code>x[i-1:]</code></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(x_i, \ldots, x_j\)</span></td>
+<td style="text-align: left;"><code>x[i-1:j]</code></td>
+<td style="text-align: left;">the end is <strong>excluded</strong>, so <span class="math inline">\(j\)</span> stays <span class="math inline">\(j\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(a_{i,\,j:n}\)</span> (row <span class="math inline">\(i\)</span>, columns <span class="math inline">\(j\)</span> to <span class="math inline">\(n\)</span>)</td>
+<td style="text-align: left;"><code>A[i-1, j-1:n]</code> or <code>A[i-1, j-1:]</code></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\sum_{i=1}^{n} x_i\)</span></td>
+<td style="text-align: left;"><code>for i in range(n):</code> … <code>x[i]</code></td>
+<td style="text-align: left;"><code>range(n)</code> is <span class="math inline">\(0, \ldots, n-1\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\sum_{j=1}^{i-1} l_{ij}y_j\)</span></td>
+<td style="text-align: left;"><code>L[i, :i] @ y[:i]</code> (with 0-based <code>i</code>)</td>
+<td style="text-align: left;">the empty sum is 0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">for <span class="math inline">\(i = n\)</span> down to <span class="math inline">\(1\)</span></td>
+<td style="text-align: left;"><code>for i in range(n-1, -1, -1):</code></td>
+<td style="text-align: left;"><code>range(a, b, -1)</code> stops <em>before</em> <code>b</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Two rules explain the whole table:</p>
+<ul>
+<li><code>range(a, b)</code> and the slice <code>a:b</code> both include <code>a</code> and exclude <code>b</code>. They contain <code>b - a</code> items.</li>
+<li>A 1-based inclusive range <span class="math inline">\(i..j\)</span> becomes the 0-based half-open range <code>i-1:j</code>. The start shifts; the end does not, because the shift and the exclusion cancel.</li>
+</ul>
+<p>When a loop variable is used both as an index and as a number in a formula, the shift matters twice. In the trapezoid rule <span class="math inline">\(x_i = a + ih\)</span> for <span class="math inline">\(i = 0, \ldots, n\)</span>, the math already starts at 0, so <code>x[i] = a + i*h</code> with <code>range(n + 1)</code>. In the Hilbert matrix <span class="math inline">\(H_{ij} = 1/(i + j - 1)\)</span> with <span class="math inline">\(i, j \ge 1\)</span>, the 0-based entry is <code>H[i, j] = 1 / (i + j + 1)</code>. Check one entry by hand.</p>
+<pre class="python live"><code>x = np.array([10, 20, 30, 40, 50])
+print(x[0], x[-1], x[1:3], x[3:], x[::-1])
+n = 4
+print(&quot;range(n):&quot;, list(range(n)), &quot;  down to 0:&quot;, list(range(n - 1, -1, -1)))
+
+H = np.array([[1 / (i + j + 1) for j in range(n)] for i in range(n)])
+print(&quot;H[0, 0] =&quot;, H[0, 0], &quot;(that is h_11 = 1/1);  H[3, 3] =&quot;, H[3, 3], &quot;(h_44 = 1/7)&quot;)
+print(&quot;matches scipy:&quot;, np.allclose(H, sla.hilbert(n)))</code></pre><div class="saved"><pre>10 50 [20 30] [40 50] [50 40 30 20 10]
+range(n): [0, 1, 2, 3]   down to 0: [3, 2, 1, 0]
+H[0, 0] = 1.0 (that is h_11 = 1/1);  H[3, 3] = 0.14285714285714285 (h_44 = 1/7)
+matches scipy: True
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<h2 id="shapes">Shapes</h2>
+<p>Every array has a <strong>shape</strong>, a tuple of sizes. A NumPy vector has shape <code>(n,)</code>: it has one axis, and it is <em>neither a row nor a column</em>. Linear algebra books distinguish <span class="math inline">\(\mathbf x\)</span> (a column) from <span class="math inline">\(\mathbf x^{\mathsf T}\)</span> (a row); NumPy does not, and <code>x.T</code> is the same as <code>x</code> for a 1-D array.</p>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Object</th>
+<th style="text-align: left;">Shape</th>
+<th style="text-align: left;">Made by</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">vector</td>
+<td style="text-align: left;"><code>(n,)</code></td>
+<td style="text-align: left;"><code>np.zeros(n)</code>, <code>np.linspace(a, b, n)</code>, <code>A[i]</code>, <code>A[:, j]</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">column matrix <span class="math inline">\(n\times1\)</span></td>
+<td style="text-align: left;"><code>(n, 1)</code></td>
+<td style="text-align: left;"><code>x.reshape(n, 1)</code>, <code>x[:, None]</code>, <code>A[:, [j]]</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">row matrix <span class="math inline">\(1\times n\)</span></td>
+<td style="text-align: left;"><code>(1, n)</code></td>
+<td style="text-align: left;"><code>x.reshape(1, n)</code>, <code>x[None, :]</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">matrix <span class="math inline">\(m\times n\)</span></td>
+<td style="text-align: left;"><code>(m, n)</code></td>
+<td style="text-align: left;"><code>np.zeros((m, n))</code>, <code>np.array([[...], [...]])</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">scalar</td>
+<td style="text-align: left;"><code>()</code></td>
+<td style="text-align: left;"><code>x @ x</code>, <code>np.sum(x)</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Products involving 1-D vectors follow the meaning you almost always want: <code>A @ x</code> is <span class="math inline">\(A\mathbf x\)</span> (shape <code>(m,)</code>), <code>x @ A</code> is <span class="math inline">\(\mathbf x^{\mathsf T}A\)</span>, and <code>x @ y</code> is the dot product <span class="math inline">\(\mathbf x^{\mathsf T}\mathbf y\)</span>, a scalar. The outer product <span class="math inline">\(\mathbf x\mathbf y^{\mathsf T}\)</span> needs <code>np.outer(x, y)</code>, or <code>x[:, None] * y[None, :]</code>. Making a vector into an <code>(n, 1)</code> column is rarely needed, and it can silently turn later operations into matrices, as the next section shows.</p>
+<p><code>reshape</code> reads the entries in row order (the last index changes fastest), and <code>-1</code> means “whatever size is left”: <code>np.arange(6).reshape(2, -1)</code> is <code>[[0, 1, 2], [3, 4, 5]]</code>.</p>
+<pre class="python live"><code>x = np.array([1.0, 2.0, 3.0])
+print(&quot;x.shape&quot;, x.shape, &quot;  x.T.shape&quot;, x.T.shape)
+print(&quot;x @ x =&quot;, x @ x)
+print(&quot;np.outer(x, x) =\n&quot;, np.outer(x, x))
+col = x.reshape(3, 1)
+print(&quot;col.T @ col has shape&quot;, (col.T @ col).shape, &quot;and value&quot;, (col.T @ col)[0, 0])
+print(np.arange(6).reshape(2, -1))</code></pre><div class="saved"><pre>x.shape (3,)   x.T.shape (3,)
+x @ x = 14.0
+np.outer(x, x) =
+ [[1. 2. 3.]
+ [2. 4. 6.]
+ [3. 6. 9.]]
+col.T @ col has shape (1, 1) and value 14.0
+[[0 1 2]
+ [3 4 5]]
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<h2 id="products">Products and broadcasting</h2>
+<p>There are three different products, and they are easy to confuse:</p>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Code</th>
+<th style="text-align: left;">Meaning</th>
+<th style="text-align: left;">Shapes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>A @ B</code></td>
+<td style="text-align: left;">matrix product <span class="math inline">\(AB\)</span></td>
+<td style="text-align: left;"><code>(m, k) @ (k, n)</code> → <code>(m, n)</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>A * B</code></td>
+<td style="text-align: left;">entry by entry, <span class="math inline">\(a_{ij}b_{ij}\)</span> (the Hadamard product)</td>
+<td style="text-align: left;">equal shapes, or shapes that broadcast</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>np.dot(A, B)</code></td>
+<td style="text-align: left;">same as <code>@</code> for 1-D and 2-D arrays</td>
+<td style="text-align: left;">use <code>@</code> instead</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>A * B</code> is <strong>not</strong> matrix multiplication. For two square matrices of the same size both run without error, and usually give different answers.</p>
+<p><strong>Broadcasting</strong> decides what <code>*</code>, <code>+</code>, <code>-</code>, <code>/</code> and comparisons do when the shapes differ. Line the shapes up on the right. Moving left, each pair of sizes must be equal, or one of them must be 1 (it is then stretched to match), or one shape has run out (it is treated as 1). Otherwise NumPy raises an error.</p>
+<p><strong>Worked example.</strong> A data set <code>X</code> has 5 measurements (rows) from 3 sensors (columns), shape <code>(5, 3)</code>.</p>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Expression</th>
+<th style="text-align: left;">Shapes, aligned on the right</th>
+<th style="text-align: left;">Result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>X - X.mean(axis=0)</code></td>
+<td style="text-align: left;"><code>(5, 3)</code> and <code>(3,)</code></td>
+<td style="text-align: left;"><code>(5, 3)</code>: each column minus its mean</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>X - X.mean(axis=1)</code></td>
+<td style="text-align: left;"><code>(5, 3)</code> and <code>(5,)</code>: 3 against 5</td>
+<td style="text-align: left;">error</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>X - X.mean(axis=1, keepdims=True)</code></td>
+<td style="text-align: left;"><code>(5, 3)</code> and <code>(5, 1)</code></td>
+<td style="text-align: left;"><code>(5, 3)</code>: each row minus its mean</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>x - y</code> with <code>x</code> <code>(3,)</code>, <code>y</code> <code>(3, 1)</code></td>
+<td style="text-align: left;"><code>(3,)</code> becomes <code>(1, 3)</code></td>
+<td style="text-align: left;"><code>(3, 3)</code>, entries <span class="math inline">\(x_j - y_i\)</span></td>
+</tr>
+</tbody>
+</table></div>
+<p>The last line is the dangerous one. It does not fail; it returns a matrix where you expected a vector, and the error appears much later, or never.</p>
+<pre class="python live"><code>X = np.arange(15.0).reshape(5, 3)
+print(&quot;column means:&quot;, X.mean(axis=0))
+print(&quot;after centering:&quot;, (X - X.mean(axis=0)).mean(axis=0))
+try:
+    X - X.mean(axis=1)
+except ValueError as e:
+    print(&quot;ValueError:&quot;, e)
+
+x = np.array([1.0, 2.0, 3.0])
+y = x.reshape(3, 1)
+print(&quot;shape of x - y:&quot;, (x - y).shape)</code></pre><div class="saved"><pre>column means: [6. 7. 8.]
+after centering: [0. 0. 0.]
+ValueError: operands could not be broadcast together with shapes (5,3) (5,) 
+shape of x - y: (3, 3)
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<h2 id="vectorize">Sums and loops into array operations</h2>
+<p>A loop that runs over the entries of an array can usually be replaced by one array operation. It is shorter, closer to the formula, and usually much faster, because the loop runs in compiled code (<a href="G-coding.html#numpy">Appendix B.5</a> shows how to measure it).</p>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Formula</th>
+<th style="text-align: left;">Loop</th>
+<th style="text-align: left;">Array operation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(s = \sum_{i=1}^n x_i^2\)</span></td>
+<td style="text-align: left;"><code>s = 0.0</code> / <code>for i in range(n): s += x[i]**2</code></td>
+<td style="text-align: left;"><code>np.sum(x**2)</code> or <code>x @ x</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(y_i = \sum_j a_{ij}x_j\)</span></td>
+<td style="text-align: left;">double loop over <code>i</code>, <code>j</code></td>
+<td style="text-align: left;"><code>A @ x</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(d_i = x_{i+1} - x_i\)</span>, <span class="math inline">\(i = 1..n-1\)</span></td>
+<td style="text-align: left;"><code>d[i] = x[i+1] - x[i]</code></td>
+<td style="text-align: left;"><code>x[1:] - x[:-1]</code> or <code>np.diff(x)</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(T = h\big[\tfrac12f_0 + f_1 + \cdots + f_{n-1} + \tfrac12f_n\big]\)</span></td>
+<td style="text-align: left;">loop with special ends</td>
+<td style="text-align: left;"><code>h * (f.sum() - (f[0] + f[-1]) / 2)</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(c_{ij} = \lVert\mathbf p_i - \mathbf q_j\rVert\)</span></td>
+<td style="text-align: left;">double loop</td>
+<td style="text-align: left;"><code>np.linalg.norm(P[:, None, :] - Q[None, :, :], axis=2)</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(m = \max_i\lvert x_i\rvert\)</span>, and where</td>
+<td style="text-align: left;">loop with <code>if</code></td>
+<td style="text-align: left;"><code>np.max(np.abs(x))</code>, <code>np.argmax(np.abs(x))</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Not every loop can go. When step <span class="math inline">\(i\)</span> needs the <em>result</em> of step <span class="math inline">\(i-1\)</span>, the loop is essential: time stepping in <a href="08-odes.html">Chapter 8</a>, the elimination loop in LU, and the substitutions below. Even then, the inner sums can often be vectorized. Forward substitution (<a href="05-linear.html#alg-substitution">Algorithm 5.1</a>) shows the pattern:</p>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Pseudocode (1-based)</th>
+<th style="text-align: left;">Python (0-based)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">for <span class="math inline">\(i = 1, \ldots, n\)</span> do</td>
+<td style="text-align: left;"><code>for i in range(n):</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(y_i \gets \big(b_i - \sum_{j=1}^{i-1}L_{ij}y_j\big)/L_{ii}\)</span></td>
+<td style="text-align: left;"><code>y[i] = (b[i] - L[i, :i] @ y[:i]) / L[i, i]</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The sum over <span class="math inline">\(j = 1, \ldots, i-1\)</span> is over 0-based <code>j = 0, …, i-1</code>, which is the slice <code>:i</code>. For <code>i = 0</code> it is empty, and <code>L[0, :0] @ y[:0]</code> is <code>0.0</code>, just as the empty sum is 0.</p>
+<pre class="python live"><code>def forward_sub(L, b):
+    n = len(b)
+    y = np.zeros(n)
+    for i in range(n):
+        y[i] = (b[i] - L[i, :i] @ y[:i]) / L[i, i]
+    return y
+
+L = np.array([[1.0, 0, 0], [2, 1, 0], [4, 3, 1]])      # the L of Chapter 5
+b = np.array([4.0, 10, 24])
+print(&quot;y =&quot;, forward_sub(L, b), &quot;  scipy:&quot;, sla.solve_triangular(L, b, lower=True))</code></pre><div class="saved"><pre>y = [4. 2. 2.]   scipy: [4. 2. 2.]
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<p>This gives <span class="math inline">\(y = (4, 2, 2)\)</span>, as in the hand computation of <a href="05-linear.html#lu">Chapter 5</a>.</p>
+<h2 id="linalg">Linear algebra names</h2>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Mathematics</th>
+<th style="text-align: left;">NumPy / SciPy</th>
+<th style="text-align: left;">Watch out for</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">solve <span class="math inline">\(A\mathbf x = \mathbf b\)</span></td>
+<td style="text-align: left;"><code>np.linalg.solve(A, b)</code></td>
+<td style="text-align: left;">never <code>np.linalg.inv(A) @ b</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">many right-hand sides</td>
+<td style="text-align: left;"><code>F = sla.lu_factor(A)</code>, then <code>sla.lu_solve(F, b)</code></td>
+<td style="text-align: left;">factor once (<a href="05-linear.html#lu">Chapter 5</a>)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">triangular solve</td>
+<td style="text-align: left;"><code>sla.solve_triangular(L, b, lower=True)</code></td>
+<td style="text-align: left;">the default is upper triangular</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">least squares <span class="math inline">\(\min\lVert A\mathbf c - \mathbf y\rVert_2\)</span></td>
+<td style="text-align: left;"><code>np.linalg.lstsq(A, y, rcond=None)[0]</code></td>
+<td style="text-align: left;">it returns a tuple; the solution is item 0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">eigenvalues, general <span class="math inline">\(A\)</span></td>
+<td style="text-align: left;"><code>lam, V = np.linalg.eig(A)</code></td>
+<td style="text-align: left;">may be complex; not sorted; eigenvectors are the <strong>columns</strong> <code>V[:, i]</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">eigenvalues, symmetric <span class="math inline">\(A\)</span></td>
+<td style="text-align: left;"><code>lam, V = np.linalg.eigh(A)</code></td>
+<td style="text-align: left;">real, <strong>ascending</strong>; orthonormal columns; reads <strong>only the lower triangle</strong></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">SVD <span class="math inline">\(A = U\Sigma V^{\mathsf T}\)</span></td>
+<td style="text-align: left;"><code>U, s, Vt = np.linalg.svd(A)</code></td>
+<td style="text-align: left;">returns <span class="math inline">\(V^{\mathsf T}\)</span>, not <span class="math inline">\(V\)</span>; <code>s</code> is 1-D and descending</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\lVert\mathbf x\rVert_2\)</span></td>
+<td style="text-align: left;"><code>np.linalg.norm(x)</code></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\lVert A\rVert_2\)</span>, <span class="math inline">\(\lVert A\rVert_\infty\)</span>, <span class="math inline">\(\lVert A\rVert_1\)</span></td>
+<td style="text-align: left;"><code>norm(A, 2)</code>, <code>norm(A, np.inf)</code>, <code>norm(A, 1)</code></td>
+<td style="text-align: left;"><code>norm(A)</code> alone is the <strong>Frobenius</strong> norm</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\kappa_2(A)\)</span></td>
+<td style="text-align: left;"><code>np.linalg.cond(A)</code></td>
+<td style="text-align: left;">2-norm by default; <code>cond(A, np.inf)</code> for the <span class="math inline">\(\infty\)</span>-norm</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Never form the inverse to solve a system.</strong> <code>inv(A) @ b</code> costs about three times as much as <code>solve(A, b)</code>, which factors <span class="math inline">\(A\)</span> once and substitutes, and it is usually less accurate (<a href="05-linear.html#lu">Chapter 5</a>). The same goes for formulas: <span class="math inline">\(\mathbf x = A^{-1}\mathbf b\)</span> in a book means “solve”, and <span class="math inline">\((A^{\mathsf T}A)^{-1}A^{\mathsf T}\mathbf y\)</span> means “use <code>lstsq</code>”.</p>
+<p><strong><code>eigh</code> trusts you.</strong> It assumes symmetry and reads only the lower triangle, so a nonsymmetric matrix gives a confident wrong answer:</p>
+<pre class="python live"><code>R = np.array([[0.0, 1.0], [-1.0, 0.0]])          # a rotation: eigenvalues are +i and -i
+print(&quot;eig :&quot;, np.linalg.eig(R)[0])
+print(&quot;eigh:&quot;, np.linalg.eigh(R)[0], &quot;  (wrong: eigh used the symmetric matrix [[0, -1], [-1, 0]])&quot;)
+
+A = np.array([[3.0, 1.0], [1.0, 2.0], [0.0, 1.0]])
+U, s, Vt = np.linalg.svd(A, full_matrices=False)  # reduced SVD: U is 3x2
+print(&quot;s =&quot;, s)
+print(&quot;U * s @ Vt reproduces A:&quot;, np.allclose(U * s @ Vt, A))   # U * s scales column i by s[i]
+print(&quot;first right singular vector v_1 = Vt[0] =&quot;, Vt[0])</code></pre><div class="saved"><pre>eig : [0.+1.j 0.-1.j]
+eigh: [-1.  1.]   (wrong: eigh used the symmetric matrix [[0, -1], [-1, 0]])
+s = [3.65857415 1.6170452 ]
+U * s @ Vt reproduces A: True
+first right singular vector v_1 = Vt[0] = [-0.82806723 -0.56062881]
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<p>Two broadcasting idioms in the last lines are worth learning: <code>U * s</code> multiplies column <span class="math inline">\(i\)</span> of <code>U</code> by <span class="math inline">\(\sigma_i\)</span>, which is <span class="math inline">\(U\Sigma\)</span> without building <span class="math inline">\(\Sigma\)</span>, and <code>Vt[0]</code> (a row of <span class="math inline">\(V^{\mathsf T}\)</span>) is the first right singular vector <span class="math inline">\(\mathbf v_1\)</span>.</p>
+<h2 id="comparisons">Floating-point comparisons</h2>
+<p>Floating-point results carry rounding errors (<a href="01-foundations.html#floating-point">Chapter 1</a>, <a href="N-error-analysis.html#model">Appendix A.6</a>), so <code>==</code> on computed floats is almost always a bug. <code>0.1 + 0.2 == 0.3</code> is <code>False</code>. Compare with a tolerance instead:</p>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Tool</th>
+<th style="text-align: left;">Test</th>
+<th style="text-align: left;">Defaults</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>np.isclose(a, b)</code></td>
+<td style="text-align: left;"><span class="math inline">\(\lvert a - b\rvert \le \mathtt{atol} + \mathtt{rtol}\,\lvert b\rvert\)</span>, entry by entry</td>
+<td style="text-align: left;"><code>rtol=1e-5</code>, <code>atol=1e-8</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>np.allclose(a, b)</code></td>
+<td style="text-align: left;">the same, for all entries</td>
+<td style="text-align: left;">same</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>math.isclose(a, b)</code></td>
+<td style="text-align: left;"><span class="math inline">\(\lvert a - b\rvert \le \max(\mathtt{rel\_tol}\max(\lvert a\rvert, \lvert b\rvert),\ \mathtt{abs\_tol})\)</span></td>
+<td style="text-align: left;"><code>rel_tol=1e-9</code>, <code>abs_tol=0</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>np.testing.assert_allclose(actual, desired)</code></td>
+<td style="text-align: left;">like <code>isclose</code>, and raises an error with a report</td>
+<td style="text-align: left;"><code>rtol=1e-7</code>, <code>atol=0</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Two traps in <code>np.isclose</code>:</p>
+<ul>
+<li><strong>The default <code>atol=1e-8</code> makes every tiny number “close”.</strong> <code>np.isclose(1e-10, 2e-10)</code> is <code>True</code>, although one is twice the other. When the values are small, as with concentrations in mol/L or lengths in meters at the cell scale, set <code>atol=0</code> or a value with the right units.</li>
+<li><strong>It is not symmetric</strong>: the relative part uses <span class="math inline">\(\lvert b\rvert\)</span> only. Put the trusted value second.</li>
+</ul>
+<p><strong>Choosing a tolerance.</strong> A tolerance should come from an error estimate, not from habit. A result that has gone through a computation with condition number <span class="math inline">\(\kappa\)</span> can be trusted to about <span class="math inline">\(\kappa u\)</span> relative error at best (<a href="N-error-analysis.html#stability">Appendix A.6</a>). A result of a method with truncation error <span class="math inline">\(O(h^p)\)</span> is only as good as that error. Use a tolerance somewhat larger than the error you expect, and say why.</p>
+<p><strong>When <code>==</code> is right.</strong> Comparing with an exact value that was assigned, not computed, is fine: a test <code>if pivot == 0</code> catches an exact zero pivot, as in <a href="05-linear.html#alg-lu">Algorithm 5.2</a>. Integers compare exactly. <code>np.nan == np.nan</code> is <code>False</code>; use <code>np.isnan</code>.</p>
+<pre class="python live"><code>print(0.1 + 0.2 == 0.3, np.isclose(0.1 + 0.2, 0.3))
+print(&quot;isclose(1e-10, 2e-10):&quot;, np.isclose(1e-10, 2e-10), &quot;   with atol=0:&quot;, np.isclose(1e-10, 2e-10, atol=0))
+t, h, steps = 0.0, 0.1, 0
+for _ in range(10):
+    t += h
+print(f&quot;ten steps of 0.1 give t = {t!r}; t == 1.0 is {t == 1.0}&quot;)
+print(&quot;safer: t = k*h with an integer k:&quot;, 10 * h)</code></pre><div class="saved"><pre>False True
+isclose(1e-10, 2e-10): True    with atol=0: False
+ten steps of 0.1 give t = 0.9999999999999999; t == 1.0 is False
+safer: t = k*h with an integer k: 1.0
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<h2 id="translations">Algorithms line by line</h2>
+<p>This section translates three algorithm boxes from the chapters into Python, one line at a time, and checks each against a library routine. The three are a <strong>selection</strong>: the Thomas algorithm (<a href="05-linear.html#alg-thomas">Algorithm 5.4</a>), LU factorization with partial pivoting (<a href="05-linear.html#alg-lu">Algorithm 5.2</a>), and the classical Runge–Kutta method through the general explicit Runge–Kutta step (<a href="08-odes.html#alg-runge-kutta">Algorithm 8.2</a>). The same method works for every other algorithm in the course:</p>
+<ol type="1">
+<li>Decide how each quantity is stored, and write down its index shift.</li>
+<li>Translate one line at a time, keeping the variable names of the pseudocode.</li>
+<li>Copy any input that the algorithm overwrites.</li>
+<li>Test on a problem with a known answer, and against a library.</li>
+</ol>
+<h3 id="the-thomas-algorithm">The Thomas algorithm</h3>
+<p><a href="05-linear.html#alg-thomas">Algorithm 5.4</a> in <a href="05-linear.html#sparse">Chapter 5</a> numbers the lower diagonal <span class="math inline">\(l_2, \ldots, l_n\)</span>, the diagonal <span class="math inline">\(d_1, \ldots, d_n\)</span> and the upper diagonal <span class="math inline">\(u_1, \ldots, u_{n-1}\)</span>. Store them as arrays <code>l</code> and <code>u</code> of length <span class="math inline">\(n - 1\)</span> and <code>d</code>, <code>b</code> of length <span class="math inline">\(n\)</span>. Then:</p>
+<ul>
+<li><span class="math inline">\(d_i\)</span>, <span class="math inline">\(b_i\)</span>, <span class="math inline">\(x_i\)</span> are <code>d[i-1]</code>, <code>b[i-1]</code>, <code>x[i-1]</code> (the usual shift by one);</li>
+<li><span class="math inline">\(u_i\)</span> is <code>u[i-1]</code> (also shift by one);</li>
+<li><span class="math inline">\(l_i\)</span> is <code>l[i-2]</code>, a <strong>shift by two</strong>, because the lower diagonal starts at <span class="math inline">\(l_2\)</span>.</li>
+</ul>
+<p>In the table, <code>i</code> in the code is the 0-based index, so <code>i</code> = <span class="math inline">\(i - 1\)</span>.</p>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Pseudocode (1-based)</th>
+<th style="text-align: left;">Python (0-based)</th>
+<th style="text-align: left;">Shift</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Input <span class="math inline">\(l, d, u, \mathbf b\)</span></td>
+<td style="text-align: left;"><code>def thomas(l, d, u, b):</code></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">(the algorithm overwrites <span class="math inline">\(d\)</span> and <span class="math inline">\(\mathbf b\)</span>)</td>
+<td style="text-align: left;"><code>d = np.array(d, dtype=float)</code>; <code>b = np.array(b, dtype=float)</code></td>
+<td style="text-align: left;">copy, so the caller’s arrays are unchanged</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">for <span class="math inline">\(i = 2, \ldots, n\)</span> do</td>
+<td style="text-align: left;"><code>for i in range(1, n):</code></td>
+<td style="text-align: left;"><span class="math inline">\(i = 2..n\)</span> → <code>1..n-1</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(w \gets l_i/d_{i-1}\)</span></td>
+<td style="text-align: left;"><code>w = l[i-1] / d[i-1]</code></td>
+<td style="text-align: left;">first pass: <span class="math inline">\(l_2\)</span> is <code>l[0]</code>, <span class="math inline">\(d_1\)</span> is <code>d[0]</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(d_i \gets d_i - w\,u_{i-1}\)</span></td>
+<td style="text-align: left;"><code>d[i] = d[i] - w * u[i-1]</code></td>
+<td style="text-align: left;">first pass: <span class="math inline">\(u_1\)</span> is <code>u[0]</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(b_i \gets b_i - w\,b_{i-1}\)</span></td>
+<td style="text-align: left;"><code>b[i] = b[i] - w * b[i-1]</code></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(x_n \gets b_n/d_n\)</span></td>
+<td style="text-align: left;"><code>x[n-1] = b[n-1] / d[n-1]</code></td>
+<td style="text-align: left;">or <code>x[-1] = b[-1] / d[-1]</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">for <span class="math inline">\(i = n-1\)</span> down to <span class="math inline">\(1\)</span> do</td>
+<td style="text-align: left;"><code>for i in range(n-2, -1, -1):</code></td>
+<td style="text-align: left;"><span class="math inline">\(n-1..1\)</span> → <code>n-2..0</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(x_i \gets (b_i - u_i\,x_{i+1})/d_i\)</span></td>
+<td style="text-align: left;"><code>x[i] = (b[i] - u[i] * x[i+1]) / d[i]</code></td>
+<td style="text-align: left;">first pass: <span class="math inline">\(u_{n-1}\)</span> is <code>u[n-2]</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">return <span class="math inline">\(\mathbf x\)</span></td>
+<td style="text-align: left;"><code>return x</code></td>
+<td style="text-align: left;"></td>
+</tr>
+</tbody>
+</table></div>
+<pre class="python live"><code>def thomas(l, d, u, b):
+    &quot;&quot;&quot;Thomas algorithm. l, u have length n-1; d, b have length n; l[0] is the pseudocode&#39;s l_2.
+    No pivoting, so the matrix should be strictly diagonally dominant or symmetric positive definite.&quot;&quot;&quot;
+    d = np.array(d, dtype=float)
+    b = np.array(b, dtype=float)
+    n = len(d)
+    for i in range(1, n):
+        w = l[i - 1] / d[i - 1]
+        d[i] = d[i] - w * u[i - 1]
+        b[i] = b[i] - w * b[i - 1]
+    x = np.zeros(n)
+    x[n - 1] = b[n - 1] / d[n - 1]
+    for i in range(n - 2, -1, -1):
+        x[i] = (b[i] - u[i] * x[i + 1]) / d[i]
+    return x
+
+# Test 1: the rod of Chapter 5, -u&#39;&#39; = pi^2 sin(pi x), exact solution sin(pi x)
+n = 1000
+h = 1 / (n + 1)
+xs = np.linspace(0, 1, n + 2)[1:-1]
+off = -np.ones(n - 1) / h**2
+u_rod = thomas(off, 2 * np.ones(n) / h**2, off, np.pi**2 * np.sin(np.pi * xs))
+print(f&quot;rod, n = {n}: largest error {np.max(np.abs(u_rod - np.sin(np.pi * xs))):.1e}  (O(h^2) = {h**2:.1e})&quot;)
+
+# Test 2: a random diagonally dominant system, against scipy&#39;s banded solver
+rng = np.random.default_rng(1)
+n = 8
+l, u = rng.uniform(-1, 1, n - 1), rng.uniform(-1, 1, n - 1)
+d, b = rng.uniform(3, 4, n), rng.uniform(-1, 1, n)
+ab = np.zeros((3, n))
+ab[0, 1:], ab[1], ab[2, :-1] = u, d, l           # scipy&#39;s banded storage
+x_lib = sla.solve_banded((1, 1), ab, b)
+d_before = d.copy()
+print(&quot;agrees with solve_banded:&quot;, np.allclose(thomas(l, d, u, b), x_lib, rtol=1e-12, atol=0))
+print(&quot;caller&#39;s d unchanged:&quot;, np.array_equal(d, d_before))</code></pre><div class="saved"><pre>rod, n = 1000: largest error 8.2e-07  (O(h^2) = 1.0e-06)
+agrees with solve_banded: True
+caller&#x27;s d unchanged: True
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<h3 id="lu-factorization-with-partial-pivoting">LU factorization with partial pivoting</h3>
+<p><a href="05-linear.html#alg-lu">Algorithm 5.2</a> in <a href="05-linear.html#pivoting">Chapter 5</a> works on a copy <span class="math inline">\(U\)</span> of <span class="math inline">\(A\)</span>. Every index shifts by one. Three lines need more care than the others:</p>
+<ul>
+<li><strong>The pivot search.</strong> <code>np.argmax(np.abs(U[j:, j]))</code> returns a position <em>within the slice</em>, which starts at row <code>j</code>. Add <code>j</code> to get the row of <code>U</code>.</li>
+<li><strong>The row exchange.</strong> <code>U[[j, k]] = U[[k, j]]</code> exchanges two rows. The tempting <code>U[j], U[k] = U[k], U[j]</code> does not: the right side holds <em>views</em> of the rows, so the second assignment copies the already overwritten row back (practice problem 3).</li>
+<li><strong>“The finished columns of <span class="math inline">\(L\)</span>”</strong> are columns <span class="math inline">\(1, \ldots, j-1\)</span> in the pseudocode, which are 0-based columns <code>0, …, j-1</code>, the slice <code>:j</code> for the 0-based <code>j</code>.</li>
+</ul>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Pseudocode (1-based)</th>
+<th style="text-align: left;">Python (0-based)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(U \gets A\)</span>, <span class="math inline">\(L \gets I\)</span>, <span class="math inline">\(P \gets I\)</span></td>
+<td style="text-align: left;"><code>U = np.array(A, dtype=float)</code>; <code>L = np.eye(n)</code>; <code>P = np.eye(n)</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">for <span class="math inline">\(j = 1, \ldots, n-1\)</span> do</td>
+<td style="text-align: left;"><code>for j in range(n - 1):</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(k \gets\)</span> the row <span class="math inline">\(\ge j\)</span> with the largest <span class="math inline">\(\lvert U_{kj}\rvert\)</span></td>
+<td style="text-align: left;"><code>k = j + np.argmax(np.abs(U[j:, j]))</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">if <span class="math inline">\(U_{kj} = 0\)</span> then fail</td>
+<td style="text-align: left;"><code>if U[k, j] == 0: raise ValueError("A is singular")</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">exchange rows <span class="math inline">\(j\)</span> and <span class="math inline">\(k\)</span> of <span class="math inline">\(U\)</span>, of <span class="math inline">\(P\)</span>,</td>
+<td style="text-align: left;"><code>U[[j, k]] = U[[k, j]]</code>; <code>P[[j, k]] = P[[k, j]]</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">and of the finished columns of <span class="math inline">\(L\)</span></td>
+<td style="text-align: left;"><code>L[[j, k], :j] = L[[k, j], :j]</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">for <span class="math inline">\(i = j+1, \ldots, n\)</span> do</td>
+<td style="text-align: left;"><code>for i in range(j + 1, n):</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(L_{ij} \gets U_{ij}/U_{jj}\)</span></td>
+<td style="text-align: left;"><code>L[i, j] = U[i, j] / U[j, j]</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(U_{i,\,j:n} \gets U_{i,\,j:n} - L_{ij}\,U_{j,\,j:n}\)</span></td>
+<td style="text-align: left;"><code>U[i, j:] = U[i, j:] - L[i, j] * U[j, j:]</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">return <span class="math inline">\(P, L, U\)</span></td>
+<td style="text-align: left;"><code>return P, L, U</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The <code>dtype=float</code> matters: if <code>A</code> holds integers, <code>U = np.array(A)</code> is an integer array, and every update is silently truncated (practice problem 4). In the last line, the pseudocode’s columns <span class="math inline">\(j, \ldots, n\)</span> are the 0-based columns <code>j</code>, …, <code>n-1</code> for the 0-based loop variable <code>j</code> (which is the pseudocode’s <span class="math inline">\(j - 1\)</span>), and that is the slice <code>j:</code>. The pseudocode never sets <span class="math inline">\(U_{ij}\)</span> to zero explicitly; the update makes it <span class="math inline">\(U_{ij} - (U_{ij}/U_{jj})U_{jj}\)</span>, which in floating point can be a rounding-level number instead of an exact 0. Chapter 5’s <code>lu_no_pivot</code> sets it to <code>0.0</code> for that reason, and <code>np.triu(U)</code> does the same afterwards.</p>
+<p>SciPy’s <code>sla.lu(A)</code> returns <code>P, L, U</code> with <span class="math inline">\(A = PLU\)</span>, while the chapter’s convention is <span class="math inline">\(PA = LU\)</span>. The two permutation matrices are transposes of each other.</p>
+<pre class="python live"><code>def lu_pp(A):
+    &quot;&quot;&quot;PA = LU with partial pivoting (the chapter&#39;s Algorithm for LU).&quot;&quot;&quot;
+    U = np.array(A, dtype=float)
+    n = U.shape[0]
+    L = np.eye(n)
+    P = np.eye(n)
+    for j in range(n - 1):
+        k = j + np.argmax(np.abs(U[j:, j]))
+        if U[k, j] == 0:
+            raise ValueError(&quot;A is singular&quot;)
+        U[[j, k]] = U[[k, j]]
+        P[[j, k]] = P[[k, j]]
+        L[[j, k], :j] = L[[k, j], :j]
+        for i in range(j + 1, n):
+            L[i, j] = U[i, j] / U[j, j]
+            U[i, j:] = U[i, j:] - L[i, j] * U[j, j:]
+    return P, L, U
+
+rng = np.random.default_rng(2)
+A = rng.standard_normal((5, 5))
+P, L, U = lu_pp(A)
+print(&quot;PA = LU:&quot;, np.allclose(P @ A, L @ U))
+print(&quot;largest |multiplier|:&quot;, f&quot;{np.max(np.abs(np.tril(L, -1))):.3f}&quot;)
+Ps, Ls, Us = sla.lu(A)                            # scipy: A = Ps Ls Us
+print(&quot;same as scipy (P = Ps^T):&quot;, np.allclose(P, Ps.T), np.allclose(L, Ls), np.allclose(U, Us))
+
+# The example of Chapter 5 that needs a row exchange
+A2 = np.array([[1e-20, 1.0], [1.0, 1.0]])
+P2, L2, U2 = lu_pp(A2)
+y = sla.solve_triangular(L2, P2 @ np.array([1.0, 2.0]), lower=True)
+print(&quot;solution of the tiny-pivot example:&quot;, sla.solve_triangular(U2, y))</code></pre><div class="saved"><pre>PA = LU: True
+largest |multiplier|: 0.993
+same as scipy (P = Ps^T): True True True
+solution of the tiny-pivot example: [1. 1.]
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<h3 id="the-classical-rungekutta-method-rk4">The classical Runge–Kutta method (RK4)</h3>
+<p>RK4 is written out in <a href="08-odes.html#eq-rk4">(8.8)</a>. In code it is cleanest as one case of the general explicit step, <a href="08-odes.html#alg-runge-kutta">Algorithm 8.2</a>, with the Butcher table of <a href="08-odes.html#rk">Chapter 8</a> stored in arrays <code>a</code>, <code>b</code>, <code>c</code>. Stage <span class="math inline">\(i\)</span> (<span class="math inline">\(i = 1, \ldots, s\)</span>) is row <code>i-1</code> of an array <code>k</code>, so that the stages may be vectors.</p>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Pseudocode (1-based)</th>
+<th style="text-align: left;">Python (0-based)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Input: <span class="math inline">\(c_i\)</span>, <span class="math inline">\(a_{ij}\)</span> (<span class="math inline">\(j &lt; i\)</span>), <span class="math inline">\(b_i\)</span></td>
+<td style="text-align: left;"><code>c = np.array([0, 1/2, 1/2, 1])</code>, <code>b = np.array([1/6, 1/3, 1/3, 1/6])</code>, <code>a</code> a 4×4 array, zero on and above the diagonal</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">(storage for <span class="math inline">\(k_1, \ldots, k_s\)</span>)</td>
+<td style="text-align: left;"><code>k = np.zeros((s,) + np.shape(y))</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">for <span class="math inline">\(i = 1, \ldots, s\)</span> do</td>
+<td style="text-align: left;"><code>for i in range(s):</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(k_i \gets f\big(t_n + c_ih,\ y_n + h\sum_{j&lt;i}a_{ij}k_j\big)\)</span></td>
+<td style="text-align: left;"><code>k[i] = f(t + c[i] * h, y + h * (a[i, :i] @ k[:i]))</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">return <span class="math inline">\(y_n + h\sum_i b_ik_i\)</span></td>
+<td style="text-align: left;"><code>return y + h * (b @ k)</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The sum <span class="math inline">\(\sum_{j&lt;i} a_{ij}k_j\)</span> is over <span class="math inline">\(j = 1, \ldots, i-1\)</span>; with 0-based <code>i</code> it is over <code>j = 0, …, i-1</code>, which is <code>a[i, :i] @ k[:i]</code>. For the first stage it is an empty sum, and <code>a[0, :0] @ k[:0]</code> is zero, of the right shape. With <span class="math inline">\(a_{21} = a_{32} = \tfrac12\)</span> and <span class="math inline">\(a_{43} = 1\)</span>, the 0-based entries are <code>a[1, 0]</code>, <code>a[2, 1]</code> and <code>a[3, 2]</code>.</p>
+<pre class="python live"><code>c = np.array([0, 1/2, 1/2, 1])
+b = np.array([1/6, 1/3, 1/3, 1/6])
+a = np.zeros((4, 4))
+a[1, 0], a[2, 1], a[3, 2] = 1/2, 1/2, 1
+
+def rk_step(f, t, y, h, a=a, b=b, c=c):
+    &quot;&quot;&quot;One step of an explicit Runge-Kutta method (RK4 by default).&quot;&quot;&quot;
+    s = len(b)
+    k = np.zeros((s,) + np.shape(y))
+    for i in range(s):
+        k[i] = f(t + c[i] * h, y + h * (a[i, :i] @ k[:i]))
+    return y + h * (b @ k)
+
+def rk4(f, t0, t_end, y0, n_steps):
+    h = (t_end - t0) / n_steps
+    y = np.array(y0, dtype=float)
+    for m in range(n_steps):
+        y = rk_step(f, t0 + m * h, y, h)
+    return y
+
+logistic = lambda t, x: x * (1 - x / 10)                 # alpha = 1, K = 10
+print(f&quot;one step, h = 1, from x0 = 1: {rk_step(logistic, 0.0, 1.0, 1.0):.4f}  (Chapter 8: 2.3160)&quot;)
+
+exact = 10 / (1 + 9 * np.exp(-2.0))                      # x(2)
+errs = [abs(rk4(logistic, 0, 2, 1.0, N) - exact) for N in [10, 20, 40]]
+print(&quot;errors at t = 2:&quot;, [f&quot;{e:.2e}&quot; for e in errs], &quot; observed orders:&quot;, np.round(np.log2(np.array(errs[:-1]) / errs[1:]), 2))
+
+# A system: the harmonic oscillator y&#39;&#39; = -y as (y, v), against solve_ivp
+osc = lambda t, z: np.array([z[1], -z[0]])
+mine = rk4(osc, 0, 5, [1.0, 0.0], 200)
+lib = solve_ivp(osc, (0, 5), [1.0, 0.0], rtol=1e-11, atol=1e-12).y[:, -1]
+print(&quot;system, agrees with solve_ivp to&quot;, f&quot;{np.max(np.abs(mine - lib)):.1e}&quot;, &quot;  exact (cos 5, -sin 5):&quot;, np.round([np.cos(5), -np.sin(5)], 6))</code></pre><div class="saved"><pre>one step, h = 1, from x0 = 1: 2.3160  (Chapter 8: 2.3160)
+errors at t = 2: [&#x27;1.75e-05&#x27;, &#x27;1.14e-06&#x27;, &#x27;7.29e-08&#x27;]  observed orders: [3.94 3.97]
+system, agrees with solve_ivp to 1.6e-08   exact (cos 5, -sin 5): [0.283662 0.958924]
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<h2 id="practice">Practice</h2>
+<p>These are written at the scope of an exam question: read the code, predict what it prints, and fix it. No computer needed.</p>
+<p><span id="problem-1"></span><strong>1. (Off by one.)</strong> The code should compute <span class="math inline">\(\sum_{i=1}^{n} i^2\)</span> for <span class="math inline">\(n = 4\)</span>.</p>
+<pre class="python"><code>n = 4
+total = 0
+for i in range(1, n):
+    total += i**2
+print(total)</code></pre>
+<ol type="a">
+<li>What does it print, and what is the correct value? (b) Fix the loop. (c) Write the sum as one NumPy expression.</li>
+</ol>
+<details>
+<summary>
+Solution
+</summary>
+<ol type="a">
+<li><code>range(1, 4)</code> is 1, 2, 3, so it prints <code>14</code>. The correct value is <span class="math inline">\(1 + 4 + 9 + 16 = 30\)</span>. (b) <code>for i in range(1, n + 1):</code>. (c) <code>np.sum(np.arange(1, n + 1)**2)</code>, or <code>(np.arange(1, n + 1)**2).sum()</code>.</li>
+</ol>
+</details>
+<p><span id="problem-2"></span><strong>2. (Shapes.)</strong> What does each line print?</p>
+<pre class="python"><code>x = np.array([1.0, 2.0, 3.0])
+y = x.reshape(3, 1)
+print(x.T @ x, x.T.shape)
+print((x - y).shape)
+print((x - y)[0])
+print(np.outer(x, x)[1, 2])</code></pre>
+<details>
+<summary>
+Solution
+</summary>
+<ul>
+<li><code>14.0 (3,)</code>: <code>x.T</code> is the same 1-D array, and <code>x @ x</code> is the dot product <span class="math inline">\(1 + 4 + 9\)</span>.</li>
+<li><code>(3, 3)</code>: <code>(3,)</code> and <code>(3, 1)</code> broadcast to <code>(3, 3)</code>, with entries <span class="math inline">\(x_j - y_i\)</span>.</li>
+<li><code>[0. 1. 2.]</code>: row 0 is <span class="math inline">\(x_j - y_0 = x_j - 1\)</span>.</li>
+<li><code>6.0</code>: entry <code>[1, 2]</code> of <span class="math inline">\(\mathbf x\mathbf x^{\mathsf T}\)</span> is <span class="math inline">\(x_2x_3 = 2\cdot3\)</span> in 1-based terms.</li>
+</ul>
+</details>
+<p><span id="problem-3"></span><strong>3. (A row exchange.)</strong> A student’s pivoting step is</p>
+<pre class="python"><code>U = np.array([[1.0, 2.0], [3.0, 4.0]])
+U[0], U[1] = U[1], U[0]
+print(U)</code></pre>
+<ol type="a">
+<li>What does it print? (b) Explain why, and give a correct line.</li>
+</ol>
+<details>
+<summary>
+Solution
+</summary>
+<ol type="a">
+<li></li>
+</ol>
+<pre><code>[[3. 4.]
+ [3. 4.]]</code></pre>
+<ol start="2" type="a">
+<li>The right side is the tuple <code>(U[1], U[0])</code> of <strong>views</strong> into <code>U</code>, not copies. The first assignment copies row 1 into row 0, so the view <code>U[0]</code> now holds <code>[3, 4]</code>, and the second assignment copies that into row 1. Correct: <code>U[[0, 1]] = U[[1, 0]]</code> (fancy indexing on the right makes a copy), or <code>U[[j, k]] = U[[k, j]]</code> in general.</li>
+</ol>
+</details>
+<p><span id="problem-4"></span><strong>4. (A silent truncation.)</strong> One step of elimination on the matrix of <a href="05-linear.html#lu">Chapter 5</a> with a different second row:</p>
+<pre class="python"><code>A = np.array([[2, 1], [4, 3]])
+A[1] = A[1] - 2.5 * A[0]
+print(A)</code></pre>
+<ol type="a">
+<li>What should the second row be in exact arithmetic? (b) What does the code print, and why? (c) Fix it.</li>
+</ol>
+<details>
+<summary>
+Solution
+</summary>
+<ol type="a">
+<li><span class="math inline">\((4 - 5,\ 3 - 2.5) = (-1, 0.5)\)</span>. (b) It prints</li>
+</ol>
+<pre><code>[[ 2  1]
+ [-1  0]]</code></pre>
+<p><code>A</code> is an integer array because every entry was written as an integer. The right side is a float array, and assigning it into an integer array truncates <span class="math inline">\(0.5\)</span> to <span class="math inline">\(0\)</span> without any warning. (c) <code>A = np.array([[2, 1], [4, 3]], dtype=float)</code>, as <code>lu_no_pivot</code> in Chapter 5 and <code>lu_pp</code> above do.</p>
+</details>
+<p><span id="problem-5"></span><strong>5. (A loop that never ends.)</strong> A simulation should stop at <span class="math inline">\(t = 1\)</span>:</p>
+<pre class="python"><code>t, h, steps = 0.0, 0.1, 0
+while t != 1.0:
+    t += h
+    steps += 1
+    if steps &gt; 20:
+        break
+print(steps, t)</code></pre>
+<ol type="a">
+<li>What does it print? (b) Why does <code>t</code> never equal <code>1.0</code>? (c) Rewrite the loop so that it takes exactly 10 steps and ends at exactly <span class="math inline">\(t = 1\)</span>.</li>
+</ol>
+<details>
+<summary>
+Solution
+</summary>
+<ol type="a">
+<li><code>21 2.1000000000000005</code>: the safety <code>break</code> is what stops it. (b) 0.1 is not a binary fraction (<a href="01-foundations.html#floating-point">Chapter 1</a>), and after ten additions <code>t</code> is <code>0.9999999999999999</code>, so the test <code>t != 1.0</code> is still true, and from then on <code>t</code> only moves away from 1. (c) Count steps with an integer and compute <code>t</code> from it:</li>
+</ol>
+<pre class="python"><code>n_steps = round(1.0 / h)          # 10
+for k in range(1, n_steps + 1):
+    t = k * h                     # k*h, not repeated addition</code></pre>
+<p>At <code>k = 10</code>, <code>t = 10 * 0.1</code>, which rounds to exactly <code>1.0</code>. (In general, <code>np.linspace(0, 1, n_steps + 1)</code> gives the times with both ends exact.)</p>
+</details>
+<p><span id="problem-6"></span><strong>6. (Centering data.)</strong> <code>X</code> holds 5 measurements (rows) from each of 3 sensors (columns). The code should subtract each sensor’s mean.</p>
+<pre class="python"><code>X = np.arange(15.0).reshape(5, 3)
+Xc = X - X.mean(axis=1)</code></pre>
+<ol type="a">
+<li>What happens? (b) Fix it, and say what <code>Xc.mean(axis=0)</code> should then print. (c) If <code>X</code> had 3 measurements from 3 sensors, what would the buggy line do?</li>
+</ol>
+<details>
+<summary>
+Solution
+</summary>
+<ol type="a">
+<li><code>ValueError: operands could not be broadcast together with shapes (5,3) (5,)</code>. <code>X.mean(axis=1)</code> is the mean of each <em>row</em>, shape <code>(5,)</code>, and 5 does not match the trailing size 3. (b) <code>Xc = X - X.mean(axis=0)</code>: shape <code>(3,)</code> broadcasts across the rows, and <code>Xc.mean(axis=0)</code> prints <code>[0. 0. 0.]</code>. (c) With shape <code>(3, 3)</code> the row means have shape <code>(3,)</code>, which broadcasts, so the code runs without error and subtracts the mean of row <span class="math inline">\(j\)</span> from column <span class="math inline">\(j\)</span>. That is a wrong answer with no message, which is why you should check shapes, not just whether the code runs.</li>
+</ol>
+</details>
+<nav class="pager" aria-label="Previous and next page">
+<a href="G-coding.html">← Coding Tutorials</a>
+<a href="H-debugging.html">Debugging →</a>
+</nav>
+<footer>Some material adapted with permission from MATH 3350 materials by Dr. Yi Jiang, Georgia State University (Spring 2026).</footer>
+</main>
+<aside class="toc"><p class="group">On this page</p><ul>
+<li><a href="#indices" id="toc-indices">Indices</a></li>
+<li><a href="#shapes" id="toc-shapes">Shapes</a></li>
+<li><a href="#products" id="toc-products">Products and broadcasting</a></li>
+<li><a href="#vectorize" id="toc-vectorize">Sums and loops into array operations</a></li>
+<li><a href="#linalg" id="toc-linalg">Linear algebra names</a></li>
+<li><a href="#comparisons" id="toc-comparisons">Floating-point comparisons</a></li>
+<li><a href="#translations" id="toc-translations">Algorithms line by line</a>
+<ul>
+<li><a href="#the-thomas-algorithm" id="toc-the-thomas-algorithm">The Thomas algorithm</a></li>
+<li><a href="#lu-factorization-with-partial-pivoting" id="toc-lu-factorization-with-partial-pivoting">LU factorization with partial pivoting</a></li>
+<li><a href="#the-classical-rungekutta-method-rk4" id="toc-the-classical-rungekutta-method-rk4">The classical Runge–Kutta method (RK4)</a></li>
+</ul></li>
+<li><a href="#practice" id="toc-practice">Practice</a></li>
+</ul></aside>
+</div>
+<script src="static/vendor/codemirror.js"></script><script src="static/vendor/python.js"></script>
+<script src="static/live.js"></script>
+
+</body></html>

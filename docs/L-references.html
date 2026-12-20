@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>References – MATH 3350</title>
+<link rel="stylesheet" href="static/vendor/codemirror.css">
+<link rel="stylesheet" href="static/style.css">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="topbar">
+  <button id="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="sidebar">☰</button>
+  <a class="brand" href="index.html">MATH 3350 – Scientific Computing</a>
+  <span class="term">Spring 2027</span>
+  <nav class="toplinks"><a href="files/Math3350_S27_Syllabus.pdf">Syllabus PDF</a><a href="https://github.com/tlstellGSU/math3350-sp27">GitHub</a></nav>
+</header>
+<div class="layout">
+<nav id="sidebar" aria-label="Course pages">
+<p class="group">Course</p><ul>
+<li><a href="index.html">Home</a></li>
+<li><a href="syllabus.html">Syllabus</a></li>
+<li><a href="schedule.html">Schedule</a></li>
+</ul><p class="group">Part I: Foundations</p><ul>
+<li><a href="01-foundations.html">1  Foundations of Scientific Computing</a></li>
+</ul><p class="group">Part II: Numerical Recipes</p><ul>
+<li><a href="02-roots.html">2  Root-Finding and Nonlinear Systems</a></li>
+<li><a href="03-fitting.html">3  Interpolation and Least Squares</a></li>
+<li><a href="04-calculus.html">4  Numerical Differentiation and Integration</a></li>
+<li><a href="05-linear.html">5  Linear Systems</a></li>
+<li><a href="06-eigen.html">6  Eigenvalues, QR and the SVD</a></li>
+<li><a href="07-optimization.html">7  Optimization</a></li>
+</ul><p class="group">Part III: Models in Time and Chance</p><ul>
+<li><a href="08-odes.html">8  Solving Differential Equations</a></li>
+<li><a href="09-dynamics.html">9  Oscillations, Chaos and Neurons</a></li>
+<li><a href="10-markov.html">10  Markov Chains and Probability</a></li>
+</ul><p class="group">Assignments</p><ul>
+<li><a href="assignment-0.html">Assignment 0</a></li>
+<li><a href="assignment-1.html">Assignment 1  (Ch. 1)</a></li>
+<li><a href="assignment-2.html">Assignment 2  (Ch. 2)</a></li>
+<li><a href="assignment-3.html">Assignment 3  (Ch. 3)</a></li>
+<li><a href="assignment-4.html">Assignment 4  (Ch. 4)</a></li>
+<li><a href="assignment-5.html">Assignment 5  (Ch. 5–6)</a></li>
+<li><a href="assignment-6.html">Assignment 6  (Ch. 7–8)</a></li>
+<li><a href="assignment-7.html">Assignment 7  (Ch. 9)</a></li>
+</ul><p class="group">Project</p><ul>
+<li><a href="project.html">Instructions</a></li>
+<li><a href="rubric.html">Q&amp;A Rubric</a></li>
+</ul><p class="group">Appendix A: Mathematical Background</p><ul>
+<li><a href="A-calculus.html">A.1  Calculus of One Variable</a></li>
+<li><a href="B-multivariable.html">A.2  Calculus of Several Variables</a></li>
+<li><a href="C-linear-algebra.html">A.3  Linear Algebra</a></li>
+<li><a href="D-odes.html">A.4  Differential Equations</a></li>
+<li><a href="Q-probability.html">A.5  Probability</a></li>
+<li><a href="N-error-analysis.html">A.6  Error Analysis and Conditioning</a></li>
+</ul><p class="group">Appendix B: Computing Tools</p><ul>
+<li><a href="E-terminal.html">B.1  The Terminal</a></li>
+<li><a href="F-vscode.html">B.2  Setting Up Python and VS Code</a></li>
+<li><a href="I-colab.html">B.3  Google Colab</a></li>
+<li><a href="J-github.html">B.4  Git and GitHub</a></li>
+<li><a href="G-coding.html">B.5  Coding Tutorials</a></li>
+<li><a href="O-numpy.html">B.6  From Mathematics to NumPy</a></li>
+<li><a href="H-debugging.html">B.7  Debugging</a></li>
+</ul><p class="group">Appendix C: Course Resources</p><ul>
+<li><a href="M-readiness.html">C.1  Readiness Check</a></li>
+<li><a href="P-notation.html">C.2  Notation and Symbols</a></li>
+<li><a href="X-examples.html">C.3  Index of Worked Examples</a></li>
+<li><a href="K-figures.html">C.4  How the Figures Are Made</a></li>
+<li><a href="L-references.html" aria-current="page">C.5  References</a></li>
+</ul>
+</nav>
+<main id="main">
+<h1><span class="num">C.5</span> References</h1>
+
+
+
+<p>The books, papers, data and software used in these notes. Each chapter ends with a list of the matching sections, under <strong>References and further reading</strong>, with links to the entries here. All of the course material is written for this course: no text, figure or code is copied from these books. The free books are the main texts; the others are optional references, and you do not need to buy them.</p>
+<h2 id="free">Main texts (free online)</h2>
+<ul>
+<li><span id="nelson"></span>Nelson, B. <em>Scientific Computing with Python</em>. Online book. <a href="https://caam37830.github.io/book/00_python/using_python.html" class="uri">https://caam37830.github.io/book/00_python/using_python.html</a></li>
+<li><span id="severance"></span>Severance, C. R. <em>Python for Everybody</em>. Online book. <a href="https://www.py4e.com/" class="uri">https://www.py4e.com/</a></li>
+<li><span id="wentworth"></span>Wentworth, P., Elkner, J., Downey, A. B. and Meyers, C. <em>How to Think Like a Computer Scientist: Learning with Python 3</em>, 3rd edition (documentation release of April 17, 2020). <a href="https://openbookproject.net/thinkcs/python/english3e/" class="uri">https://openbookproject.net/thinkcs/python/english3e/</a></li>
+</ul>
+<h2 id="books">Textbooks (optional references)</h2>
+<ul>
+<li><span id="brown"></span>Brown, J. D. <em>Introduction to Scientific Computation: A First Course for Physics, Mathematics and Engineering Majors</em>. Hackensack, NJ: World Scientific, 2026. ISBN 9789819815487 (hardcover), 9789819816644 (paperback).</li>
+<li><span id="kutz"></span>Kutz, J. N. <em>Data-Driven Modeling &amp; Scientific Computation: Methods for Complex Systems &amp; Big Data</em>, 2nd edition. Oxford: Oxford University Press, 2026. ISBN 9780198929093, 9780198929086 (paperback).</li>
+<li><span id="mitsotakis"></span>Mitsotakis, D. <em>Computational Mathematics: An Introduction to Numerical Analysis and Scientific Computing with Python</em>. Boca Raton, FL: CRC Press, 2023. ISBN 9781032262390 (hardback), 9781032262406 (paperback).</li>
+<li><span id="small"></span>Small, M. <em>Dynamics of Biological Systems</em>. Boca Raton, FL: CRC Press, 2012. ISBN 9781439897065 (ebook).</li>
+<li><span id="smith"></span>Smith, J. <em>Scientific Computing with Python: Mastering NumPy and SciPy</em>. HiTeX Press, 2024.</li>
+<li><span id="stanescu"></span>Stanescu, D. and Lee, L. <em>A Gentle Introduction to Scientific Computing</em>. Numerical Analysis and Scientific Computing Series. Boca Raton, FL: CRC Press, 2022. ISBN 9780367206840 (hardback), 9781032261317 (paperback).</li>
+</ul>
+<h2 id="papers">Papers and data used in the chapters</h2>
+<ul>
+<li><span id="hodgkin-huxley"></span>Hodgkin, A. L. and Huxley, A. F. “A quantitative description of membrane current and its application to conduction and excitation in nerve.” <em>Journal of Physiology</em> 117(4), 500–544 (1952). <a href="https://doi.org/10.1113/jphysiol.1952.sp004764">doi:10.1113/jphysiol.1952.sp004764</a>. The model of <a href="09-dynamics.html">Chapter 9</a>.</li>
+<li><span id="bmj1978"></span>“Influenza in a boarding school.” <em>British Medical Journal</em> 1(6112), News and Notes, March 4, 1978. The data of <a href="08-odes.html#influenza">Chapter 8</a>, as transcribed in the <code>outbreaks</code> R package: <a href="https://www.reconverse.org/outbreaks/reference/influenza_england_1978_school.html" class="uri">https://www.reconverse.org/outbreaks/reference/influenza_england_1978_school.html</a></li>
+<li><span id="marko-siggia"></span>Marko, J. F. and Siggia, E. D. “Stretching DNA.” <em>Macromolecules</em> 28(26), 8759–8770 (1995). <a href="https://doi.org/10.1021/ma00130a008">doi:10.1021/ma00130a008</a>. The worm-like-chain force formula of <a href="04-calculus.html#practice">Chapter 4</a>, Problem 2.</li>
+<li><span id="kittel"></span>Kittel, C. <em>Introduction to Solid State Physics</em>, 7th edition. New York: Wiley, 1996. The Debye temperature of copper, 343 K (the low-temperature value), used in <a href="04-calculus.html#debye">Chapter 4</a>.</li>
+<li><span id="census"></span>U.S. Census Bureau. Resident population of the United States at each census. <a href="https://www.census.gov/data/tables/time-series/dec/popchange-data-text.html" class="uri">https://www.census.gov/data/tables/time-series/dec/popchange-data-text.html</a>. The data of <a href="03-fitting.html">Chapter 3</a>.</li>
+</ul>
+<h2 id="further">Further reading cited in the theorems</h2>
+<p>The theorem boxes state some results without a full proof and point to one of these for it. None of them is required for the course.</p>
+<p><strong>Numerical linear algebra</strong></p>
+<ul>
+<li><span id="higham"></span>Higham, N. J. <em>Accuracy and Stability of Numerical Algorithms</em>, 2nd edition. Philadelphia: SIAM, 2002.</li>
+<li><span id="trefethen-bau"></span>Trefethen, L. N. and Bau, D. <em>Numerical Linear Algebra</em>. Philadelphia: SIAM, 1997.</li>
+<li><span id="golub-van-loan"></span>Golub, G. H. and Van Loan, C. F. <em>Matrix Computations</em>, 4th edition. Baltimore: Johns Hopkins University Press, 2013.</li>
+<li><span id="horn-johnson"></span>Horn, R. A. and Johnson, C. R. <em>Matrix Analysis</em>, 2nd edition. Cambridge: Cambridge University Press, 2013.</li>
+<li><span id="wilkinson"></span>Wilkinson, J. H. “Error analysis of direct methods of matrix inversion.” <em>Journal of the ACM</em> 8(3), 281–330 (1961).</li>
+<li><span id="eckart-young"></span>Eckart, C. and Young, G. “The approximation of one matrix by another of lower rank.” <em>Psychometrika</em> 1(3), 211–218 (1936).</li>
+<li><span id="mirsky"></span>Mirsky, L. “Symmetric gauge functions and unitarily invariant norms.” <em>Quarterly Journal of Mathematics</em> 11(1), 50–59 (1960).</li>
+</ul>
+<p><strong>Approximation, quadrature and analysis</strong></p>
+<ul>
+<li><span id="trefethen-atap"></span>Trefethen, L. N. <em>Approximation Theory and Approximation Practice</em>. Philadelphia: SIAM, 2013.</li>
+<li><span id="de-boor"></span>de Boor, C. <em>A Practical Guide to Splines</em>, revised edition. New York: Springer, 2001.</li>
+<li><span id="davis-rabinowitz"></span>Davis, P. J. and Rabinowitz, P. <em>Methods of Numerical Integration</em>, 2nd edition. Orlando: Academic Press, 1984.</li>
+<li><span id="stoer-bulirsch"></span>Stoer, J. and Bulirsch, R. <em>Introduction to Numerical Analysis</em>, 3rd edition. New York: Springer, 2002.</li>
+</ul>
+<p><strong>Nonlinear equations and optimization</strong></p>
+<ul>
+<li><span id="dennis-schnabel"></span>Dennis, J. E. and Schnabel, R. B. <em>Numerical Methods for Unconstrained Optimization and Nonlinear Equations</em>. Philadelphia: SIAM, 1996.</li>
+<li><span id="nocedal-wright"></span>Nocedal, J. and Wright, S. J. <em>Numerical Optimization</em>, 2nd edition. New York: Springer, 2006.</li>
+<li><span id="boyd-vandenberghe"></span>Boyd, S. and Vandenberghe, L. <em>Convex Optimization</em>. Cambridge: Cambridge University Press, 2004.</li>
+</ul>
+<p><strong>Differential equations and dynamical systems</strong></p>
+<ul>
+<li><span id="coddington-levinson"></span>Coddington, E. A. and Levinson, N. <em>Theory of Ordinary Differential Equations</em>. New York: McGraw-Hill, 1955.</li>
+<li><span id="hairer-1"></span>Hairer, E., Nørsett, S. P. and Wanner, G. <em>Solving Ordinary Differential Equations I: Nonstiff Problems</em>, 2nd edition. Berlin: Springer, 1993.</li>
+<li><span id="hairer-2"></span>Hairer, E. and Wanner, G. <em>Solving Ordinary Differential Equations II: Stiff and Differential-Algebraic Problems</em>, 2nd edition. Berlin: Springer, 1996.</li>
+<li><span id="hairer-lubich-wanner"></span>Hairer, E., Lubich, C. and Wanner, G. <em>Geometric Numerical Integration</em>, 2nd edition. Berlin: Springer, 2006.</li>
+<li><span id="perko"></span>Perko, L. <em>Differential Equations and Dynamical Systems</em>, 3rd edition. New York: Springer, 2001.</li>
+<li><span id="strogatz"></span>Strogatz, S. H. <em>Nonlinear Dynamics and Chaos</em>, 2nd edition. Boulder: Westview Press, 2015.</li>
+<li><span id="guckenheimer-holmes"></span>Guckenheimer, J. and Holmes, P. <em>Nonlinear Oscillations, Dynamical Systems, and Bifurcations of Vector Fields</em>. New York: Springer, 1983.</li>
+<li><span id="kuznetsov"></span>Kuznetsov, Y. A. <em>Elements of Applied Bifurcation Theory</em>, 3rd edition. New York: Springer, 2004.</li>
+<li><span id="eckmann-ruelle"></span>Eckmann, J.-P. and Ruelle, D. “Ergodic theory of chaos and strange attractors.” <em>Reviews of Modern Physics</em> 57(3), 617–656 (1985).</li>
+<li><span id="leveque"></span>LeVeque, R. J. <em>Finite Difference Methods for Ordinary and Partial Differential Equations</em>. Philadelphia: SIAM, 2007.</li>
+<li><span id="grinstead-snell"></span>Grinstead, C. M. and Snell, J. L. <em>Introduction to Probability</em>, 2nd revised edition. Providence: American Mathematical Society, 1997. Free online.</li>
+<li><span id="durrett"></span>Durrett, R. <em>Probability: Theory and Examples</em>, 5th edition. Cambridge: Cambridge University Press, 2019.</li>
+<li><span id="kemeny-snell"></span>Kemeny, J. G. and Snell, J. L. <em>Finite Markov Chains</em>. Princeton: Van Nostrand, 1960. Reprinted by Springer, 1976.</li>
+<li><span id="norris"></span>Norris, J. R. <em>Markov Chains</em>. Cambridge: Cambridge University Press, 1997.</li>
+<li><span id="levin-peres-wilmer"></span>Levin, D. A., Peres, Y. and Wilmer, E. L. <em>Markov Chains and Mixing Times</em>, 2nd edition. Providence: American Mathematical Society, 2017.</li>
+<li><span id="gillespie-1977"></span>Gillespie, D. T. “Exact stochastic simulation of coupled chemical reactions.” <em>The Journal of Physical Chemistry</em> 81(25), 2340–2361 (1977).</li>
+<li><span id="metropolis-1953"></span>Metropolis, N., Rosenbluth, A. W., Rosenbluth, M. N., Teller, A. H. and Teller, E. “Equation of state calculations by fast computing machines.” <em>The Journal of Chemical Physics</em> 21(6), 1087–1092 (1953).</li>
+</ul>
+<h2 id="software">Software</h2>
+<ul>
+<li><span id="matplotlib"></span>Hunter, J. D. “Matplotlib: A 2D Graphics Environment.” <em>Computing in Science &amp; Engineering</em> 9(3), 90–95 (2007). <a href="https://doi.org/10.1109/MCSE.2007.55">doi:10.1109/MCSE.2007.55</a></li>
+<li><span id="numpy"></span>Harris, C. R., Millman, K. J., van der Walt, S. J. et al. “Array programming with NumPy.” <em>Nature</em> 585(7825), 357–362 (2020). <a href="https://doi.org/10.1038/s41586-020-2649-2">doi:10.1038/s41586-020-2649-2</a></li>
+<li><span id="scipy"></span>Virtanen, P. et al. “SciPy 1.0: Fundamental Algorithms for Scientific Computing in Python.” <em>Nature Methods</em> 17(3), 261–272 (2020). <a href="https://doi.org/10.1038/s41592-019-0686-2">doi:10.1038/s41592-019-0686-2</a></li>
+<li><span id="pyodide"></span>Pyodide, Python in the web browser, which runs the example boxes on this site. <a href="https://pyodide.org" class="uri">https://pyodide.org</a></li>
+</ul>
+<h2 id="figures">Figures</h2>
+<ul>
+<li><span id="rougier"></span>Rougier, N. P., Droettboom, M. and Bourne, P. E. “Ten Simple Rules for Better Figures.” <em>PLoS Computational Biology</em> 10(9), e1003833 (2014). <a href="https://doi.org/10.1371/journal.pcbi.1003833">doi:10.1371/journal.pcbi.1003833</a>. See <a href="K-figures.html#sources">Appendix C.4</a>.</li>
+</ul>
+<nav class="pager" aria-label="Previous and next page">
+<a href="K-figures.html">← How the Figures Are Made</a>
+
+</nav>
+<footer>Some material adapted with permission from MATH 3350 materials by Dr. Yi Jiang, Georgia State University (Spring 2026).</footer>
+</main>
+<aside class="toc"><p class="group">On this page</p><ul>
+<li><a href="#free" id="toc-free">Main texts (free online)</a></li>
+<li><a href="#books" id="toc-books">Textbooks (optional references)</a></li>
+<li><a href="#papers" id="toc-papers">Papers and data used in the chapters</a></li>
+<li><a href="#further" id="toc-further">Further reading cited in the theorems</a></li>
+<li><a href="#software" id="toc-software">Software</a></li>
+<li><a href="#figures" id="toc-figures">Figures</a></li>
+</ul></aside>
+</div>
+
+<script src="static/live.js"></script>
+
+</body></html>

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assignment 2: Root-Finding and Nonlinear Systems – MATH 3350</title>
+<link rel="stylesheet" href="static/vendor/codemirror.css">
+<link rel="stylesheet" href="static/style.css">
+<script>window.MathJax={tex:{tags:'ams'}}</script>
+<script defer src="static/vendor/mathjax/tex-chtml.js"></script>
+</head>
+<body data-pyodide="314.0.8">
+<a class="skip" href="#main">Skip to main content</a>
+<header class="topbar">
+  <button id="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="sidebar">☰</button>
+  <a class="brand" href="index.html">MATH 3350 – Scientific Computing</a>
+  <span class="term">Spring 2027</span>
+  <nav class="toplinks"><a href="files/Math3350_S27_Syllabus.pdf">Syllabus PDF</a><a href="https://github.com/tlstellGSU/math3350-sp27">GitHub</a></nav>
+</header>
+<div class="layout">
+<nav id="sidebar" aria-label="Course pages">
+<p class="group">Course</p><ul>
+<li><a href="index.html">Home</a></li>
+<li><a href="syllabus.html">Syllabus</a></li>
+<li><a href="schedule.html">Schedule</a></li>
+</ul><p class="group">Part I: Foundations</p><ul>
+<li><a href="01-foundations.html">1  Foundations of Scientific Computing</a></li>
+</ul><p class="group">Part II: Numerical Recipes</p><ul>
+<li><a href="02-roots.html">2  Root-Finding and Nonlinear Systems</a></li>
+<li><a href="03-fitting.html">3  Interpolation and Least Squares</a></li>
+<li><a href="04-calculus.html">4  Numerical Differentiation and Integration</a></li>
+<li><a href="05-linear.html">5  Linear Systems</a></li>
+<li><a href="06-eigen.html">6  Eigenvalues, QR and the SVD</a></li>
+<li><a href="07-optimization.html">7  Optimization</a></li>
+</ul><p class="group">Part III: Models in Time and Chance</p><ul>
+<li><a href="08-odes.html">8  Solving Differential Equations</a></li>
+<li><a href="09-dynamics.html">9  Oscillations, Chaos and Neurons</a></li>
+<li><a href="10-markov.html">10  Markov Chains and Probability</a></li>
+</ul><p class="group">Assignments</p><ul>
+<li><a href="assignment-0.html">Assignment 0</a></li>
+<li><a href="assignment-1.html">Assignment 1  (Ch. 1)</a></li>
+<li><a href="assignment-2.html" aria-current="page">Assignment 2  (Ch. 2)</a></li>
+<li><a href="assignment-3.html">Assignment 3  (Ch. 3)</a></li>
+<li><a href="assignment-4.html">Assignment 4  (Ch. 4)</a></li>
+<li><a href="assignment-5.html">Assignment 5  (Ch. 5–6)</a></li>
+<li><a href="assignment-6.html">Assignment 6  (Ch. 7–8)</a></li>
+<li><a href="assignment-7.html">Assignment 7  (Ch. 9)</a></li>
+</ul><p class="group">Project</p><ul>
+<li><a href="project.html">Instructions</a></li>
+<li><a href="rubric.html">Q&amp;A Rubric</a></li>
+</ul><p class="group">Appendix A: Mathematical Background</p><ul>
+<li><a href="A-calculus.html">A.1  Calculus of One Variable</a></li>
+<li><a href="B-multivariable.html">A.2  Calculus of Several Variables</a></li>
+<li><a href="C-linear-algebra.html">A.3  Linear Algebra</a></li>
+<li><a href="D-odes.html">A.4  Differential Equations</a></li>
+<li><a href="Q-probability.html">A.5  Probability</a></li>
+<li><a href="N-error-analysis.html">A.6  Error Analysis and Conditioning</a></li>
+</ul><p class="group">Appendix B: Computing Tools</p><ul>
+<li><a href="E-terminal.html">B.1  The Terminal</a></li>
+<li><a href="F-vscode.html">B.2  Setting Up Python and VS Code</a></li>
+<li><a href="I-colab.html">B.3  Google Colab</a></li>
+<li><a href="J-github.html">B.4  Git and GitHub</a></li>
+<li><a href="G-coding.html">B.5  Coding Tutorials</a></li>
+<li><a href="O-numpy.html">B.6  From Mathematics to NumPy</a></li>
+<li><a href="H-debugging.html">B.7  Debugging</a></li>
+</ul><p class="group">Appendix C: Course Resources</p><ul>
+<li><a href="M-readiness.html">C.1  Readiness Check</a></li>
+<li><a href="P-notation.html">C.2  Notation and Symbols</a></li>
+<li><a href="X-examples.html">C.3  Index of Worked Examples</a></li>
+<li><a href="K-figures.html">C.4  How the Figures Are Made</a></li>
+<li><a href="L-references.html">C.5  References</a></li>
+</ul>
+</nav>
+<main id="main">
+<h1>Assignment 2: Root-Finding and Nonlinear Systems</h1>
+
+<div class="toolbar">
+<button id="run-all">Run all examples</button>
+
+
+<span id="py-status" role="status">Python starts when you run a box.</span></div>
+
+<p><strong>Due</strong> Tue, Feb 2, at the start of class. <strong>Covers</strong> <a href="02-roots.html">Chapter 2</a>. Submit your <code>.ipynb</code> file in iCollege.</p>
+<p>This assignment goes with Chapter 2, <em>Root-Finding and Nonlinear Systems</em>. Do it in a <strong>new notebook of your own</strong>, not in the chapter notebook. <a href="I-colab.html#own-notebook">Appendix B.3</a> shows how to set it up and name it. Start your notebook with the cell below. It loads the libraries the assignment uses, so your notebook runs on its own.</p>
+<pre class="python live start"><code># Start of the notebook: libraries and code from Chapter 2
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.optimize import brentq</code></pre>
+<p>For each part, add a heading, copy any starter code and check cell shown with it, and write your answer. Submit your <code>.ipynb</code> file in iCollege.</p>
+<p><strong>Part 1. Newton’s method.</strong> Write <code>newton(f, df, x0, tol, max_iter)</code>. Return the root and the array of iterates. Stop when the step is smaller than <code>tol * max(1, |x|)</code>. Raise a <code>RuntimeError</code> if the derivative is zero or if the method has not converged after <code>max_iter</code> steps.</p>
+<pre class="python live exercise"><code>def newton(f, df, x0, tol=1e-12, max_iter=50):
+    &quot;&quot;&quot;Newton&#39;s method. Returns (root, history).&quot;&quot;&quot;
+    # TODO
+    raise NotImplementedError</code></pre>
+<pre class="python live check"><code>r2, h = newton(lambda x: x**2 - 2, lambda x: 2 * x, 1.0)
+assert abs(r2 - np.sqrt(2)) &lt; 1e-12
+assert len(h) &lt;= 8, f&quot;took {len(h)} iterates; quadratic convergence needs fewer&quot;
+for bad in [(lambda x: x**2 + 1, lambda x: 2 * x, 0.0), (np.arctan, lambda x: 1 / (1 + x**2), 1.5)]:
+    try:
+        with np.errstate(all=&quot;ignore&quot;):
+            newton(*bad)
+    except RuntimeError:
+        pass
+    else:
+        raise AssertionError(&quot;expected a RuntimeError when the method fails&quot;)
+print(&quot;All checks passed.&quot;)</code></pre>
+<p><strong>Part 2. Observed order.</strong> Apply your <code>newton</code> to <span class="math inline">\(f(x) = x - \cos x\)</span> from <span class="math inline">\(x_0 = 0\)</span>, and compute the observed orders. Then do the same for <span class="math inline">\(f(x) = (x-1)^2 e^x\)</span> from <span class="math inline">\(x_0 = 2\)</span>. Explain the difference.</p>
+<pre class="python live exercise"><code># Part 2: your code</code></pre>
+<p><strong>Part 3. When Newton fails.</strong> Run your <code>newton</code> on <span class="math inline">\(\arctan x\)</span> from <span class="math inline">\(x_0 = 1.3\)</span> and <span class="math inline">\(x_0 = 1.5\)</span>. Plot the iterates or draw the tangent lines, and explain what happens.</p>
+<pre class="python live exercise"><code># Part 3: your code</code></pre>
+<p><strong>Part 4. Model-driven.</strong> Solve Kepler’s equation for <span class="math inline">\(e = 0.99\)</span> and 200 values of <span class="math inline">\(M\)</span> with your <code>newton</code>, starting from <span class="math inline">\(E_0 = M\)</span>. Report the largest residual and the largest number of steps. If any value of <span class="math inline">\(M\)</span> fails, find a better starting guess.</p>
+<pre class="python live exercise"><code># Part 4: your code</code></pre>
+<p><strong>Part 5. Data-driven.</strong> A cup of coffee starts at 90°C in a 22°C room and measures 61.5°C after 12 minutes. Use root-finding to estimate <span class="math inline">\(k\)</span> in Newton’s law of cooling, and check it against the exact formula. If the thermometer is accurate to ±1°C, what range of <span class="math inline">\(k\)</span> is consistent with the measurement?</p>
+<pre class="python live exercise"><code># Part 5: your code</code></pre>
+<p><strong>Part 6. Theory.</strong> <a href="02-roots.html#thm-newton">Theorem 2.3</a> assumes <span class="math inline">\(f&#39;(r) \ne 0\)</span>. This part proves what you observed in Part 2 when that assumption fails. Let <span class="math display">\[ f(x) = (x - r)^m\,q(x), \]</span> where <span class="math inline">\(m \ge 2\)</span> is an integer and <span class="math inline">\(q\)</span> is continuously differentiable near <span class="math inline">\(r\)</span> with <span class="math inline">\(q(r) \ne 0\)</span>, so <span class="math inline">\(r\)</span> is a root of multiplicity <span class="math inline">\(m\)</span>. Write <span class="math inline">\(e_n = x_n - r\)</span>, and assume that no iterate equals <span class="math inline">\(r\)</span> exactly.</p>
+<ol type="a">
+<li><p>Show that a Newton step gives exactly <span class="math display">\[ e_{n+1} = e_n\,\frac{(m - 1)\,q(x_n) + e_n\,q&#39;(x_n)}{m\,q(x_n) + e_n\,q&#39;(x_n)} \]</span> whenever the denominator is not zero.</p></li>
+<li><p>Prove that there is a <span class="math inline">\(\delta &gt; 0\)</span> such that Newton’s method converges to <span class="math inline">\(r\)</span> from every <span class="math inline">\(x_0\)</span> with <span class="math inline">\(|x_0 - r| \le \delta\)</span>, and that <span class="math inline">\(e_{n+1}/e_n \to 1 - 1/m\)</span>. So the convergence is only linear.</p></li>
+<li><p>The <strong>modified Newton method</strong> is <span class="math inline">\(x_{n+1} = x_n - m\,f(x_n)/f&#39;(x_n)\)</span>. Find the corresponding formula for <span class="math inline">\(e_{n+1}\)</span>, and prove that for <span class="math inline">\(x_0\)</span> close enough to <span class="math inline">\(r\)</span> it converges with <span class="math inline">\(|e_{n+1}| \le C\,e_n^2\)</span> for some constant <span class="math inline">\(C\)</span>.</p></li>
+<li><p>Apply (a)–(c) to <span class="math inline">\(f(x) = (x - 1)^2e^x\)</span> from Part 2. Find the limits of <span class="math inline">\(e_{n+1}/e_n\)</span> for Newton’s method and of <span class="math inline">\(e_{n+1}/e_n^2\)</span> for the modified method, and check them numerically (extend your Part 2 code to the modified method). Why is the modified method rarely usable as it stands?</p></li>
+</ol>
+<p>Write your answer in a Markdown cell of your notebook; math works between <code>$</code> signs.</p>
+<p><strong>Part 7. AI Acknowledgement.</strong> State which AI tools you used, what they assisted with, and how you verified the result. If you used none, write “AI Acknowledgement: none.”</p>
+<nav class="pager" aria-label="Previous and next page">
+<a href="02-roots.html">← Root-Finding and Nonlinear Systems</a>
+<a href="03-fitting.html">Interpolation and Least Squares →</a>
+</nav>
+<footer>Some material adapted with permission from MATH 3350 materials by Dr. Yi Jiang, Georgia State University (Spring 2026).</footer>
+</main>
+<aside class="toc"></aside>
+</div>
+<script src="static/vendor/codemirror.js"></script><script src="static/vendor/python.js"></script>
+<script src="static/live.js"></script>
+
+</body></html>

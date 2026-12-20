@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculus of Several Variables – MATH 3350</title>
+<link rel="stylesheet" href="static/vendor/codemirror.css">
+<link rel="stylesheet" href="static/style.css">
+<script>window.MathJax={tex:{tags:'ams'}}</script>
+<script defer src="static/vendor/mathjax/tex-chtml.js"></script>
+</head>
+<body data-pyodide="314.0.8">
+<a class="skip" href="#main">Skip to main content</a>
+<header class="topbar">
+  <button id="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="sidebar">☰</button>
+  <a class="brand" href="index.html">MATH 3350 – Scientific Computing</a>
+  <span class="term">Spring 2027</span>
+  <nav class="toplinks"><a href="files/Math3350_S27_Syllabus.pdf">Syllabus PDF</a><a href="https://github.com/tlstellGSU/math3350-sp27">GitHub</a></nav>
+</header>
+<div class="layout">
+<nav id="sidebar" aria-label="Course pages">
+<p class="group">Course</p><ul>
+<li><a href="index.html">Home</a></li>
+<li><a href="syllabus.html">Syllabus</a></li>
+<li><a href="schedule.html">Schedule</a></li>
+</ul><p class="group">Part I: Foundations</p><ul>
+<li><a href="01-foundations.html">1  Foundations of Scientific Computing</a></li>
+</ul><p class="group">Part II: Numerical Recipes</p><ul>
+<li><a href="02-roots.html">2  Root-Finding and Nonlinear Systems</a></li>
+<li><a href="03-fitting.html">3  Interpolation and Least Squares</a></li>
+<li><a href="04-calculus.html">4  Numerical Differentiation and Integration</a></li>
+<li><a href="05-linear.html">5  Linear Systems</a></li>
+<li><a href="06-eigen.html">6  Eigenvalues, QR and the SVD</a></li>
+<li><a href="07-optimization.html">7  Optimization</a></li>
+</ul><p class="group">Part III: Models in Time and Chance</p><ul>
+<li><a href="08-odes.html">8  Solving Differential Equations</a></li>
+<li><a href="09-dynamics.html">9  Oscillations, Chaos and Neurons</a></li>
+<li><a href="10-markov.html">10  Markov Chains and Probability</a></li>
+</ul><p class="group">Assignments</p><ul>
+<li><a href="assignment-0.html">Assignment 0</a></li>
+<li><a href="assignment-1.html">Assignment 1  (Ch. 1)</a></li>
+<li><a href="assignment-2.html">Assignment 2  (Ch. 2)</a></li>
+<li><a href="assignment-3.html">Assignment 3  (Ch. 3)</a></li>
+<li><a href="assignment-4.html">Assignment 4  (Ch. 4)</a></li>
+<li><a href="assignment-5.html">Assignment 5  (Ch. 5–6)</a></li>
+<li><a href="assignment-6.html">Assignment 6  (Ch. 7–8)</a></li>
+<li><a href="assignment-7.html">Assignment 7  (Ch. 9)</a></li>
+</ul><p class="group">Project</p><ul>
+<li><a href="project.html">Instructions</a></li>
+<li><a href="rubric.html">Q&amp;A Rubric</a></li>
+</ul><p class="group">Appendix A: Mathematical Background</p><ul>
+<li><a href="A-calculus.html">A.1  Calculus of One Variable</a></li>
+<li><a href="B-multivariable.html" aria-current="page">A.2  Calculus of Several Variables</a></li>
+<li><a href="C-linear-algebra.html">A.3  Linear Algebra</a></li>
+<li><a href="D-odes.html">A.4  Differential Equations</a></li>
+<li><a href="Q-probability.html">A.5  Probability</a></li>
+<li><a href="N-error-analysis.html">A.6  Error Analysis and Conditioning</a></li>
+</ul><p class="group">Appendix B: Computing Tools</p><ul>
+<li><a href="E-terminal.html">B.1  The Terminal</a></li>
+<li><a href="F-vscode.html">B.2  Setting Up Python and VS Code</a></li>
+<li><a href="I-colab.html">B.3  Google Colab</a></li>
+<li><a href="J-github.html">B.4  Git and GitHub</a></li>
+<li><a href="G-coding.html">B.5  Coding Tutorials</a></li>
+<li><a href="O-numpy.html">B.6  From Mathematics to NumPy</a></li>
+<li><a href="H-debugging.html">B.7  Debugging</a></li>
+</ul><p class="group">Appendix C: Course Resources</p><ul>
+<li><a href="M-readiness.html">C.1  Readiness Check</a></li>
+<li><a href="P-notation.html">C.2  Notation and Symbols</a></li>
+<li><a href="X-examples.html">C.3  Index of Worked Examples</a></li>
+<li><a href="K-figures.html">C.4  How the Figures Are Made</a></li>
+<li><a href="L-references.html">C.5  References</a></li>
+</ul>
+</nav>
+<main id="main">
+<h1><span class="num">A.2</span> Calculus of Several Variables</h1>
+
+<div class="toolbar">
+<button id="run-all">Run all examples</button>
+<a class="btn" href="notebooks/B-multivariable.ipynb" download>Download notebook</a>
+<a class="btn" href="https://colab.research.google.com/github/tlstellGSU/math3350-sp27/blob/main/docs/notebooks/B-multivariable.ipynb">Open in Colab</a>
+<span id="py-status" role="status">Python starts when you run a box.</span></div>
+
+<div class="callout objectives"><p class="callout-title">After this appendix you can</p><ul>
+<li>Compute gradients, Jacobians and Hessians, and use them to build linear and quadratic models.</li>
+<li>Explain why the negative gradient is the direction of steepest descent.</li>
+<li>Classify a critical point with the Hessian, and say when the test is inconclusive.</li>
+<li>State the Lagrange multiplier condition with its hypothesis, and apply it.</li>
+<li>Evaluate a double integral as an iterated integral, and change variables with a Jacobian determinant.</li>
+</ul>
+</div>
+<p>Optimization (<a href="07-optimization.html">Chapter 7</a>), Newton’s method for systems (<a href="02-roots.html#systems">Chapter 2</a>), stability of equilibria (<a href="09-dynamics.html">Chapter 9</a>) and Monte Carlo integration (<a href="04-calculus.html#monte-carlo">Chapter 4</a>) all use the calculus of several variables. This appendix collects it. Vectors are columns, written in bold, and <span class="math inline">\(\mathbf x^{\mathsf T}\mathbf y\)</span> is the dot product. A free textbook for more is OpenStax <em>Calculus, Volume 3</em>.</p>
+<pre class="python live setup"><code>import numpy as np
+import matplotlib.pyplot as plt</code></pre>
+<h2 id="vectors">Vectors and lengths</h2>
+<p>The <strong>length</strong>, or 2-norm, of <span class="math inline">\(\mathbf x\)</span> in <span class="math inline">\(\mathbb R^n\)</span> is <span class="math inline">\(\|\mathbf x\| = \sqrt{\mathbf x^{\mathsf T}\mathbf x}\)</span>. The dot product measures the angle <span class="math inline">\(\theta\)</span> between two vectors:</p>
+<p><span id="eq-cauchy-schwarz"></span><span class="math display">\[ \mathbf x^{\mathsf T}\mathbf y = \|\mathbf x\|\,\|\mathbf y\|\cos\theta, \qquad\text{so}\qquad |\mathbf x^{\mathsf T}\mathbf y| \le \|\mathbf x\|\,\|\mathbf y\|. \tag{A.2.1}
+\]</span></p>
+<p>The inequality is the <strong>Cauchy–Schwarz inequality</strong>. Equality holds exactly when one vector is a multiple of the other. Two vectors are <strong>orthogonal</strong> when <span class="math inline">\(\mathbf x^{\mathsf T}\mathbf y = 0\)</span>. <a href="C-linear-algebra.html#norms">Appendix A.3</a> has other norms.</p>
+<h2 id="gradient">Partial derivatives and the gradient</h2>
+<p>For <span class="math inline">\(f(x, y)\)</span>, the <strong>partial derivative</strong> <span class="math inline">\(\partial f/\partial x\)</span> is the derivative in <span class="math inline">\(x\)</span> with <span class="math inline">\(y\)</span> held fixed. The <strong>gradient</strong> collects all the partial derivatives of <span class="math inline">\(f: \mathbb R^n \to \mathbb R\)</span> into a vector:</p>
+<p><span id="eq-gradient"></span><span class="math display">\[ \nabla f(\mathbf x) = \begin{pmatrix} \partial f/\partial x_1 \\ \vdots \\ \partial f/\partial x_n \end{pmatrix}. \tag{A.2.2}
+\]</span></p>
+<p>If the partial derivatives are continuous near <span class="math inline">\(\mathbf x\)</span>, then <span class="math inline">\(f\)</span> is <strong>differentiable</strong> there, which means <span class="math inline">\(f(\mathbf x + \mathbf s) = f(\mathbf x) + \nabla f(\mathbf x)^{\mathsf T}\mathbf s + o(\|\mathbf s\|)\)</span>: the tangent plane approximates <span class="math inline">\(f\)</span> better than linearly as <span class="math inline">\(\mathbf s \to \mathbf 0\)</span>. The rate of change in the direction of a unit vector <span class="math inline">\(\mathbf u\)</span> is the <strong>directional derivative</strong></p>
+<p><span id="eq-directional"></span><span class="math display">\[ D_{\mathbf u} f(\mathbf x) = \nabla f(\mathbf x)^{\mathsf T}\mathbf u. \tag{A.2.3}
+\]</span></p>
+<div class="callout note"><p class="callout-title">The gradient is the direction of steepest ascent</p><p>Let <span class="math inline">\(f\)</span> be differentiable at <span class="math inline">\(\mathbf x\)</span> with <span class="math inline">\(\nabla f(\mathbf x) \ne \mathbf 0\)</span>. Among all unit vectors <span class="math inline">\(\mathbf u\)</span>, <span class="math inline">\(D_{\mathbf u} f(\mathbf x)\)</span> is largest for <span class="math inline">\(\mathbf u = \nabla f/\|\nabla f\|\)</span> and smallest for <span class="math inline">\(\mathbf u = -\nabla f/\|\nabla f\|\)</span>. The gradient is orthogonal to the level set of <span class="math inline">\(f\)</span> through <span class="math inline">\(\mathbf x\)</span>.</p>
+</div>
+<p><strong>Proof.</strong> By Cauchy–Schwarz, <span class="math inline">\(-\|\nabla f\| \le \nabla f^{\mathsf T}\mathbf u \le \|\nabla f\|\)</span> for <span class="math inline">\(\|\mathbf u\| = 1\)</span>, with equality on the right only for <span class="math inline">\(\mathbf u = \nabla f/\|\nabla f\|\)</span> and on the left only for its negative. Along a curve <span class="math inline">\(\mathbf x(t)\)</span> that stays in a level set, <span class="math inline">\(f(\mathbf x(t))\)</span> is constant, so by the chain rule <span class="math inline">\(\nabla f^{\mathsf T}\mathbf x&#39;(t) = 0\)</span>: the gradient is orthogonal to every tangent of the level set.</p>
+<p>Gradient descent <a href="07-optimization.html#eq-gradient-descent">(7.3)</a> steps along <span class="math inline">\(-\nabla f\)</span>. “Steepest” is a local promise only. On a long narrow valley the steepest direction points across the valley, not along it, which is why gradient descent zigzags (<a href="07-optimization.html">Chapter 7</a>).</p>
+<div id="fig-gradient-field" class="figure">
+<img src="figures/gradient-field.svg" alt="Contours of f(x, y) = x^2 + 4y^2 with the negative gradient at several points (arrows, scaled down). Each arrow is perpendicular to the contour through its point. The arrows point straight at the minimum only on the two axes." loading="lazy">
+<p><strong>Figure A.2.1.</strong> Contours of <span class="math inline">\(f(x, y) = x^2 + 4y^2\)</span> with the negative gradient at several points (arrows, scaled down). Each arrow is perpendicular to the contour through its point. The arrows point straight at the minimum only on the two axes.</p>
+</div>
+<h2 id="jacobian">The Jacobian and the chain rule</h2>
+<p>For a vector function <span class="math inline">\(\mathbf F: \mathbb R^n \to \mathbb R^m\)</span>, the <strong>Jacobian</strong> is the <span class="math inline">\(m \times n\)</span> matrix of partial derivatives, one row per component:</p>
+<p><span id="eq-jacobian"></span><span class="math display">\[ J(\mathbf x) = \begin{pmatrix} \partial F_1/\partial x_1 &amp; \cdots &amp; \partial F_1/\partial x_n \\ \vdots &amp; &amp; \vdots \\ \partial F_m/\partial x_1 &amp; \cdots &amp; \partial F_m/\partial x_n \end{pmatrix}, \qquad \mathbf F(\mathbf x + \mathbf s) \approx \mathbf F(\mathbf x) + J(\mathbf x)\,\mathbf s. \tag{A.2.4}
+\]</span></p>
+<p>Row <span class="math inline">\(i\)</span> is the gradient of <span class="math inline">\(F_i\)</span>, transposed. Newton’s method for systems <a href="02-roots.html#eq-newton-system">(2.12)</a> solves this linear model for the <span class="math inline">\(\mathbf s\)</span> that makes it zero. The Jacobian of a dynamical system at an equilibrium decides its stability, unless one of its eigenvalues has zero real part (<a href="D-odes.html#stability">Appendix A.4</a>).</p>
+<p><strong>The chain rule.</strong> If <span class="math inline">\(\mathbf G: \mathbb R^n \to \mathbb R^m\)</span> and <span class="math inline">\(\mathbf F: \mathbb R^m \to \mathbb R^p\)</span> are differentiable, then the Jacobian of <span class="math inline">\(\mathbf F(\mathbf G(\mathbf x))\)</span> is the product <span class="math inline">\(J_{\mathbf F}(\mathbf G(\mathbf x))\,J_{\mathbf G}(\mathbf x)\)</span>. Two special cases are used constantly. Along a curve, <span class="math inline">\(\frac{d}{dt} f(\mathbf x(t)) = \nabla f^{\mathsf T}\mathbf x&#39;(t)\)</span>. And for least squares, the gradient of <span class="math inline">\(S(\mathbf p) = \tfrac12\|\mathbf r(\mathbf p)\|^2\)</span> in <a href="07-optimization.html#eq-nonlinear-ls">(7.9)</a> is <span class="math inline">\(J^{\mathsf T}\mathbf r\)</span>, where <span class="math inline">\(J\)</span> is the Jacobian of the residuals.</p>
+<p><strong>Checking derivatives.</strong> Hand-coded gradients and Jacobians are a common source of bugs. Compare them with finite differences (<a href="04-calculus.html#derivatives">Chapter 4</a>) before using them:</p>
+<pre class="python live"><code>def F(v):
+    x, y = v
+    return np.array([x**2 + y**2 - 4, np.exp(x) + y - 1])
+
+def J(v):                       # hand-coded Jacobian, one row per component
+    x, y = v
+    return np.array([[2*x, 2*y], [np.exp(x), 1.0]])
+
+def J_fd(F, v, h=1e-6):         # centered differences, one column per variable
+    cols = [(F(v + h*e) - F(v - h*e)) / (2*h) for e in np.eye(len(v))]
+    return np.column_stack(cols)
+
+v = np.array([1.0, -1.7])
+print(J(v))
+print(&quot;largest difference:&quot;, np.abs(J(v) - J_fd(F, v)).max())</code></pre><div class="saved"><pre>[[ 2.         -3.4       ]
+ [ 2.71828183  1.        ]]
+largest difference: 2.3529755921458673e-10
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<p>A difference near <span class="math inline">\(10^{-9}\)</span> or below means the two agree. A difference in one entry of order <span class="math inline">\(1\)</span> points to the mistake.</p>
+<h2 id="taylor">The Hessian and Taylor’s theorem</h2>
+<p>The <strong>Hessian</strong> of <span class="math inline">\(f: \mathbb R^n \to \mathbb R\)</span> is the matrix of second partial derivatives, <span class="math inline">\(H_{ij} = \partial^2 f/\partial x_i\,\partial x_j\)</span>. It is the Jacobian of the gradient.</p>
+<div class="callout note"><p class="callout-title">Symmetry of second derivatives (Clairaut–Schwarz)</p><p>If the second partial derivatives of <span class="math inline">\(f\)</span> are continuous near <span class="math inline">\(\mathbf x\)</span>, then <span class="math inline">\(\dfrac{\partial^2 f}{\partial x_i\,\partial x_j} = \dfrac{\partial^2 f}{\partial x_j\,\partial x_i}\)</span> there. So the Hessian is a symmetric matrix.</p>
+</div>
+<p>Symmetry is what lets us use the spectral theorem (<a href="C-linear-algebra.html#spectral">Appendix A.3</a>) on <span class="math inline">\(H\)</span>: its eigenvalues are real, and its eigenvectors are orthogonal.</p>
+<div class="callout note"><p class="callout-title">Taylor&#39;s theorem in several variables</p><p>If <span class="math inline">\(f\)</span> has continuous second partial derivatives on a region containing the segment from <span class="math inline">\(\mathbf x\)</span> to <span class="math inline">\(\mathbf x + \mathbf s\)</span>, then <span class="math display">\[ f(\mathbf x + \mathbf s) = f(\mathbf x) + \nabla f(\mathbf x)^{\mathsf T}\mathbf s + \tfrac12\,\mathbf s^{\mathsf T} H(\mathbf x + t\mathbf s)\,\mathbf s \quad\text{for some } t \in (0, 1). \]</span></p>
+</div>
+<p><strong>Proof.</strong> Apply the one-variable theorem (<a href="A-calculus.html#taylor">Appendix A.1</a>) with <span class="math inline">\(n = 1\)</span> to <span class="math inline">\(\phi(t) = f(\mathbf x + t\mathbf s)\)</span> on <span class="math inline">\([0, 1]\)</span>. By the chain rule, <span class="math inline">\(\phi&#39;(t) = \nabla f(\mathbf x + t\mathbf s)^{\mathsf T}\mathbf s\)</span> and <span class="math inline">\(\phi&#39;&#39;(t) = \mathbf s^{\mathsf T}H(\mathbf x + t\mathbf s)\,\mathbf s\)</span>.</p>
+<p>Replacing <span class="math inline">\(H(\mathbf x + t\mathbf s)\)</span> by <span class="math inline">\(H(\mathbf x)\)</span> gives the <strong>quadratic model</strong> <a href="07-optimization.html#eq-quadratic-model">(7.1)</a> of Chapter 7. Its error is <span class="math inline">\(O(\|\mathbf s\|^3)\)</span> if the third derivatives are bounded. Newton’s method for optimization minimizes this model at every step.</p>
+<h2 id="critical">Critical points</h2>
+<p>A <strong>critical point</strong> is a point where <span class="math inline">\(\nabla f = \mathbf 0\)</span>. The Hessian there classifies it, through the signs of its eigenvalues (<a href="C-linear-algebra.html#definite">Appendix A.3</a>). Let <span class="math inline">\(f\)</span> have continuous second derivatives near <span class="math inline">\(\mathbf x^*\)</span>.</p>
+<div class="callout note"><p class="callout-title">Second-derivative test</p><ol type="1">
+<li><strong>Necessary condition.</strong> If <span class="math inline">\(\mathbf x^*\)</span> is a local minimum, then <span class="math inline">\(\nabla f(\mathbf x^*) = \mathbf 0\)</span> and <span class="math inline">\(H(\mathbf x^*)\)</span> is positive <em>semi</em>definite (all eigenvalues <span class="math inline">\(\ge 0\)</span>).</li>
+<li><strong>Sufficient condition.</strong> If <span class="math inline">\(\nabla f(\mathbf x^*) = \mathbf 0\)</span> and <span class="math inline">\(H(\mathbf x^*)\)</span> is positive definite (all eigenvalues <span class="math inline">\(&gt; 0\)</span>), then <span class="math inline">\(\mathbf x^*\)</span> is a strict local minimum.</li>
+<li><strong>Saddle.</strong> If <span class="math inline">\(\nabla f(\mathbf x^*) = \mathbf 0\)</span> and <span class="math inline">\(H(\mathbf x^*)\)</span> has a positive and a negative eigenvalue, then <span class="math inline">\(\mathbf x^*\)</span> is neither a minimum nor a maximum.</li>
+<li><strong>Inconclusive.</strong> If <span class="math inline">\(H(\mathbf x^*)\)</span> is semidefinite but singular (some eigenvalue <span class="math inline">\(0\)</span>, the others of one sign), the test says nothing.</li>
+</ol>
+</div>
+<p><strong>Proof sketch of 2.</strong> If <span class="math inline">\(H(\mathbf x^*)\)</span> is positive definite, then by continuity so is <span class="math inline">\(H\)</span> near <span class="math inline">\(\mathbf x^*\)</span>. In Taylor’s theorem the gradient term vanishes, so <span class="math inline">\(f(\mathbf x^* + \mathbf s) - f(\mathbf x^*) = \tfrac12\mathbf s^{\mathsf T}H(\mathbf x^* + t\mathbf s)\mathbf s &gt; 0\)</span> for small <span class="math inline">\(\mathbf s \ne \mathbf 0\)</span>.</p>
+<p>Case 4 is real, not a technicality. <span class="math inline">\(x^2 + y^4\)</span> and <span class="math inline">\(x^2 - y^4\)</span> both have the Hessian <span class="math inline">\(\begin{pmatrix} 2 &amp; 0\\ 0 &amp; 0\end{pmatrix}\)</span> at the origin, but the first has a minimum there and the second a saddle. Numerically, a nearly singular Hessian means a flat valley: an optimizer stops early, and the fitted parameters along the flat direction are poorly determined (<a href="07-optimization.html">Chapter 7</a>).</p>
+<p>In two variables there is a shortcut. With <span class="math inline">\(D = f_{xx}f_{yy} - f_{xy}^2 = \det H\)</span>: if <span class="math inline">\(D &gt; 0\)</span> and <span class="math inline">\(f_{xx} &gt; 0\)</span>, a minimum; if <span class="math inline">\(D &gt; 0\)</span> and <span class="math inline">\(f_{xx} &lt; 0\)</span>, a maximum; if <span class="math inline">\(D &lt; 0\)</span>, a saddle; if <span class="math inline">\(D = 0\)</span>, inconclusive. (The determinant is the product of the two eigenvalues, so <span class="math inline">\(D &lt; 0\)</span> means their signs differ.)</p>
+<p><strong>Example.</strong> <span class="math inline">\(f(x, y) = x^3 - 3x + y^2\)</span> has <span class="math inline">\(\nabla f = (3x^2 - 3,\ 2y)\)</span>, which is zero at <span class="math inline">\((1, 0)\)</span> and <span class="math inline">\((-1, 0)\)</span>. The Hessian is <span class="math inline">\(\begin{pmatrix} 6x &amp; 0\\ 0 &amp; 2\end{pmatrix}\)</span>. At <span class="math inline">\((1, 0)\)</span> it is <span class="math inline">\(\operatorname{diag}(6, 2)\)</span>, positive definite: a strict local minimum with <span class="math inline">\(f = -2\)</span>. At <span class="math inline">\((-1, 0)\)</span> it is <span class="math inline">\(\operatorname{diag}(-6, 2)\)</span>: a saddle. There is no global minimum, since <span class="math inline">\(f \to -\infty\)</span> as <span class="math inline">\(x \to -\infty\)</span>. A local test cannot see that.</p>
+<pre class="python live"><code>def grad(v):
+    x, y = v
+    return np.array([3*x**2 - 3, 2*y])
+
+def hess(v):
+    x, y = v
+    return np.array([[6*x, 0.0], [0.0, 2.0]])
+
+for p in [np.array([1.0, 0.0]), np.array([-1.0, 0.0])]:
+    eig = np.linalg.eigvalsh(hess(p))
+    kind = &quot;minimum&quot; if eig.min() &gt; 0 else &quot;maximum&quot; if eig.max() &lt; 0 else &quot;saddle&quot; if eig.min() * eig.max() &lt; 0 else &quot;inconclusive&quot;
+    print(p, &quot;gradient&quot;, grad(p), &quot;Hessian eigenvalues&quot;, eig, &quot;-&gt;&quot;, kind)</code></pre><div class="saved"><pre>[1. 0.] gradient [0. 0.] Hessian eigenvalues [2. 6.] -&gt; minimum
+[-1.  0.] gradient [0. 0.] Hessian eigenvalues [-6.  2.] -&gt; saddle
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<h2 id="lagrange">Constraints and Lagrange multipliers</h2>
+<div class="callout note"><p class="callout-title">Lagrange multiplier theorem</p><p>Let <span class="math inline">\(f\)</span> and <span class="math inline">\(g\)</span> have continuous first partial derivatives. If <span class="math inline">\(\mathbf x^*\)</span> is a local minimum or maximum of <span class="math inline">\(f\)</span> on the set <span class="math inline">\(g(\mathbf x) = 0\)</span>, <strong>and <span class="math inline">\(\nabla g(\mathbf x^*) \ne \mathbf 0\)</span></strong>, then there is a number <span class="math inline">\(\lambda\)</span> with <span class="math display">\[ \nabla f(\mathbf x^*) = \lambda\,\nabla g(\mathbf x^*). \]</span></p>
+</div>
+<p>This is <a href="07-optimization.html#eq-lagrange-multiplier">(7.13)</a> in Chapter 7. The reason: <span class="math inline">\(\nabla g\)</span> is orthogonal to the constraint set, and at a constrained extremum <span class="math inline">\(\nabla f\)</span> must be orthogonal to it too. Otherwise moving along the set would change <span class="math inline">\(f\)</span> to first order.</p>
+<p>The hypothesis <span class="math inline">\(\nabla g(\mathbf x^*) \ne \mathbf 0\)</span> is necessary. Minimize <span class="math inline">\(f(x, y) = x\)</span> on the curve <span class="math inline">\(g(x, y) = y^2 - x^3 = 0\)</span>. On the curve <span class="math inline">\(x = y^{2/3} \ge 0\)</span>, so the minimum is at the origin. There <span class="math inline">\(\nabla f = (1, 0)\)</span>, but <span class="math inline">\(\nabla g = (-3x^2, 2y) = (0, 0)\)</span>, and no <span class="math inline">\(\lambda\)</span> works. The curve has a cusp at the origin, and the method of Lagrange misses it. When you solve the Lagrange equations, also check the points where <span class="math inline">\(\nabla g = \mathbf 0\)</span>.</p>
+<p><strong>Example.</strong> Find the rectangle of largest area with perimeter <span class="math inline">\(P\)</span>. Maximize <span class="math inline">\(f = xy\)</span> subject to <span class="math inline">\(g = 2x + 2y - P = 0\)</span>. Then <span class="math inline">\(\nabla f = (y, x) = \lambda(2, 2)\)</span> gives <span class="math inline">\(x = y = P/4\)</span>: a square, with <span class="math inline">\(\lambda = P/8\)</span>. The multiplier has a meaning: it is the rate at which the best area grows with the constraint level, <span class="math inline">\(d(P^2/16)/dP = P/8\)</span>.</p>
+<h2 id="integrals">Multiple integrals</h2>
+<div class="callout note"><p class="callout-title">Fubini&#39;s theorem, for rectangles</p><p>If <span class="math inline">\(f\)</span> is continuous on the rectangle <span class="math inline">\(R = [a, b] \times [c, d]\)</span>, then <span class="math display">\[ \iint_R f\,dA = \int_a^b\!\left(\int_c^d f(x, y)\,dy\right) dx = \int_c^d\!\left(\int_a^b f(x, y)\,dx\right) dy. \]</span></p>
+</div>
+<p>So a double integral can be computed one variable at a time, in either order. Continuity, or at least absolute integrability, is needed. Without it, the two orders can give different answers.</p>
+<p><strong>Change of variables.</strong> If <span class="math inline">\(\mathbf x = \mathbf T(\mathbf u)\)</span> maps a region <span class="math inline">\(D\)</span> one-to-one onto <span class="math inline">\(\Omega\)</span>, with a continuous Jacobian, then</p>
+<p><span id="eq-change-of-variables"></span><span class="math display">\[ \int_\Omega f(\mathbf x)\,d\mathbf x = \int_D f(\mathbf T(\mathbf u))\,\big|\det J_{\mathbf T}(\mathbf u)\big|\,d\mathbf u. \tag{A.2.5}
+\]</span></p>
+<p>For polar coordinates, <span class="math inline">\(x = r\cos\theta\)</span>, <span class="math inline">\(y = r\sin\theta\)</span>, the Jacobian determinant is <span class="math inline">\(r\)</span>, so <span class="math inline">\(dA = r\,dr\,d\theta\)</span>.</p>
+<p><strong>Example.</strong> Over the unit disk, <span class="math inline">\(\iint e^{-(x^2+y^2)}\,dA = \int_0^{2\pi}\!\int_0^1 e^{-r^2}\,r\,dr\,d\theta = \pi\,(1 - e^{-1}) \approx 1.98587\)</span>. Monte Carlo <a href="04-calculus.html#eq-monte-carlo">(4.13)</a> estimates the same number by averaging over random points in the square <span class="math inline">\([-1, 1]^2\)</span> and counting only those inside the disk:</p>
+<pre class="python live"><code>log10N = 4   #@ slider 2 6 1
+from scipy.integrate import dblquad
+exact = np.pi * (1 - np.exp(-1))
+
+rng = np.random.default_rng(1)
+N = 10**log10N
+x, y = rng.uniform(-1, 1, (2, N))
+vals = np.where(x**2 + y**2 &lt;= 1, np.exp(-(x**2 + y**2)), 0.0)
+mc, se = 4 * vals.mean(), 4 * vals.std(ddof=1) / np.sqrt(N)          # area of the square is 4
+
+iterated, _ = dblquad(lambda y, x: np.exp(-(x**2 + y**2)), -1, 1,
+                      lambda x: -np.sqrt(1 - x**2), lambda x: np.sqrt(1 - x**2))
+print(f&quot;exact             {exact:.6f}&quot;)
+print(f&quot;iterated (Fubini) {iterated:.6f}&quot;)
+print(f&quot;Monte Carlo, N = {N:&gt;7}: {mc:.6f} ± {se:.6f}   (error {abs(mc - exact):.1e})&quot;)</code></pre><div class="saved"><pre>exact             1.985865
+iterated (Fubini) 1.985865
+Monte Carlo, N =   10000: 1.975291 ± 0.012152   (error 1.1e-02)
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<h2 id="practice">Practice</h2>
+<p><strong>1.</strong> For <span class="math inline">\(f(x, y) = x^2 y + e^{xy}\)</span>, find <span class="math inline">\(\nabla f\)</span> and <span class="math inline">\(H\)</span> at <span class="math inline">\((1, 0)\)</span>. Is <span class="math inline">\((1, 0)\)</span> a critical point?</p>
+<details>
+<summary>
+Answer
+</summary>
+<span class="math inline">\(\nabla f = (2xy + ye^{xy},\ x^2 + xe^{xy})\)</span>, which is <span class="math inline">\((0, 2)\)</span> at <span class="math inline">\((1, 0)\)</span>, so it is not a critical point. <span class="math inline">\(H = \begin{pmatrix} 2y + y^2e^{xy} &amp; 2x + e^{xy} + xye^{xy}\\ 2x + e^{xy} + xye^{xy} &amp; x^2e^{xy}\end{pmatrix}\)</span>, which is <span class="math inline">\(\begin{pmatrix} 0 &amp; 3\\ 3 &amp; 1\end{pmatrix}\)</span> at <span class="math inline">\((1, 0)\)</span>. Check both with finite differences.
+</details>
+<p><strong>2.</strong> Classify the critical points of <span class="math inline">\(f(x, y) = x^4 + y^4 - 4xy\)</span>.</p>
+<details>
+<summary>
+Answer
+</summary>
+<span class="math inline">\(\nabla f = (4x^3 - 4y,\ 4y^3 - 4x) = \mathbf 0\)</span> gives <span class="math inline">\(y = x^3\)</span> and <span class="math inline">\(x^9 = x\)</span>, so <span class="math inline">\(x \in \{0, 1, -1\}\)</span>: the points <span class="math inline">\((0, 0)\)</span>, <span class="math inline">\((1, 1)\)</span>, <span class="math inline">\((-1, -1)\)</span>. <span class="math inline">\(H = \begin{pmatrix} 12x^2 &amp; -4\\ -4 &amp; 12y^2\end{pmatrix}\)</span>. At the origin, <span class="math inline">\(D = -16 &lt; 0\)</span>: a saddle. At <span class="math inline">\((1, 1)\)</span> and <span class="math inline">\((-1, -1)\)</span>, <span class="math inline">\(D = 144 - 16 &gt; 0\)</span> with <span class="math inline">\(f_{xx} = 12 &gt; 0\)</span>: minima, with <span class="math inline">\(f = -2\)</span>.
+</details>
+<p><strong>3.</strong> The steepest-descent direction depends on how the variables are scaled. Show this for <span class="math inline">\(f(x, y) = x^2 + 4y^2\)</span> at <span class="math inline">\((2, 1)\)</span>: compare <span class="math inline">\(-\nabla f\)</span> with the direction to the minimum. Then substitute <span class="math inline">\(y = z/2\)</span> and repeat.</p>
+<details>
+<summary>
+Answer
+</summary>
+<span class="math inline">\(-\nabla f(2, 1) = (-4, -8)\)</span>, but the minimum is in the direction <span class="math inline">\((-2, -1)\)</span>. The angle between them is about <span class="math inline">\(37°\)</span>. With <span class="math inline">\(y = z/2\)</span>, <span class="math inline">\(f = x^2 + z^2\)</span>, and at the same point <span class="math inline">\((x, z) = (2, 2)\)</span> the negative gradient <span class="math inline">\((-4, -4)\)</span> points exactly at the minimum. Rescaling the variables is a simple form of preconditioning.
+</details>
+<p><strong>4.</strong> Use polar coordinates to show <span class="math inline">\(\int_{-\infty}^{\infty} e^{-x^2}\,dx = \sqrt\pi\)</span>.</p>
+<details>
+<summary>
+Answer
+</summary>
+Let <span class="math inline">\(I\)</span> be the integral. By Fubini, <span class="math inline">\(I^2 = \iint_{\mathbb R^2} e^{-(x^2 + y^2)}\,dA = \int_0^{2\pi}\!\int_0^\infty e^{-r^2}r\,dr\,d\theta = 2\pi\cdot\tfrac12 = \pi\)</span>, and <span class="math inline">\(I &gt; 0\)</span>.
+</details>
+<p><span id="problem-5"></span><strong>5. (Engineering.)</strong> A closed cylindrical tank must hold a volume <span class="math inline">\(V\)</span>. Its material cost is proportional to its surface area <span class="math inline">\(A(r, h) = 2\pi r^2 + 2\pi rh\)</span>.</p>
+<ol type="a">
+<li><p>Minimize <span class="math inline">\(A\)</span> subject to <span class="math inline">\(g(r, h) = \pi r^2h - V = 0\)</span> with a Lagrange multiplier. Show that the best tank has <span class="math inline">\(h = 2r\)</span>.</p></li>
+<li><p>Check the hypothesis of the theorem at the solution.</p></li>
+<li><p>For <span class="math inline">\(V = 1\)</span> m³, find <span class="math inline">\(r\)</span>, <span class="math inline">\(h\)</span>, the area and <span class="math inline">\(\lambda\)</span> (use <span class="math inline">\((2\pi)^{-1/3} \approx 0.542\)</span>). Show that <span class="math inline">\(\lambda = dA^*/dV\)</span>, where <span class="math inline">\(A^*(V)\)</span> is the smallest area.</p></li>
+</ol>
+<details>
+<summary>
+Answer
+</summary>
+<ol type="a">
+<li><p><span class="math inline">\(\nabla A = (4\pi r + 2\pi h,\ 2\pi r)\)</span> and <span class="math inline">\(\nabla g = (2\pi rh,\ \pi r^2)\)</span>. The second components give <span class="math inline">\(2\pi r = \lambda\pi r^2\)</span>, so <span class="math inline">\(\lambda = 2/r\)</span>. The first then gives <span class="math inline">\(4\pi r + 2\pi h = (2/r)(2\pi rh) = 4\pi h\)</span>, so <span class="math inline">\(h = 2r\)</span>: the height equals the diameter. The multiplier condition is only necessary, so check that this is the minimum: on the constraint, <span class="math inline">\(h = V/(\pi r^2)\)</span> and <span class="math inline">\(A = 2\pi r^2 + 2V/r\)</span>, which tends to <span class="math inline">\(\infty\)</span> as <span class="math inline">\(r \to 0^+\)</span> and as <span class="math inline">\(r \to \infty\)</span>. So <span class="math inline">\(A\)</span> has a global minimum for some <span class="math inline">\(r &gt; 0\)</span>, and it must be the only critical point.</p></li>
+<li><p><span class="math inline">\(\nabla g = (2\pi rh, \pi r^2) \ne \mathbf 0\)</span> for every <span class="math inline">\(r &gt; 0\)</span>, so the theorem applies.</p></li>
+<li><p><span class="math inline">\(V = \pi r^2(2r) = 2\pi r^3\)</span>, so <span class="math inline">\(r = (V/2\pi)^{1/3} \approx 0.542\)</span> m, <span class="math inline">\(h \approx 1.084\)</span> m, and <span class="math inline">\(A^* = 2\pi r^2 + 4\pi r^2 = 6\pi r^2 \approx 5.536\)</span> m². Also <span class="math inline">\(\lambda = 2/r \approx 3.69\)</span> m⁻¹. With <span class="math inline">\(r^2 = (V/2\pi)^{2/3}\)</span>, <span class="math inline">\(A^*(V) = 6\pi(V/2\pi)^{2/3}\)</span>, and <span class="math inline">\(dA^*/dV = \tfrac23\cdot 6\pi\,(V/2\pi)^{-1/3}/(2\pi) = 2/r = \lambda\)</span>: one more cubic meter costs about <span class="math inline">\(3.69\)</span> m² of material.</p></li>
+</ol>
+</details>
+<p><span id="problem-6"></span><strong>6. (Geology.)</strong> A hypothetical hill has elevation <span class="math inline">\(h(x, y) = 400 - 0.0002x^2 - 0.0008y^2\)</span> meters, where <span class="math inline">\(x\)</span> points east and <span class="math inline">\(y\)</span> points north, both in meters.</p>
+<ol type="a">
+<li><p>Find <span class="math inline">\(\nabla h\)</span> at the point <span class="math inline">\(P = (100, 50)\)</span>.</p></li>
+<li><p>Rain runs off along the direction of steepest descent. Find that unit direction, and the slope there in m per m. (Use <span class="math inline">\(\sqrt{0.008} \approx 0.0894\)</span>.)</p></li>
+<li><p>A trail leaves <span class="math inline">\(P\)</span> heading northeast. Does it climb or descend, and how steeply?</p></li>
+<li><p>Find a unit vector tangent to the contour line through <span class="math inline">\(P\)</span>, and check that it is orthogonal to <span class="math inline">\(\nabla h\)</span>.</p></li>
+</ol>
+<details>
+<summary>
+Answer
+</summary>
+<ol type="a">
+<li><p><span class="math inline">\(\nabla h = (-0.0004x,\ -0.0016y) = (-0.04,\ -0.08)\)</span> at <span class="math inline">\(P\)</span>.</p></li>
+<li><p>The steepest descent is along <span class="math inline">\(-\nabla h/\lVert\nabla h\rVert = (0.04, 0.08)/0.0894 = (1, 2)/\sqrt5 \approx (0.447, 0.894)\)</span>, away from the summit at the origin. The slope is <span class="math inline">\(\lVert\nabla h\rVert = \sqrt{0.0016 + 0.0064} = \sqrt{0.008} \approx 0.0894\)</span> m per m, a gentle slope of about <span class="math inline">\(5°\)</span>.</p></li>
+<li><p>With <span class="math inline">\(\mathbf u = (1, 1)/\sqrt2\)</span>, <span class="math inline">\(D_{\mathbf u}h = \nabla h^{\mathsf T}\mathbf u = (-0.04 - 0.08)/\sqrt2 \approx -0.0849\)</span>. It descends, at almost the steepest rate, because the northeast direction <span class="math inline">\((1, 1)/\sqrt2\)</span> is close to the steepest descent direction <span class="math inline">\((1, 2)/\sqrt5\)</span>: the cosine of the angle between them is <span class="math inline">\(3/\sqrt{10} \approx 0.95\)</span>.</p></li>
+<li><p>A vector orthogonal to <span class="math inline">\((-0.04, -0.08)\)</span> is <span class="math inline">\((2, -1)/\sqrt5\)</span>, and <span class="math inline">\((-0.04)(2) + (-0.08)(-1) = 0\)</span>. The contour is the ellipse <span class="math inline">\(0.0002x^2 + 0.0008y^2 = 4\)</span>, on which <span class="math inline">\(h = 396\)</span> m.</p></li>
+</ol>
+</details>
+<p><span id="problem-7"></span><strong>7. (Biology.)</strong> A culture’s bacterial count is measured every hour. The hypothetical values of <span class="math inline">\(y = \log_{10}(\text{count})\)</span> at <span class="math inline">\(t = 0, 1, 2, 3\)</span> h are <span class="math inline">\(2.0, 2.7, 3.6, 4.3\)</span>. Fit the line <span class="math inline">\(y \approx c_0 + c_1t\)</span> by minimizing <span class="math inline">\(S(c_0, c_1) = \sum_i (c_0 + c_1t_i - y_i)^2\)</span>.</p>
+<ol type="a">
+<li><p>Set <span class="math inline">\(\nabla S = \mathbf 0\)</span> and solve for <span class="math inline">\(c_0\)</span> and <span class="math inline">\(c_1\)</span>.</p></li>
+<li><p>Find the Hessian of <span class="math inline">\(S\)</span>, and show that the critical point is a strict minimum. Why is it the global minimum?</p></li>
+<li><p>Estimate the doubling time of the culture.</p></li>
+</ol>
+<details>
+<summary>
+Answer
+</summary>
+<ol type="a">
+<li><p><span class="math inline">\(\partial S/\partial c_0 = 2\sum(c_0 + c_1t_i - y_i)\)</span> and <span class="math inline">\(\partial S/\partial c_1 = 2\sum t_i(c_0 + c_1t_i - y_i)\)</span>. With <span class="math inline">\(\sum t_i = 6\)</span>, <span class="math inline">\(\sum t_i^2 = 14\)</span>, <span class="math inline">\(\sum y_i = 12.6\)</span> and <span class="math inline">\(\sum t_iy_i = 22.8\)</span>, setting both to zero gives <span class="math inline">\(4c_0 + 6c_1 = 12.6\)</span> and <span class="math inline">\(6c_0 + 14c_1 = 22.8\)</span>. So <span class="math inline">\(c_1 = 0.78\)</span> per hour and <span class="math inline">\(c_0 = 1.98\)</span>.</p></li>
+<li><p><span class="math inline">\(H = 2\begin{pmatrix} 4 &amp; 6\\ 6 &amp; 14\end{pmatrix} = \begin{pmatrix} 8 &amp; 12\\ 12 &amp; 28\end{pmatrix}\)</span>, with <span class="math inline">\(D = 224 - 144 = 80 &gt; 0\)</span> and <span class="math inline">\(S_{c_0c_0} = 8 &gt; 0\)</span>: a strict local minimum. <span class="math inline">\(S\)</span> is a quadratic, so <span class="math inline">\(H\)</span> is the same everywhere, and Taylor’s theorem is exact with no remainder: <span class="math inline">\(S(\mathbf c^* + \mathbf s) = S(\mathbf c^*) + \tfrac12\mathbf s^{\mathsf T}H\mathbf s &gt; S(\mathbf c^*)\)</span> for every <span class="math inline">\(\mathbf s \ne \mathbf 0\)</span>. So it is the global minimum.</p></li>
+<li><p>The count grows by the factor <span class="math inline">\(10^{0.78}\)</span> per hour, and doubles when <span class="math inline">\(0.78\,t = \log_{10}2\)</span>, that is, after <span class="math inline">\(t \approx 0.301/0.78 \approx 0.386\)</span> h, about <span class="math inline">\(23\)</span> minutes.</p></li>
+</ol>
+</details>
+<p><span id="problem-8"></span><strong>8. (Astronomy.)</strong> The stars in the disk of a spiral galaxy are often modeled with the surface density <span class="math inline">\(\Sigma(r) = \Sigma_0 e^{-r/R_d}\)</span>, mass per unit area at distance <span class="math inline">\(r\)</span> from the center, where <span class="math inline">\(R_d\)</span> is the scale length.</p>
+<ol type="a">
+<li><p>Use polar coordinates to find the mass <span class="math inline">\(M(R)\)</span> within radius <span class="math inline">\(R\)</span>, and the total mass.</p></li>
+<li><p>What fraction of the mass lies within <span class="math inline">\(2R_d\)</span>? (Use <span class="math inline">\(e^{-2} \approx 0.135\)</span>.)</p></li>
+<li><p>For a hypothetical galaxy with <span class="math inline">\(\Sigma_0 = 800\)</span> solar masses per pc² and <span class="math inline">\(R_d = 3\)</span> kpc, find the total mass.</p></li>
+</ol>
+<details>
+<summary>
+Answer
+</summary>
+<ol type="a">
+<li><p><span class="math inline">\(M(R) = \int_0^{2\pi}\!\int_0^R \Sigma_0 e^{-r/R_d}\,r\,dr\,d\theta = 2\pi\Sigma_0\int_0^R re^{-r/R_d}\,dr\)</span>. By parts, <span class="math inline">\(\int_0^R re^{-r/R_d}\,dr = R_d^2\big(1 - e^{-x}(1 + x)\big)\)</span> with <span class="math inline">\(x = R/R_d\)</span>. So <span class="math inline">\(M(R) = 2\pi\Sigma_0R_d^2\big(1 - e^{-x}(1 + x)\big)\)</span>, and the total mass, as <span class="math inline">\(x \to \infty\)</span>, is <span class="math inline">\(2\pi\Sigma_0R_d^2\)</span>.</p></li>
+<li><p><span class="math inline">\(1 - 3e^{-2} \approx 0.594\)</span>. (Half the mass lies within about <span class="math inline">\(1.68R_d\)</span>.)</p></li>
+<li><p><span class="math inline">\(R_d = 3000\)</span> pc, so the total is <span class="math inline">\(2\pi\cdot 800\cdot 3000^2 \approx 4.5\times10^{10}\)</span> solar masses.</p></li>
+</ol>
+</details>
+<nav class="pager" aria-label="Previous and next page">
+<a href="A-calculus.html">← Calculus of One Variable</a>
+<a href="C-linear-algebra.html">Linear Algebra →</a>
+</nav>
+<footer>Some material adapted with permission from MATH 3350 materials by Dr. Yi Jiang, Georgia State University (Spring 2026).</footer>
+</main>
+<aside class="toc"><p class="group">On this page</p><ul>
+<li><a href="#vectors" id="toc-vectors">Vectors and lengths</a></li>
+<li><a href="#gradient" id="toc-gradient">Partial derivatives and the gradient</a></li>
+<li><a href="#jacobian" id="toc-jacobian">The Jacobian and the chain rule</a></li>
+<li><a href="#taylor" id="toc-taylor">The Hessian and Taylor’s theorem</a></li>
+<li><a href="#critical" id="toc-critical">Critical points</a></li>
+<li><a href="#lagrange" id="toc-lagrange">Constraints and Lagrange multipliers</a></li>
+<li><a href="#integrals" id="toc-integrals">Multiple integrals</a></li>
+<li><a href="#practice" id="toc-practice">Practice</a></li>
+</ul></aside>
+</div>
+<script src="static/vendor/codemirror.js"></script><script src="static/vendor/python.js"></script>
+<script src="static/live.js"></script>
+
+</body></html>

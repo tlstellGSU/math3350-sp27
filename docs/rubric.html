@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Q&A Rubric – MATH 3350</title>
+<link rel="stylesheet" href="static/vendor/codemirror.css">
+<link rel="stylesheet" href="static/style.css">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="topbar">
+  <button id="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="sidebar">☰</button>
+  <a class="brand" href="index.html">MATH 3350 – Scientific Computing</a>
+  <span class="term">Spring 2027</span>
+  <nav class="toplinks"><a href="files/Math3350_S27_Syllabus.pdf">Syllabus PDF</a><a href="https://github.com/tlstellGSU/math3350-sp27">GitHub</a></nav>
+</header>
+<div class="layout">
+<nav id="sidebar" aria-label="Course pages">
+<p class="group">Course</p><ul>
+<li><a href="index.html">Home</a></li>
+<li><a href="syllabus.html">Syllabus</a></li>
+<li><a href="schedule.html">Schedule</a></li>
+</ul><p class="group">Part I: Foundations</p><ul>
+<li><a href="01-foundations.html">1  Foundations of Scientific Computing</a></li>
+</ul><p class="group">Part II: Numerical Recipes</p><ul>
+<li><a href="02-roots.html">2  Root-Finding and Nonlinear Systems</a></li>
+<li><a href="03-fitting.html">3  Interpolation and Least Squares</a></li>
+<li><a href="04-calculus.html">4  Numerical Differentiation and Integration</a></li>
+<li><a href="05-linear.html">5  Linear Systems</a></li>
+<li><a href="06-eigen.html">6  Eigenvalues, QR and the SVD</a></li>
+<li><a href="07-optimization.html">7  Optimization</a></li>
+</ul><p class="group">Part III: Models in Time and Chance</p><ul>
+<li><a href="08-odes.html">8  Solving Differential Equations</a></li>
+<li><a href="09-dynamics.html">9  Oscillations, Chaos and Neurons</a></li>
+<li><a href="10-markov.html">10  Markov Chains and Probability</a></li>
+</ul><p class="group">Assignments</p><ul>
+<li><a href="assignment-0.html">Assignment 0</a></li>
+<li><a href="assignment-1.html">Assignment 1  (Ch. 1)</a></li>
+<li><a href="assignment-2.html">Assignment 2  (Ch. 2)</a></li>
+<li><a href="assignment-3.html">Assignment 3  (Ch. 3)</a></li>
+<li><a href="assignment-4.html">Assignment 4  (Ch. 4)</a></li>
+<li><a href="assignment-5.html">Assignment 5  (Ch. 5–6)</a></li>
+<li><a href="assignment-6.html">Assignment 6  (Ch. 7–8)</a></li>
+<li><a href="assignment-7.html">Assignment 7  (Ch. 9)</a></li>
+</ul><p class="group">Project</p><ul>
+<li><a href="project.html">Instructions</a></li>
+<li><a href="rubric.html" aria-current="page">Q&amp;A Rubric</a></li>
+</ul><p class="group">Appendix A: Mathematical Background</p><ul>
+<li><a href="A-calculus.html">A.1  Calculus of One Variable</a></li>
+<li><a href="B-multivariable.html">A.2  Calculus of Several Variables</a></li>
+<li><a href="C-linear-algebra.html">A.3  Linear Algebra</a></li>
+<li><a href="D-odes.html">A.4  Differential Equations</a></li>
+<li><a href="Q-probability.html">A.5  Probability</a></li>
+<li><a href="N-error-analysis.html">A.6  Error Analysis and Conditioning</a></li>
+</ul><p class="group">Appendix B: Computing Tools</p><ul>
+<li><a href="E-terminal.html">B.1  The Terminal</a></li>
+<li><a href="F-vscode.html">B.2  Setting Up Python and VS Code</a></li>
+<li><a href="I-colab.html">B.3  Google Colab</a></li>
+<li><a href="J-github.html">B.4  Git and GitHub</a></li>
+<li><a href="G-coding.html">B.5  Coding Tutorials</a></li>
+<li><a href="O-numpy.html">B.6  From Mathematics to NumPy</a></li>
+<li><a href="H-debugging.html">B.7  Debugging</a></li>
+</ul><p class="group">Appendix C: Course Resources</p><ul>
+<li><a href="M-readiness.html">C.1  Readiness Check</a></li>
+<li><a href="P-notation.html">C.2  Notation and Symbols</a></li>
+<li><a href="X-examples.html">C.3  Index of Worked Examples</a></li>
+<li><a href="K-figures.html">C.4  How the Figures Are Made</a></li>
+<li><a href="L-references.html">C.5  References</a></li>
+</ul>
+</nav>
+<main id="main">
+<h1>Q&A Rubric</h1>
+<p class="subtitle">Answering questions, 10% of the course grade, graded individually</p>
+
+
+<h2 id="two-rules">Two rules</h2>
+<ol type="1">
+<li><strong>Anything on your slides is fair game.</strong> You can be asked about any word, number, equation, figure or citation on any of your team’s slides, including slides that a teammate made or presented. If you cannot explain it, do not put it on a slide.</li>
+<li><strong>“I don’t know” is okay. A wrong answer is not.</strong> Scientists say “I don’t know” all the time. Stating something false as if it were true misleads your audience, so it always scores below an honest “I don’t know.”</li>
+</ol>
+<h2 id="how-it-works">How it works</h2>
+<ul>
+<li>Every team member answers at least 2 scored questions. They may come from me or from the audience, and I choose who answers.</li>
+<li>Scored questions are about what is on the slides. Questions that go beyond the slides are welcome, but they are not scored.</li>
+<li>Answer on your own first. A teammate may add to your answer afterward, but that does not change your score.</li>
+<li>You may take a moment to think, ask for the question to be repeated, or go back to a slide. None of these costs points.</li>
+<li>If you catch and correct your own mistake before the next question, only the corrected answer is scored.</li>
+</ul>
+<h2 id="scoring-each-answer">Scoring each answer</h2>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Score</th>
+<th style="text-align: left;">Your answer</th>
+<th style="text-align: left;">It might sound like</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">5</td>
+<td style="text-align: left;">Correct, clear, and answers the question that was asked</td>
+<td style="text-align: left;">“We fixed gamma because the data could not separate it from beta. This figure shows that.”</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">4</td>
+<td style="text-align: left;">Correct, but incomplete or hard to follow; <strong>or</strong> “I don’t know,” with a sensible way to find out</td>
+<td style="text-align: left;">“I don’t know. I would rerun the fit with a tighter tolerance and see if it changes.”</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">An honest “I don’t know”</td>
+<td style="text-align: left;">“I don’t know why we chose that value.”</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">Partly wrong, stated as fact</td>
+<td style="text-align: left;">The main idea is right, but a key claim in it is false.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">0</td>
+<td style="text-align: left;">Wrong, stated as fact; a made-up answer; or no response</td>
+<td style="text-align: left;">“It’s always 0.05,” when it is not.</td>
+</tr>
+</tbody>
+</table></div>
+<p>There is no score of 2. The gap separates honest uncertainty from a wrong answer.</p>
+<p>A guess is fine if you say that it is one. “I’m not sure, but I think it is because…” is scored as “I don’t know” if the guess turns out to be wrong, and as a correct answer if it is right.</p>
+<h2 id="your-grade">Your grade</h2>
+<p>Your Q&amp;A grade is the average of your scores, divided by 5, times 10%. For example, scores of 5 and 3 average to 4, which earns 8 of the 10 percentage points.</p>
+<h2 id="how-to-prepare">How to prepare</h2>
+<ul>
+<li>Go through the slides as a team. For each item, ask: what is it, where did it come from, and how do we know it is right?</li>
+<li>Practice explaining the slides you did not make.</li>
+<li>Remove anything that nobody on the team can explain.</li>
+<li>Practice saying “I don’t know, but here is how I would find out.”</li>
+</ul>
+<nav class="pager" aria-label="Previous and next page">
+<a href="project.html">← Team Project</a>
+<a href="A-calculus.html">Calculus of One Variable →</a>
+</nav>
+<footer>Some material adapted with permission from MATH 3350 materials by Dr. Yi Jiang, Georgia State University (Spring 2026).</footer>
+</main>
+<aside class="toc"><p class="group">On this page</p><ul>
+<li><a href="#two-rules" id="toc-two-rules">Two rules</a></li>
+<li><a href="#how-it-works" id="toc-how-it-works">How it works</a></li>
+<li><a href="#scoring-each-answer" id="toc-scoring-each-answer">Scoring each answer</a></li>
+<li><a href="#your-grade" id="toc-your-grade">Your grade</a></li>
+<li><a href="#how-to-prepare" id="toc-how-to-prepare">How to prepare</a></li>
+</ul></aside>
+</div>
+
+<script src="static/live.js"></script>
+
+</body></html>
