@@ -1,39 +1,50 @@
 ---
-title: "Assignment 3: Interpolation and Least Squares"
+title: "Assignment 3: Polynomial Interpolation and Its Uses"
 ---
 
-This assignment goes with Chapter 3, *Interpolation and Least Squares*. Do it in a **new notebook of your own**, not in the chapter notebook. [Appendix B.3](I-colab.html#own-notebook) shows how to set it up and name it. Start your notebook with the cell below. It loads the libraries and the parts of [Chapter 3](03-fitting.html) that the assignment uses, so your notebook runs on its own.
+This assignment goes with Chapter 3, *Interpolation and Least Squares*. It is about interpolation: how to compute it, and two ways it is used in science, replacing an expensive function by a cheap one and reading between measurements. Do it in a **new notebook of your own**, not in the chapter notebook. [Appendix B.3](I-colab.html#own-notebook) shows how to set it up and name it. Start your notebook with the cell below. It loads the libraries the assignment uses, including `brentq` from [Chapter 2](02-roots.html), so your notebook runs on its own.
 
 ```{.python .live .start}
-# Start of the notebook: libraries and code from Chapter 3
+# Start of the notebook: libraries used in this assignment
 import numpy as np
 import matplotlib.pyplot as plt
-from scipy.interpolate import CubicSpline, BarycentricInterpolator
+from scipy.interpolate import CubicSpline
+from scipy.optimize import brentq
 ```
 
 For each part, add a heading, copy any starter code and check cell shown with it, and write your answer. Submit your `.ipynb` file in iCollege.
 
-**Part 1. General least squares.** Complete `fit(x, y, basis)`, where `basis` is a list of functions. The starter code builds the matrix $A$ whose columns are `basis[j](x)`. Fill in the two `# TODO` lines: solve the least-squares problem with `np.linalg.lstsq`, then compute the residuals $\mathbf r = \mathbf y - A\mathbf c$.
+**Part 1. Newton's form.** Complete the two functions of [[alg:divided-differences]]. `newton_coefficients` turns the data into the divided differences $c_k = f[x_0, \ldots, x_k]$, one column of the table at a time; `newton_evaluate` evaluates [[eq:newton-form]] by Horner's rule. Fill in the two `# TODO` lines. The check uses the chapter's by-hand example, whose coefficients are $1$, $2$ and $-\tfrac32$.
 
 ```{.python .live .exercise}
-def fit(x, y, basis):
-    """Least-squares fit of y by a combination of basis functions. Returns (coefficients, residuals)."""
-    A = np.column_stack([b(x) for b in basis])      # one column per basis function
-    c = None      # TODO: solve min ||y - A c|| with np.linalg.lstsq(A, y, rcond=None)[0]
-    r = None      # TODO: the residuals y - A c
-    return c, r
+def newton_coefficients(x, y):
+    """Divided differences c_k = f[x_0, ..., x_k] of the data (x, y)."""
+    x = np.asarray(x, dtype=float)
+    c = np.array(y, dtype=float)
+    for k in range(1, len(x)):
+        c[k:] = None      # TODO: (c[k:] - c[k-1:-1]) divided by the node differences x[k:] - x[:-k]
+    return c
+
+def newton_evaluate(x_nodes, c, x):
+    """Evaluate the Newton form with coefficients c at the points x, by Horner's rule."""
+    s = np.full(np.shape(x), c[-1], dtype=float)
+    for k in range(len(c) - 2, -1, -1):
+        s = None          # TODO: one Horner step, s (x - x_k) + c_k
+    return s
 ```
 
 ```{.python .live .check}
-xt = np.linspace(0, 4, 40)
-cf, rs = fit(xt, 3 * np.sin(xt) - 2 * xt + 1, [np.ones_like, lambda x: x, np.sin])
-assert np.allclose(cf, [1, -2, 3]), cf
-assert np.max(np.abs(rs)) < 1e-12
-yt = xt**2 + np.cos(5 * xt)
-cf, rs = fit(xt, yt, [np.ones_like, lambda x: x])
-assert abs(rs.sum()) < 1e-10 and abs(rs @ xt) < 1e-10, "residuals should be orthogonal to the basis"
+assert np.allclose(newton_coefficients([0, 1, 2], [1, 3, 2]), [1, 2, -1.5])
+nodes = np.array([0.0, 1.0, 2.0, 3.0])
+cubic = lambda x: 2 * x**3 - x + 5
+xx = np.linspace(-1, 4, 11)
+assert np.allclose(newton_evaluate(nodes, newton_coefficients(nodes, cubic(nodes)), xx), cubic(xx)), "4 points must reproduce a cubic"
+more = np.array([0.0, 1.0, 2.0, 3.0, 0.5])
+assert np.allclose(newton_coefficients(more, np.exp(more))[:4], newton_coefficients(nodes, np.exp(nodes))), "adding a point keeps the old coefficients"
 print("All checks passed.")
 ```
+
+Why does the last check pass? Say in one sentence what it means for a scientist who measures one more point.
 
 **Part 2. Spline error.** Interpolate $f(x) = \sin x$ on $[0, \pi]$ with a cubic spline on $n + 1$ equally spaced points, for $n = 4, 8, \ldots, 256$, so $h = \pi/n$. Fill in the `# TODO` line, which computes the largest error of the spline on the fine grid `xf`. The code then prints the observed order from each pair of neighboring rows. You should find orders between 4 and 5 for the larger $h$, settling at 4.00 for the smallest ones.
 
@@ -56,53 +67,78 @@ for i, n in enumerate(ns):
     print(f"pi/{n:<4d} {errors[i]:12.3e}   {order}")
 ```
 
-**Part 3. Model-driven: seasonal data.** The code below simulates four years of monthly temperatures. The model is a mean, a linear trend, and a yearly cycle:
-$$ T(t) \approx c_0 + c_1 t + c_2\sin(2\pi t) + c_3\cos(2\pi t), \qquad t \text{ in years}. $$
-Fill in the `# TODO` lines: the two missing basis functions, and the call to your `fit`. The code then prints the trend and the size of the cycle, $\sqrt{c_2^2 + c_3^2}$, and plots the residuals. You should find a trend near 0.34 °C per year and a cycle of size near 7.7 °C. (The simulation used 0.3 and 8, plus noise. A trend of 0.3 °C per year is about 15 times real warming, exaggerated so that four years of data can show it.)
+**Part 3. Model-driven: replace an expensive function.** The position of a planet or comet in its orbit needs the eccentric anomaly $E$, the solution of Kepler's equation $E - e\sin E = M$ (see Problem 1 of [Chapter 2](02-roots.html#practice)). Each value costs a root-finding loop. A program that needs millions of values can instead solve the equation at a few nodes once, and evaluate the interpolating polynomial afterward. The code below does this on $[0, \pi]$ with $e = 0.2$, for degrees $n = 4, 8, \ldots, 40$, with Chebyshev nodes [[eq:chebyshev]] moved from $[-1, 1]$ to $[0, \pi]$ and with equally spaced nodes. Fill in the two `# TODO` lines. You should find that the Chebyshev error falls to about $10^{-15}$ by $n = 32$, while the error with equal spacing is never below about $10^{-10}$ and grows again for the highest degrees.
 
-Look at the residual plot. Do the residuals look like pure noise, or is a pattern left?
+What is the smallest degree in the table that gives 9 correct digits with each kind of node? Why do the equally spaced nodes stop improving?
 
 ```{.python .live .exercise}
-t = np.arange(48) / 12                          # years
-temp = 15 + 0.3 * t + 8 * np.sin(2 * np.pi * (t - 0.3)) + np.random.default_rng(7).normal(0, 1, 48)
+ecc = 0.2                                        # eccentricity of the orbit
 
-basis = [np.ones_like,
-         lambda x: x,
-         None,      # TODO: sin(2 pi x)
-         None]      # TODO: cos(2 pi x)
-c, r = None, None   # TODO: fit the model to (t, temp) with your fit
+def eccentric_anomaly(M):
+    """Solve Kepler's equation E - ecc sin E = M by Newton's method (Chapter 2), for an array of M."""
+    E = np.array(M, dtype=float)
+    for _ in range(50):
+        E = E - (E - ecc * np.sin(E) - M) / (1 - ecc * np.cos(E))
+    return E
 
-print(f"mean at t = 0: {c[0]:.2f} C,  trend: {c[1]:.3f} C per year,  cycle size: {np.hypot(c[2], c[3]):.2f} C")
-plt.figure()
-plt.stem(t, r); plt.xlabel("t (years)"); plt.ylabel("residual (C)"); plt.tight_layout(); plt.show()
+M_fine = np.linspace(0, np.pi, 20001)
+E_fine = eccentric_anomaly(M_fine)
+
+print("  n    Chebyshev     equally spaced")
+for n in [4, 8, 12, 16, 20, 24, 28, 32, 36, 40]:
+    i = np.arange(n + 1)
+    cheb = None      # TODO: the n + 1 Chebyshev points, moved from [-1, 1] to [0, pi] by x -> pi/2 + (pi/2) x
+    equal = np.linspace(0, np.pi, n + 1)
+    row = []
+    for nodes in [cheb, equal]:
+        c = newton_coefficients(nodes, eccentric_anomaly(nodes))
+        row.append(None)   # TODO: the largest |p(M) - E(M)| on M_fine, using newton_evaluate
+    print(f"{n:3d}   {row[0]:10.2e}   {row[1]:10.2e}")
 ```
 
-**Part 4. Data-driven: predict the fourth year.** Use only the first three years of Part 3 to build each model, and measure its RMS error on the fourth year, which it has not seen. Fill in the two `# TODO` lines for the polynomials of degree 1 to 8. The last lines do the same for the seasonal model of Part 3. You should find that the best polynomial (degree 1) has an RMS error near 5.6 °C, that high degrees are far worse, and that the seasonal model's error is near 1.2 °C.
+**Part 4. Data-driven: read between measurements.** A chromatograph records a detector signal as a compound passes through it, and the width of the peak at half its height measures how well the instrument separates compounds. The code below simulates readings every minute for 12 minutes, and 12 more readings at the half minutes that are kept back to check the interpolants. (The data are simulated; in practice the true curve is unknown.) Fill in the four `# TODO` lines: the polynomial of degree 12 through all 13 readings, the cubic spline through them, and the two times where the spline crosses half the maximum, $0.5$, found with `brentq` on the brackets given. You should find that the polynomial misses the kept-back readings by up to about 1.9, the spline by only about 0.01, and that the width is about 2.13 minutes. (The simulation's true width is 2.12.)
 
-Why does the seasonal model predict the fourth year so much better than every polynomial?
+Look at the plot. Where does the polynomial go wrong, and which theorem or figure in Chapter 3 predicts it?
 
 ```{.python .live .exercise}
-train = t < 3                                   # first three years; ~train is the fourth year
+rng = np.random.default_rng(3)
+peak = lambda t: np.exp(-0.5 * ((t - 6) / 0.9)**2)                  # the true signal (unknown in practice)
+t = np.arange(0, 12.5, 1.0)                                          # readings every minute
+s = peak(t) + rng.normal(0, 0.002, t.size)
+t_check = np.arange(0.5, 12, 1.0)                                    # readings kept back for checking
+s_check = peak(t_check) + rng.normal(0, 0.002, t_check.size)
+
+c = newton_coefficients(t, s)
+global_poly = None      # TODO: the degree-12 polynomial at t_check, using newton_evaluate
+spline = None           # TODO: the cubic spline through (t, s)
 rms = lambda e: np.sqrt(np.mean(e**2))
+print(f"one polynomial of degree 12: RMS error {rms(global_poly - s_check):.3f}, largest {np.max(np.abs(global_poly - s_check)):.3f}")
+print(f"cubic spline:                RMS error {rms(spline(t_check) - s_check):.4f}")
 
-print("degree   RMS error on year 4")
-for degree in range(1, 9):
-    coeffs = None       # TODO: np.polyfit on the training years only
-    pred = None         # TODO: np.polyval of coeffs at t[~train]
-    print(f"{degree:4d}   {rms(pred - temp[~train]):10.2f}")
+left = None             # TODO: where spline = 0.5, by brentq on [3, 6]
+right = None            # TODO: where spline = 0.5, by brentq on [6, 9]
+print(f"half maximum at {left:.3f} and {right:.3f} min: width {right - left:.3f} min")
 
-c3, _ = fit(t[train], temp[train], basis)
-pred = np.column_stack([b(t[~train]) for b in basis]) @ c3
-print(f"seasonal model: {rms(pred - temp[~train]):.2f}")
+tt = np.linspace(0, 12, 1201)
+plt.figure()
+plt.plot(tt, newton_evaluate(t, c, tt), label="one polynomial, degree 12")
+plt.plot(tt, spline(tt), label="cubic spline")
+plt.plot(t, s, "ko", label="readings used"); plt.plot(t_check, s_check, "rx", label="readings kept back")
+plt.ylim(-0.6, 1.4); plt.xlabel("time (min)"); plt.ylabel("detector signal"); plt.legend(); plt.tight_layout(); plt.show()
 ```
 
 **Part 5. Theory.** This part links divided differences to derivatives. Take the nodes $0$, $0.5$ and $1$, and $f(x) = e^x$, with $e^{0.5} \approx 1.64872$ and $e \approx 2.71828$.
 
 (a) Compute the divided-difference table [[eq:divided-differences]] by hand: $f[0, 0.5]$, $f[0.5, 1]$ and $f[0, 0.5, 1]$.
 
-(b) Let $x_0 < x_1 < x_2$, and let $f$ be twice continuously differentiable on $[x_0, x_2]$. Prove that
-$$ f[x_0, x_1, x_2] = \frac{f''(\xi)}{2} \quad \text{for some } \xi \text{ in } [x_0, x_2]. $$
-*Hint.* Let $p$ be the polynomial of degree at most 2 that interpolates $f$ at the three nodes. Its Newton form [[eq:newton-form]] is $p(x) = c_0 + c_1(x - x_0) + c_2(x - x_0)(x - x_1)$ with $c_2 = f[x_0, x_1, x_2]$, so $p''(x) = 2f[x_0, x_1, x_2]$ for every $x$. Now apply Rolle's theorem to $g = f - p$, which is zero at the three nodes.
+(b) *Fill in the missing step.* Let $x_0 < x_1 < x_2$, let $f$ be twice continuously differentiable on $[x_0, x_2]$, and let $p$ be the polynomial of degree at most 2 that interpolates $f$ at the three nodes. Its Newton form [[eq:newton-form]] is $p(x) = c_0 + c_1(x - x_0) + c_2(x - x_0)(x - x_1)$ with $c_2 = f[x_0, x_1, x_2]$. The argument that $f[x_0, x_1, x_2] = f''(\xi)/2$ for some $\xi$ in $[x_0, x_2]$ reads:
+
+1. Differentiating twice, $p''(x) = 2c_2 = 2f[x_0, x_1, x_2]$ for every $x$.
+2. Let $g = f - p$. Then $g$ is zero at $x_0$, $x_1$ and $x_2$. By Rolle's theorem on $[x_0, x_1]$ and on $[x_1, x_2]$, there are points $\eta_1 < x_1 < \eta_2$ with $g'(\eta_1) = g'(\eta_2) = 0$.
+3. *(missing step)*
+4. Therefore $f''(\xi) = p''(\xi) = 2f[x_0, x_1, x_2]$, which is the claim.
+
+Write step 3: apply Rolle's theorem once more, and say to which function and on which interval.
 
 (c) For the example in (a), solve $f''(\xi)/2 = f[0, 0.5, 1]$ for $\xi$. Is it in the interval that (b) promises?
 

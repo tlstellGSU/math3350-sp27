@@ -4,6 +4,8 @@ title: "Readiness Check"
 
 This is an ungraded self-check for the first week. Nothing is submitted, and it counts toward nothing. Students arrive with different courses behind them, so most will find a topic or two to review. That is expected. Each answer links to the appendix section that covers the topic, and says which chapters use it, so you know what to read and by when.
 
+The check covers what the prerequisites (Calculus I and II, plus multivariable calculus or a first course in linear algebra) should have given you. Since most students have one of the last two and not both, expect one of those two sections to be largely new. Some topics are new for most students and are **not** expected as prior knowledge: differential equations, probability and complex numbers. The appendices teach them from the start ([A.4](D-odes.html), [A.5](Q-probability.html) and [A.3, Complex numbers](C-linear-algebra.html#complex)). The differential equations questions below are there to check your reading of Appendix A.4, not what you knew before the course.
+
 ## How to use this {#how}
 
 - Set aside about an hour, or two sittings of 30–45 minutes. Use pencil and paper, and no computer or calculator: the exams are taken the same way.
@@ -185,7 +187,7 @@ If you missed this: read [Appendix A.3, Matrices as maps](C-linear-algebra.html#
 
 Expanding along the first row: $2(3\cdot2 - 1\cdot1) - 1(1\cdot2 - 1\cdot0) + 0 = 10 - 2 = 8$.
 
-If you missed this: read [Appendix A.3, Determinants](C-linear-algebra.html#determinants) for what a determinant means; cofactor expansion itself is in any linear algebra text. Used in Chapter 2 (Newton's method for systems), Chapter 5 (the determinant of a triangular factor) and Chapters 6 and 9 (eigenvalues of a $2 \times 2$ matrix from the trace and determinant).
+If you missed this: read [Appendix A.3, Determinants](C-linear-algebra.html#determinants) for what a determinant means and how to compute one by cofactor expansion. Used in Chapter 2 (Newton's method for systems), Chapter 5 (the determinant of a triangular factor) and Chapters 6 and 9 (eigenvalues of a $2 \times 2$ matrix from the trace and determinant).
 </details>
 
 **6.** Find the eigenvalues and eigenvectors of $\begin{pmatrix} 2 & 1\\ 1 & 2\end{pmatrix}$.
@@ -215,7 +217,9 @@ $\lVert\mathbf x\rVert_1 = 7$, $\lVert\mathbf x\rVert_2 = 5$, $\lVert\mathbf x\r
 If you missed this: read [Appendix A.3, Norms](C-linear-algebra.html#norms). Used in Chapters 2, 3, 5, 6, 7 and 10, and in the stopping tests of Chapters 8 and 9.
 </details>
 
-## Differential equations {#odes}
+## Differential equations (new material) {#odes}
+
+Most students have not taken a course in differential equations, and none is required. Read [Appendix A.4](D-odes.html) first, then try these questions.
 
 **1.** Solve $y' = ky$ with $y(0) = y_0$. For $k = -0.2$ per hour, how long does it take $y$ to halve?
 
@@ -388,5 +392,7 @@ This list is built from the "What you need" box at the start of each chapter. Th
 | Boundary value problems | [A.4](D-odes.html#bvp) | 8 |
 | Conditional probability, total probability | [A.5](Q-probability.html#events) | 10 |
 | Random variables, expectation, variance | [A.5](Q-probability.html#random-variables), [A.5](Q-probability.html#expectation) | 4, 10 |
+| Complex numbers, complex eigenvalues | [A.3](C-linear-algebra.html#complex) | 6, 8, 9 (and inside proofs in 5 and 10) |
+| Covariance, covariance matrices | [A.5](Q-probability.html#covariance) | 3 |
 | Variance of a mean, central limit theorem | [A.5](Q-probability.html#mean) | 4, 10 |
 | Common distributions; the exponential distribution | [A.5](Q-probability.html#distributions), [A.5](Q-probability.html#exponential) | 10 |

@@ -81,13 +81,19 @@ print("All checks passed.")
 # Part 5: your code
 ```
 
-**Part 6. Theory.** [[thm:recursive-sum]] bounds the error of adding $n$ numbers from left to right by about $(n-1)u\sum|x_i|$. The chapter says that adding in pairs does much better. Prove it when $n = 2^k$. **Pairwise summation** adds $x_1 + x_2$, $x_3 + x_4$, and so on, which leaves $2^{k-1}$ partial sums; it then adds those in pairs in the same way, and repeats until one number is left. Assume that no partial sum overflows, so that every addition satisfies $\operatorname{fl}(a + b) = (a + b)(1 + \delta)$ with $|\delta| \le u$.
+**Part 6. Theory.** [[thm:recursive-sum]] bounds the error of adding $n$ numbers from left to right by about $(n-1)u\sum|x_i|$. The chapter says that adding in pairs does much better. This part shows why, for $n = 2^k$ numbers. **Pairwise summation** adds $x_1 + x_2$, $x_3 + x_4$, and so on, which leaves $2^{k-1}$ partial sums; it then adds those in pairs in the same way, and repeats until one number is left. Assume that no partial sum overflows, so that every addition satisfies $\operatorname{fl}(a + b) = (a + b)(1 + \delta)$ with $|\delta| \le u$.
 
 (a) Show that pairwise summation uses $n - 1$ additions in all, the same number as adding from left to right.
 
-(b) Show that each $x_i$ passes through exactly $k$ additions, and that the computed sum is $\hat s = \sum_{i=1}^n x_i P_i$, where each $P_i$ is a product of $k$ factors of the form $1 + \delta$ with $|\delta| \le u$.
+(b) Take $n = 8$, so $k = 3$. Draw the tree of additions: $a_1 = \operatorname{fl}(x_1 + x_2)$, $a_2 = \operatorname{fl}(x_3 + x_4)$, and so on, then $b_1 = \operatorname{fl}(a_1 + a_2)$, $b_2 = \operatorname{fl}(a_3 + a_4)$, and $\hat s = \operatorname{fl}(b_1 + b_2)$. Give each addition its own $\delta$. Write $\hat s$ as $\sum_{i=1}^8 x_iP_i$, and write out $P_1$ and $P_5$. How many factors $1 + \delta$ does each $P_i$ have? Explain in a sentence why, for $n = 2^k$, each $P_i$ has exactly $k$ factors.
 
-(c) Prove that if $ku < 1$, then $|\hat s - s| \le \gamma_k\sum_{i=1}^n |x_i|$, with $\gamma_k = ku/(1 - ku)$. You may use the claim inside the proof of [[thm:recursive-sum]].
+(c) *Fill in the missing step.* Use this fact, from the proof of [[thm:recursive-sum]]: a product $P$ of $m$ factors $1 + \delta$ with every $|\delta| \le u$ and $mu < 1$ satisfies $|P - 1| \le \gamma_m = mu/(1 - mu)$. The argument for the error of pairwise summation reads:
+
+1. By (b), $\hat s - s = \sum_{i=1}^n x_i(P_i - 1)$, where each $P_i$ has $k$ factors.
+2. *(missing step)*
+3. Therefore, if $ku < 1$, $|\hat s - s| \le \gamma_k\sum_{i=1}^n |x_i|$.
+
+Write step 2, using the triangle inequality and the fact above.
 
 (d) For $n = 2^{20}$ positive numbers, compare the two first-order bounds on the relative error, $(n-1)u$ and $ku$, with $u = 2^{-53} \approx 1.1\times10^{-16}$. How many correct decimal digits does each one guarantee?
 

@@ -14,7 +14,9 @@ title: "Interpolation and Least Squares"
 - Taylor's theorem with the Lagrange remainder, whose proof the interpolation error copies ([Appendix A.1](A-calculus.html#taylor)).
 - The fundamental theorem of calculus ([Appendix A.1](A-calculus.html#integrals)), and integration by parts, which follows from it and the product rule.
 - A minimum of a smooth function of several variables has a zero gradient ([Appendix A.2](B-multivariable.html#critical)).
-- Column space, null space, rank and rank–nullity ([Appendix A.3](C-linear-algebra.html#maps)); orthogonality and the projection picture of least squares ([Appendix A.3](C-linear-algebra.html#orthogonal)).
+- Matrix products, the transpose and the $2 \times 2$ inverse ([Appendix A.3](C-linear-algebra.html#maps)); orthogonality and the projection picture of least squares ([Appendix A.3](C-linear-algebra.html#orthogonal)); positive definite matrices ([Appendix A.3](C-linear-algebra.html#definite)). Rank–nullity is used only in an optional proof.
+- The gradient of $\mathbf b^{\mathsf T}\mathbf c$ and of $\mathbf c^{\mathsf T}M\mathbf c$ ([Appendix A.2](B-multivariable.html#gradient)).
+- Variance and covariance, for the standard errors of a fit ([Appendix A.5](Q-probability.html#expectation)).
 
 If any of these is unfamiliar, read that section first. [Appendix C.1](M-readiness.html) has a short self-check.
 :::
@@ -275,7 +277,7 @@ for n in [6, 11, 21, 41, 81]:
     print(f"{n:4d}   {np.max(np.abs(CubicSpline(pts, runge(pts))(xx) - runge(xx))):.2e}")
 ```
 
-For a smooth function, the error of a cubic spline is $O(h^4)$: once the points resolve the peak, halving the spacing divides the error by about 16.
+For a smooth function, the error of a cubic spline is $O(h^4)$: once the spacing is small enough to resolve the peak, halving it divides the error by about 16. In the table above that happens only at the finest spacings; before that, the ratios jump around.
 
 ### Why "natural"
 
@@ -359,7 +361,7 @@ Suppose that the data contain noise and we believe that $y \approx c_0 + c_1 x$.
 $$ S(\mathbf c) = \sum_i r_i^2 = \|\mathbf y - A\mathbf c\|^2, \qquad
 A = \begin{pmatrix} 1 & x_1 \\ 1 & x_2 \\ \vdots & \vdots \end{pmatrix}. $$ {#eq:sse}
 
-**Derivation.** Multiply out $S(\mathbf c) = \mathbf y^{\mathsf T}\mathbf y - 2\mathbf c^{\mathsf T}A^{\mathsf T}\mathbf y + \mathbf c^{\mathsf T}A^{\mathsf T}A\,\mathbf c$. The gradient is $\nabla S = -2A^{\mathsf T}\mathbf y + 2A^{\mathsf T}A\,\mathbf c$. Setting it to zero gives the **normal equations**
+**Derivation.** Multiply out $S(\mathbf c) = \mathbf y^{\mathsf T}\mathbf y - 2\mathbf c^{\mathsf T}A^{\mathsf T}\mathbf y + \mathbf c^{\mathsf T}A^{\mathsf T}A\,\mathbf c$. By the rules $\nabla(\mathbf b^{\mathsf T}\mathbf c) = \mathbf b$ and $\nabla(\mathbf c^{\mathsf T}M\mathbf c) = 2M\mathbf c$ for symmetric $M$ ([Appendix A.2](B-multivariable.html#gradient)), the gradient is $\nabla S = -2A^{\mathsf T}\mathbf y + 2A^{\mathsf T}A\,\mathbf c$. (For a straight line you can check this by writing $S$ out in $c_0$ and $c_1$ and taking the two partial derivatives.) Setting it to zero gives the **normal equations**
 
 $$ A^{\mathsf T} A\, \mathbf c = A^{\mathsf T}\mathbf y. $$ {#eq:normal}
 
@@ -507,7 +509,7 @@ for name, g in models.items():
     print(f"{name:14s} {np.sqrt(np.mean(e[train]**2)):12.2f} {np.sqrt(np.mean(e[~train]**2)):18.2f}")
 ```
 
-Raise the degree and watch the two columns. The error on the data used never rises. The error on the held-back data falls at first, then rises steeply. Fitting noise and detail that do not carry over is called **overfitting**.
+Raise the degree and watch the two columns. The error on the data used never rises. The error on the held-back data is smallest near degree 2, jumps up and down over the next few degrees, and is enormous from degree 6 on. Fitting noise and detail that do not carry over is called **overfitting**.
 
 ![Error against polynomial degree for noisy data, averaged over 400 simulated experiments. The error on the fitted points keeps falling. The error on new points falls, then rises.](fig:overfitting)
 
@@ -546,7 +548,7 @@ These problems are similar in scope to exam questions: about 10–15 minutes eac
 
 (b) Compute the residuals and check that they add to zero. Then prove that the residuals of *every* least-squares fit whose basis includes the constant function 1 add to zero.
 
-(c) For a straight line, show that $[(A^{\mathsf T}A)^{-1}]_{22} = 1/\sum_i (z_i - \bar z)^2$. Use [[eq:covariance]], with $\sigma^2$ estimated by $S/(m - p)$, to find the standard error of the slope.
+(c) For a straight line, show that $[(A^{\mathsf T}A)^{-1}]_{22} = 1/\sum_i (z_i - \bar z)^2$. *Hint:* use the $2 \times 2$ inverse formula and the identity $m\sum z_i^2 - (\sum z_i)^2 = m\sum (z_i - \bar z)^2$. Use [[eq:covariance]], with $\sigma^2$ estimated by $S/(m - p)$, to find the standard error of the slope.
 
 <details><summary>Solution</summary>
 

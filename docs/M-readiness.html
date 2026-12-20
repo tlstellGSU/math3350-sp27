@@ -77,6 +77,7 @@
 
 
 <p>This is an ungraded self-check for the first week. Nothing is submitted, and it counts toward nothing. Students arrive with different courses behind them, so most will find a topic or two to review. That is expected. Each answer links to the appendix section that covers the topic, and says which chapters use it, so you know what to read and by when.</p>
+<p>The check covers what the prerequisites (Calculus I and II, plus multivariable calculus or a first course in linear algebra) should have given you. Since most students have one of the last two and not both, expect one of those two sections to be largely new. Some topics are new for most students and are <strong>not</strong> expected as prior knowledge: differential equations, probability and complex numbers. The appendices teach them from the start (<a href="D-odes.html">A.4</a>, <a href="Q-probability.html">A.5</a> and <a href="C-linear-algebra.html#complex">A.3, Complex numbers</a>). The differential equations questions below are there to check your reading of Appendix A.4, not what you knew before the course.</p>
 <h2 id="how">How to use this</h2>
 <ul>
 <li>Set aside about an hour, or two sittings of 30–45 minutes. Use pencil and paper, and no computer or calculator: the exams are taken the same way.</li>
@@ -239,7 +240,7 @@ If you missed this: read <a href="C-linear-algebra.html#maps">Appendix A.3, Matr
 Answer
 </summary>
 <p>Expanding along the first row: <span class="math inline">\(2(3\cdot2 - 1\cdot1) - 1(1\cdot2 - 1\cdot0) + 0 = 10 - 2 = 8\)</span>.</p>
-If you missed this: read <a href="C-linear-algebra.html#determinants">Appendix A.3, Determinants</a> for what a determinant means; cofactor expansion itself is in any linear algebra text. Used in Chapter 2 (Newton’s method for systems), Chapter 5 (the determinant of a triangular factor) and Chapters 6 and 9 (eigenvalues of a <span class="math inline">\(2 \times 2\)</span> matrix from the trace and determinant).
+If you missed this: read <a href="C-linear-algebra.html#determinants">Appendix A.3, Determinants</a> for what a determinant means and how to compute one by cofactor expansion. Used in Chapter 2 (Newton’s method for systems), Chapter 5 (the determinant of a triangular factor) and Chapters 6 and 9 (eigenvalues of a <span class="math inline">\(2 \times 2\)</span> matrix from the trace and determinant).
 </details>
 <p><strong>6.</strong> Find the eigenvalues and eigenvectors of <span class="math inline">\(\begin{pmatrix} 2 &amp; 1\\ 1 &amp; 2\end{pmatrix}\)</span>.</p>
 <details>
@@ -265,7 +266,8 @@ Answer
 <p><span class="math inline">\(\lVert\mathbf x\rVert_1 = 7\)</span>, <span class="math inline">\(\lVert\mathbf x\rVert_2 = 5\)</span>, <span class="math inline">\(\lVert\mathbf x\rVert_\infty = 4\)</span>. <span class="math inline">\(\lVert A\rVert_1\)</span> is the largest column sum of absolute values, <span class="math inline">\(\max(4, 6) = 6\)</span>. <span class="math inline">\(\lVert A\rVert_\infty\)</span> is the largest row sum, <span class="math inline">\(\max(3, 7) = 7\)</span>.</p>
 If you missed this: read <a href="C-linear-algebra.html#norms">Appendix A.3, Norms</a>. Used in Chapters 2, 3, 5, 6, 7 and 10, and in the stopping tests of Chapters 8 and 9.
 </details>
-<h2 id="odes">Differential equations</h2>
+<h2 id="odes">Differential equations (new material)</h2>
+<p>Most students have not taken a course in differential equations, and none is required. Read <a href="D-odes.html">Appendix A.4</a> first, then try these questions.</p>
 <p><strong>1.</strong> Solve <span class="math inline">\(y&#39; = ky\)</span> with <span class="math inline">\(y(0) = y_0\)</span>. For <span class="math inline">\(k = -0.2\)</span> per hour, how long does it take <span class="math inline">\(y\)</span> to halve?</p>
 <details>
 <summary>
@@ -532,6 +534,16 @@ If you missed this: read <a href="01-foundations.html#loops">Chapter 1, Making d
 <td style="text-align: left;">4, 10</td>
 </tr>
 <tr class="even">
+<td style="text-align: left;">Complex numbers, complex eigenvalues</td>
+<td style="text-align: left;"><a href="C-linear-algebra.html#complex">A.3</a></td>
+<td style="text-align: left;">6, 8, 9 (and inside proofs in 5 and 10)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Covariance, covariance matrices</td>
+<td style="text-align: left;"><a href="Q-probability.html#covariance">A.5</a></td>
+<td style="text-align: left;">3</td>
+</tr>
+<tr class="even">
 <td style="text-align: left;">Variance of a mean, central limit theorem</td>
 <td style="text-align: left;"><a href="Q-probability.html#mean">A.5</a></td>
 <td style="text-align: left;">4, 10</td>
@@ -554,7 +566,7 @@ If you missed this: read <a href="01-foundations.html#loops">Chapter 1, Making d
 <li><a href="#calculus" id="toc-calculus">Calculus of one variable</a></li>
 <li><a href="#multivariable" id="toc-multivariable">Several variables</a></li>
 <li><a href="#linear-algebra" id="toc-linear-algebra">Linear algebra</a></li>
-<li><a href="#odes" id="toc-odes">Differential equations</a></li>
+<li><a href="#odes" id="toc-odes">Differential equations (new material)</a></li>
 <li><a href="#code" id="toc-code">Reading code</a></li>
 <li><a href="#where-used" id="toc-where-used">Where each topic is used</a></li>
 </ul></aside>

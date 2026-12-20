@@ -10,7 +10,8 @@ title: "Linear Systems"
 :::
 
 ::: {.callout .prereq title="What you need"}
-- Matrix–vector products, and the equivalent conditions for a square matrix to be invertible ([Appendix A.3](C-linear-algebra.html#maps)).
+- Matrix–vector and matrix–matrix products, the $2 \times 2$ inverse, and the equivalent conditions for a square matrix to be invertible ([Appendix A.3](C-linear-algebra.html#maps)).
+- The gradient of a quadratic $\mathbf c^{\mathsf T}M\mathbf c$, for the ridge derivation ([Appendix A.2](B-multivariable.html#gradient)).
 - Vector norms and the induced matrix norm, with $\|A\mathbf x\| \le \|A\|\,\|\mathbf x\|$ ([Appendix A.3](C-linear-algebra.html#norms)).
 - The determinant of a triangular matrix is the product of its diagonal, and $\det(AB) = \det A\,\det B$ ([Appendix A.3](C-linear-algebra.html#determinants)).
 - Eigenvalues, diagonalization, and the spectral radius $\rho(M)$ ([Appendix A.3](C-linear-algebra.html#eigen), [linear iterations](C-linear-algebra.html#iterations)).
@@ -275,7 +276,7 @@ so $\det A_j = \det A_{j-1}\,d$ and $d = \det A_j/\det A_{j-1}$ (with $\det A_0 
 
 1. No. $\det A_1 = 0$, so by [[thm:ch5-lu]](a) there is no factorization $A = LU$. Partial pivoting exchanges the two rows: $P = A$ itself, and $L = U = I$.
 2. The bound of [[thm:ch5-backward]] also contains the growth factor $\rho_n$, which measures how large the entries of $U$ become. With multipliers at most 1 it can still reach $2^{n-1}$.
-3. No. If $a_{ii} < 0$, then $\mathbf e_i^{\mathsf T}A\mathbf e_i = a_{ii} < 0$. The algorithm stops at step $i$ or earlier: some leading minor $\det A_j$ with $j \le i$ must fail to be positive, since $A_i$ is not positive definite.
+3. No. If $a_{ii} < 0$, then $\mathbf e_i^{\mathsf T}A\mathbf e_i = a_{ii} < 0$. The algorithm stops at step $i$ or earlier: if it reaches step $j = i$, it computes $d = A_{ii} - \sum_{k<i} L_{ik}^2 \le A_{ii} < 0$ and fails.
 
 </details>
 :::
@@ -507,7 +508,7 @@ The Jacobi matrix $M = -D^{-1}R$ has zeros on its diagonal and entries $-a_{ij}/
 
 </details>
 
-![Relative residual against step for the rod with 30 points. Gauss–Seidel needs half as many steps as Jacobi. The conjugate gradient method finishes in at most 30.](fig:iterative)
+![Relative residual against step for the rod with 30 points. Here Gauss–Seidel needs about half as many steps as Jacobi. The conjugate gradient method finishes in at most 30.](fig:iterative)
 
 ```{.python .live .setup}
 def jacobi(A, b, steps):

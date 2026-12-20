@@ -31,7 +31,19 @@ For $f(x, y)$, the **partial derivative** $\partial f/\partial x$ is the derivat
 
 $$ \nabla f(\mathbf x) = \begin{pmatrix} \partial f/\partial x_1 \\ \vdots \\ \partial f/\partial x_n \end{pmatrix}. $$ {#eq:gradient}
 
-If the partial derivatives are continuous near $\mathbf x$, then $f$ is **differentiable** there, which means $f(\mathbf x + \mathbf s) = f(\mathbf x) + \nabla f(\mathbf x)^{\mathsf T}\mathbf s + o(\|\mathbf s\|)$: the tangent plane approximates $f$ better than linearly as $\mathbf s \to \mathbf 0$. The rate of change in the direction of a unit vector $\mathbf u$ is the **directional derivative**
+**Example.** Let $f(x, y) = x^2y + \sin y$. To find $\partial f/\partial x$, treat $y$ as a constant: the term $x^2y$ is $y$ times $x^2$, and $\sin y$ is a constant, so $\partial f/\partial x = 2xy$. To find $\partial f/\partial y$, treat $x$ as a constant: $x^2y$ is the constant $x^2$ times $y$, so $\partial f/\partial y = x^2 + \cos y$. Then
+$$ \nabla f(x, y) = \begin{pmatrix} 2xy \\ x^2 + \cos y \end{pmatrix}, \qquad \nabla f(1, \pi/2) = \begin{pmatrix} 2\cdot 1\cdot \pi/2 \\ 1 + \cos(\pi/2) \end{pmatrix} = \begin{pmatrix} \pi \\ 1 \end{pmatrix}. $$
+
+**Two gradients of matrix expressions.** Least squares ([Chapter 3](03-fitting.html)) needs the gradients of a linear and a quadratic function of a vector $\mathbf c$. Let $\mathbf b$ be a fixed vector and $M$ a fixed symmetric matrix ($M^{\mathsf T} = M$). Then
+$$ \nabla_{\mathbf c}\big(\mathbf b^{\mathsf T}\mathbf c\big) = \mathbf b, \qquad \nabla_{\mathbf c}\big(\mathbf c^{\mathsf T}M\mathbf c\big) = 2M\mathbf c. $$ {#eq:matrix-gradients}
+The subscript $\mathbf c$ says which variable the derivatives are taken in. These are the vector versions of $(bc)' = b$ and $(mc^2)' = 2mc$. To see why, write out the case of two variables, $\mathbf c = (c_1, c_2)$, $\mathbf b = (b_1, b_2)$ and $M = \begin{pmatrix} m_{11} & m_{12}\\ m_{12} & m_{22}\end{pmatrix}$:
+
+- $\mathbf b^{\mathsf T}\mathbf c = b_1c_1 + b_2c_2$. Its partial derivatives in $c_1$ and $c_2$ are $b_1$ and $b_2$, so the gradient is $\mathbf b$.
+- $\mathbf c^{\mathsf T}M\mathbf c = m_{11}c_1^2 + 2m_{12}c_1c_2 + m_{22}c_2^2$. Its partial derivatives in $c_1$ and $c_2$ are $2m_{11}c_1 + 2m_{12}c_2$ and $2m_{12}c_1 + 2m_{22}c_2$. These are the two components of $2M\mathbf c = 2\begin{pmatrix} m_{11}c_1 + m_{12}c_2\\ m_{12}c_1 + m_{22}c_2\end{pmatrix}$.
+
+The same bookkeeping works in any number of variables. For example, $S(\mathbf c) = \mathbf y^{\mathsf T}\mathbf y - 2(A^{\mathsf T}\mathbf y)^{\mathsf T}\mathbf c + \mathbf c^{\mathsf T}(A^{\mathsf T}A)\mathbf c$ has gradient $-2A^{\mathsf T}\mathbf y + 2A^{\mathsf T}A\,\mathbf c$, using $\mathbf b = A^{\mathsf T}\mathbf y$ and $M = A^{\mathsf T}A$, which is symmetric. Setting it to zero gives the normal equations of Chapter 3.
+
+If the partial derivatives are continuous near $\mathbf x$, then $f$ is **differentiable** there, which means $f(\mathbf x + \mathbf s) = f(\mathbf x) + \nabla f(\mathbf x)^{\mathsf T}\mathbf s + o(\|\mathbf s\|)$, where $o(\|\mathbf s\|)$ stands for an error whose ratio to $\|\mathbf s\|$ tends to $0$: the tangent plane approximates $f$ better than linearly as $\mathbf s \to \mathbf 0$. The rate of change in the direction of a unit vector $\mathbf u$ is the **directional derivative**
 
 $$ D_{\mathbf u} f(\mathbf x) = \nabla f(\mathbf x)^{\mathsf T}\mathbf u. $$ {#eq:directional}
 
@@ -39,7 +51,11 @@ $$ D_{\mathbf u} f(\mathbf x) = \nabla f(\mathbf x)^{\mathsf T}\mathbf u. $$ {#e
 Let $f$ be differentiable at $\mathbf x$ with $\nabla f(\mathbf x) \ne \mathbf 0$. Among all unit vectors $\mathbf u$, $D_{\mathbf u} f(\mathbf x)$ is largest for $\mathbf u = \nabla f/\|\nabla f\|$ and smallest for $\mathbf u = -\nabla f/\|\nabla f\|$. The gradient is orthogonal to the level set of $f$ through $\mathbf x$.
 :::
 
-**Proof.** By Cauchy–Schwarz, $-\|\nabla f\| \le \nabla f^{\mathsf T}\mathbf u \le \|\nabla f\|$ for $\|\mathbf u\| = 1$, with equality on the right only for $\mathbf u = \nabla f/\|\nabla f\|$ and on the left only for its negative. Along a curve $\mathbf x(t)$ that stays in a level set, $f(\mathbf x(t))$ is constant, so by the chain rule $\nabla f^{\mathsf T}\mathbf x'(t) = 0$: the gradient is orthogonal to every tangent of the level set.
+<details class="proof"><summary>Proof</summary>
+
+By Cauchy–Schwarz, $-\|\nabla f\| \le \nabla f^{\mathsf T}\mathbf u \le \|\nabla f\|$ for $\|\mathbf u\| = 1$, with equality on the right only for $\mathbf u = \nabla f/\|\nabla f\|$ and on the left only for its negative. Along a curve $\mathbf x(t)$ that stays in a level set, $f(\mathbf x(t))$ is constant, so by the chain rule $\nabla f^{\mathsf T}\mathbf x'(t) = 0$: the gradient is orthogonal to every tangent of the level set.
+
+</details>
 
 Gradient descent [[eq:gradient-descent]] steps along $-\nabla f$. "Steepest" is a local promise only. On a long narrow valley the steepest direction points across the valley, not along it, which is why gradient descent zigzags ([Chapter 7](07-optimization.html)).
 
@@ -51,9 +67,19 @@ For a vector function $\mathbf F: \mathbb R^n \to \mathbb R^m$, the **Jacobian**
 
 $$ J(\mathbf x) = \begin{pmatrix} \partial F_1/\partial x_1 & \cdots & \partial F_1/\partial x_n \\ \vdots & & \vdots \\ \partial F_m/\partial x_1 & \cdots & \partial F_m/\partial x_n \end{pmatrix}, \qquad \mathbf F(\mathbf x + \mathbf s) \approx \mathbf F(\mathbf x) + J(\mathbf x)\,\mathbf s. $$ {#eq:jacobian}
 
-Row $i$ is the gradient of $F_i$, transposed. Newton's method for systems [[eq:newton-system]] solves this linear model for the $\mathbf s$ that makes it zero. The Jacobian of a dynamical system at an equilibrium decides its stability, unless one of its eigenvalues has zero real part ([Appendix A.4](D-odes.html#stability)).
+Row $i$ is the gradient of $F_i$, transposed.
+
+**Example.** Let $\mathbf F(x, y) = \begin{pmatrix} x^2 + y^2 - 4\\ e^x + y - 1\end{pmatrix}$. Row 1 holds the partial derivatives of $F_1 = x^2 + y^2 - 4$ in $x$ and in $y$: $2x$ and $2y$. Row 2 holds those of $F_2 = e^x + y - 1$: $e^x$ and $1$. So
+$$ J(x, y) = \begin{pmatrix} 2x & 2y\\ e^x & 1\end{pmatrix}, \qquad J(0, 1) = \begin{pmatrix} 0 & 2\\ 1 & 1\end{pmatrix}. $$
+At $(0, 1)$, $\mathbf F = (-3, 1)$, so for a small step $\mathbf s$ the linear model is $\mathbf F\big((0, 1) + \mathbf s\big) \approx \begin{pmatrix} -3\\ 1\end{pmatrix} + \begin{pmatrix} 0 & 2\\ 1 & 1\end{pmatrix}\mathbf s$. The code below checks this Jacobian at another point.
+
+Newton's method for systems [[eq:newton-system]] solves this linear model for the $\mathbf s$ that makes it zero. The Jacobian of a dynamical system at an equilibrium decides its stability, unless one of its eigenvalues has zero real part ([Appendix A.4](D-odes.html#stability)).
 
 **The chain rule.** If $\mathbf G: \mathbb R^n \to \mathbb R^m$ and $\mathbf F: \mathbb R^m \to \mathbb R^p$ are differentiable, then the Jacobian of $\mathbf F(\mathbf G(\mathbf x))$ is the product $J_{\mathbf F}(\mathbf G(\mathbf x))\,J_{\mathbf G}(\mathbf x)$. Two special cases are used constantly. Along a curve, $\frac{d}{dt} f(\mathbf x(t)) = \nabla f^{\mathsf T}\mathbf x'(t)$. And for least squares, the gradient of $S(\mathbf p) = \tfrac12\|\mathbf r(\mathbf p)\|^2$ in [[eq:nonlinear-ls]] is $J^{\mathsf T}\mathbf r$, where $J$ is the Jacobian of the residuals.
+
+**Example.** Let $f(x, y) = x^2y$ and follow the curve $x(t) = \cos t$, $y(t) = \sin t$. The chain rule along a curve says
+$$ \frac{d}{dt}f\big(x(t), y(t)\big) = \frac{\partial f}{\partial x}\,x'(t) + \frac{\partial f}{\partial y}\,y'(t) = (2xy)(-\sin t) + (x^2)(\cos t) = -2\cos t\,\sin^2 t + \cos^3 t. $$
+Check by substituting first: $f = \cos^2 t\,\sin t$, and the product rule gives $2\cos t\,(-\sin t)\sin t + \cos^2 t\cos t$, the same answer.
 
 **Checking derivatives.** Hand-coded gradients and Jacobians are a common source of bugs. Compare them with finite differences ([Chapter 4](04-calculus.html#derivatives)) before using them:
 
@@ -92,7 +118,11 @@ If $f$ has continuous second partial derivatives on a region containing the segm
 $$ f(\mathbf x + \mathbf s) = f(\mathbf x) + \nabla f(\mathbf x)^{\mathsf T}\mathbf s + \tfrac12\,\mathbf s^{\mathsf T} H(\mathbf x + t\mathbf s)\,\mathbf s \quad\text{for some } t \in (0, 1). $$
 :::
 
-**Proof.** Apply the one-variable theorem ([Appendix A.1](A-calculus.html#taylor)) with $n = 1$ to $\phi(t) = f(\mathbf x + t\mathbf s)$ on $[0, 1]$. By the chain rule, $\phi'(t) = \nabla f(\mathbf x + t\mathbf s)^{\mathsf T}\mathbf s$ and $\phi''(t) = \mathbf s^{\mathsf T}H(\mathbf x + t\mathbf s)\,\mathbf s$.
+<details class="proof"><summary>Proof</summary>
+
+Apply the one-variable theorem ([Appendix A.1](A-calculus.html#taylor)) with $n = 1$ to $\phi(t) = f(\mathbf x + t\mathbf s)$ on $[0, 1]$. By the chain rule, $\phi'(t) = \nabla f(\mathbf x + t\mathbf s)^{\mathsf T}\mathbf s$ and $\phi''(t) = \mathbf s^{\mathsf T}H(\mathbf x + t\mathbf s)\,\mathbf s$.
+
+</details>
 
 Replacing $H(\mathbf x + t\mathbf s)$ by $H(\mathbf x)$ gives the **quadratic model** [[eq:quadratic-model]] of Chapter 7. Its error is $O(\|\mathbf s\|^3)$ if the third derivatives are bounded. Newton's method for optimization minimizes this model at every step.
 
@@ -107,7 +137,11 @@ A **critical point** is a point where $\nabla f = \mathbf 0$. The Hessian there 
 4. **Inconclusive.** If $H(\mathbf x^*)$ is semidefinite but singular (some eigenvalue $0$, the others of one sign), the test says nothing.
 :::
 
-**Proof sketch of 2.** If $H(\mathbf x^*)$ is positive definite, then by continuity so is $H$ near $\mathbf x^*$. In Taylor's theorem the gradient term vanishes, so $f(\mathbf x^* + \mathbf s) - f(\mathbf x^*) = \tfrac12\mathbf s^{\mathsf T}H(\mathbf x^* + t\mathbf s)\mathbf s > 0$ for small $\mathbf s \ne \mathbf 0$.
+<details class="proof"><summary>Proof sketch of 2</summary>
+
+If $H(\mathbf x^*)$ is positive definite, then by continuity so is $H$ near $\mathbf x^*$. In Taylor's theorem the gradient term vanishes, so $f(\mathbf x^* + \mathbf s) - f(\mathbf x^*) = \tfrac12\mathbf s^{\mathsf T}H(\mathbf x^* + t\mathbf s)\mathbf s > 0$ for small $\mathbf s \ne \mathbf 0$.
+
+</details>
 
 Case 4 is real, not a technicality. $x^2 + y^4$ and $x^2 - y^4$ both have the Hessian $\begin{pmatrix} 2 & 0\\ 0 & 0\end{pmatrix}$ at the origin, but the first has a minimum there and the second a saddle. Numerically, a nearly singular Hessian means a flat valley: an optimizer stops early, and the fitted parameters along the flat direction are poorly determined ([Chapter 7](07-optimization.html)).
 
@@ -156,7 +190,9 @@ So a double integral can be computed one variable at a time, in either order. Co
 
 $$ \int_\Omega f(\mathbf x)\,d\mathbf x = \int_D f(\mathbf T(\mathbf u))\,\big|\det J_{\mathbf T}(\mathbf u)\big|\,d\mathbf u. $$ {#eq:change-of-variables}
 
-For polar coordinates, $x = r\cos\theta$, $y = r\sin\theta$, the Jacobian determinant is $r$, so $dA = r\,dr\,d\theta$.
+For polar coordinates, $x = r\cos\theta$, $y = r\sin\theta$, the Jacobian of $\mathbf T(r, \theta) = (r\cos\theta, r\sin\theta)$ and its determinant are
+$$ J_{\mathbf T} = \begin{pmatrix} \partial x/\partial r & \partial x/\partial\theta\\ \partial y/\partial r & \partial y/\partial\theta\end{pmatrix} = \begin{pmatrix} \cos\theta & -r\sin\theta\\ \sin\theta & r\cos\theta\end{pmatrix}, \qquad \det J_{\mathbf T} = (\cos\theta)(r\cos\theta) - (-r\sin\theta)(\sin\theta) = r(\cos^2\theta + \sin^2\theta) = r, $$
+using $\det\begin{pmatrix} a & b\\ c & d\end{pmatrix} = ad - bc$. So $dA = r\,dr\,d\theta$.
 
 **Example.** Over the unit disk, $\iint e^{-(x^2+y^2)}\,dA = \int_0^{2\pi}\!\int_0^1 e^{-r^2}\,r\,dr\,d\theta = \pi\,(1 - e^{-1}) \approx 1.98587$. Monte Carlo [[eq:monte-carlo]] estimates the same number by averaging over random points in the square $[-1, 1]^2$ and counting only those inside the disk:
 
@@ -201,11 +237,13 @@ $\nabla f = (4x^3 - 4y,\ 4y^3 - 4x) = \mathbf 0$ gives $y = x^3$ and $x^9 = x$, 
 $-\nabla f(2, 1) = (-4, -8)$, but the minimum is in the direction $(-2, -1)$. The angle between them is about $37°$. With $y = z/2$, $f = x^2 + z^2$, and at the same point $(x, z) = (2, 2)$ the negative gradient $(-4, -4)$ points exactly at the minimum. Rescaling the variables is a simple form of preconditioning.
 </details>
 
-**4.** Use polar coordinates to show $\int_{-\infty}^{\infty} e^{-x^2}\,dx = \sqrt\pi$.
+**4.** Let $I = \int_{-\infty}^{\infty} e^{-x^2}\,dx$. Multiplying two copies of $I$, one written in $x$ and one in $y$, and using Fubini gives the starting point
+$$ I^2 = \iint_{\mathbb R^2} e^{-(x^2 + y^2)}\,dA. $$
+Take this as given. Evaluate the double integral in polar coordinates, and conclude that $I = \sqrt\pi$.
 
 <details><summary>Answer</summary>
 
-Let $I$ be the integral. By Fubini, $I^2 = \iint_{\mathbb R^2} e^{-(x^2 + y^2)}\,dA = \int_0^{2\pi}\!\int_0^\infty e^{-r^2}r\,dr\,d\theta = 2\pi\cdot\tfrac12 = \pi$, and $I > 0$.
+Let $I$ be the integral. In polar coordinates $x^2 + y^2 = r^2$ and $dA = r\,dr\,d\theta$, and the whole plane is $0 \le r < \infty$, $0 \le \theta \le 2\pi$. So $I^2 = \int_0^{2\pi}\!\int_0^\infty e^{-r^2}r\,dr\,d\theta$. The inner integral, with $w = r^2$, is $\int_0^\infty \tfrac12e^{-w}\,dw = \tfrac12$. So $I^2 = 2\pi\cdot\tfrac12 = \pi$, and $I = \sqrt\pi$ because $I > 0$.
 </details>
 
 **5. (Engineering.)** A closed cylindrical tank must hold a volume $V$. Its material cost is proportional to its surface area $A(r, h) = 2\pi r^2 + 2\pi rh$.
@@ -250,7 +288,7 @@ Let $I$ be the integral. By Fubini, $I^2 = \iint_{\mathbb R^2} e^{-(x^2 + y^2)}\
 
 (a) Set $\nabla S = \mathbf 0$ and solve for $c_0$ and $c_1$.
 
-(b) Find the Hessian of $S$, and show that the critical point is a strict minimum. Why is it the global minimum?
+(b) Find the Hessian of $S$, and show that the critical point is a strict minimum. Why is it the global minimum? (Hint: a quadratic function equals its second-order Taylor expansion exactly.)
 
 (c) Estimate the doubling time of the culture.
 

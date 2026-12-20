@@ -110,7 +110,13 @@ import scipy.linalg as sla</code></pre>
 <p>Products of many such factors appear in every error analysis. The bound used for them is</p>
 <p><span id="eq-err-gamma"></span><span class="math display">\[ \prod_{i=1}^{k}(1+\delta_i) = 1+\theta_k, \qquad \lvert\theta_k\rvert \le \gamma_k = \frac{ku}{1-ku}, \qquad \text{if } \lvert\delta_i\rvert \le u \text{ and } ku &lt; 1. \tag{A.6.1}
 \]</span></p>
-<p>To see it, note that the product lies between <span class="math inline">\((1-u)^k \ge 1 - ku\)</span> and <span class="math inline">\((1+u)^k \le e^{ku} \le 1/(1-ku)\)</span>. The last inequality is <span class="math inline">\(e^{a}(1-a) \le 1\)</span> for <span class="math inline">\(0 \le a &lt; 1\)</span>, which holds because <span class="math inline">\(e^{a}(1-a)\)</span> equals 1 at <span class="math inline">\(a = 0\)</span> and has derivative <span class="math inline">\(-ae^{a} \le 0\)</span>. So <span class="math inline">\(\lvert\theta_k\rvert \le \max\big(ku,\ \tfrac{1}{1-ku} - 1\big) = \gamma_k\)</span>. For any practical <span class="math inline">\(k\)</span>, <span class="math inline">\(\gamma_k\)</span> is <span class="math inline">\(ku\)</span> to many digits: even with <span class="math inline">\(k = 10^9\)</span>, <span class="math inline">\(ku \approx 1.1\times10^{-7}\)</span>.</p>
+<details class="proof">
+<summary>
+Proof
+</summary>
+<p>The product lies between <span class="math inline">\((1-u)^k \ge 1 - ku\)</span> and <span class="math inline">\((1+u)^k \le e^{ku} \le 1/(1-ku)\)</span>. The last inequality is <span class="math inline">\(e^{a}(1-a) \le 1\)</span> for <span class="math inline">\(0 \le a &lt; 1\)</span>, which holds because <span class="math inline">\(e^{a}(1-a)\)</span> equals 1 at <span class="math inline">\(a = 0\)</span> and has derivative <span class="math inline">\(-ae^{a} \le 0\)</span>. So <span class="math inline">\(\lvert\theta_k\rvert \le \max\big(ku,\ \tfrac{1}{1-ku} - 1\big) = \gamma_k\)</span>.</p>
+</details>
+<p>For any practical <span class="math inline">\(k\)</span>, <span class="math inline">\(\gamma_k\)</span> is <span class="math inline">\(ku\)</span> to many digits: even with <span class="math inline">\(k = 10^9\)</span>, <span class="math inline">\(ku \approx 1.1\times10^{-7}\)</span>.</p>
 <h2 id="backward">Forward and backward error</h2>
 <p>Let an algorithm compute <span class="math inline">\(\hat y\)</span> as an approximation to <span class="math inline">\(y = f(x)\)</span>.</p>
 <ul>

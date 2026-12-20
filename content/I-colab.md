@@ -49,7 +49,7 @@ For every assignment, start a new, empty notebook. Writing your own notebook fro
 3. **Title cell.** Add a text cell with the assignment, your name and the date:
 
    ```text
-   # Assignment 3: Interpolation and Least Squares
+   # Assignment 3: Polynomial Interpolation and Its Uses
    Ada Lovelace, February 9, 2027
    ```
 

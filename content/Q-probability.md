@@ -5,13 +5,14 @@ title: "Probability"
 ::: {.callout .objectives title="After this appendix you can"}
 - Compute conditional probabilities, and split a probability into cases with the law of total probability.
 - Describe a random variable by its pmf, pdf or cdf, and compute its mean and variance.
-- Prove that the variance of a mean of $N$ independent samples is $\sigma^2/N$, and state what the law of large numbers and the central limit theorem add.
+- Explain why the variance of a mean of $N$ independent samples is $\sigma^2/N$, and state what the law of large numbers and the central limit theorem add.
 - Explain what a standard error and a 95% interval mean for a Monte Carlo estimate.
 - Recognize the uniform, Bernoulli, binomial, geometric, Poisson, normal and exponential distributions in a scientific setting.
-- Prove that the exponential distribution is memoryless, and that the first of several independent exponential events is again exponential.
+- Compute a covariance, and use the rule $\operatorname{Cov}(B\mathbf y) = B\operatorname{Cov}(\mathbf y)B^{\mathsf T}$.
+- Use the memoryless property of the exponential distribution, and the fact that the first of several independent exponential events is again exponential.
 :::
 
-Monte Carlo integration ([Chapter 4](04-calculus.html#monte-carlo)) and Markov chains ([Chapter 10](10-markov.html)) both rest on a small amount of probability. This appendix collects it, with the hypotheses stated in full and short proofs where they are short. No earlier course in probability is assumed. A free textbook for more is Grinstead and Snell's *Introduction to Probability* (American Mathematical Society).
+Monte Carlo integration ([Chapter 4](04-calculus.html#monte-carlo)) and Markov chains ([Chapter 10](10-markov.html)) both rest on a small amount of probability. This appendix collects it, with the hypotheses stated in full. Short proofs are in collapsible boxes; you can skip them on a first reading. No earlier course in probability is assumed. A free textbook for more is Grinstead and Snell's *Introduction to Probability* (American Mathematical Society).
 
 ```{.python .live .setup}
 import numpy as np
@@ -42,7 +43,11 @@ Let $B_1, \ldots, B_n$ be disjoint events whose union is $\Omega$, with every $\
 $$ \Pr(A) = \sum_{i=1}^n \Pr(A \mid B_i)\,\Pr(B_i). $$
 :::
 
-**Proof.** The sets $A \cap B_i$ are disjoint, and their union is $A$. By axiom 3 and the multiplication rule, $\Pr(A) = \sum_i \Pr(A \cap B_i) = \sum_i \Pr(A \mid B_i)\Pr(B_i)$.
+<details class="proof"><summary>Proof</summary>
+
+The sets $A \cap B_i$ are disjoint, and their union is $A$. By axiom 3 and the multiplication rule, $\Pr(A) = \sum_i \Pr(A \cap B_i) = \sum_i \Pr(A \mid B_i)\Pr(B_i)$.
+
+</details>
 
 The law splits a hard probability into cases that are each easy. Combined with [[eq:prob-conditional]], it gives **Bayes' rule**, $\Pr(B_j \mid A) = \Pr(A \mid B_j)\Pr(B_j)\big/\sum_i \Pr(A \mid B_i)\Pr(B_i)$, which reverses a condition.
 
@@ -65,7 +70,11 @@ Both kinds have a **cumulative distribution function** (cdf) $F(x) = \Pr(X \le x
 Let $F$ be a cdf that is continuous and strictly increasing on an interval $I$, with $F$ rising from $0$ to $1$ across $I$, and let $U$ be uniform on $(0, 1)$. Then $X = F^{-1}(U)$ has cdf $F$.
 :::
 
-**Proof.** $F^{-1}$ is increasing, so $X \le x$ exactly when $U \le F(x)$. Hence $\Pr(X \le x) = \Pr(U \le F(x)) = F(x)$, since $\Pr(U \le u) = u$ for $0 \le u \le 1$.
+<details class="proof"><summary>Proof</summary>
+
+$F^{-1}$ is increasing, so $X \le x$ exactly when $U \le F(x)$. Hence $\Pr(X \le x) = \Pr(U \le F(x)) = F(x)$, since $\Pr(U \le u) = u$ for $0 \le u \le 1$.
+
+</details>
 
 This is how a program turns uniform random numbers into samples of another distribution. For the exponential cdf $F(t) = 1 - e^{-\lambda t}$ of the [last section](#exponential), $F^{-1}(u) = -\ln(1 - u)/\lambda$. [Chapter 10](10-markov.html) uses this method, and its discrete version with cumulative sums.
 
@@ -83,15 +92,27 @@ $$ \operatorname{E}[aX + bY] = a\operatorname{E}[X] + b\operatorname{E}[Y]. $$
 This holds whether or not $X$ and $Y$ are independent.
 :::
 
-**Proof (discrete case).** Let $p(x, y) = \Pr(X = x, Y = y)$ be the joint pmf. Summing it over $y$ gives $\Pr(X = x)$, and summing over $x$ gives $\Pr(Y = y)$. The sums converge absolutely, so they may be rearranged:
+<details class="proof"><summary>Proof (discrete case)</summary>
+
+Let $p(x, y) = \Pr(X = x, Y = y)$ be the joint pmf. Summing it over $y$ gives $\Pr(X = x)$, and summing over $x$ gives $\Pr(Y = y)$. The sums converge absolutely, so they may be rearranged:
 $$ \operatorname{E}[aX + bY] = \sum_{x, y}(ax + by)\,p(x, y) = a\sum_x x\sum_y p(x, y) + b\sum_y y\sum_x p(x, y) = a\operatorname{E}[X] + b\operatorname{E}[Y]. $$
 The continuous case is the same argument with integrals.
+
+</details>
 
 The **variance** measures spread about the mean $\mu$:
 
 $$ \operatorname{Var}(X) = \operatorname{E}\big[(X - \mu)^2\big] = \operatorname{E}[X^2] - \mu^2. $$ {#eq:prob-variance}
 
 The second form follows by expanding the square and using linearity. The **standard deviation** $\operatorname{sd}(X) = \sqrt{\operatorname{Var}(X)}$ has the units of $X$. By linearity, $\operatorname{E}[aX + b] = a\mu + b$ and $\operatorname{Var}(aX + b) = a^2\operatorname{Var}(X)$: a shift does not change the spread.
+
+**Example (a pmf).** Let $X$ be the roll of a fair die, so $p(x) = 1/6$ for $x = 1, \ldots, 6$. Then
+$$ \operatorname{E}[X] = \frac{1 + 2 + \cdots + 6}{6} = \frac{21}{6} = 3.5, \qquad \operatorname{E}[X^2] = \frac{1 + 4 + 9 + 16 + 25 + 36}{6} = \frac{91}{6}, $$
+so by [[eq:prob-variance]], $\operatorname{Var}(X) = \tfrac{91}{6} - 3.5^2 = \tfrac{182 - 147}{12} = \tfrac{35}{12} \approx 2.92$, and $\operatorname{sd}(X) \approx 1.71$. The mean $3.5$ is not a value $X$ can take. It is the long-run average of many rolls.
+
+**Example (a pdf).** Let $T$ have the exponential density $f(t) = \lambda e^{-\lambda t}$ for $t \ge 0$ (and $0$ for $t < 0$), with a rate $\lambda > 0$; it is the subject of the [last section](#exponential). Integrate by parts with $u = t$ and $dv = \lambda e^{-\lambda t}\,dt$, so $v = -e^{-\lambda t}$:
+$$ \operatorname{E}[T] = \int_0^\infty t\,\lambda e^{-\lambda t}\,dt = \Big[-t e^{-\lambda t}\Big]_0^\infty + \int_0^\infty e^{-\lambda t}\,dt = 0 + \frac1\lambda = \frac1\lambda. $$
+(The boundary term is $0$ because $te^{-\lambda t} \to 0$ as $t \to \infty$.) A second integration by parts gives $\operatorname{E}[T^2] = 2/\lambda^2$, so $\operatorname{Var}(T) = 2/\lambda^2 - 1/\lambda^2 = 1/\lambda^2$.
 
 **Independent random variables.** $X$ and $Y$ are **independent** if every event about $X$ is independent of every event about $Y$: $\Pr(X \in A, Y \in B) = \Pr(X \in A)\Pr(Y \in B)$ for all sets $A$, $B$. For discrete variables it is enough that the joint pmf factors, $p(x, y) = p_X(x)\,p_Y(y)$. Several variables are independent if this holds for every subcollection, and then functions $g(X)$, $h(Y)$ of independent variables are again independent. Independent variables with finite means satisfy
 
@@ -104,11 +125,15 @@ If $X_1, \ldots, X_n$ are independent with finite variances, then
 $$ \operatorname{Var}(X_1 + \cdots + X_n) = \operatorname{Var}(X_1) + \cdots + \operatorname{Var}(X_n). $$
 :::
 
-**Proof.** Let $\mu_i = \operatorname{E}[X_i]$ and $Y_i = X_i - \mu_i$, so $\operatorname{E}[Y_i] = 0$. By linearity the sum has mean $\sum\mu_i$, so
+<details class="proof"><summary>Proof</summary>
+
+Let $\mu_i = \operatorname{E}[X_i]$ and $Y_i = X_i - \mu_i$, so $\operatorname{E}[Y_i] = 0$. By linearity the sum has mean $\sum\mu_i$, so
 $$ \operatorname{Var}\Big(\sum_i X_i\Big) = \operatorname{E}\Big[\Big(\sum_i Y_i\Big)^2\Big] = \sum_i \operatorname{E}[Y_i^2] + \sum_{i \ne j}\operatorname{E}[Y_iY_j]. $$
 For $i \ne j$, $Y_i$ and $Y_j$ are independent, so $\operatorname{E}[Y_iY_j] = \operatorname{E}[Y_i]\operatorname{E}[Y_j] = 0$. (The products have finite means because $\lvert Y_iY_j\rvert \le \tfrac12(Y_i^2 + Y_j^2)$.) What is left is $\sum_i \operatorname{E}[Y_i^2] = \sum_i\operatorname{Var}(X_i)$.
 
-The proof used independence only through $\operatorname{E}[Y_iY_j] = 0$ for each pair, so pairwise independence is enough. Some independence is needed: $\operatorname{Var}(X + X) = \operatorname{Var}(2X) = 4\operatorname{Var}(X)$, not $2\operatorname{Var}(X)$. Standard deviations do **not** add. The standard deviation of a sum of $n$ independent copies of $X$ is $\sqrt n\,\operatorname{sd}(X)$, not $n\,\operatorname{sd}(X)$.
+</details>
+
+The proof uses independence only through $\operatorname{E}[Y_iY_j] = 0$ for each pair, so pairwise independence is enough. Some independence is needed: $\operatorname{Var}(X + X) = \operatorname{Var}(2X) = 4\operatorname{Var}(X)$, not $2\operatorname{Var}(X)$. Standard deviations do **not** add. The standard deviation of a sum of $n$ independent copies of $X$ is $\sqrt n\,\operatorname{sd}(X)$, not $n\,\operatorname{sd}(X)$.
 
 ```{.python .live}
 M = 1_000_000
@@ -122,6 +147,44 @@ print("Var(A + B) =", (A + B).var(), "  sum of variances:", 1 + 1/12)
 print("Var(A + A) =", (A + A).var(), "  four times Var(A), not twice")
 ```
 
+**A random number of terms.** Let $T_1, T_2, \ldots$ be independent, each with the same distribution as $T$ and a finite mean, and let $N$ be a random count in $\{0, 1, 2, \ldots\}$ with a finite mean that is independent of all the $T_i$. Then the total $S = T_1 + \cdots + T_N$ has
+$$ \operatorname{E}[S] = \operatorname{E}[N]\,\operatorname{E}[T]. $$
+The reason: given $N = n$, linearity gives the total the mean $n\operatorname{E}[T]$, and averaging over $n$ with the weights $\Pr(N = n)$ (the law of total probability, applied to means) gives $\sum_n n\operatorname{E}[T]\Pr(N = n) = \operatorname{E}[N]\operatorname{E}[T]$. For example, roll a fair die and then toss that many fair coins. The expected number of heads is $3.5 \times \tfrac12 = 1.75$. [Chapter 10](10-markov.html), Problem 3, uses this rule for the total time a channel spends open over a random number of openings. There the hypothesis holds: by part 3 of the theorem on [the first of several exponential events](#exponential), how long an opening lasts is independent of how it ends, so the number of openings is independent of their lengths. The independence of $N$ from the terms matters: if you stop as soon as a term is large, the stopping rule depends on the terms and the formula can fail.
+
+### Covariance {#covariance}
+
+Two random variables can vary together. Their **covariance** is
+$$ \operatorname{Cov}(X, Y) = \operatorname{E}\big[(X - \operatorname{E}X)(Y - \operatorname{E}Y)\big] = \operatorname{E}[XY] - \operatorname{E}[X]\operatorname{E}[Y]. $$
+The second form follows by expanding the product and using linearity. It is positive when $X$ and $Y$ tend to be above their means together, and negative when one tends to be above its mean while the other is below. $\operatorname{Cov}(X, X) = \operatorname{Var}(X)$. Independent variables have covariance $0$, since $\operatorname{E}[XY] = \operatorname{E}[X]\operatorname{E}[Y]$. In general, expanding the square $(X - \operatorname{E}X + Y - \operatorname{E}Y)^2$ gives $\operatorname{Var}(X + Y) = \operatorname{Var}(X) + \operatorname{Var}(Y) + 2\operatorname{Cov}(X, Y)$.
+
+**The covariance matrix.** A **random vector** $\mathbf y = (y_1, \ldots, y_m)$ is a list of random variables, such as $m$ measurements. Its mean $\operatorname{E}[\mathbf y]$ is the vector of the means $\operatorname{E}[y_i]$. Its **covariance matrix** $\operatorname{Cov}(\mathbf y)$ is the $m \times m$ matrix whose $(i, j)$ entry is $\operatorname{Cov}(y_i, y_j)$. In matrix form,
+$$ \operatorname{Cov}(\mathbf y) = \operatorname{E}\big[(\mathbf y - \operatorname{E}[\mathbf y])(\mathbf y - \operatorname{E}[\mathbf y])^{\mathsf T}\big], $$
+where the expectation of a matrix is taken entry by entry. The matrix is symmetric, and its diagonal holds the variances. If the $y_i$ are independent, each with variance $\sigma^2$, then $\operatorname{Cov}(\mathbf y) = \sigma^2 I$.
+
+::: {.callout .note title="Covariance of a linear function"}
+If $B$ is a constant $p \times m$ matrix and $\mathbf y$ is a random vector with $m$ entries, then
+$$ \operatorname{E}[B\mathbf y] = B\operatorname{E}[\mathbf y] \qquad\text{and}\qquad \operatorname{Cov}(B\mathbf y) = B\operatorname{Cov}(\mathbf y)B^{\mathsf T}. $$ {#eq:prob-cov-linear}
+:::
+
+<details class="proof"><summary>Proof</summary>
+
+Each entry of $B\mathbf y$ is a combination $\sum_j b_{ij}y_j$, so the first formula is linearity. Write $\mathbf v = \mathbf y - \operatorname{E}[\mathbf y]$. Then $B\mathbf y - \operatorname{E}[B\mathbf y] = B\mathbf v$, and $(B\mathbf v)(B\mathbf v)^{\mathsf T} = B\mathbf v\mathbf v^{\mathsf T}B^{\mathsf T}$. Each entry of $B\mathbf v\mathbf v^{\mathsf T}B^{\mathsf T}$ is a fixed combination of the entries of $\mathbf v\mathbf v^{\mathsf T}$, so by linearity the expectation can be moved inside: $\operatorname{E}\big[B\mathbf v\mathbf v^{\mathsf T}B^{\mathsf T}\big] = B\operatorname{E}\big[\mathbf v\mathbf v^{\mathsf T}\big]B^{\mathsf T} = B\operatorname{Cov}(\mathbf y)B^{\mathsf T}$.
+
+</details>
+
+**Example.** Let $y_1$ and $y_2$ be independent, with variances $1$ and $4$, so $\operatorname{Cov}(\mathbf y) = \begin{pmatrix} 1 & 0 \\ 0 & 4 \end{pmatrix}$. Their sum $u = y_1 + y_2$ and difference $v = y_1 - y_2$ are $B\mathbf y$ with $B = \begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix}$. Then
+$$ \operatorname{Cov}\begin{pmatrix} u \\ v \end{pmatrix} = \begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix}\begin{pmatrix} 1 & 0 \\ 0 & 4 \end{pmatrix}\begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix} = \begin{pmatrix} 5 & -3 \\ -3 & 5 \end{pmatrix}. $$
+So $\operatorname{Var}(u) = \operatorname{Var}(v) = 5$, as the variance of a sum of independent variables says, but $\operatorname{Cov}(u, v) = 1 - 4 = -3$: the sum and the difference are not independent, even though $y_1$ and $y_2$ are. (Matrix products are reviewed in [Appendix A.3](C-linear-algebra.html#maps).)
+
+In least squares the coefficients are $\mathbf c = B\mathbf y$ for a fixed matrix $B$, and [[eq:prob-cov-linear]] with $\operatorname{Cov}(\mathbf y) = \sigma^2 I$ gives their covariance matrix [[eq:covariance]] in [Chapter 3](03-fitting.html). The square roots of its diagonal entries are the standard errors of the coefficients.
+
+```{.python .live}
+M = 1_000_000
+y = rng.normal(0, [1, 2], (M, 2))    # independent columns, variances 1 and 4
+B = np.array([[1, 1], [1, -1]])
+print(np.cov((y @ B.T).T))           # close to [[5, -3], [-3, 5]]
+```
+
 ## Means of many samples {#mean}
 
 Let $X_1, \ldots, X_N$ be independent, each with mean $\mu$ and variance $\sigma^2 < \infty$. A common case is $N$ independent repeats of one measurement, or $N$ independent samples from one distribution (**independent and identically distributed**, iid). Their **sample mean** is
@@ -133,7 +196,11 @@ Under these hypotheses,
 $$ \operatorname{E}[\bar X_N] = \mu, \qquad \operatorname{Var}(\bar X_N) = \frac{\sigma^2}{N}, \qquad \operatorname{sd}(\bar X_N) = \frac{\sigma}{\sqrt N}. $$
 :::
 
-**Proof.** By linearity, $\operatorname{E}[\bar X_N] = \tfrac1N\cdot N\mu = \mu$. By the variance of a sum of independent variables and $\operatorname{Var}(aX) = a^2\operatorname{Var}(X)$, $\operatorname{Var}(\bar X_N) = \tfrac{1}{N^2}\cdot N\sigma^2 = \sigma^2/N$.
+<details class="proof"><summary>Proof</summary>
+
+By linearity, $\operatorname{E}[\bar X_N] = \tfrac1N\cdot N\mu = \mu$. By the variance of a sum of independent variables and $\operatorname{Var}(aX) = a^2\operatorname{Var}(X)$, $\operatorname{Var}(\bar X_N) = \tfrac{1}{N^2}\cdot N\sigma^2 = \sigma^2/N$.
+
+</details>
 
 The standard deviation of the mean shrinks like $1/\sqrt N$. This is the $1/\sqrt N$ of Monte Carlo: a hundred times more samples buy one more digit.
 
@@ -142,7 +209,11 @@ If $X$ has mean $\mu$ and finite variance $\sigma^2$, then for every $\varepsilo
 $$ \Pr\big(\lvert X - \mu\rvert \ge \varepsilon\big) \le \frac{\sigma^2}{\varepsilon^2}. $$
 :::
 
-**Proof.** Let $A$ be the event $\lvert X - \mu\rvert \ge \varepsilon$. At every outcome, $(X - \mu)^2 \ge \varepsilon^2\,\mathbf 1_A$: on $A$ the left side is at least $\varepsilon^2$, and off $A$ the right side is $0$. Take expectations of both sides: $\sigma^2 \ge \varepsilon^2\operatorname{E}[\mathbf 1_A] = \varepsilon^2\Pr(A)$.
+<details class="proof"><summary>Proof</summary>
+
+Let $A$ be the event $\lvert X - \mu\rvert \ge \varepsilon$. At every outcome, $(X - \mu)^2 \ge \varepsilon^2\,\mathbf 1_A$: on $A$ the left side is at least $\varepsilon^2$, and off $A$ the right side is $0$. Take expectations of both sides: $\sigma^2 \ge \varepsilon^2\operatorname{E}[\mathbf 1_A] = \varepsilon^2\Pr(A)$.
+
+</details>
 
 If $\sigma > 0$, take $\varepsilon = k\sigma$: a variable is $k$ or more standard deviations from its mean with probability at most $1/k^2$, whatever its distribution. The bound is often far from sharp: for $k = 2$ it gives $1/4$, while for a normal variable the probability is about $0.046$.
 
@@ -151,7 +222,11 @@ Let $X_1, X_2, \ldots$ be independent, each with mean $\mu$ and variance $\sigma
 $$ \Pr\big(\lvert\bar X_N - \mu\rvert \ge \varepsilon\big) \le \frac{\sigma^2}{N\varepsilon^2} \longrightarrow 0 \quad \text{as } N \to \infty. $$
 :::
 
-**Proof.** Apply Chebyshev's inequality to $\bar X_N$, which has mean $\mu$ and variance $\sigma^2/N$.
+<details class="proof"><summary>Proof</summary>
+
+Apply Chebyshev's inequality to $\bar X_N$, which has mean $\mu$ and variance $\sigma^2/N$.
+
+</details>
 
 So the sample mean settles on the true mean. (For iid variables the law still holds if only the mean is finite, but that proof is longer.) The law of large numbers says the error goes to zero. It does not say how the error is distributed. The next theorem does.
 
@@ -207,9 +282,11 @@ plt.xlabel("z"); plt.legend(); plt.tight_layout(); plt.show()
 Some notes on the table:
 
 - A **Bernoulli** variable is the indicator of one event that has probability $p$. Its mean is $p$, and since $X^2 = X$, its variance is $p - p^2$.
-- A **binomial** variable counts the successes in $n$ independent Bernoulli$(p)$ trials, so it is a sum $X_1 + \cdots + X_n$ of independent Bernoulli variables. Linearity gives the mean $np$, and the variance of a sum of independent variables gives $np(1 - p)$, with no algebra on the pmf.
+- A **binomial** variable counts the successes in $n$ independent Bernoulli$(p)$ trials. Any one order of $k$ successes and $n - k$ failures has probability $p^k(1 - p)^{n-k}$, by independence. The number of different orders is the **binomial coefficient**
+  $$ \binom nk = \frac{n!}{k!\,(n - k)!}, $$
+  read "$n$ choose $k$", the number of ways to choose which $k$ of the $n$ trials are the successes. For example, exactly one affected child among four can happen in $\binom41 = \tfrac{4!}{1!\,3!} = 4$ orders (the affected child is the first, second, third or fourth), so its probability is $4\cdot\tfrac14\cdot\big(\tfrac34\big)^3 = \tfrac{27}{64}$. Similarly $\binom42 = 6$. The binomial variable is a sum $X_1 + \cdots + X_n$ of independent Bernoulli variables, so it is a sum $X_1 + \cdots + X_n$ of independent Bernoulli variables. Linearity gives the mean $np$, and the variance of a sum of independent variables gives $np(1 - p)$, with no algebra on the pmf.
 - A **geometric** variable counts the trials up to and including the first success: $k - 1$ failures and then a success. Some books count only the failures, $0, 1, 2, \ldots$, which lowers the mean by $1$ to $(1 - p)/p$ and leaves the variance unchanged. The mean follows from the series $\sum_{k \ge 1} k q^{k-1} = 1/(1 - q)^2$ for $\lvert q\rvert < 1$ ([Appendix A.1](A-calculus.html#series)), with $q = 1 - p$.
-- A **Poisson** variable has mean $\sum_{k \ge 1} k e^{-\lambda}\lambda^k/k! = \lambda e^{-\lambda}\sum_{k \ge 1}\lambda^{k-1}/(k-1)! = \lambda$. It is the limit of the binomial for many trials with a small chance each: if $n \to \infty$ with $np = \lambda$ fixed, the Binomial$(n, p)$ pmf tends to the Poisson$(\lambda)$ pmf at each $k$. That is why counts of rare independent events, such as decays among a huge number of nuclei, photons from a faint star, or spikes from a neuron modeled as firing at a constant rate, are modeled as Poisson. Its standard deviation is $\sqrt\lambda$, so a count of about $\lambda$ has a relative uncertainty of about $1/\sqrt\lambda$.
+- A **Poisson** variable has mean $\sum_{k \ge 1} k e^{-\lambda}\lambda^k/k! = \lambda e^{-\lambda}\sum_{k \ge 1}\lambda^{k-1}/(k-1)! = \lambda$. It is the limit of the binomial for many trials with a small chance each: if $n \to \infty$ with $np = \lambda$ fixed, the Binomial$(n, p)$ pmf tends to the Poisson$(\lambda)$ pmf at each $k$. That is why counts of rare independent events, such as decays among a huge number of nuclei, photons from a faint star, or spikes from a neuron modeled as firing at a constant rate, are modeled as Poisson. Its standard deviation is $\sqrt\lambda$, so a count of about $\lambda$ has a relative uncertainty of about $1/\sqrt\lambda$. For large $\lambda$, a Poisson count is approximately normal with mean $\lambda$ and variance $\lambda$. The reason is the central limit theorem: for a whole number $\lambda$, split the time into $\lambda$ windows, each with mean count $1$; the count is then a sum of $\lambda$ independent Poisson$(1)$ counts, and the number of terms grows with $\lambda$. Practice 6(b) uses this.
 - The **normal** distribution is the limit in the central limit theorem. If $X$ is Normal$(\mu, \sigma^2)$, then $Z = (X - \mu)/\sigma$ is standard normal. About 68% of its probability lies within one standard deviation of the mean, 95% within $1.96$, and 99.7% within three.
 
 The box below checks the means and variances in the table by simulation.
@@ -243,8 +320,12 @@ If $T$ is exponential with rate $\lambda$, then for all $s, t \ge 0$,
 $$ \Pr(T > s + t \mid T > s) = \Pr(T > t). $$
 :::
 
-**Proof.** The event $T > s + t$ lies inside $T > s$, so by [[eq:prob-conditional]],
+<details class="proof"><summary>Proof</summary>
+
+The event $T > s + t$ lies inside $T > s$, so by [[eq:prob-conditional]],
 $$ \Pr(T > s + t \mid T > s) = \frac{\Pr(T > s + t)}{\Pr(T > s)} = \frac{e^{-\lambda(s + t)}}{e^{-\lambda s}} = e^{-\lambda t} = \Pr(T > t). $$
+
+</details>
 
 A nucleus that has survived for a million years is no more likely to decay in the next second than a new one. Conversely, one can show that the exponential is the only continuous distribution on $[0, \infty)$ with this property. Memorylessness is what makes a continuous-time Markov chain Markov: the time already spent in a state says nothing about how much longer the chain stays there.
 
@@ -256,7 +337,9 @@ Let $T_1, \ldots, T_n$ be independent, with $T_i$ exponential with rate $\lambda
 3. which event comes first is independent of when it comes: $\Pr(T = T_i \text{ and } T > t) = \dfrac{\lambda_i}{\Lambda}\,e^{-\Lambda t}$ for all $t \ge 0$.
 :::
 
-**Proof.** (1) $T > t$ exactly when every $T_j > t$. By independence,
+<details class="proof"><summary>Proof</summary>
+
+(1) $T > t$ exactly when every $T_j > t$. By independence,
 $$ \Pr(T > t) = \prod_j \Pr(T_j > t) = \prod_j e^{-\lambda_jt} = e^{-\Lambda t}, $$
 which is [[eq:prob-exponential]] with rate $\Lambda$.
 
@@ -265,6 +348,8 @@ $$ \Pr(T = T_i \text{ and } T > t) = \int_t^\infty \lambda_ie^{-\lambda_is}\,e^{
 Two of the $T_j$ are equal with probability $0$, so ties do not matter.
 
 (2) Setting $t = 0$ in the last display gives $\Pr(T = T_i) = \lambda_i/\Lambda$. With (1), the display then reads $\Pr(T = T_i \text{ and } T > t) = \Pr(T = T_i)\Pr(T > t)$, which is the independence claimed in (3).
+
+</details>
 
 **This is Gillespie's algorithm.** In a chemical system, suppose each possible reaction $i$ fires at rate $a_i$, given the current numbers of molecules. Then the waiting time to the next reaction is exponential with rate $a_1 + \cdots + a_m$, the next reaction is reaction $i$ with probability $a_i/(a_1 + \cdots + a_m)$, and the two can be drawn independently. Draw both, update the molecule counts, recompute the rates, and repeat. [Chapter 10](10-markov.html) develops the algorithm, and these three facts are what make it exact. The same reasoning describes a system with several independent failure modes, or a nucleus with several decay channels.
 

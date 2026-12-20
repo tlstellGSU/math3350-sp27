@@ -7,7 +7,7 @@ title: "Solving Differential Equations"
 - Derive and implement Euler's method, and extend it to Heun's method and RK4.
 - Measure a method's order, use `solve_ivp` with chosen tolerances, and recognize stiffness.
 - Fit a differential equation to data, and test what the fitted model predicts.
-- Solve a boundary value problem by finite differences, and prove and measure its second-order accuracy.
+- Solve a boundary value problem by finite differences, and explain and measure its second-order accuracy.
 :::
 
 ::: {.callout .prereq title="What you need"}
@@ -15,7 +15,8 @@ title: "Solving Differential Equations"
 - The Lipschitz condition, and existence and uniqueness of solutions ([Appendix A.4](D-odes.html#existence)).
 - Grönwall's inequality: how fast nearby solutions can separate ([Appendix A.4](D-odes.html#gronwall)).
 - Taylor's theorem with remainder ([Appendix A.1](A-calculus.html#taylor)) and the forward difference ([Chapter 4](04-calculus.html#derivatives)).
-- Eigenvalues of a Jacobian, including complex ones, and the stability of an equilibrium ([Appendix A.4](D-odes.html#stability)).
+- Eigenvalues of a Jacobian, including complex ones, and the stability of an equilibrium ([Appendix A.4](D-odes.html#stability)); complex numbers, their modulus and the complex plane ([Appendix A.3](C-linear-algebra.html#complex)).
+- Partial derivatives and the chain rule in two variables, for why Heun's method is second order ([Appendix A.2](B-multivariable.html#gradient)).
 - Newton's method ([Chapter 2](02-roots.html#newton)) and nonlinear least squares ([Chapter 7](07-optimization.html#nonlinear-fit)).
 - For the last section: boundary value problems, and why they can have no solution or many ([Appendix A.4](D-odes.html#bvp)); the centered second difference and its $O(h^2)$ error ([Chapter 4](04-calculus.html#derivatives)); tridiagonal systems and the Thomas algorithm ([Chapter 5](05-linear.html#sparse)); positive definite matrices ([Appendix A.3](C-linear-algebra.html#definite)) and the eigenvalues of the rod matrix ([Chapter 6](06-eigen.html#modes)).
 
@@ -46,8 +47,14 @@ Here $y$ can be a single number or a vector. Higher-order equations fit the same
 Before computing a solution, it helps to know that there is exactly one. The condition that guarantees it is also the one that every error bound in this chapter uses.
 
 ::: {.theorem #thm:ode-picard title="Existence and uniqueness (Picard–Lindelöf)"}
-Let $f(t, y)$ be continuous on the box $B = \{(t, y) : |t - t_0| \le a,\ \|y - y_0\| \le b\}$, and **Lipschitz in $y$** there: $\|f(t, u) - f(t, v)\| \le L\|u - v\|$ for all $(t, u)$ and $(t, v)$ in $B$. Let $F = \max_B\|f\|$. Then [[eq:ivp]] has exactly one solution on $|t - t_0| \le \min(a, b/F)$ (on $|t - t_0| \le a$ if $F = 0$). If $f$ is continuous on $[t_0, T] \times \mathbb R^n$ and Lipschitz in $y$ there with one constant $L$, the solution exists and is unique on all of $[t_0, T]$.
+Suppose $f(t, y)$ is continuous and **Lipschitz in $y$**: there is a constant $L$ with $\|f(t, u) - f(t, v)\| \le L\|u - v\|$ for all $t$ in $[t_0, T]$ and all $u$, $v$. Then [[eq:ivp]] has exactly one solution on $[t_0, T]$. If the Lipschitz condition holds only near $(t_0, y_0)$, there is still exactly one solution, for $t$ close enough to $t_0$.
 :::
+
+<details class="proof"><summary>Precise statement (optional)</summary>
+
+Let $f(t, y)$ be continuous on the box $B = \{(t, y) : |t - t_0| \le a,\ \|y - y_0\| \le b\}$, and **Lipschitz in $y$** there: $\|f(t, u) - f(t, v)\| \le L\|u - v\|$ for all $(t, u)$ and $(t, v)$ in $B$. Let $F = \max_B\|f\|$. Then [[eq:ivp]] has exactly one solution on $|t - t_0| \le \min(a, b/F)$ (on $|t - t_0| \le a$ if $F = 0$). If $f$ is continuous on $[t_0, T] \times \mathbb R^n$ and Lipschitz in $y$ there with one constant $L$, the solution exists and is unique on all of $[t_0, T]$.
+
+</details>
 
 <details class="proof"><summary>Idea of the proof</summary>
 
@@ -650,15 +657,15 @@ def thomas(lower, diag, upper, b):
     return x
 
 
-def fd_bvp(r, f, a, b, alpha, beta, n):
-    """Finite differences for -u'' + r(x) u = f(x), u(a) = alpha, u(b) = beta, with n inner points."""
+def fd_bvp(r, f, a, b, u_a, u_b, n):
+    """Finite differences for -u'' + r(x) u = f(x), u(a) = u_a, u(b) = u_b, with n inner points."""
     h = (b - a) / (n + 1)
     x = a + h * np.arange(1, n + 1)
     diag = 2 / h**2 + r(x) * np.ones(n)
     off = np.full(n - 1, -1 / h**2)
     g = f(x) * np.ones(n)
-    g[0] += alpha / h**2                        # known end values move to the right
-    g[-1] += beta / h**2
+    g[0] += u_a / h**2                          # known end values move to the right
+    g[-1] += u_b / h**2
     return x, thomas(off, diag, off, g)
 ```
 
@@ -678,6 +685,15 @@ for n in [9, 19, 39, 79, 159]:
 
 The argument "each equation is wrong by $O(h^2)$, and the system is stable" can be made into a theorem with explicit constants. Let $A$ be the matrix of [[alg:fd]]: row $i$ has $-1/h^2$ off the diagonal and $2/h^2 + r_i$ on it, with $r_i = r(x_i)$ and $h = (b - a)/(n + 1)$. For a vector $\mathbf v$, write $\|\mathbf v\|_\infty = \max_i |v_i|$, and $\mathbf v \ge \mathbf 0$ if every $v_i \ge 0$.
 
+In words, when $r \ge 0$ the matrix $A$ behaves like the differential equation it comes from:
+
+- **Maximum principle.** If every entry of $A\mathbf v$ is $\ge 0$, then every entry of $\mathbf v$ is $\ge 0$. (A load that pushes one way gives a solution on one side.)
+- **Size bound.** The solution of $A\mathbf u = \mathbf g$ satisfies $\|\mathbf u\|_\infty \le \tfrac18(b - a)^2\|\mathbf g\|_\infty$.
+
+$A$ is also symmetric and positive definite. The precise statement, [[thm:bvp-stability]], and its proof are in the box below.
+
+<details class="proof"><summary>Precise statement and proof (optional)</summary>
+
 ::: {.theorem #thm:bvp-stability title="Stability of the finite-difference matrix"}
 Suppose $r_i \ge 0$ for $i = 1, \ldots, n$. Then:
 
@@ -688,9 +704,7 @@ $$ \|\mathbf v\|_\infty \le \frac{(b - a)^2}{8}\,\|A\mathbf v\|_\infty. $$
 In particular, the solution of $A\mathbf u = \mathbf g$ satisfies $\|\mathbf u\|_\infty \le \tfrac18(b - a)^2\|\mathbf g\|_\infty$. For $r = 0$ on $[0, 1]$ the constant $\tfrac18$ is attained when $\mathbf g$ is constant and $n$ is odd.
 :::
 
-<details class="proof"><summary>Proof</summary>
-
-Extend every vector by $v_0 = v_{n+1} = 0$, so that $(A\mathbf v)_i = (2v_i - v_{i-1} - v_{i+1})/h^2 + r_iv_i$ for every $i$.
+**Proof.** Extend every vector by $v_0 = v_{n+1} = 0$, so that $(A\mathbf v)_i = (2v_i - v_{i-1} - v_{i+1})/h^2 + r_iv_i$ for every $i$.
 
 *1.* $A$ is symmetric by construction. Summing by parts, $\mathbf v^{\mathsf T}A\mathbf v = h^{-2}\sum_{i=0}^{n}(v_{i+1} - v_i)^2 + \sum_{i=1}^n r_iv_i^2$. Both sums are $\ge 0$. If the total is zero, every difference $v_{i+1} - v_i$ is zero, and since $v_0 = 0$, $\mathbf v = \mathbf 0$.
 
@@ -722,13 +736,13 @@ Check it on the table above: $u = \sin\pi x$ on $[0, 1]$ has $M_4 = \pi^4$, so t
 Nonlinear boundary value problems lead to nonlinear systems with the same tridiagonal pattern. Newton's method ([Chapter 2](02-roots.html#newton)) can solve them from a good enough first guess, with one tridiagonal solve per step, and SciPy's `solve_bvp` does something similar with a more accurate formula, adding points where they are needed.
 
 ::: {.callout .quiz title="Check yourself"}
-1. Why does [[thm:bvp-stability]] require $r \ge 0$? Find where the proof uses it.
+1. [[thm:bvp-stability]] requires $r \ge 0$. Check that $u = \sin\pi x$ solves $-u'' - \pi^2u = 0$ with $u(0) = u(1) = 0$, an equation with $r = -\pi^2 < 0$. Since $u = 0$ is also a solution, what does this say about uniqueness when $r < 0$?
 2. The finite-difference solution of $-u'' = 1$, $u(0) = u(1) = 0$ has no error at all, for every $n$. Which theorem explains this?
 3. Halving $h$ reduced the error by a factor of about 4 in the table above. What factor would you expect for $u = e^x$ on $[0, 1]$, and why?
 
 <details><summary>Answers</summary>
 
-1. In part 2, $r_kv_k \le 0$ needs $r_k \ge 0$ (since $v_k < 0$); in part 3, $(A\mathbf w)_i = 1 + r_iw_i \ge 1$ needs it too. With $r$ negative, uniqueness can fail: $-u'' - \pi^2u = 0$ with zero end values has the nonzero solution $\sin\pi x$, and the matrix with the constant $r = -(2 - 2\cos\pi h)/h^2$ is singular, by [[eq:rod-eigenvalues]].
+1. $-(\sin\pi x)'' = \pi^2\sin\pi x$, so $-u'' - \pi^2u = 0$, and $\sin 0 = \sin\pi = 0$. So this problem has two different solutions, $0$ and $\sin\pi x$: with $r$ negative, uniqueness can fail, which is why the theorem needs $r \ge 0$. (For reading: the optional proof uses $r \ge 0$ in parts 2 and 3.) Also, the matrix with the constant $r = -(2 - 2\cos\pi h)/h^2$ is singular, by [[eq:rod-eigenvalues]].
 2. [[thm:bvp-convergence]]: the exact solution $x(1 - x)/2$ has $u'''' = 0$, so $M_4 = 0$ and the bound is zero.
 3. Also about 4: $e^x$ is smooth, so the error behaves like a constant times $h^2$, and [[thm:bvp-convergence]] guarantees it is at most $(b-a)^2M_4h^2/96$ with $M_4 = e$.
 
@@ -837,7 +851,7 @@ with $g = 9.81$ m/s² and terminal speed $v_T = 50$ m/s. The exact solution is $
 
 (a) Take two steps of Euler's method with $h = 1$ s. The exact values are $v(1) = 9.69$ and $v(2) = 18.67$ m/s.
 
-(b) On $0 \le v \le v_T$, show that $L = 2g/v_T$ is a Lipschitz constant and that $|v''| \le M = 2g^2/v_T$. Evaluate the bound of [[thm:ode-euler-global]] at $t = 10$ s for $h = 0.1$ s. (Assume that the Euler values stay in $[0, v_T]$, which is true here; $e^{3.924} \approx 50.6$.)
+(b) On $0 \le v \le v_T$, show that $L = 2g/v_T$ is a Lipschitz constant (*hint:* the largest $|\partial f/\partial v|$, as in [Appendix A.4](D-odes.html#existence)) and that $|v''| \le M = 2g^2/v_T$ (*hint:* differentiate the equation, $v'' = \frac{\partial f}{\partial v}\,v'$). Evaluate the bound of [[thm:ode-euler-global]] at $t = 10$ s for $h = 0.1$ s. (Assume that the Euler values stay in $[0, v_T]$, which is true here; $e^{3.924} \approx 50.6$.)
 
 (c) The code
 
@@ -936,7 +950,7 @@ RK4   h = 2pi/4000: energy error -2.3e-14, radius 1.000000
 $$ \tau_{\mathrm m} V' = -(V - E_L) + RI, $$
 with $\tau_{\mathrm m} = 10$ ms, $E_L = -65$ mV and a constant input $RI = 20$ mV (hypothetical but typical values). When $V$ reaches $V_{\text{th}} = -50$ mV, the neuron fires a spike and $V$ is reset to $E_L$.
 
-(a) Solve the equation with $V(0) = E_L$, and show that the time to the first spike is $T = \tau_{\mathrm m}\ln\big(RI/(RI - (V_{\text{th}} - E_L))\big)$. Evaluate $T$ and the firing rate ($\ln 4 \approx 1.386$).
+(a) Solve the equation with $V(0) = E_L$ (*hint:* with $u = V - E_L$ it is the cooling law of [Chapter 1](01-foundations.html), solved in [Appendix A.4](D-odes.html#exact)), and show that the time to the first spike is $T = \tau_{\mathrm m}\ln\big(RI/(RI - (V_{\text{th}} - E_L))\big)$. Evaluate $T$ and the firing rate ($\ln 4 \approx 1.386$).
 
 (b) Take two Euler steps with $h = 1$ ms from $V = -65$ mV. The exact values are $-63.10$ and $-61.37$ mV. Explain from the shape of $V(t)$ why Euler's values are too high, and what that does to the computed spike time.
 

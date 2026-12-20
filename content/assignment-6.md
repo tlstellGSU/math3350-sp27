@@ -212,6 +212,9 @@ for method, p in [(heun, 2), (rk4, 4)]:
     t, y = method(sir_rhs, 0, 100, [999_900, 100, 0], 0.5, args=(0.35, 0.10, 1e6))
     assert y.shape == (201, 3), f"{method.__name__}: y has shape {y.shape}"
     assert np.max(np.abs(y.sum(axis=1) - 1e6)) < 1e-6, f"{method.__name__}: population not conserved"
+# a right side that depends on t: Heun is exact for y' = t, RK4 for y' = t**3 (a stage at the wrong time fails)
+assert abs(heun(lambda t, y: t, 0, 1, 0.0, 0.25)[1][-1] - 0.5) < 1e-12, "heun: is k2 evaluated at t[k] + h?"
+assert abs(rk4(lambda t, y: t**3, 0, 1, 0.0, 0.25)[1][-1] - 0.25) < 1e-12, "rk4: check the times of k2, k3 and k4"
 print("All checks passed.")
 print(f"Heun, h = 0.25: error {max_error(heun, 0.25):.1e}")
 print(f"RK4,  h = 0.5:  error {max_error(rk4, 0.5):.1e}")
@@ -260,7 +263,7 @@ $$ \Psi(t, y; h) = \tfrac12\Big(f(t, y) + f\big(t + h,\ y + h\,f(t, y)\big)\Big)
 
 (b) *Fill in the missing step.* Suppose $|f(t, u) - f(t, v)| \le L|u - v|$ for all $t$, $u$ and $v$. Then
 $$ |\Psi(t, u; h) - \Psi(t, v; h)| \le \tfrac12|f(t, u) - f(t, v)| + \tfrac12\Big|f\big(t + h,\ u + hf(t, u)\big) - f\big(t + h,\ v + hf(t, v)\big)\Big| . $$
-The first term is at most $\tfrac12 L|u - v|$. Show that the second is at most $\tfrac12 L(1 + hL)|u - v|$, and add the two to get the Lipschitz constant $\Lambda = L(1 + hL/2)$ that [[thm:ode-one-step]] needs.
+The first term is at most $\tfrac12 L|u - v|$. Show that the second is at most $\tfrac12 L(1 + hL)|u - v|$ (*hint:* apply the Lipschitz condition at time $t + h$, then $|a + b| \le |a| + |b|$, then the Lipschitz condition at time $t$), and add the two to get the Lipschitz constant $\Lambda = L(1 + hL/2)$ that [[thm:ode-one-step]] needs.
 
 (c) *Proof.* Show that for real $z$, $|R(z)| \le 1$ exactly when $-2 \le z \le 0$. (Hint: first show that $R(z) = \tfrac12(z + 1)^2 + \tfrac12$, so $R(z) \ge \tfrac12$ and only $R(z) \le 1$ needs checking.) Use (a) to explain in one sentence why Heun's method is not A-stable, unlike backward Euler ([[thm:ode-stability]]).
 

@@ -11,8 +11,10 @@ title: "Oscillations, Chaos and Neurons"
 
 ::: {.callout .prereq title="What you need"}
 - The Jacobian matrix of a vector field and the linear approximation it gives ([Appendix A.2](B-multivariable.html#jacobian)).
-- The eigenvalues of a $2 \times 2$ matrix from its trace and determinant ([Appendix A.3](C-linear-algebra.html#eigen)).
-- Equilibria, their stability, and the trace–determinant table ([Appendix A.4](D-odes.html#stability)).
+- The eigenvalues and eigenvectors of a $2 \times 2$ matrix, and the trace and determinant ([Appendix A.3](C-linear-algebra.html#eigen)).
+- Complex numbers: modulus, real part, and Euler's formula $e^{i\theta} = \cos\theta + i\sin\theta$ ([Appendix A.3](C-linear-algebra.html#complex)).
+- Partial derivatives, and the second-derivative test with the Hessian ([Appendix A.2](B-multivariable.html#gradient), [critical points](B-multivariable.html#critical)).
+- Equilibria, their stability, and the trace–determinant table ([Appendix A.4](D-odes.html#stability)). This chapter reviews what it needs, so a first look is enough.
 - Conserved quantities of a differential equation ([Appendix A.4](D-odes.html#conserved)), and how fast nearby solutions can separate ([Appendix A.4](D-odes.html#gronwall)).
 - Solving an initial value problem with `solve_ivp` ([Chapter 8](08-odes.html#solve-ivp)), and finding a root with `brentq` ([Chapter 2](02-roots.html#bisection)).
 
@@ -23,8 +25,8 @@ If any of these is unfamiliar, read that section first. [Appendix C.1](M-readine
 | | |
 |:--|:---------------|
 | **Model-driven** | The pendulum from Newton's law; the neuron from currents across a membrane |
-| **Data-driven** | Estimate an error growth rate; infer the exponent in the neuron's equations from recordings |
-| **Verification** | Energy, tolerance studies, eigenvalues against simulation |
+| **Data-driven** | Infer the exponent in the neuron's equations from recordings |
+| **Verification** | Energy, tolerance studies, eigenvalues against simulation, error growth rates that do not depend on the run |
 :::
 
 ::: {.callout .plan title="One week"}
@@ -32,7 +34,7 @@ If any of these is unfamiliar, read that section first. [Appendix C.1](M-readine
 2. Hodgkin–Huxley and FitzHugh–Nagumo
 :::
 
-This chapter uses almost everything so far: differential equations, root-finding, eigenvalues and fitting.
+This chapter uses almost everything so far: differential equations, root-finding, eigenvalues and fitting. No course in dynamical systems is assumed. The chapter introduces the few ideas it needs, the phase plane, fixed points and their stability, and states the deeper theorems in words, with references for their proofs.
 
 ## Model-driven: the driven pendulum {#pendulum}
 
@@ -48,37 +50,52 @@ $$ \theta'' = -\sin\theta - q\,\theta' + F\cos(\Omega t), \qquad q = \frac{c}{m\
 
 Here $\theta$ is the angle, $q$ measures friction, and $F$ and $\Omega$ are the strength and frequency of the push. As a first-order system, $\theta' = \omega$ and $\omega' = -\sin\theta - q\omega + F\cos(\Omega t)$.
 
+### The phase plane {#phase-plane}
+
+The state of the pendulum at any moment is the pair $(\theta, \omega)$: where it is and how fast it moves. The plane of these pairs is the **phase plane**. At each point, the equations give a velocity $(\theta', \omega')$, an arrow that says where the state goes next, and a solution is a curve that follows the arrows. Without the push ($F = 0$) the arrows do not change with time, the system is **autonomous**, and because the solution through each point is unique ([Appendix A.4](D-odes.html#existence)), two solution curves never cross. Three features organize the picture:
+
+- **Fixed points** (equilibria), where both derivatives are zero: states that never change.
+- **Nullclines**, the curves where one of the derivatives is zero. Fixed points are where they cross.
+- **Closed curves**, which are motions that repeat forever.
+
+The figure of the frictionless pendulum below shows all three. The rest of this section asks which fixed points attract nearby motions and which repel them.
+
 **Fixed points without a push.** With $F = 0$, the pendulum rests where $\omega = 0$ and $\sin\theta = 0$: at the bottom, $\theta = 0$, and at the top, $\theta = \pi$. Near a fixed point, the Jacobian of the system decides what happens:
 
 $$ J = \begin{pmatrix} 0 & 1\\ -\cos\theta & -q \end{pmatrix}, \qquad \mu^2 + q\mu + \cos\theta = 0. $$ {#eq:pendulum-jacobian}
 
 At the bottom, $\mu = \tfrac12\big(-q \pm \sqrt{q^2 - 4}\big)$. For $q = 0.5$ the eigenvalues are complex with real part $-0.25$, so the pendulum spirals in. At the top, $\mu^2 + q\mu - 1 = 0$ has one positive and one negative root. That is a **saddle**: almost every motion near the top falls away from it.
 
-Two theorems justify reading stability off the eigenvalues. Both are about an **autonomous** system $\mathbf x' = \mathbf f(\mathbf x)$, so they apply to the pendulum without a push ($F = 0$), not to the driven one. Write $J = \partial\mathbf f/\partial\mathbf x$ at an equilibrium $\mathbf x^*$.
+### Why eigenvalues decide stability {#stability}
 
-::: {.theorem #thm:dyn-linear-stability title="Stability from the linearization"}
-Let $\mathbf f$ have continuous first derivatives near $\mathbf x^*$, with $\mathbf f(\mathbf x^*) = \mathbf 0$, and suppose every eigenvalue of $J$ has negative real part. Then there are constants $\delta > 0$, $C \ge 1$ and $\beta > 0$ such that every solution with $\|\mathbf x(0) - \mathbf x^*\| < \delta$ exists for all $t \ge 0$ and satisfies
-$$ \|\mathbf x(t) - \mathbf x^*\| \le C\,e^{-\beta t}\,\|\mathbf x(0) - \mathbf x^*\|. $$
-In particular, $\mathbf x^*$ is asymptotically stable.
+Near a fixed point $\mathbf x^*$ of an autonomous system $\mathbf x' = \mathbf f(\mathbf x)$, write $\mathbf u = \mathbf x - \mathbf x^*$. The linear approximation ([Appendix A.2](B-multivariable.html#jacobian)) gives $\mathbf u' \approx J\mathbf u$, where $J$ is the Jacobian at $\mathbf x^*$. For a linear system everything can be solved exactly, and the eigenvalues tell the whole story.
+
+::: {.theorem #thm:dyn-linear-stability title="Stability from eigenvalues"}
+1. *Linear systems.* Let $J$ be a real $n \times n$ matrix with $n$ linearly independent eigenvectors $\mathbf v_j$, with eigenvalues $\mu_j$, and let $\sigma = \max_j \operatorname{Re}\mu_j$. Every solution of $\mathbf u' = J\mathbf u$ is $\mathbf u(t) = \sum_j c_je^{\mu_jt}\mathbf v_j$ for some constants $c_j$, and $\|\mathbf u(t)\| \le Ce^{\sigma t}$ for $t \ge 0$, with $C = \sum_j|c_j|\,\|\mathbf v_j\|$. So if $\sigma < 0$, every solution tends to $\mathbf 0$. If $\sigma > 0$, there are solutions that start as close to $\mathbf 0$ as we like and grow without bound.
+2. *Nonlinear systems (stated without proof).* Let $\mathbf f$ have continuous first derivatives near an equilibrium $\mathbf x^*$, with Jacobian $J$ there. If every eigenvalue of $J$ has negative real part, $\mathbf x^*$ is **asymptotically stable**: every solution that starts close enough to $\mathbf x^*$ stays close and tends to $\mathbf x^*$. If some eigenvalue has positive real part, $\mathbf x^*$ is **unstable**. If the largest real part is zero, the eigenvalues do not decide.
 :::
 
-<details class="proof"><summary>Proof sketch</summary>
+<details class="proof"><summary>Proof of part 1</summary>
 
-Write $\mathbf u = \mathbf x - \mathbf x^*$, so that $\mathbf u' = J\mathbf u + \mathbf r(\mathbf u)$ with $\|\mathbf r(\mathbf u)\|/\|\mathbf u\| \to 0$ as $\mathbf u \to \mathbf 0$ ([[eq:linearization]]). Because every eigenvalue has negative real part, $\|e^{Js}\| \le K e^{-as}$ for some $K, a > 0$ (use the Jordan form, as in [Appendix A.3](C-linear-algebra.html#iterations)). So the integral $P = \int_0^\infty e^{J^{\mathsf T}s}e^{Js}\,ds$ converges. $P$ is symmetric and positive definite, and $J^{\mathsf T}P + PJ = \int_0^\infty \frac{d}{ds}\big(e^{J^{\mathsf T}s}e^{Js}\big)\,ds = -I$.
+If $J\mathbf v = \mu\mathbf v$, then $\mathbf u(t) = e^{\mu t}\mathbf v$ solves the system, since $\mathbf u' = \mu e^{\mu t}\mathbf v = e^{\mu t}J\mathbf v = J\mathbf u$. So does any sum $\sum_j c_je^{\mu_jt}\mathbf v_j$. The eigenvectors form a basis, so the constants can be chosen to match any starting value $\mathbf u(0) = \sum_j c_j\mathbf v_j$, and by uniqueness ([Appendix A.4](D-odes.html#existence)) that sum is the solution. Since $|e^{\mu t}| = e^{t\operatorname{Re}\mu} \le e^{\sigma t}$ for $t \ge 0$ (by Euler's formula $e^{i\beta t} = \cos\beta t + i\sin\beta t$, which has modulus 1), the triangle inequality gives the bound.
 
-Let $V(\mathbf u) = \mathbf u^{\mathsf T}P\mathbf u$. Along a solution, $V' = \mathbf u^{\mathsf T}(J^{\mathsf T}P + PJ)\mathbf u + 2\mathbf u^{\mathsf T}P\mathbf r(\mathbf u) = -\|\mathbf u\|^2 + 2\mathbf u^{\mathsf T}P\mathbf r(\mathbf u)$. For $\|\mathbf u\|$ small enough, the last term is at most $\tfrac12\|\mathbf u\|^2$, so $V' \le -\tfrac12\|\mathbf u\|^2 \le -V/(2p_{\max})$, where $p_{\min}$ and $p_{\max}$ are the smallest and largest eigenvalues of $P$. Hence $V(t) \le V(0)\,e^{-t/(2p_{\max})}$, and since $p_{\min}\|\mathbf u\|^2 \le V \le p_{\max}\|\mathbf u\|^2$, the bound holds with $C = \sqrt{p_{\max}/p_{\min}}$ and $\beta = 1/(4p_{\max})$. Because $V$ decreases, a solution that starts in a small enough sublevel set of $V$ never leaves it, which justifies "small enough" for all $t \ge 0$. The missing details (the bound on $e^{Js}$, and existence for all time) are in L. Perko, *Differential Equations and Dynamical Systems*, 3rd ed., Springer, 2001, Chapter 2.
+If $\operatorname{Re}\mu_j > 0$ and $\mu_j$ is real, $\varepsilon e^{\mu_jt}\mathbf v_j$ starts at distance $\varepsilon\|\mathbf v_j\|$ and grows like $e^{t\operatorname{Re}\mu_j}$. If $\mu_j = \alpha + i\beta$ is complex, with $\mathbf v_j = \mathbf a + i\mathbf b$, the real part of $\varepsilon e^{\mu_jt}\mathbf v_j$ is a real solution, $\varepsilon e^{\alpha t}(\mathbf a\cos\beta t - \mathbf b\sin\beta t)$. Here $\mathbf a$ and $\mathbf b$ are linearly independent (otherwise $\mathbf v_j$ would be a complex multiple of a real vector, and $\mu_j$ would be real), so $m = \min_\phi\|\mathbf a\cos\phi - \mathbf b\sin\phi\| > 0$, and the solution has length at least $\varepsilon m e^{\alpha t}$, which grows without bound.
 
 </details>
 
-The theorem gives a rate, but not the best one. For the pendulum at the bottom with $q = 0.5$, a solution that starts at $\theta = 0.01$ shrinks like $e^{-0.25t}$, matching the real part $-0.25$ of the eigenvalues.
+If $J$ has fewer than $n$ independent eigenvectors, terms $t^ke^{\mu t}$ appear in the solution. The conclusions are the same, except that the bound becomes $Ce^{(\sigma + \epsilon)t}$ for any $\epsilon > 0$. Part 2 says that the nonlinear terms, which are small near $\mathbf x^*$, cannot overturn a decision made by the linear part. When the largest real part is zero, they can, and something else, such as an energy, must decide.
 
-::: {.theorem #thm:dyn-hartman-grobman title="Hartman–Grobman"}
-Let $\mathbf f$ have continuous first derivatives near $\mathbf x^*$, with $\mathbf f(\mathbf x^*) = \mathbf 0$, and suppose that no eigenvalue of $J$ has real part zero ($\mathbf x^*$ is **hyperbolic**). Then there are a neighborhood $U$ of $\mathbf x^*$, a neighborhood $W$ of $\mathbf 0$, and a continuous map $\mathbf h : U \to W$ with a continuous inverse, such that
-$$ \mathbf h\big(\mathbf x(t)\big) = e^{tJ}\,\mathbf h\big(\mathbf x(0)\big) $$
-for every solution $\mathbf x$ of $\mathbf x' = \mathbf f(\mathbf x)$ and every $t$ for which $\mathbf x(s)$ stays in $U$ for all $s$ between $0$ and $t$.
-:::
+**For a $2 \times 2$ system** the eigenvalues solve $\mu^2 - (\operatorname{tr}J)\,\mu + \det J = 0$, so the trace and the determinant decide ([Appendix A.4](D-odes.html#stability)):
 
-We state this without proof; see Perko, *Differential Equations and Dynamical Systems*, Chapter 2. In words: near a hyperbolic equilibrium, the solutions of the nonlinear system are a continuously deformed copy of those of $\mathbf u' = J\mathbf u$, with the direction of time kept. The map $\mathbf h$ is only continuous, so the theorem does not distinguish a node from a spiral; the eigenvalues do that. At the top of the pendulum the eigenvalues are real with opposite signs, so the top is a saddle of the nonlinear system for every $q$. Without friction ($q = 0$) the bottom has eigenvalues $\pm i$, which is not hyperbolic, and the theorem says nothing there. The energy below settles that case.
+| Trace and determinant | Eigenvalues | Fixed point |
+|:---|:---|:---|
+| $\det J < 0$ | real, one positive and one negative | **saddle**: unstable |
+| $\det J = 0$ | one eigenvalue is zero | undecided by the eigenvalues if the other is negative; unstable if it is positive |
+| $\det J > 0$, $\operatorname{tr}J < 0$ | both with negative real part | stable: a **spiral** if $(\operatorname{tr}J)^2 < 4\det J$, otherwise a **node** |
+| $\det J > 0$, $\operatorname{tr}J > 0$ | both with positive real part | unstable spiral or node |
+| $\det J > 0$, $\operatorname{tr}J = 0$ | $\pm i\sqrt{\det J}$ | undecided by the eigenvalues |
+
+For the pendulum with $q = 0.5$, the bottom has $\operatorname{tr}J = -0.5$ and $\det J = 1$: a stable spiral, and a solution that starts at $\theta = 0.01$ shrinks like $e^{-0.25t}$, the real part of the eigenvalues. The top has $\det J = -1$: a saddle. Without friction ($q = 0$), the bottom has eigenvalues $\pm i$, and the eigenvalues do not decide. The energy, in the theorem below, does: its level curves are the closed curves of the next figure, so the frictionless pendulum swings forever.
 
 ![The phase plane without friction or a push. Each curve is a level of the energy. Inside the separatrix (orange) the pendulum swings back and forth. Outside, it goes over the top.](fig:phase-portrait)
 
@@ -195,7 +212,7 @@ ax[0].set_ylabel("angular velocity"); plt.tight_layout(); plt.show()
 A **bifurcation diagram** repeats this for many values of $F$. Solving them all together as one large system replaces a slow loop with array operations, as in [Chapter 1](01-foundations.html#complexity):
 
 ```{.python .live}
-Fs = np.linspace(1.34, 1.50, 161)
+Fs = np.linspace(1.34, 1.50, 81)
 
 def many(t, y):
     theta, omega = y[:Fs.size], y[Fs.size:]
@@ -214,20 +231,20 @@ plt.tight_layout(); plt.show()
 From left to right, one branch splits into two, then four, and then the pattern breaks up. This **period doubling** is a common route to chaos.
 
 ::: {.callout .quiz title="Check yourself"}
-1. With $q = 0.5$ and $F = 0$, why can [[thm:dyn-hartman-grobman]] be applied at the top of the pendulum but not at the bottom of a frictionless pendulum?
+1. With $F = 0$, what does [[thm:dyn-linear-stability]] say about the top of the pendulum with $q = 0.5$, and about the bottom of a frictionless pendulum ($q = 0$)?
 2. A student computes $E = \tfrac12\omega^2 + 1 - \cos\theta$ along a solution of the driven pendulum and finds that it rises at some times. Does that contradict [[thm:dyn-pendulum-energy]]?
 3. A motion repeats every second period of the push. How many points does its Poincaré section have?
 
 <details><summary>Answers</summary>
 
-1. At the top the eigenvalues are real with opposite signs, so no eigenvalue has real part zero and the equilibrium is hyperbolic. At the bottom with $q = 0$ they are $\pm i$, with real part zero, so the hypothesis fails.
+1. At the top $\det J = -\cos\pi = -1 < 0$, so the eigenvalues are real with opposite signs: a saddle, unstable by part 2. At the bottom with $q = 0$ they are $\pm i$, with largest real part zero, so the eigenvalues do not decide; the energy theorem shows that the motion stays on closed curves.
 2. No. The theorem assumes $F = 0$. With a push, $E' = -q\omega^2 + F\omega\cos(\Omega t)$, which can be positive.
 3. Two: the strobe sees the state at two alternating places.
 
 </details>
 :::
 
-## Data-driven: how fast do errors grow? {#lyapunov}
+## How fast do errors grow? {#lyapunov}
 
 Start two pendulums with almost the same angle, and measure the distance between them. In a chaotic system it grows like $e^{\lambda t}$ on average. The rate
 
@@ -263,7 +280,7 @@ def separation(F, y0, delta=1e-8, t_end=60):
 
 plt.figure()
 for F in [0.9, 1.2]:
-    starts = np.column_stack(poincare(F, n=14))
+    starts = np.column_stack(poincare(F, n=8))
     logs = np.array([np.log(separation(F, y0)[1] + 1e-300) for y0 in starts])
     t = np.linspace(0, 60, 241)
     mean_log = logs.mean(axis=0)
@@ -279,24 +296,13 @@ $$ t_{\text{predict}} \approx \frac1\lambda\ln\frac\Delta\delta, $$ {#eq:horizon
 
  so measuring the start 1000 times more accurately buys only $\ln(1000)/\lambda$ more time.
 
-For a nonlinear system, whether the limit [[eq:lyapunov]] exists, and whether it is the same for almost every starting point, is a deep question. Oseledets's multiplicative ergodic theorem gives conditions; see J.-P. Eckmann and D. Ruelle, "Ergodic theory of chaos and strange attractors," *Reviews of Modern Physics* 57(3), 617–656 (1985). This course does not use that theorem. For a *linear* system, though, everything can be proved, and the proof shows why [[alg:lyapunov]] works like the power method.
+<details class="proof"><summary>Why it works (optional)</summary>
 
-::: {.theorem #thm:dyn-lyapunov-linear title="Renormalization for a linear system"}
-Let $A$ be a real $n \times n$ matrix, and apply [[alg:lyapunov]] to $\mathbf y' = A\mathbf y$, advancing exactly, with any $\delta > 0$, $\Delta t > 0$ and unit vector $\mathbf e$. Then, with $T = K\Delta t$, the algorithm returns exactly
-$$ \lambda_K = \frac1T\ln\big\|e^{AT}\mathbf e\big\|. $$
-If, in addition, $A$ is diagonalizable and $\mathbf e$ has a nonzero component along an eigenvector whose eigenvalue has the largest real part, then $\lambda_K \to \max_j \operatorname{Re}\mu_j$ as $K \to \infty$, where $\mu_j$ are the eigenvalues of $A$.
-:::
-
-<details class="proof"><summary>Proof</summary>
-
-The difference of two solutions of a linear system is again a solution, so one step maps $\mathbf z - \mathbf y$ to $\Phi(\mathbf z - \mathbf y)$ with $\Phi = e^{A\Delta t}$. Let $\mathbf w_0 = \mathbf e$, and let $\mathbf w_k$ be the unit vector $(\mathbf z - \mathbf y)/\delta$ after the $k$-th rescaling. Then $d_k = \delta\,\|\Phi\mathbf w_{k-1}\|$ and $\mathbf w_k = \Phi\mathbf w_{k-1}/\|\Phi\mathbf w_{k-1}\|$. By induction, $\mathbf w_k = \Phi^k\mathbf e/\|\Phi^k\mathbf e\|$, so $\|\Phi\mathbf w_{k-1}\| = \|\Phi^k\mathbf e\|/\|\Phi^{k-1}\mathbf e\|$. The sum telescopes:
-$$ s = \sum_{k=1}^K \ln\frac{d_k}{\delta} = \ln\|\Phi^K\mathbf e\| = \ln\big\|e^{AT}\mathbf e\big\|. $$
-
-For the limit, write $\mathbf e = \sum_j c_j\mathbf v_j$ in eigenvectors and let $\sigma = \max_j\operatorname{Re}\mu_j$. Then $e^{AT}\mathbf e = e^{\sigma T}\sum_j c_j e^{(\mu_j - \sigma)T}\mathbf v_j$. The terms with $\operatorname{Re}\mu_j < \sigma$ tend to zero. The terms with $\operatorname{Re}\mu_j = \sigma$ have coefficients $c_je^{i(\operatorname{Im}\mu_j)T}$ of constant size, not all zero by assumption. Because the eigenvectors are linearly independent, their sum is a nonzero vector whose length stays between two positive constants (a continuous positive function on a compact set). So $\|e^{AT}\mathbf e\| = e^{\sigma T}\,b(T)$ with $b(T)$ bounded above and below by positive constants for large $T$, and $\lambda_K = \sigma + \ln b(T)/T \to \sigma$.
+Why does the direction turn toward the fastest growth? For a *linear* system $\mathbf y' = A\mathbf y$, the difference of two solutions is again a solution, so each step multiplies $\mathbf z - \mathbf y$ by the matrix $e^{A\Delta t}$, and the rescaling changes only its length. [[alg:lyapunov]] is then the power method of [Chapter 6](06-eigen.html#power) applied to $e^{A\Delta t}$, and it returns exactly $\frac1T\ln\|e^{AT}\mathbf e\|$ with $T = K\Delta t$. By the eigenvector expansion of [[thm:dyn-linear-stability]], for a diagonalizable $A$ and a start vector $\mathbf e$ with a component along the fastest-growing eigenvectors, this tends to the largest real part of the eigenvalues of $A$. As a check, for $A = \begin{pmatrix} 0.3 & 1\\ 0 & -1\end{pmatrix}$, $\mathbf e = (0, 1)^{\mathsf T}$, $\Delta t = 0.5$ and $K = 200$, the algorithm and $\frac1T\ln\|e^{AT}\mathbf e\|$ both give $0.2974$, approaching the largest real part $0.3$ slowly.
 
 </details>
 
-The rescaling plays the role of the normalization in the power method: it changes the length of $\mathbf z - \mathbf y$ but not the product of the growth factors. As a check, for $A = \begin{pmatrix} 0.3 & 1\\ 0 & -1\end{pmatrix}$, $\mathbf e = (0, 1)^{\mathsf T}$, $\Delta t = 0.5$ and $K = 200$, the algorithm and $\frac1T\ln\|e^{AT}\mathbf e\|$ both give $0.2974$, approaching the largest real part $0.3$ slowly, as $\ln b(T)/T$ suggests.
+For a nonlinear system the algorithm applies the same idea along the solution, with the Jacobian changing from step to step. Whether the limit [[eq:lyapunov]] exists, and is the same for almost every start, is settled, under conditions, by a deep theorem (Oseledets's; see Eckmann and Ruelle, *Reviews of Modern Physics* 57, 617–656, 1985). This course uses the exponent as a measurement, and checks that the estimate does not change with $\delta$, $\Delta t$, the start or the length of the run.
 
 ::: {.callout .note title="What can we trust in a chaotic simulation?"}
 A computed long trajectory is not the true one. Change the tolerance, and it ends somewhere else. But statistical properties, such as the shape of the Poincaré section and the average growth rate, are stable. Verify those instead: check that they do not depend on the tolerance, the starting point or the length of the run.
@@ -311,7 +317,7 @@ A computed long trajectory is not the true one. Change the tolerance, and it end
 
 1. About $\ln(100)/0.5 \approx 9.2$ time units more, by [[eq:horizon]].
 2. The distance stops growing once it reaches the size $D$ of the attractor. After that, every step adds about $\ln(D/\delta)$ to the sum, so the estimate tends to $\ln(D/\delta)/\Delta t$, a number that depends on $\delta$ and $\Delta t$ and has nothing to do with the growth rate.
-3. It returns about $-1$, by [[thm:dyn-lyapunov-linear]] (for a generic $\mathbf e$). The largest exponent is negative, so nearby solutions approach each other: not chaotic.
+3. It returns about $-1$, the largest real part, by the linear case above (for a generic $\mathbf e$). The largest exponent is negative, so nearby solutions approach each other: not chaotic.
 
 </details>
 :::
@@ -390,7 +396,7 @@ ax[1].set_ylabel("gates"); ax[1].set_xlabel("time (ms)"); ax[1].legend(loc="uppe
 plt.tight_layout(); plt.show()
 ```
 
-The voltage rises, the fast gate $m$ opens and lets sodium in, and the voltage shoots up. Then $h$ closes and $n$ opens, which brings it down. Find the smallest current that gives repeated spikes. The response is nearly all or nothing.
+The voltage rises, the fast gate $m$ opens and lets sodium in, and the voltage shoots up. Then $h$ closes and $n$ opens, which brings it down. Starting from rest, find the smallest current that gives repeated spikes (a few paragraphs below explain why the answer depends on that start). The response is nearly all or nothing.
 
 ![A steady current $I = 10$ µA/cm² makes the neuron fire repeatedly; these are the first two spikes of the train. The fast gate $m$ opens first and sodium rushes in. The slower gates then shut sodium off ($h$) and let potassium out ($n$), which brings the voltage back down, about 10 mV below rest.](fig:spike)
 
@@ -466,19 +472,13 @@ print(f"largest real part of the eigenvalues: {growth(I):+.4f}")
 
 ### Predict the start of firing {#hopf}
 
-Near a fixed point, small disturbances behave like $e^{\mu t}$, where $\mu$ is an eigenvalue of the Jacobian. If every real part is negative, the cell returns to rest. When the real part of a complex pair crosses zero, the rest state becomes unstable and oscillations appear. This is a **Hopf bifurcation**. The precise statement needs two more hypotheses than "a pair crosses zero".
+Near a fixed point, small disturbances behave like $e^{\mu t}$, where $\mu$ is an eigenvalue of the Jacobian. If every real part is negative, the cell returns to rest. When the real part of a complex pair crosses zero, the rest state becomes unstable and, typically, an oscillation is born. This is a **Hopf bifurcation**.
 
-::: {.theorem #thm:dyn-hopf title="Hopf bifurcation"}
-Let $\mathbf x' = \mathbf f(\mathbf x; I)$, where $\mathbf f$ is sufficiently smooth in $\mathbf x$ and in the parameter $I$ (the references give the exact smoothness). Suppose that, for $I$ near $I^*$:
-
-1. there is a smooth family of equilibria $\mathbf x^*(I)$, and at $I = I^*$ the Jacobian has a simple pair of eigenvalues $\pm i\omega_0$ with $\omega_0 > 0$ and no other eigenvalue with real part zero;
-2. (*transversality*) the pair $\alpha(I) \pm i\beta(I)$ that continues $\pm i\omega_0$ crosses the imaginary axis with nonzero speed, $\alpha'(I^*) \ne 0$;
-3. (*nondegeneracy*) the first Lyapunov coefficient $\ell_1$ at $I^*$, a number computed from the second and third derivatives of $\mathbf f$ at $\mathbf x^*(I^*)$, is not zero.
-
-Then, for every $I \ne I^*$ close enough to $I^*$ on one side of $I^*$, there is exactly one periodic orbit near $\mathbf x^*(I)$, and there is none for $I$ close to $I^*$ on the other side. Its size grows like $\sqrt{|I - I^*|}$ and its period tends to $2\pi/\omega_0$ as $I \to I^*$. If $\ell_1 < 0$, the orbits exist on the side where $\mathbf x^*$ is unstable, and they are stable when all other eigenvalues have negative real part (*supercritical*). If $\ell_1 > 0$, they exist on the side where $\mathbf x^*$ is stable, and they are unstable (*subcritical*).
+::: {.theorem #thm:dyn-hopf title="Hopf bifurcation (stated without proof)"}
+Let $\mathbf x' = \mathbf f(\mathbf x; I)$, where $\mathbf f$ is smooth in $\mathbf x$ and in a parameter $I$, have a family of equilibria $\mathbf x^*(I)$. Suppose that at $I = I^*$ the Jacobian has a pair of eigenvalues $\pm i\omega_0$ with $\omega_0 > 0$, and no other eigenvalue with real part zero, and that the real part of this pair changes sign as $I$ passes $I^*$, with nonzero speed (if $\alpha(I)$ is the real part of the pair, $d\alpha/dI \ne 0$ at $I^*$). Then, except in a degenerate case that a further computation rules out, small periodic orbits appear at $I^*$: for each $I$ close to $I^*$ on one side there is exactly one periodic orbit near $\mathbf x^*(I)$, and on the other side there is none. Its period is close to $2\pi/\omega_0$, and its size grows like $\sqrt{|I - I^*|}$.
 :::
 
-We state this without proof; see J. Guckenheimer and P. Holmes, *Nonlinear Oscillations, Dynamical Systems, and Bifurcations of Vector Fields*, Springer, 1983, Chapter 3, or Y. A. Kuznetsov, *Elements of Applied Bifurcation Theory*, 3rd ed., Springer, 2004, Chapter 3, which also give the formula for $\ell_1$. The theorem is local: it describes small orbits for $I$ close to $I^*$, and it says nothing about large oscillations.
+Two cases occur. In the **supercritical** case the small orbit is stable, and it exists on the side where the equilibrium is unstable: the oscillation grows smoothly from zero size. In the **subcritical** case the small orbit is unstable, and once the equilibrium loses stability, solutions leave its neighborhood; where they go, often a large oscillation far away, the theorem does not say, and simulation must show. Which case occurs, and whether the degenerate case does, depends on a number computed from the second and third derivatives of $\mathbf f$; see Strogatz, *Nonlinear Dynamics and Chaos*, Chapter 8, or Kuznetsov, *Elements of Applied Bifurcation Theory*, Chapter 3. The theorem is local: it describes small orbits for $I$ close to $I^*$, and it says nothing about large oscillations.
 
 **By hand.** Write $g(v) = v(a - v)(v - 1)$. The Jacobian at the fixed point $(v^*, w^*)$ is
 
@@ -490,9 +490,13 @@ $$ I_{\text{on}} \approx 0.0319, \qquad I_{\text{off}} \approx 0.2109. $$
 
 Small disturbances of the rest state at the Hopf point therefore oscillate with period $2\pi/0.098 \approx 64$ time units. The full spikes that appear just past $I_{\text{on}}$ are slower: simulation at $I = 0.035$ gives a period of about 120, because the solution spends most of its time creeping along the slow branches of the cubic.
 
-How much of [[thm:dyn-hopf]] has been checked here? Hypothesis 1 holds: the pair is $\pm 0.098i$, and since $b/\gamma - g'(v) > 0$ for every $v$, the fixed point is unique (Assignment 7 proves this) and, by the inverse function theorem, varies smoothly with $I$. Hypothesis 2 also holds: the real part changes with speed about $1.92$ per unit of $I$ at $I_{\text{on}}$, and about $-1.92$ at $I_{\text{off}}$ ([Assignment 7](assignment-7.html) asks you to derive this). Hypothesis 3 has not been checked, because $\ell_1$ was not computed. So the theorem's conclusion about small orbits is not yet established for this model, and the large oscillation seen below is outside its reach in any case.
+<details class="proof"><summary>What has been checked here? (optional)</summary>
 
-![Left: nullclines at $I = 0.1$. The fixed point sits on the middle branch of the cubic, where it is unstable, and the solution circles it. Right: the real parts of the eigenvalues at the fixed point. Firing is predicted where the real part is positive.](fig:fhn)
+The pair at each crossing is $\pm 0.098i$. Since $b/\gamma - g'(v) = 3v^2 - 2.2v + 0.6 > 0$ for every $v$ (its discriminant is negative), the right side of $I = bv/\gamma - g(v)$ is increasing in $v$, and the equation for the fixed point has exactly one root, so the family of equilibria is well defined. The real part changes sign with speed about $1.92$ per unit of $I$ at $I_{\text{on}}$, and about $-1.92$ at $I_{\text{off}}$. The degenerate case was not ruled out, so the theorem's small orbits are expected but not proved here, and the large oscillation seen below is outside its reach in any case.
+
+</details>
+
+![Left: nullclines at $I = 0.1$. The fixed point sits on the middle branch of the cubic, where it is unstable, and the solution circles it. Right: the real parts of the eigenvalues at the fixed point. The rest state is unstable where the real part is positive; for this model, simulation confirms that the neuron fires there, but the two need not coincide in general.](fig:fhn)
 
 ::: {.algorithm #alg:hopf title="Locating a Hopf bifurcation"}
 Input: a system $y' = f(y; I)$ with a parameter $I$, and an interval $[I_0, I_1]$ where the stability changes
@@ -524,7 +528,7 @@ plt.xlabel("current I"); plt.ylabel("size of the oscillation in v"); plt.tight_l
 
 Two independent methods, eigenvalues and simulation, agree about where firing starts and stops. The oscillation appears at almost full size rather than growing slowly from zero, which the eigenvalues alone did not tell us.
 
-The two methods need not agree in every model. In the Hodgkin–Huxley model above, repeated firing starts near $I \approx 6.3$ µA/cm², while the rest state's eigenvalues are still $-0.07 \pm 0.54i$; they cross zero only near $I \approx 9.8$. In between, rest and repeated firing are both stable, and which one the cell settles into depends on where it starts. Eigenvalues find where rest *stops being stable*; only simulation finds where firing *becomes possible*.
+The two methods need not agree in every model. In the Hodgkin–Huxley model above, repeated firing starts near $I \approx 6.3$ µA/cm², while the rest state's least stable pair of eigenvalues is still $-0.07 \pm 0.54i$ (the other two are real and negative); they cross zero only near $I \approx 9.8$. In between, rest and repeated firing are both stable, and which one the cell settles into depends on where it starts. Eigenvalues find where rest *stops being stable*; only simulation finds where firing *becomes possible*.
 
 ::: {.callout .quiz title="Check yourself"}
 1. At a fixed point, the Jacobian has trace $0.3$ and determinant $0.5$. Is the rest state stable? Will small disturbances oscillate?
@@ -534,14 +538,14 @@ The two methods need not agree in every model. In the Hodgkin–Huxley model abo
 <details><summary>Answers</summary>
 
 1. Unstable, since the trace is positive. $(\operatorname{tr}J)^2 - 4\det J = 0.09 - 2 < 0$, so the eigenvalues are complex: disturbances grow while they oscillate.
-2. The theorem is local. It describes orbits near the fixed point for $I$ very close to $I^*$, and it does not rule out a large orbit as well. Its nondegeneracy hypothesis was also not checked here.
+2. The theorem is local. It describes orbits near the fixed point for $I$ close enough to $I^*$, without saying how close, and it does not rule out a large orbit as well. The plot samples $I$ in steps of $0.01$, so it can miss a narrow range of $I$ where the orbit is still small.
 3. If a real eigenvalue crosses zero instead, the fixed point changes stability without a pair $\pm i\omega_0$, and [[thm:dyn-hopf]] does not apply; no oscillation is predicted.
 
 </details>
 :::
 
 ::: {.callout .next title="Where this leads"}
-This chapter used the local theory of dynamical systems: linearization, Hartman–Grobman, and the Hopf bifurcation. The next layer contains the center manifold theorem, which handles the non-hyperbolic cases, normal forms, which give the coefficient $\ell_1$, and global bifurcations, where orbits appear or vanish far from any equilibrium. Chaos has its own theory of strange attractors, Lyapunov exponents and Oseledets's theorem. S. H. Strogatz, *Nonlinear Dynamics and Chaos*, is the standard first text, and Guckenheimer and Holmes is the classical second one.
+This chapter used the local theory of dynamical systems in its simplest form: linearization at a fixed point, and the Hopf bifurcation stated in words. A course in dynamical systems proves what was stated here: the Hartman–Grobman theorem, which says that near a fixed point with no eigenvalue on the imaginary axis the nonlinear system looks like its linearization (Perko, *Differential Equations and Dynamical Systems*, Chapter 2); the center manifold theorem and normal forms, which handle the undecided cases and compute the number that separates supercritical from subcritical; and global bifurcations, where orbits appear or vanish far from any equilibrium. Chaos has its own theory of strange attractors and Lyapunov exponents. S. H. Strogatz, *Nonlinear Dynamics and Chaos*, is the standard first text, and Guckenheimer and Holmes is the classical second one.
 :::
 
 ## Summary
@@ -558,7 +562,7 @@ This chapter used the local theory of dynamical systems: linearization, Hartman�
 
 ## Practice problems {#practice}
 
-These problems are similar in scope to exam questions: about 10–15 minutes each, by hand with a calculator, without a computer. A solution is hidden under each one. In the printed code, `np` and `solve_ivp` are imported as in the chapter.
+These problems are similar in scope to the exam questions of earlier chapters (no exam covers Chapter 9): about 10–15 minutes each, by hand with a calculator, without a computer. A solution is hidden under each one. In the printed code, `np` and `solve_ivp` are imported as in the chapter.
 
 **Problem 1 (Physics: a spring with two rest positions).** A thin steel strip that has buckled can rest bent to the left or to the right. A simple model of its tip is $x'' + c\,x' - x + x^3 = 0$, with $v = x'$ and friction $c \ge 0$.
 
@@ -586,7 +590,7 @@ print(f"change in energy: {np.ptp(E):.1e}")
 (b) Equilibria have $v = 0$ and $x - x^3 = 0$: $x = 0$ and $x = \pm1$. The Jacobian is $J = \begin{pmatrix} 0 & 1\\ 1 - 3x^2 & -c\end{pmatrix}$.
 
 - At $x = 0$: $\operatorname{tr}J = -0.4$ and $\det J = -1 < 0$, so it is a **saddle**. The eigenvalues solve $\mu^2 + 0.4\mu - 1 = 0$: $\mu = \tfrac12(-0.4 \pm 2.04) \approx 0.82$ and $-1.22$.
-- At $x = \pm1$: $J = \begin{pmatrix} 0 & 1\\ -2 & -0.4\end{pmatrix}$, so $\operatorname{tr}J = -0.4$ and $\det J = 2$. Since $0.16 - 8 < 0$, the eigenvalues are complex: $\mu = -0.2 \pm 1.4i$. Each is a **stable spiral**. Both points are hyperbolic, so [[thm:dyn-linear-stability]] says that they are asymptotically stable, and [[thm:dyn-hartman-grobman]] says that the saddle at $0$ is a saddle of the nonlinear system too.
+- At $x = \pm1$: $J = \begin{pmatrix} 0 & 1\\ -2 & -0.4\end{pmatrix}$, so $\operatorname{tr}J = -0.4$ and $\det J = 2$. Since $0.16 - 8 < 0$, the eigenvalues are complex: $\mu = -0.2 \pm 1.4i$. Each is a **stable spiral**. By part 2 of [[thm:dyn-linear-stability]], the points $x = \pm1$ are asymptotically stable, and the saddle at $0$ is unstable.
 
 (c) The energy uses $x^3$ instead of $x^4$. The corrected line is `E = 0.5 * v**2 - 0.5 * x**2 + 0.25 * x**4`. With it, the code prints `change in energy: 7.9e-09`, the size of the solver's tolerance.
 
@@ -598,9 +602,9 @@ where $B > 0$ is the supply of one reactant.
 
 (a) Show that the only equilibrium is $(x^*, y^*) = (1, B)$.
 
-(b) Find the Jacobian at the equilibrium, and its trace and determinant. For which $B$ is the equilibrium stable? Show that at $B = 2$ hypotheses 1 and 2 of [[thm:dyn-hopf]] hold, and predict the period of small oscillations there.
+(b) Find the Jacobian at the equilibrium, and its trace and determinant. For which $B$ is the equilibrium stable? Show that at $B = 2$ a pair of eigenvalues $\pm i\omega_0$ crosses the imaginary axis with nonzero speed, as [[thm:dyn-hopf]] requires, and predict the period of small oscillations there.
 
-(c) The code below starts near the equilibrium and prints the range of $x$ late in the run. Interpret the output. Is it consistent with your answer to (b), and what does it suggest about the sign of $\ell_1$?
+(c) The code below starts near the equilibrium and prints the range of $x$ late in the run. Interpret the output. Is it consistent with your answer to (b)? Does the oscillation grow from zero size (supercritical) or appear at full size (subcritical)?
 
 ```python
 def brusselator(t, u, A, B):
@@ -626,9 +630,9 @@ B = 2.4: late range of x = 1.7355
 
 (b) The partial derivatives are $\partial x'/\partial x = -(B + 1) + 2xy$, $\partial x'/\partial y = x^2$, $\partial y'/\partial x = B - 2xy$ and $\partial y'/\partial y = -x^2$. At $(1, B)$:
 $$ J = \begin{pmatrix} B - 1 & 1\\ -B & -1\end{pmatrix}, \qquad \operatorname{tr}J = B - 2, \qquad \det J = -(B - 1) + B = 1. $$
-Since $\det J > 0$, the equilibrium is stable for $B < 2$ and unstable for $B > 2$. At $B = 2$ the eigenvalues solve $\mu^2 + 1 = 0$, so they are $\pm i$, with $\omega_0 = 1$ and no other eigenvalue (hypothesis 1). For $B$ near 2, $(\operatorname{tr}J)^2 < 4\det J$, so the pair is complex with real part $\alpha(B) = (B - 2)/2$, and $\alpha'(2) = \tfrac12 \ne 0$ (hypothesis 2). The predicted period of small oscillations is $2\pi/\omega_0 = 2\pi \approx 6.3$.
+Since $\det J > 0$, the equilibrium is stable for $B < 2$ and unstable for $B > 2$. At $B = 2$ the eigenvalues solve $\mu^2 + 1 = 0$, so they are $\pm i$, with $\omega_0 = 1$, and there is no other eigenvalue. For $B$ near 2, $(\operatorname{tr}J)^2 < 4\det J$, so the pair is complex with real part $\alpha(B) = (B - 2)/2$, and $\alpha'(2) = \tfrac12 \ne 0$. The predicted period of small oscillations is $2\pi/\omega_0 = 2\pi \approx 6.3$.
 
-(c) For $B < 2$ the solution settles at the equilibrium (range 0). For $B > 2$ it oscillates, so the change happens at $B = 2$, as predicted. The size grows from zero: from $B = 2.1$ to $2.2$, the distance to $B = 2$ doubles and the range grows by $1.1284/0.7637 \approx 1.48$, close to $\sqrt2 \approx 1.41$, as the $\sqrt{|B - 2|}$ law predicts. The orbits exist on the side where the equilibrium is unstable, and the solution approaches them, so they are stable. That is the supercritical case, $\ell_1 < 0$. The output suggests this but does not prove it; computing $\ell_1$ would.
+(c) For $B < 2$ the solution settles at the equilibrium (range 0). For $B > 2$ it oscillates, so the change happens at $B = 2$, as predicted. The size grows from zero: from $B = 2.1$ to $2.2$, the distance to $B = 2$ doubles and the range grows by $1.1284/0.7637 \approx 1.48$, close to $\sqrt2 \approx 1.41$, as the $\sqrt{|B - 2|}$ law predicts. The orbits exist on the side where the equilibrium is unstable, and the solution approaches them, so they are stable. That is the supercritical case. The output suggests this but does not prove it; the computation from the third derivatives mentioned after [[thm:dyn-hopf]] would.
 
 </details>
 
@@ -638,7 +642,7 @@ with made-up rates $a = 0.8$ and $d = 0.5$ per year, and $b = 0.04$ and $c = 0.0
 
 (a) Show that $V(x, y) = cx - d\ln x + by - a\ln y$ is constant along every solution with $x, y > 0$.
 
-(b) Find the equilibrium with $x, y > 0$, and the eigenvalues of the Jacobian there. Can [[thm:dyn-linear-stability]] or [[thm:dyn-hartman-grobman]] decide what happens near it? Use (a) to decide instead. Estimate the period of small oscillations, using $\sqrt{0.4} \approx 0.632$.
+(b) Find the equilibrium with $x, y > 0$, and the eigenvalues of the Jacobian there. Can [[thm:dyn-linear-stability]] decide what happens near it? Use (a) to decide instead. *Hint:* check with its Hessian that $V$ has a strict minimum at the equilibrium ([Appendix A.2](B-multivariable.html#critical)); near a strict minimum the level curves of $V$ are small closed loops, and solutions stay on them. Estimate the period of small oscillations, using $\sqrt{0.4} \approx 0.632$.
 
 (c) The code below integrates the model with Euler's method and prints $V$. Interpret the output. Does the population really drift away from the equilibrium?
 
@@ -669,7 +673,7 @@ t = 100.0 years: V = -2.8268
 
 (b) $x' = 0$ with $x > 0$ needs $y = a/b = 20$, and $y' = 0$ with $y > 0$ needs $x = d/c = 50$. The Jacobian there is
 $$ J = \begin{pmatrix} a - by & -bx\\ cy & cx - d\end{pmatrix} = \begin{pmatrix} 0 & -2\\ 0.2 & 0\end{pmatrix}, $$
-with trace 0 and determinant $0.4$, so the eigenvalues are $\pm i\sqrt{0.4} \approx \pm0.632i$. They have real part zero, so the equilibrium is not hyperbolic, and neither theorem applies. Instead, $V$ has a strict minimum at $(50, 20)$: its gradient is zero there, and its Hessian is $\operatorname{diag}(d/x^2, a/y^2)$, which is positive definite. Its level curves near the minimum are closed curves, and solutions stay on them, so the populations oscillate forever. Small oscillations have period about $2\pi/0.632 \approx 9.9$ years.
+with trace 0 and determinant $0.4$, so the eigenvalues are $\pm i\sqrt{0.4} \approx \pm0.632i$. Their real part is zero, so the eigenvalues do not decide (part 2 of [[thm:dyn-linear-stability]]). Instead, $V$ has a strict minimum at $(50, 20)$: its gradient is zero there, and its Hessian is $\operatorname{diag}(d/x^2, a/y^2)$, which is positive definite. Its level curves near the minimum are closed curves, and solutions stay on them, so the populations oscillate forever. Small oscillations have period about $2\pi/0.632 \approx 9.9$ years.
 
 (c) $V$ increases steadily, so the computed solution moves outward to larger and larger level curves: the oscillations grow. This is an error of Euler's method, not a property of the model, since by (a) $V$ is constant along true solutions. For the linearization, Euler multiplies each mode by $1 + h\mu$, and $|1 \pm 0.632ih| > 1$, so a center becomes an outward spiral ([Chapter 8](08-odes.html#stiff)).
 
@@ -748,7 +752,7 @@ with $v = x'$ and a parameter $\mu$.
 
 (b) Let $E = \tfrac12(x^2 + v^2)$. Show that $E' = \mu(1 - x^2)v^2$. For $\mu > 0$, where does the circuit gain energy, and where does it lose it?
 
-(c) The code below prints the largest $|x|$ on the oscillation for several $\mu > 0$. [[thm:dyn-hopf]] predicts a size that grows like $\sqrt{\mu}$. The output does not. Which hypothesis fails? Then explain the value 2: suppose that for small $\mu$ the orbit is close to $x = A\cos t$, $v = -A\sin t$, and require the average of $E'$ over one period to be zero. You may use $\int_0^{2\pi}\sin^2 t\,dt = \pi$ and $\int_0^{2\pi}\cos^2 t\,\sin^2 t\,dt = \pi/4$.
+(c) The code below prints the largest $|x|$ on the oscillation for several $\mu > 0$. A supercritical Hopf bifurcation would give a size that starts at zero and grows like $\sqrt{\mu}$. The output does not. The reason is that at $\mu = 0$ the equation is $x'' + x = 0$, every solution of which is periodic, of every size, so the theorem's single small orbit does not exist: this is the degenerate case of [[thm:dyn-hopf]]. Explain the value 2 by an energy balance: suppose that for small $\mu$ the orbit is close to $x = A\cos t$, $v = -A\sin t$, and require that the energy gained and lost over one period, $\int_0^{2\pi}E'\,dt$, add to zero. You may use $\int_0^{2\pi}\sin^2 t\,dt = \pi$ and $\int_0^{2\pi}\cos^2 t\,\sin^2 t\,dt = \pi/4$.
 
 ```python
 def vdp(t, y, mu):
@@ -780,7 +784,7 @@ For $|\mu| < 2$ the eigenvalues are $\tfrac12\mu \pm i\sqrt{1 - \mu^2/4}$, so th
 
 (b) $E' = xx' + vv' = xv + v\big(\mu(1 - x^2)v - x\big) = \mu(1 - x^2)v^2$. For $\mu > 0$, the circuit gains energy while $|x| < 1$ and loses it while $|x| > 1$. Small oscillations grow and large ones shrink, which is why an oscillation of a definite size appears.
 
-(c) The nondegeneracy hypothesis fails. At $\mu = 0$ the equation is $x'' + x = 0$, which is linear: every nonlinear term carries the factor $\mu$. So $\ell_1 = 0$ at $\mu = 0$, every solution is periodic, and the theorem does not apply. On $x = A\cos t$, $v = -A\sin t$,
+(c) As the stem says, $\mu = 0$ is the degenerate case (every nonlinear term carries the factor $\mu$). Which size survives for small $\mu > 0$ is decided by the energy balance. On $x = A\cos t$, $v = -A\sin t$,
 $$ \int_0^{2\pi} E'\,dt = \mu\int_0^{2\pi}(1 - A^2\cos^2 t)\,A^2\sin^2 t\,dt = \mu A^2\Big(\pi - \frac{\pi A^2}{4}\Big), $$
 which is zero for $A > 0$ only when $A = 2$. This matches the output for small $\mu$.
 

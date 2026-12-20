@@ -105,7 +105,7 @@ chapters:
   - {n: 6, file: 06-eigen, title: "Eigenvalues, QR and the SVD", model: "Vibration modes, Markov chains", data: "Patterns in sensor data"}
   - {n: 7, file: 07-optimization, title: "Optimization", model: "Best design, lowest energy", data: "Fit a predator's feeding rate"}
   - {n: 8, file: 08-odes, title: "Solving Differential Equations", model: "SIR epidemic model", data: "A 1978 influenza outbreak"}
-  - {n: 9, file: 09-dynamics, title: "Oscillations, Chaos and Neurons", model: "Pendulum, nerve cell", data: "Error growth, gate recordings"}
+  - {n: 9, file: 09-dynamics, title: "Oscillations, Chaos and Neurons", model: "Pendulum, nerve cell", data: "Gate recordings"}
   - {n: 10, file: 10-markov, title: "Markov Chains and Probability", model: "Diffusion, genetic drift, ion channels, dimerization", data: "A transition matrix from a weather record"}
 
 # Reference appendices: no schedule slot and no grade. They are grouped (Appendix A, B, C), and each one is

@@ -92,7 +92,9 @@
 <li>Taylor’s theorem with the Lagrange remainder, whose proof the interpolation error copies (<a href="A-calculus.html#taylor">Appendix A.1</a>).</li>
 <li>The fundamental theorem of calculus (<a href="A-calculus.html#integrals">Appendix A.1</a>), and integration by parts, which follows from it and the product rule.</li>
 <li>A minimum of a smooth function of several variables has a zero gradient (<a href="B-multivariable.html#critical">Appendix A.2</a>).</li>
-<li>Column space, null space, rank and rank–nullity (<a href="C-linear-algebra.html#maps">Appendix A.3</a>); orthogonality and the projection picture of least squares (<a href="C-linear-algebra.html#orthogonal">Appendix A.3</a>).</li>
+<li>Matrix products, the transpose and the <span class="math inline">\(2 \times 2\)</span> inverse (<a href="C-linear-algebra.html#maps">Appendix A.3</a>); orthogonality and the projection picture of least squares (<a href="C-linear-algebra.html#orthogonal">Appendix A.3</a>); positive definite matrices (<a href="C-linear-algebra.html#definite">Appendix A.3</a>). Rank–nullity is used only in an optional proof.</li>
+<li>The gradient of <span class="math inline">\(\mathbf b^{\mathsf T}\mathbf c\)</span> and of <span class="math inline">\(\mathbf c^{\mathsf T}M\mathbf c\)</span> (<a href="B-multivariable.html#gradient">Appendix A.2</a>).</li>
+<li>Variance and covariance, for the standard errors of a fit (<a href="Q-probability.html#expectation">Appendix A.5</a>).</li>
 </ul>
 <p>If any of these is unfamiliar, read that section first. <a href="M-readiness.html">Appendix C.1</a> has a short self-check.</p>
 </div>
@@ -355,7 +357,7 @@ for n in [6, 11, 21, 41, 81]:
   41   2.77e-04
   81   1.60e-05
 </pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
-<p>For a smooth function, the error of a cubic spline is <span class="math inline">\(O(h^4)\)</span>: once the points resolve the peak, halving the spacing divides the error by about 16.</p>
+<p>For a smooth function, the error of a cubic spline is <span class="math inline">\(O(h^4)\)</span>: once the spacing is small enough to resolve the peak, halving it divides the error by about 16. In the table above that happens only at the finest spacings; before that, the ratios jump around.</p>
 <h3 id="why-natural">Why “natural”</h3>
 <p>A draftsman’s spline is a thin flexible strip bent through pins. For small slopes, its bending energy is proportional to <span class="math inline">\(\int (y&#39;&#39;)^2\,dx\)</span>, and the strip takes the shape that makes this energy smallest. The natural cubic spline has the same property.</p>
 <div id="thm-fit-spline-min" class="theorem">
@@ -432,7 +434,7 @@ for k in range(1, len(year) - 1):
 <p><span id="eq-sse"></span><span class="math display">\[ S(\mathbf c) = \sum_i r_i^2 = \|\mathbf y - A\mathbf c\|^2, \qquad
 A = \begin{pmatrix} 1 &amp; x_1 \\ 1 &amp; x_2 \\ \vdots &amp; \vdots \end{pmatrix}. \tag{3.8}
 \]</span></p>
-<p><strong>Derivation.</strong> Multiply out <span class="math inline">\(S(\mathbf c) = \mathbf y^{\mathsf T}\mathbf y - 2\mathbf c^{\mathsf T}A^{\mathsf T}\mathbf y + \mathbf c^{\mathsf T}A^{\mathsf T}A\,\mathbf c\)</span>. The gradient is <span class="math inline">\(\nabla S = -2A^{\mathsf T}\mathbf y + 2A^{\mathsf T}A\,\mathbf c\)</span>. Setting it to zero gives the <strong>normal equations</strong></p>
+<p><strong>Derivation.</strong> Multiply out <span class="math inline">\(S(\mathbf c) = \mathbf y^{\mathsf T}\mathbf y - 2\mathbf c^{\mathsf T}A^{\mathsf T}\mathbf y + \mathbf c^{\mathsf T}A^{\mathsf T}A\,\mathbf c\)</span>. By the rules <span class="math inline">\(\nabla(\mathbf b^{\mathsf T}\mathbf c) = \mathbf b\)</span> and <span class="math inline">\(\nabla(\mathbf c^{\mathsf T}M\mathbf c) = 2M\mathbf c\)</span> for symmetric <span class="math inline">\(M\)</span> (<a href="B-multivariable.html#gradient">Appendix A.2</a>), the gradient is <span class="math inline">\(\nabla S = -2A^{\mathsf T}\mathbf y + 2A^{\mathsf T}A\,\mathbf c\)</span>. (For a straight line you can check this by writing <span class="math inline">\(S\)</span> out in <span class="math inline">\(c_0\)</span> and <span class="math inline">\(c_1\)</span> and taking the two partial derivatives.) Setting it to zero gives the <strong>normal equations</strong></p>
 <p><span id="eq-normal"></span><span class="math display">\[ A^{\mathsf T} A\, \mathbf c = A^{\mathsf T}\mathbf y. \tag{3.9}
 \]</span></p>
 <p>They say that the residual vector is perpendicular to every column of <span class="math inline">\(A\)</span>. The matrix of second derivatives is <span class="math inline">\(2A^{\mathsf T}A\)</span>, which is positive definite when the columns of <span class="math inline">\(A\)</span> are independent, so this is a minimum. The model must be linear in the <em>coefficients</em>, but the columns can be any functions of <span class="math inline">\(x\)</span>, such as <span class="math inline">\(x^2\)</span>, <span class="math inline">\(\sin x\)</span> or <span class="math inline">\(e^{-x}\)</span>.</p>
@@ -565,7 +567,7 @@ degree 6               1.22             655.44
 parabola               3.07               8.05
 exponential            3.68              26.55
 </pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
-<p>Raise the degree and watch the two columns. The error on the data used never rises. The error on the held-back data falls at first, then rises steeply. Fitting noise and detail that do not carry over is called <strong>overfitting</strong>.</p>
+<p>Raise the degree and watch the two columns. The error on the data used never rises. The error on the held-back data is smallest near degree 2, jumps up and down over the next few degrees, and is enormous from degree 6 on. Fitting noise and detail that do not carry over is called <strong>overfitting</strong>.</p>
 <div id="fig-overfitting" class="figure">
 <img src="figures/overfitting.svg" alt="Error against polynomial degree for noisy data, averaged over 400 simulated experiments. The error on the fitted points keeps falling. The error on new points falls, then rises." loading="lazy">
 <p><strong>Figure 3.6.</strong> Error against polynomial degree for noisy data, averaged over 400 simulated experiments. The error on the fitted points keeps falling. The error on new points falls, then rises.</p>
@@ -629,7 +631,7 @@ exponential            3.68              26.55
 <ol type="a">
 <li><p>Fit <span class="math inline">\(T \approx c_0 + c_1 z\)</span> by least squares, using <a href="#eq-line-fit">(3.10)</a>. What is the geothermal gradient in °C per km?</p></li>
 <li><p>Compute the residuals and check that they add to zero. Then prove that the residuals of <em>every</em> least-squares fit whose basis includes the constant function 1 add to zero.</p></li>
-<li><p>For a straight line, show that <span class="math inline">\([(A^{\mathsf T}A)^{-1}]_{22} = 1/\sum_i (z_i - \bar z)^2\)</span>. Use <a href="#eq-covariance">(3.11)</a>, with <span class="math inline">\(\sigma^2\)</span> estimated by <span class="math inline">\(S/(m - p)\)</span>, to find the standard error of the slope.</p></li>
+<li><p>For a straight line, show that <span class="math inline">\([(A^{\mathsf T}A)^{-1}]_{22} = 1/\sum_i (z_i - \bar z)^2\)</span>. <em>Hint:</em> use the <span class="math inline">\(2 \times 2\)</span> inverse formula and the identity <span class="math inline">\(m\sum z_i^2 - (\sum z_i)^2 = m\sum (z_i - \bar z)^2\)</span>. Use <a href="#eq-covariance">(3.11)</a>, with <span class="math inline">\(\sigma^2\)</span> estimated by <span class="math inline">\(S/(m - p)\)</span>, to find the standard error of the slope.</p></li>
 </ol>
 <details>
 <summary>
@@ -835,7 +837,7 @@ Solution
 <p>The assignment for this chapter is on its own page: <strong><a href="assignment-3.html">Assignment 3</a></strong>.</p>
 <nav class="pager" aria-label="Previous and next page">
 <a href="assignment-2.html">← Assignment 2: Root-Finding and Nonlinear Systems</a>
-<a href="assignment-3.html">Assignment 3: Interpolation and Least Squares →</a>
+<a href="assignment-3.html">Assignment 3: Polynomial Interpolation and Its Uses →</a>
 </nav>
 <footer>Some material adapted with permission from MATH 3350 materials by Dr. Yi Jiang, Georgia State University (Spring 2026).</footer>
 </main>

@@ -226,7 +226,13 @@ Let $\mathbf x$ be the exact solution, let $\mathbf e = \mathbf x^{\text{old}} -
 (a) *Fill in the missing step.* The exact solution satisfies row $i$ of $A\mathbf x = \mathbf b$, which says $x_i = \frac{1}{a_{ii}}\big(b_i - \sum_{j<i}a_{ij}x_j - \sum_{j>i}a_{ij}x_j\big)$. Subtract this from the sweep formula above, and show that
 $$ e'_i = -\frac{1}{a_{ii}}\Big(\sum_{j<i}a_{ij}e'_j + \sum_{j>i}a_{ij}e_j\Big). $$
 
-(b) *Proof.* Prove that $\|\mathbf e'\|_\infty \le \gamma\,\|\mathbf e\|_\infty$, where $\gamma = \max_i \beta_i/(1 - \alpha_i)$, and that $\gamma < 1$. *Hint:* choose $i$ with $|e'_i| = \|\mathbf e'\|_\infty$, take absolute values in (a), and use $|e'_j| \le \|\mathbf e'\|_\infty$ and $|e_j| \le \|\mathbf e\|_\infty$. This gives $\|\mathbf e'\|_\infty \le \alpha_i\|\mathbf e'\|_\infty + \beta_i\|\mathbf e\|_\infty$.
+(b) *Justify two steps.* Let $\gamma = \max_i \beta_i/(1 - \alpha_i)$. The argument that one sweep shrinks the error, $\|\mathbf e'\|_\infty \le \gamma\,\|\mathbf e\|_\infty$ with $\gamma < 1$, reads:
+
+1. Choose $i$ with $|e'_i| = \|\mathbf e'\|_\infty$. Taking absolute values in (a), with $|e'_j| \le \|\mathbf e'\|_\infty$ and $|e_j| \le \|\mathbf e\|_\infty$, gives $\|\mathbf e'\|_\infty \le \alpha_i\|\mathbf e'\|_\infty + \beta_i\|\mathbf e\|_\infty$.
+2. Rearranging, $(1 - \alpha_i)\|\mathbf e'\|_\infty \le \beta_i\|\mathbf e\|_\infty$, so $\|\mathbf e'\|_\infty \le \dfrac{\beta_i}{1 - \alpha_i}\|\mathbf e\|_\infty \le \gamma\,\|\mathbf e\|_\infty$.
+3. Each $\beta_i/(1 - \alpha_i) < 1$, so $\gamma < 1$.
+
+Explain (i) why dividing by $1 - \alpha_i$ in step 2 is allowed and keeps the direction of the inequality, and (ii) why each $\beta_i/(1 - \alpha_i) < 1$ in step 3. Both follow from $\alpha_i + \beta_i < 1$ and $\beta_i \ge 0$.
 
 (c) *By hand.* For the system $3x_1 + x_2 = 5$, $x_1 + 2x_2 = 5$, whose solution is $(1, 2)$, compute $\gamma$. Then do two Gauss–Seidel sweeps from $\mathbf x = (0, 0)$, and check that $\|\mathbf e_1\|_\infty \le \gamma\,\|\mathbf e_0\|_\infty$ and $\|\mathbf e_2\|_\infty \le \gamma\,\|\mathbf e_1\|_\infty$, where $\mathbf e_k$ is the error after $k$ sweeps.
 

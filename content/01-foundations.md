@@ -871,7 +871,7 @@ print(x - start)
 
 (a) Since $2^{37} \le 1.496\times10^{11} < 2^{38}$, the number is $(1.b_1b_2\ldots)_2 \times 2^{37}$. With 52 fraction bits the gap is $2^{37-52} = 2^{-15} \approx 3.05\times10^{-5}$ m, about 30 micrometers. With 23 bits it is $2^{37-23} = 2^{14} = 16384$ m.
 
-(b) Double: $u|x| \approx 1.1\times10^{-16} \times 1.5\times10^{11} \approx 1.7\times10^{-5}$ m. Single: $6.0\times10^{-8} \times 1.5\times10^{11} \approx 9\times10^{3}$ m. Both agree with half the gap from (a), $1.5\times10^{-5}$ m and 8192 m.
+(b) Double: $u|x| \approx 1.1\times10^{-16} \times 1.5\times10^{11} \approx 1.7\times10^{-5}$ m. Single: $6.0\times10^{-8} \times 1.5\times10^{11} \approx 9\times10^{3}$ m. Both are consistent with half the gap from (a), $1.5\times10^{-5}$ m and 8192 m: the bound is slightly larger, as a bound must be.
 
 (c) Each step adds 1000 m to a number whose neighbors are 16384 m away. Since 1000 m is less than half the gap, $x + 1000$ rounds back to $x$, and after 1000 steps nothing has moved, although the true displacement is $10^6$ m. Fixes: store the position in double precision, where the gap is $3\times10^{-5}$ m; or keep the large distance fixed and add up the small displacement in a separate variable, `d = d + 1000.0`, so that the small numbers are added to each other.
 

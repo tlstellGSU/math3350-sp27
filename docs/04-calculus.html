@@ -94,7 +94,7 @@
 <li>Unit roundoff: a stored number is <span class="math inline">\(x(1 + \delta)\)</span> with <span class="math inline">\(|\delta| \le u \approx 1.1\times10^{-16}\)</span> (<a href="01-foundations.html#floating-point">Chapter 1</a>).</li>
 <li>The interpolating polynomial and its uniqueness (<a href="03-fitting.html#polynomial">Chapter 3</a>).</li>
 <li>Double integrals and volumes of regions (<a href="B-multivariable.html#integrals">Appendix A.2</a>).</li>
-<li>For the Monte Carlo section: expectation, variance and independence, and the variance of a mean (<a href="Q-probability.html#expectation">Appendix A.5</a>, <a href="Q-probability.html#mean">Appendix A.5</a>).</li>
+<li>For differentiating noisy data and for the Monte Carlo section: expectation, variance and independence, and the variance of a mean (<a href="Q-probability.html#expectation">Appendix A.5</a>, <a href="Q-probability.html#mean">Appendix A.5</a>).</li>
 </ul>
 <p>If any of these is unfamiliar, read that section first. <a href="M-readiness.html">Appendix C.1</a> has a short self-check.</p>
 </div>
@@ -384,7 +384,7 @@ Proof of part 1, and a sketch for part 2
 <p><em>Part 1, adding up.</em> The total error is <span class="math inline">\(-\tfrac{h^3}{12}\sum_{i=0}^{n-1} f&#39;&#39;(\zeta_i) = -\tfrac{h^3 n}{12}\cdot\tfrac1n\sum_i f&#39;&#39;(\zeta_i)\)</span>. The average lies between the smallest and largest values of the continuous function <span class="math inline">\(f&#39;&#39;\)</span> on <span class="math inline">\([a, b]\)</span>, so by the intermediate value theorem it equals <span class="math inline">\(f&#39;&#39;(\xi)\)</span> for some <span class="math inline">\(\xi\)</span> in <span class="math inline">\([a, b]\)</span>. Since <span class="math inline">\(hn = b - a\)</span>, the error is <span class="math inline">\(-\tfrac{b-a}{12}h^2 f&#39;&#39;(\xi)\)</span>.</p>
 <p><em>Part 2, sketch.</em> On one pair of intervals <span class="math inline">\([m - h, m + h]\)</span>, Simpson’s rule is exact for <span class="math inline">\(1\)</span>, <span class="math inline">\(x - m\)</span>, <span class="math inline">\((x - m)^2\)</span> and <span class="math inline">\((x - m)^3\)</span>, which you can check directly. For a rule that is exact for cubics, the <strong>Peano kernel theorem</strong> writes the error as <span class="math inline">\(\int_{-h}^{h} k(t)\,f^{(4)}(m + t)\,dt\)</span>. For Simpson’s rule the kernel is <span class="math inline">\(k(t) = -\tfrac1{72}(h - |t|)^3(h + 3|t|)\)</span>. It is <span class="math inline">\(\le 0\)</span>, and its integral is <span class="math inline">\(-h^5/90\)</span>, so the mean value theorem for integrals gives the error <span class="math inline">\(-\tfrac{h^5}{90}f^{(4)}(\zeta)\)</span> on each pair. Adding the <span class="math inline">\(n/2\)</span> pairs as in part 1 gives <span class="math inline">\(-\tfrac{h^5}{90}\cdot\tfrac n2 f^{(4)}(\xi) = -\tfrac{b-a}{180}h^4 f^{(4)}(\xi)\)</span>. The Peano kernel theorem is proved in J. Stoer and R. Bulirsch, <em>Introduction to Numerical Analysis</em> (3rd edition, Springer, 2002), Section 3.2, “Peano’s error representation”.</p>
 </details>
-<p>The midpoint row can be proved in the same way as part 1, with a different <span class="math inline">\(K\)</span>. You will do that in the assignment.</p>
+<p>The midpoint row can be proved in the same way as part 1, with the kernel <span class="math inline">\(K(x) = \tfrac12(x - \alpha)^2\)</span> on the left half of each interval and <span class="math inline">\(\tfrac12(x - \beta)^2\)</span> on the right half, which gives <span class="math inline">\(\int_\alpha^\beta f\,dx - hf(m) = \tfrac{h^3}{24}f&#39;&#39;(\zeta)\)</span>; we omit the details.</p>
 <p><strong>By hand.</strong> For <span class="math inline">\(\int_0^1 e^x\,dx = 1.71828\)</span> with <span class="math inline">\(n = 2\)</span> and <span class="math inline">\(h = 0.5\)</span>, the values of <span class="math inline">\(e^x\)</span> are <span class="math inline">\(1\)</span>, <span class="math inline">\(1.64872\)</span> and <span class="math inline">\(2.71828\)</span>.</p>
 <div class="table"><table>
 <thead>
@@ -461,7 +461,7 @@ exp(cos x) over one period
 </pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
 <div class="callout quiz"><p class="callout-title">Check yourself</p><ol type="1">
 <li><span class="math inline">\(f\)</span> is concave (<span class="math inline">\(f&#39;&#39; &lt; 0\)</span>) on <span class="math inline">\([a, b]\)</span>. Does the trapezoid rule overestimate or underestimate <span class="math inline">\(\int_a^b f\,dx\)</span>?</li>
-<li>The midpoint and trapezoid error formulas assume a continuous second derivative (proved for the trapezoid rule in <a href="#thm-quad-composite">Theorem 4.3</a>; for the midpoint rule it is Assignment 4). Which part of that fails for <span class="math inline">\(\sqrt x\)</span> on <span class="math inline">\([0, 1]\)</span>, and what does the midpoint order table show as a result?</li>
+<li>The midpoint and trapezoid error formulas assume a continuous second derivative (proved for the trapezoid rule in <a href="#thm-quad-composite">Theorem 4.3</a>; the midpoint rule is similar). Which part of that fails for <span class="math inline">\(\sqrt x\)</span> on <span class="math inline">\([0, 1]\)</span>, and what does the midpoint order table show as a result?</li>
 <li>Simpson’s rule is built from parabolas. Why is it exact for cubics?</li>
 </ol>
 <details>
@@ -1684,7 +1684,7 @@ degree 6, exact 1/7: 0.14250000000000007  vs 0.14285714285714285
 quad: 2.000000000000000, estimated error 2e-14
 infinite range: 1.7724538509055159  vs 1.7724538509055159
 </pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
-<p>The Legendre polynomial <span class="math inline">\(P_n\)</span> is defined, up to a constant factor, by orthogonality: it has degree <span class="math inline">\(n\)</span>, and <span class="math inline">\(\int_{-1}^1 P_n(x)\,q(x)\,dx = 0\)</span> for every polynomial <span class="math inline">\(q\)</span> of degree less than <span class="math inline">\(n\)</span>. (Gram–Schmidt applied to <span class="math inline">\(1, x, x^2, \ldots\)</span> produces it. For example, <span class="math inline">\(P_2 \propto x^2 - \tfrac13\)</span>, whose roots are <span class="math inline">\(\pm1/\sqrt3\)</span>.)</p>
+<p>The Legendre polynomial <span class="math inline">\(P_n\)</span> is defined, up to a constant factor, by orthogonality: it has degree <span class="math inline">\(n\)</span>, and <span class="math inline">\(\int_{-1}^1 P_n(x)\,q(x)\,dx = 0\)</span> for every polynomial <span class="math inline">\(q\)</span> of degree less than <span class="math inline">\(n\)</span>. (For example, <span class="math inline">\(P_2 \propto x^2 - \tfrac13\)</span>, whose roots are <span class="math inline">\(\pm1/\sqrt3\)</span>.)</p>
 <div id="thm-quad-gauss" class="theorem">
 <p><span class="thm-title"><strong>Theorem 4.4</strong> (Exactness of Gaussian quadrature).</span> Let <span class="math inline">\(n \ge 1\)</span>, and let <span class="math inline">\(P_n\)</span> be a polynomial of degree <span class="math inline">\(n\)</span> with <span class="math inline">\(\int_{-1}^1 P_n\,q\,dx = 0\)</span> for every polynomial <span class="math inline">\(q\)</span> of degree less than <span class="math inline">\(n\)</span>.</p>
 <ol type="1">
@@ -3886,7 +3886,7 @@ Solution
 </details>
 <p><span id="problem-5"></span><strong>Problem 5 (Chemistry: a reaction rate from concentration readings).</strong> A spectrometer reads the concentration <span class="math inline">\(c(t)\)</span> of a reactant with an error of at most <span class="math inline">\(\eta = 5\times10^{-4}\)</span> mol/L. In this experiment <span class="math inline">\(|c&#39;&#39;| \le 4\times10^{-5}\)</span> mol/(L s²) and <span class="math inline">\(|c&#39;&#39;&#39;| \le 8\times10^{-7}\)</span> mol/(L s³). (These bounds hold for a first-order decay <span class="math inline">\(c = 0.10\,e^{-0.02t}\)</span>, hypothetical values.) The rate is <span class="math inline">\(-c&#39;(t)\)</span>, and readings can be taken at any time.</p>
 <ol type="a">
-<li><p>Following the proof of <a href="#thm-quad-fd-step">Theorem 4.2</a>, show that the forward difference has error at most <span class="math inline">\(\tfrac h2M_2 + 2\eta/h\)</span>, and find the step that minimizes this bound.</p></li>
+<li><p>Split the error into the truncation error of <a href="#thm-quad-fd-error">Theorem 4.1</a> and two reading errors of at most <span class="math inline">\(\eta\)</span> each, divided by <span class="math inline">\(h\)</span> (as in the optional proof of <a href="#thm-quad-fd-step">Theorem 4.2</a>), and show that the forward difference has error at most <span class="math inline">\(\tfrac h2M_2 + 2\eta/h\)</span>, and find the step that minimizes this bound.</p></li>
 <li><p>Evaluate the best step and the bound at <span class="math inline">\(t = 0\)</span>, and compare the bound with the true rate there, <span class="math inline">\(0.02\cdot0.10 = 2\times10^{-3}\)</span> mol/(L s).</p></li>
 <li><p>At <span class="math inline">\(t = 20\)</span> s you can use a centered difference. Find its best step and error bound, and compare with the rate there, <span class="math inline">\(1.34\times10^{-3}\)</span> mol/(L s).</p></li>
 </ol>
@@ -3958,7 +3958,7 @@ Solution
 <h2 id="assignment">Assignment 4</h2>
 <p>The assignment for this chapter is on its own page: <strong><a href="assignment-4.html">Assignment 4</a></strong>.</p>
 <nav class="pager" aria-label="Previous and next page">
-<a href="assignment-3.html">← Assignment 3: Interpolation and Least Squares</a>
+<a href="assignment-3.html">← Assignment 3: Polynomial Interpolation and Its Uses</a>
 <a href="assignment-4.html">Assignment 4: Numerical Differentiation and Integration →</a>
 </nav>
 <footer>Some material adapted with permission from MATH 3350 materials by Dr. Yi Jiang, Georgia State University (Spring 2026).</footer>

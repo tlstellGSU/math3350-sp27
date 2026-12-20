@@ -15,6 +15,7 @@ title: "Root-Finding and Nonlinear Systems"
 - Taylor's theorem with the Lagrange remainder ([Appendix A.1](A-calculus.html#taylor)).
 - The Jacobian matrix and the linear approximation $\mathbf F(\mathbf x + \mathbf s) \approx \mathbf F(\mathbf x) + J(\mathbf x)\,\mathbf s$ ([Appendix A.2](B-multivariable.html#jacobian)).
 - Solving a $2 \times 2$ linear system, and when a matrix is invertible ([Appendix A.3](C-linear-algebra.html#determinants)).
+- Big-O and little-o notation ([Appendix A.1](A-calculus.html#big-o)), and matrix norms ([Appendix A.3](C-linear-algebra.html#norms)), used in the convergence theorems.
 - Rounding error and cancellation ([Chapter 1](01-foundations.html#floating-point)).
 
 If any of these is unfamiliar, read that section first. [Appendix C.1](M-readiness.html) has a short self-check.
@@ -644,7 +645,7 @@ Every convergence theorem in this chapter is local: it assumes a start that is c
 | Method | Needs | Convergence | Can it fail? |
 |:---|:---|:---|:---|
 | Bisection | a sign change | one binary digit per step | no, for continuous $f$ |
-| Fixed point | $x = g(x)$ | linear, factor $\lvert g'(r)\rvert$ | yes, if $\lvert g'(r)\rvert > 1$ |
+| Fixed point | $x = g(x)$ | linear, factor $\lvert g'(r)\rvert$ | yes, if $\lvert g'(r)\rvert > 1$, and possibly if $= 1$ |
 | Newton | $f'$ and a good guess | quadratic at a simple root | yes |
 | Secant | two starting points | order about 1.618 | yes |
 | `brentq` | a sign change | fast in practice | no, for continuous $f$ |
@@ -657,7 +658,7 @@ These problems are similar in scope to exam questions: about 10–15 minutes eac
 
 **Problem 1 (Astronomy: Kepler's equation).** An orbit has eccentricity $e = 0.2$. (In this problem $e$ is the eccentricity, as in the section on [Kepler's equation](#kepler).) We want the eccentric anomaly $E$ at mean anomaly $M = \pi/2$, the root of $f(E) = E - e\sin E - M$.
 
-(a) Show that $f$ has exactly one root for any $M$ and any $0 \le e < 1$. Write Newton's iteration for $f$, and show that its first step from $E_0 = M$ is $E_1 = M + \dfrac{e\sin M}{1 - e\cos M}$.
+(a) Show that $f$ has exactly one root for any $M$ and any $0 \le e < 1$. *Hint:* $f'(E) \ge 1 - e > 0$, so $f$ is increasing; for existence, use the intermediate value theorem on $[M - e, M + e]$, as in the Kepler section. Write Newton's iteration for $f$, and show that its first step from $E_0 = M$ is $E_1 = M + \dfrac{e\sin M}{1 - e\cos M}$.
 
 (b) Compute $E_1$ for $M = \pi/2$, using $\pi/2 \approx 1.5708$.
 
@@ -691,7 +692,7 @@ for n in range(1, 5):
 
 **Problem 2 (Chemistry: the van der Waals equation).** The molar volume $v$ (L/mol) of a gas at pressure $P$ and temperature $T$ satisfies the van der Waals equation, $f(v) = \left(P + \dfrac{a}{v^2}\right)(v - b) - RT = 0$, where $a, b > 0$ depend on the gas and only $v > b$ is physical. For CO₂, $a = 3.640$ L²·bar/mol² and $b = 0.04267$ L/mol, and $R = 0.083145$ L·bar/(mol·K).
 
-(a) Show that every root with $v > b$ lies in the interval $(b,\; b + RT/P)$, and that $f$ changes sign on it.
+(a) Show that every root with $v > b$ lies in the interval $(b,\; b + RT/P)$, and that $f$ changes sign on it. *Hint:* for $v \ge b + RT/P$, dropping the $a/v^2$ term can only make $f$ smaller, so compare $f(v)$ with $P(v - b) - RT$.
 
 (b) For $T = 320$ K and $P = 20$ bar, Newton's method started from the ideal-gas volume $v_0 = RT/P$ prints the iterates below. Taking $v_3$ as the root, compute the errors $e_0, e_1, e_2$, then the ratios $|e_{n+1}|/|e_n|$ and $|e_{n+1}|/|e_n|^2$, and the observed order [[eq:observed-order]]. What order and rate do they show?
 
@@ -833,7 +834,7 @@ start 264.0 K -> 233.21 K
 $$ I = P\,F\,u\,\frac{c_{\text{in}} - c_{\text{out}}\,e^{-u}}{1 - e^{-u}}, \qquad u = \frac{FV}{RT}, $$
 where $P$ is the membrane's permeability to the ion and $c_{\text{in}}$, $c_{\text{out}}$ are its concentrations inside and outside. The resting potential is the $V$ at which the potassium and sodium currents add to zero.
 
-(a) Show that the total current $I_K + I_{Na}$ is zero exactly when
+(a) The two currents share the factor $F\,u/(1 - e^{-u})$, which you may assume is never zero. Show that the total current $I_K + I_{Na}$ is zero exactly when
 $$ V = \frac{RT}{F}\ln\frac{P_K[\mathrm K]_{\text{out}} + P_{Na}[\mathrm{Na}]_{\text{out}}}{P_K[\mathrm K]_{\text{in}} + P_{Na}[\mathrm{Na}]_{\text{in}}}, $$
 the GHK voltage equation.
 

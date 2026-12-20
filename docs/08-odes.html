@@ -85,7 +85,7 @@
 <li>Derive and implement Euler’s method, and extend it to Heun’s method and RK4.</li>
 <li>Measure a method’s order, use <code>solve_ivp</code> with chosen tolerances, and recognize stiffness.</li>
 <li>Fit a differential equation to data, and test what the fitted model predicts.</li>
-<li>Solve a boundary value problem by finite differences, and prove and measure its second-order accuracy.</li>
+<li>Solve a boundary value problem by finite differences, and explain and measure its second-order accuracy.</li>
 </ul>
 </div>
 <div class="callout prereq"><p class="callout-title">What you need</p><ul>
@@ -93,7 +93,8 @@
 <li>The Lipschitz condition, and existence and uniqueness of solutions (<a href="D-odes.html#existence">Appendix A.4</a>).</li>
 <li>Grönwall’s inequality: how fast nearby solutions can separate (<a href="D-odes.html#gronwall">Appendix A.4</a>).</li>
 <li>Taylor’s theorem with remainder (<a href="A-calculus.html#taylor">Appendix A.1</a>) and the forward difference (<a href="04-calculus.html#derivatives">Chapter 4</a>).</li>
-<li>Eigenvalues of a Jacobian, including complex ones, and the stability of an equilibrium (<a href="D-odes.html#stability">Appendix A.4</a>).</li>
+<li>Eigenvalues of a Jacobian, including complex ones, and the stability of an equilibrium (<a href="D-odes.html#stability">Appendix A.4</a>); complex numbers, their modulus and the complex plane (<a href="C-linear-algebra.html#complex">Appendix A.3</a>).</li>
+<li>Partial derivatives and the chain rule in two variables, for why Heun’s method is second order (<a href="B-multivariable.html#gradient">Appendix A.2</a>).</li>
 <li>Newton’s method (<a href="02-roots.html#newton">Chapter 2</a>) and nonlinear least squares (<a href="07-optimization.html#nonlinear-fit">Chapter 7</a>).</li>
 <li>For the last section: boundary value problems, and why they can have no solution or many (<a href="D-odes.html#bvp">Appendix A.4</a>); the centered second difference and its <span class="math inline">\(O(h^2)\)</span> error (<a href="04-calculus.html#derivatives">Chapter 4</a>); tridiagonal systems and the Thomas algorithm (<a href="05-linear.html#sparse">Chapter 5</a>); positive definite matrices (<a href="C-linear-algebra.html#definite">Appendix A.3</a>) and the eigenvalues of the rod matrix (<a href="06-eigen.html#modes">Chapter 6</a>).</li>
 </ul>
@@ -128,8 +129,14 @@
 <p>Here <span class="math inline">\(y\)</span> can be a single number or a vector. Higher-order equations fit the same form: <span class="math inline">\(y&#39;&#39; = -y\)</span> becomes the pair <span class="math inline">\(y&#39; = z\)</span>, <span class="math inline">\(z&#39; = -y\)</span>.</p>
 <p>Before computing a solution, it helps to know that there is exactly one. The condition that guarantees it is also the one that every error bound in this chapter uses.</p>
 <div id="thm-ode-picard" class="theorem">
-<p><span class="thm-title"><strong>Theorem 8.1</strong> (Existence and uniqueness (Picard–Lindelöf)).</span> Let <span class="math inline">\(f(t, y)\)</span> be continuous on the box <span class="math inline">\(B = \{(t, y) : |t - t_0| \le a,\ \|y - y_0\| \le b\}\)</span>, and <strong>Lipschitz in <span class="math inline">\(y\)</span></strong> there: <span class="math inline">\(\|f(t, u) - f(t, v)\| \le L\|u - v\|\)</span> for all <span class="math inline">\((t, u)\)</span> and <span class="math inline">\((t, v)\)</span> in <span class="math inline">\(B\)</span>. Let <span class="math inline">\(F = \max_B\|f\|\)</span>. Then <a href="#eq-ivp">(8.1)</a> has exactly one solution on <span class="math inline">\(|t - t_0| \le \min(a, b/F)\)</span> (on <span class="math inline">\(|t - t_0| \le a\)</span> if <span class="math inline">\(F = 0\)</span>). If <span class="math inline">\(f\)</span> is continuous on <span class="math inline">\([t_0, T] \times \mathbb R^n\)</span> and Lipschitz in <span class="math inline">\(y\)</span> there with one constant <span class="math inline">\(L\)</span>, the solution exists and is unique on all of <span class="math inline">\([t_0, T]\)</span>.</p>
+<p><span class="thm-title"><strong>Theorem 8.1</strong> (Existence and uniqueness (Picard–Lindelöf)).</span> Suppose <span class="math inline">\(f(t, y)\)</span> is continuous and <strong>Lipschitz in <span class="math inline">\(y\)</span></strong>: there is a constant <span class="math inline">\(L\)</span> with <span class="math inline">\(\|f(t, u) - f(t, v)\| \le L\|u - v\|\)</span> for all <span class="math inline">\(t\)</span> in <span class="math inline">\([t_0, T]\)</span> and all <span class="math inline">\(u\)</span>, <span class="math inline">\(v\)</span>. Then <a href="#eq-ivp">(8.1)</a> has exactly one solution on <span class="math inline">\([t_0, T]\)</span>. If the Lipschitz condition holds only near <span class="math inline">\((t_0, y_0)\)</span>, there is still exactly one solution, for <span class="math inline">\(t\)</span> close enough to <span class="math inline">\(t_0\)</span>.</p>
 </div>
+<details class="proof">
+<summary>
+Precise statement (optional)
+</summary>
+<p>Let <span class="math inline">\(f(t, y)\)</span> be continuous on the box <span class="math inline">\(B = \{(t, y) : |t - t_0| \le a,\ \|y - y_0\| \le b\}\)</span>, and <strong>Lipschitz in <span class="math inline">\(y\)</span></strong> there: <span class="math inline">\(\|f(t, u) - f(t, v)\| \le L\|u - v\|\)</span> for all <span class="math inline">\((t, u)\)</span> and <span class="math inline">\((t, v)\)</span> in <span class="math inline">\(B\)</span>. Let <span class="math inline">\(F = \max_B\|f\|\)</span>. Then <a href="#eq-ivp">(8.1)</a> has exactly one solution on <span class="math inline">\(|t - t_0| \le \min(a, b/F)\)</span> (on <span class="math inline">\(|t - t_0| \le a\)</span> if <span class="math inline">\(F = 0\)</span>). If <span class="math inline">\(f\)</span> is continuous on <span class="math inline">\([t_0, T] \times \mathbb R^n\)</span> and Lipschitz in <span class="math inline">\(y\)</span> there with one constant <span class="math inline">\(L\)</span>, the solution exists and is unique on all of <span class="math inline">\([t_0, T]\)</span>.</p>
+</details>
 <details class="proof">
 <summary>
 Idea of the proof
@@ -6504,15 +6511,15 @@ the report says 512 became ill (67%)
     return x
 
 
-def fd_bvp(r, f, a, b, alpha, beta, n):
-    &quot;&quot;&quot;Finite differences for -u&#39;&#39; + r(x) u = f(x), u(a) = alpha, u(b) = beta, with n inner points.&quot;&quot;&quot;
+def fd_bvp(r, f, a, b, u_a, u_b, n):
+    &quot;&quot;&quot;Finite differences for -u&#39;&#39; + r(x) u = f(x), u(a) = u_a, u(b) = u_b, with n inner points.&quot;&quot;&quot;
     h = (b - a) / (n + 1)
     x = a + h * np.arange(1, n + 1)
     diag = 2 / h**2 + r(x) * np.ones(n)
     off = np.full(n - 1, -1 / h**2)
     g = f(x) * np.ones(n)
-    g[0] += alpha / h**2                        # known end values move to the right
-    g[-1] += beta / h**2
+    g[0] += u_a / h**2                          # known end values move to the right
+    g[-1] += u_b / h**2
     return x, thomas(off, diag, off, g)</code></pre>
 <p>The observed order confirms the argument. The exact solution of <span class="math inline">\(-u&#39;&#39; = \pi^2\sin\pi x\)</span>, <span class="math inline">\(u(0) = u(1) = 0\)</span>, is <span class="math inline">\(\sin\pi x\)</span>:</p>
 <pre class="python live"><code>previous = None
@@ -6530,6 +6537,16 @@ for n in [9, 19, 39, 79, 159]:
 </pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
 <h3 id="stability-and-convergence">Stability and convergence</h3>
 <p>The argument “each equation is wrong by <span class="math inline">\(O(h^2)\)</span>, and the system is stable” can be made into a theorem with explicit constants. Let <span class="math inline">\(A\)</span> be the matrix of <a href="#alg-fd">Algorithm 8.6</a>: row <span class="math inline">\(i\)</span> has <span class="math inline">\(-1/h^2\)</span> off the diagonal and <span class="math inline">\(2/h^2 + r_i\)</span> on it, with <span class="math inline">\(r_i = r(x_i)\)</span> and <span class="math inline">\(h = (b - a)/(n + 1)\)</span>. For a vector <span class="math inline">\(\mathbf v\)</span>, write <span class="math inline">\(\|\mathbf v\|_\infty = \max_i |v_i|\)</span>, and <span class="math inline">\(\mathbf v \ge \mathbf 0\)</span> if every <span class="math inline">\(v_i \ge 0\)</span>.</p>
+<p>In words, when <span class="math inline">\(r \ge 0\)</span> the matrix <span class="math inline">\(A\)</span> behaves like the differential equation it comes from:</p>
+<ul>
+<li><strong>Maximum principle.</strong> If every entry of <span class="math inline">\(A\mathbf v\)</span> is <span class="math inline">\(\ge 0\)</span>, then every entry of <span class="math inline">\(\mathbf v\)</span> is <span class="math inline">\(\ge 0\)</span>. (A load that pushes one way gives a solution on one side.)</li>
+<li><strong>Size bound.</strong> The solution of <span class="math inline">\(A\mathbf u = \mathbf g\)</span> satisfies <span class="math inline">\(\|\mathbf u\|_\infty \le \tfrac18(b - a)^2\|\mathbf g\|_\infty\)</span>.</li>
+</ul>
+<p><span class="math inline">\(A\)</span> is also symmetric and positive definite. The precise statement, <a href="#thm-bvp-stability">Theorem 8.6</a>, and its proof are in the box below.</p>
+<details class="proof">
+<summary>
+Precise statement and proof (optional)
+</summary>
 <div id="thm-bvp-stability" class="theorem">
 <p><span class="thm-title"><strong>Theorem 8.6</strong> (Stability of the finite-difference matrix).</span> Suppose <span class="math inline">\(r_i \ge 0\)</span> for <span class="math inline">\(i = 1, \ldots, n\)</span>. Then:</p>
 <ol type="1">
@@ -6538,11 +6555,7 @@ for n in [9, 19, 39, 79, 159]:
 <li>For every vector <span class="math inline">\(\mathbf v\)</span>, <span class="math display">\[ \|\mathbf v\|_\infty \le \frac{(b - a)^2}{8}\,\|A\mathbf v\|_\infty. \]</span> In particular, the solution of <span class="math inline">\(A\mathbf u = \mathbf g\)</span> satisfies <span class="math inline">\(\|\mathbf u\|_\infty \le \tfrac18(b - a)^2\|\mathbf g\|_\infty\)</span>. For <span class="math inline">\(r = 0\)</span> on <span class="math inline">\([0, 1]\)</span> the constant <span class="math inline">\(\tfrac18\)</span> is attained when <span class="math inline">\(\mathbf g\)</span> is constant and <span class="math inline">\(n\)</span> is odd.</li>
 </ol>
 </div>
-<details class="proof">
-<summary>
-Proof
-</summary>
-<p>Extend every vector by <span class="math inline">\(v_0 = v_{n+1} = 0\)</span>, so that <span class="math inline">\((A\mathbf v)_i = (2v_i - v_{i-1} - v_{i+1})/h^2 + r_iv_i\)</span> for every <span class="math inline">\(i\)</span>.</p>
+<p><strong>Proof.</strong> Extend every vector by <span class="math inline">\(v_0 = v_{n+1} = 0\)</span>, so that <span class="math inline">\((A\mathbf v)_i = (2v_i - v_{i-1} - v_{i+1})/h^2 + r_iv_i\)</span> for every <span class="math inline">\(i\)</span>.</p>
 <p><em>1.</em> <span class="math inline">\(A\)</span> is symmetric by construction. Summing by parts, <span class="math inline">\(\mathbf v^{\mathsf T}A\mathbf v = h^{-2}\sum_{i=0}^{n}(v_{i+1} - v_i)^2 + \sum_{i=1}^n r_iv_i^2\)</span>. Both sums are <span class="math inline">\(\ge 0\)</span>. If the total is zero, every difference <span class="math inline">\(v_{i+1} - v_i\)</span> is zero, and since <span class="math inline">\(v_0 = 0\)</span>, <span class="math inline">\(\mathbf v = \mathbf 0\)</span>.</p>
 <p><em>2.</em> Suppose some <span class="math inline">\(v_i &lt; 0\)</span>. Let <span class="math inline">\(k\)</span> be the smallest index at which <span class="math inline">\(\mathbf v\)</span> takes its minimum value <span class="math inline">\(v_k &lt; 0\)</span>. Then <span class="math inline">\(v_{k-1} &gt; v_k\)</span> (if <span class="math inline">\(k = 1\)</span>, because <span class="math inline">\(v_0 = 0\)</span>; otherwise because <span class="math inline">\(k\)</span> is the smallest such index), and <span class="math inline">\(v_{k+1} \ge v_k\)</span>. So <span class="math inline">\((A\mathbf v)_k = \big[(v_k - v_{k-1}) + (v_k - v_{k+1})\big]/h^2 + r_kv_k &lt; 0\)</span>, since the first difference is negative, the second is <span class="math inline">\(\le 0\)</span>, and <span class="math inline">\(r_kv_k \le 0\)</span>. This contradicts <span class="math inline">\(A\mathbf v \ge \mathbf 0\)</span>.</p>
 <p><em>3.</em> Let <span class="math inline">\(w_i = \tfrac12(x_i - a)(b - x_i)\)</span>. It is a quadratic with second derivative <span class="math inline">\(-1\)</span>, so its second difference is exact: <span class="math inline">\((2w_i - w_{i-1} - w_{i+1})/h^2 = 1\)</span>, with <span class="math inline">\(w_0 = w_{n+1} = 0\)</span>. Hence <span class="math inline">\((A\mathbf w)_i = 1 + r_iw_i \ge 1\)</span>. Let <span class="math inline">\(G = \|A\mathbf v\|_\infty\)</span>. Then each entry of <span class="math inline">\(A(G\mathbf w \pm \mathbf v)\)</span> is <span class="math inline">\(G(1 + r_iw_i) \pm (A\mathbf v)_i \ge G - |(A\mathbf v)_i| \ge 0\)</span>. By part 2, <span class="math inline">\(G\mathbf w \pm \mathbf v \ge \mathbf 0\)</span>, so <span class="math inline">\(|v_i| \le Gw_i \le G(b - a)^2/8\)</span>, since <span class="math inline">\((b - a)^2/8\)</span> is the largest value of <span class="math inline">\(\tfrac12(x - a)(b - x)\)</span>. For <span class="math inline">\(r = 0\)</span> on <span class="math inline">\([0, 1]\)</span> with every <span class="math inline">\(g_i = c\)</span>, the solution is <span class="math inline">\(\mathbf u = c\,\mathbf w\)</span>. For odd <span class="math inline">\(n\)</span> the midpoint is a grid point, where <span class="math inline">\(w_i = \tfrac18\)</span>, so equality holds.</p>
@@ -6561,7 +6574,7 @@ Proof
 <p>Check it on the table above: <span class="math inline">\(u = \sin\pi x\)</span> on <span class="math inline">\([0, 1]\)</span> has <span class="math inline">\(M_4 = \pi^4\)</span>, so the bound is <span class="math inline">\(\pi^4h^2/96 \approx 1.015h^2\)</span>. The observed errors are <span class="math inline">\(0.81\)</span> times the bound at every <span class="math inline">\(h\)</span> (for example <span class="math inline">\(5.14 \times 10^{-4}\)</span> against <span class="math inline">\(6.34 \times 10^{-4}\)</span> at <span class="math inline">\(h = 0.025\)</span>). The bound is close, and the ratio is constant, as an <span class="math inline">\(O(h^2)\)</span> error should be.</p>
 <p>Nonlinear boundary value problems lead to nonlinear systems with the same tridiagonal pattern. Newton’s method (<a href="02-roots.html#newton">Chapter 2</a>) can solve them from a good enough first guess, with one tridiagonal solve per step, and SciPy’s <code>solve_bvp</code> does something similar with a more accurate formula, adding points where they are needed.</p>
 <div class="callout quiz"><p class="callout-title">Check yourself</p><ol type="1">
-<li>Why does <a href="#thm-bvp-stability">Theorem 8.6</a> require <span class="math inline">\(r \ge 0\)</span>? Find where the proof uses it.</li>
+<li><a href="#thm-bvp-stability">Theorem 8.6</a> requires <span class="math inline">\(r \ge 0\)</span>. Check that <span class="math inline">\(u = \sin\pi x\)</span> solves <span class="math inline">\(-u&#39;&#39; - \pi^2u = 0\)</span> with <span class="math inline">\(u(0) = u(1) = 0\)</span>, an equation with <span class="math inline">\(r = -\pi^2 &lt; 0\)</span>. Since <span class="math inline">\(u = 0\)</span> is also a solution, what does this say about uniqueness when <span class="math inline">\(r &lt; 0\)</span>?</li>
 <li>The finite-difference solution of <span class="math inline">\(-u&#39;&#39; = 1\)</span>, <span class="math inline">\(u(0) = u(1) = 0\)</span> has no error at all, for every <span class="math inline">\(n\)</span>. Which theorem explains this?</li>
 <li>Halving <span class="math inline">\(h\)</span> reduced the error by a factor of about 4 in the table above. What factor would you expect for <span class="math inline">\(u = e^x\)</span> on <span class="math inline">\([0, 1]\)</span>, and why?</li>
 </ol>
@@ -6570,7 +6583,7 @@ Proof
 Answers
 </summary>
 <ol type="1">
-<li>In part 2, <span class="math inline">\(r_kv_k \le 0\)</span> needs <span class="math inline">\(r_k \ge 0\)</span> (since <span class="math inline">\(v_k &lt; 0\)</span>); in part 3, <span class="math inline">\((A\mathbf w)_i = 1 + r_iw_i \ge 1\)</span> needs it too. With <span class="math inline">\(r\)</span> negative, uniqueness can fail: <span class="math inline">\(-u&#39;&#39; - \pi^2u = 0\)</span> with zero end values has the nonzero solution <span class="math inline">\(\sin\pi x\)</span>, and the matrix with the constant <span class="math inline">\(r = -(2 - 2\cos\pi h)/h^2\)</span> is singular, by <a href="06-eigen.html#eq-rod-eigenvalues">(6.4)</a>.</li>
+<li><span class="math inline">\(-(\sin\pi x)&#39;&#39; = \pi^2\sin\pi x\)</span>, so <span class="math inline">\(-u&#39;&#39; - \pi^2u = 0\)</span>, and <span class="math inline">\(\sin 0 = \sin\pi = 0\)</span>. So this problem has two different solutions, <span class="math inline">\(0\)</span> and <span class="math inline">\(\sin\pi x\)</span>: with <span class="math inline">\(r\)</span> negative, uniqueness can fail, which is why the theorem needs <span class="math inline">\(r \ge 0\)</span>. (For reading: the optional proof uses <span class="math inline">\(r \ge 0\)</span> in parts 2 and 3.) Also, the matrix with the constant <span class="math inline">\(r = -(2 - 2\cos\pi h)/h^2\)</span> is singular, by <a href="06-eigen.html#eq-rod-eigenvalues">(6.4)</a>.</li>
 <li><a href="#thm-bvp-convergence">Theorem 8.7</a>: the exact solution <span class="math inline">\(x(1 - x)/2\)</span> has <span class="math inline">\(u&#39;&#39;&#39;&#39; = 0\)</span>, so <span class="math inline">\(M_4 = 0\)</span> and the bound is zero.</li>
 <li>Also about 4: <span class="math inline">\(e^x\)</span> is smooth, so the error behaves like a constant times <span class="math inline">\(h^2\)</span>, and <a href="#thm-bvp-convergence">Theorem 8.7</a> guarantees it is at most <span class="math inline">\((b-a)^2M_4h^2/96\)</span> with <span class="math inline">\(M_4 = e\)</span>.</li>
 </ol>
@@ -6696,7 +6709,7 @@ Solution
 <p><span id="problem-2"></span><strong>Problem 2 (Physics: a falling body with drag).</strong> A skydiver falls from rest with quadratic air resistance: <span class="math display">\[ v&#39; = g\left(1 - \frac{v^2}{v_T^2}\right), \qquad v(0) = 0, \]</span> with <span class="math inline">\(g = 9.81\)</span> m/s² and terminal speed <span class="math inline">\(v_T = 50\)</span> m/s. The exact solution is <span class="math inline">\(v(t) = v_T\tanh(gt/v_T)\)</span>.</p>
 <ol type="a">
 <li><p>Take two steps of Euler’s method with <span class="math inline">\(h = 1\)</span> s. The exact values are <span class="math inline">\(v(1) = 9.69\)</span> and <span class="math inline">\(v(2) = 18.67\)</span> m/s.</p></li>
-<li><p>On <span class="math inline">\(0 \le v \le v_T\)</span>, show that <span class="math inline">\(L = 2g/v_T\)</span> is a Lipschitz constant and that <span class="math inline">\(|v&#39;&#39;| \le M = 2g^2/v_T\)</span>. Evaluate the bound of <a href="#thm-ode-euler-global">Theorem 8.2</a> at <span class="math inline">\(t = 10\)</span> s for <span class="math inline">\(h = 0.1\)</span> s. (Assume that the Euler values stay in <span class="math inline">\([0, v_T]\)</span>, which is true here; <span class="math inline">\(e^{3.924} \approx 50.6\)</span>.)</p></li>
+<li><p>On <span class="math inline">\(0 \le v \le v_T\)</span>, show that <span class="math inline">\(L = 2g/v_T\)</span> is a Lipschitz constant (<em>hint:</em> the largest <span class="math inline">\(|\partial f/\partial v|\)</span>, as in <a href="D-odes.html#existence">Appendix A.4</a>) and that <span class="math inline">\(|v&#39;&#39;| \le M = 2g^2/v_T\)</span> (<em>hint:</em> differentiate the equation, <span class="math inline">\(v&#39;&#39; = \frac{\partial f}{\partial v}\,v&#39;\)</span>). Evaluate the bound of <a href="#thm-ode-euler-global">Theorem 8.2</a> at <span class="math inline">\(t = 10\)</span> s for <span class="math inline">\(h = 0.1\)</span> s. (Assume that the Euler values stay in <span class="math inline">\([0, v_T]\)</span>, which is true here; <span class="math inline">\(e^{3.924} \approx 50.6\)</span>.)</p></li>
 <li><p>The code</p></li>
 </ol>
 <pre class="python"><code>g, vT, h = 9.81, 50.0, 0.1
@@ -6776,7 +6789,7 @@ Solution
 </details>
 <p><span id="problem-5"></span><strong>Problem 5 (Neuroscience: the leaky integrate-and-fire neuron).</strong> Below threshold, the membrane potential of a model neuron obeys <span class="math display">\[ \tau_{\mathrm m} V&#39; = -(V - E_L) + RI, \]</span> with <span class="math inline">\(\tau_{\mathrm m} = 10\)</span> ms, <span class="math inline">\(E_L = -65\)</span> mV and a constant input <span class="math inline">\(RI = 20\)</span> mV (hypothetical but typical values). When <span class="math inline">\(V\)</span> reaches <span class="math inline">\(V_{\text{th}} = -50\)</span> mV, the neuron fires a spike and <span class="math inline">\(V\)</span> is reset to <span class="math inline">\(E_L\)</span>.</p>
 <ol type="a">
-<li><p>Solve the equation with <span class="math inline">\(V(0) = E_L\)</span>, and show that the time to the first spike is <span class="math inline">\(T = \tau_{\mathrm m}\ln\big(RI/(RI - (V_{\text{th}} - E_L))\big)\)</span>. Evaluate <span class="math inline">\(T\)</span> and the firing rate (<span class="math inline">\(\ln 4 \approx 1.386\)</span>).</p></li>
+<li><p>Solve the equation with <span class="math inline">\(V(0) = E_L\)</span> (<em>hint:</em> with <span class="math inline">\(u = V - E_L\)</span> it is the cooling law of <a href="01-foundations.html">Chapter 1</a>, solved in <a href="D-odes.html#exact">Appendix A.4</a>), and show that the time to the first spike is <span class="math inline">\(T = \tau_{\mathrm m}\ln\big(RI/(RI - (V_{\text{th}} - E_L))\big)\)</span>. Evaluate <span class="math inline">\(T\)</span> and the firing rate (<span class="math inline">\(\ln 4 \approx 1.386\)</span>).</p></li>
 <li><p>Take two Euler steps with <span class="math inline">\(h = 1\)</span> ms from <span class="math inline">\(V = -65\)</span> mV. The exact values are <span class="math inline">\(-63.10\)</span> and <span class="math inline">\(-61.37\)</span> mV. Explain from the shape of <span class="math inline">\(V(t)\)</span> why Euler’s values are too high, and what that does to the computed spike time.</p></li>
 <li><p>For which steps <span class="math inline">\(h\)</span> is Euler’s method stable for this equation? What does Euler do with <span class="math inline">\(h = 15\)</span> ms?</p></li>
 </ol>

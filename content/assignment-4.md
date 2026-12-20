@@ -116,20 +116,22 @@ plt.plot(0.1 * ks, rms_errors, "o-"); plt.xlabel("step h (s)"); plt.ylabel("RMS 
 plt.tight_layout(); plt.show()
 ```
 
-**Part 5. Theory.** [[thm:quad-composite]] proves the trapezoid row of the table of rules. This part proves the midpoint row in the same way. Let $f$ be twice continuously differentiable on $[\alpha, \beta]$, with $h = \beta - \alpha$ and midpoint $m$, and let
+**Part 5. Theory.** In Part 3 the small-angle formula $T_0 = 2\pi\sqrt{L/g}$ was off by 0.2% at $10^\circ$ but 43% at $150^\circ$. This part finds the correction by hand, with the binomial series of Calculus II:
+$$ \frac{1}{\sqrt{1 - u}} = 1 + \frac12u + \frac38u^2 + \cdots, \qquad |u| < 1. $$
 
-$$ K(x) = \begin{cases} \tfrac12(x - \alpha)^2, & \alpha \le x \le m, \\ \tfrac12(x - \beta)^2, & m \le x \le \beta. \end{cases} $$
+(a) *Computation.* Use the identity $\sin^2\phi = \tfrac12(1 - \cos 2\phi)$ to show that $\int_0^{\pi/2}\sin^2\phi\,d\phi = \dfrac\pi4$. You may use, without computing it, $\int_0^{\pi/2}\sin^4\phi\,d\phi = \dfrac{3\pi}{16}$.
 
-(a) On the left half, two integrations by parts (with $K(\alpha) = 0$, $K(m) = h^2/8$ and $K' = x - \alpha$) give
-$$ \int_\alpha^m K f''\,dx = \frac{h^2}{8}f'(m) - \frac h2 f(m) + \int_\alpha^m f\,dx. $$
-Do the same on the right half $[m, \beta]$, where $K' = x - \beta$. Add the two results to show that $\int_\alpha^\beta K f''\,dx = \int_\alpha^\beta f\,dx - h f(m)$.
+(b) *Fill in the missing step.* The argument for the corrected period reads:
 
-(b) Prove that $\int_\alpha^\beta f\,dx - hf(m) = \tfrac{h^3}{24}f''(\zeta)$ for some $\zeta$ in $[\alpha, \beta]$.
-*Hint.* $K \ge 0$ on $[\alpha, \beta]$, so the mean value theorem for integrals gives $\int_\alpha^\beta K f''\,dx = f''(\zeta)\int_\alpha^\beta K\,dx$. It remains to compute $\int_\alpha^\beta K\,dx$.
+1. Put $u = k^2\sin^2\phi$, which is less than 1 because $k < 1$. The binomial series gives
+$$ \frac{1}{\sqrt{1 - k^2\sin^2\phi}} = 1 + \frac12k^2\sin^2\phi + \frac38k^4\sin^4\phi + \cdots. $$
+2. *(missing step)*
+3. Therefore, since $4\sqrt{L/g}\cdot\frac\pi2 = T_0$,
+$$ T = T_0\Big(1 + \frac14k^2 + \frac{9}{64}k^4 + \cdots\Big). $$
 
-(c) Adding (b) over $n$ intervals of width $h = (b - a)/n$, as in the proof of [[thm:quad-composite]], gives the error of the composite midpoint rule $M_n$:
-$$ \int_a^b f\,dx - M_n = \frac{b-a}{24}h^2 f''(\xi) \quad \text{for some } \xi \text{ in } [a, b]. $$
-For $\int_0^1 x^2\,dx$ with $n = 2$, compute $M_2$ by hand, and check that the actual error equals what this formula gives.
+Write step 2: integrate each term from $0$ to $\pi/2$ using (a), and multiply by $4\sqrt{L/g}$. (Integrating the series term by term is allowed here; you may take that on trust.)
+
+(c) *Computation.* Using the two correction terms of step 3, compute $T/T_0$ and the relative error $(T - T_0)/T$ of the small-angle formula for $\theta_0 = 45^\circ$ and $\theta_0 = 150^\circ$, with $k = \sin(\theta_0/2)$. Compare with the errors printed in Part 3, about 3.8% and 43%. Where is the two-term formula good, and why does it fall short at $150^\circ$? (Look at the size of $k^2$ and of the terms you dropped.)
 
 Write your answer in a Markdown cell of your notebook; math works between `$` signs.
 

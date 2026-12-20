@@ -16,7 +16,7 @@ title: "Numerical Differentiation and Integration"
 - Unit roundoff: a stored number is $x(1 + \delta)$ with $|\delta| \le u \approx 1.1\times10^{-16}$ ([Chapter 1](01-foundations.html#floating-point)).
 - The interpolating polynomial and its uniqueness ([Chapter 3](03-fitting.html#polynomial)).
 - Double integrals and volumes of regions ([Appendix A.2](B-multivariable.html#integrals)).
-- For the Monte Carlo section: expectation, variance and independence, and the variance of a mean ([Appendix A.5](Q-probability.html#expectation), [Appendix A.5](Q-probability.html#mean)).
+- For differentiating noisy data and for the Monte Carlo section: expectation, variance and independence, and the variance of a mean ([Appendix A.5](Q-probability.html#expectation), [Appendix A.5](Q-probability.html#mean)).
 
 If any of these is unfamiliar, read that section first. [Appendix C.1](M-readiness.html) has a short self-check.
 :::
@@ -283,7 +283,7 @@ $$ \int_{x_i}^{x_{i+1}} K f''\,dx = f''(\zeta_i)\int_{x_i}^{x_{i+1}} K\,dx = -\f
 
 </details>
 
-The midpoint row can be proved in the same way as part 1, with a different $K$. You will do that in the assignment.
+The midpoint row can be proved in the same way as part 1, with the kernel $K(x) = \tfrac12(x - \alpha)^2$ on the left half of each interval and $\tfrac12(x - \beta)^2$ on the right half, which gives $\int_\alpha^\beta f\,dx - hf(m) = \tfrac{h^3}{24}f''(\zeta)$; we omit the details.
 
 **By hand.** For $\int_0^1 e^x\,dx = 1.71828$ with $n = 2$ and $h = 0.5$, the values of $e^x$ are $1$, $1.64872$ and $2.71828$.
 
@@ -331,7 +331,7 @@ order_table(midpoint, lambda x: np.exp(np.cos(x)), 0, 2 * np.pi, exact=2 * np.pi
 
 ::: {.callout .quiz title="Check yourself"}
 1. $f$ is concave ($f'' < 0$) on $[a, b]$. Does the trapezoid rule overestimate or underestimate $\int_a^b f\,dx$?
-2. The midpoint and trapezoid error formulas assume a continuous second derivative (proved for the trapezoid rule in [[thm:quad-composite]]; for the midpoint rule it is Assignment 4). Which part of that fails for $\sqrt x$ on $[0, 1]$, and what does the midpoint order table show as a result?
+2. The midpoint and trapezoid error formulas assume a continuous second derivative (proved for the trapezoid rule in [[thm:quad-composite]]; the midpoint rule is similar). Which part of that fails for $\sqrt x$ on $[0, 1]$, and what does the midpoint order table show as a result?
 3. Simpson's rule is built from parabolas. Why is it exact for cubics?
 
 <details><summary>Answers</summary>
@@ -437,7 +437,7 @@ print(f"quad: {value:.15f}, estimated error {estimate:.0e}")
 print("infinite range:", quad(lambda x: np.exp(-x**2), -np.inf, np.inf)[0], " vs", np.sqrt(np.pi))
 ```
 
-The Legendre polynomial $P_n$ is defined, up to a constant factor, by orthogonality: it has degree $n$, and $\int_{-1}^1 P_n(x)\,q(x)\,dx = 0$ for every polynomial $q$ of degree less than $n$. (Gram–Schmidt applied to $1, x, x^2, \ldots$ produces it. For example, $P_2 \propto x^2 - \tfrac13$, whose roots are $\pm1/\sqrt3$.)
+The Legendre polynomial $P_n$ is defined, up to a constant factor, by orthogonality: it has degree $n$, and $\int_{-1}^1 P_n(x)\,q(x)\,dx = 0$ for every polynomial $q$ of degree less than $n$. (For example, $P_2 \propto x^2 - \tfrac13$, whose roots are $\pm1/\sqrt3$.)
 
 ::: {.theorem #thm:quad-gauss title="Exactness of Gaussian quadrature"}
 Let $n \ge 1$, and let $P_n$ be a polynomial of degree $n$ with $\int_{-1}^1 P_n\,q\,dx = 0$ for every polynomial $q$ of degree less than $n$.
@@ -795,7 +795,7 @@ for n in [4, 16, 64, 256, 1024]:
 
 **Problem 5 (Chemistry: a reaction rate from concentration readings).** A spectrometer reads the concentration $c(t)$ of a reactant with an error of at most $\eta = 5\times10^{-4}$ mol/L. In this experiment $|c''| \le 4\times10^{-5}$ mol/(L s²) and $|c'''| \le 8\times10^{-7}$ mol/(L s³). (These bounds hold for a first-order decay $c = 0.10\,e^{-0.02t}$, hypothetical values.) The rate is $-c'(t)$, and readings can be taken at any time.
 
-(a) Following the proof of [[thm:quad-fd-step]], show that the forward difference has error at most $\tfrac h2M_2 + 2\eta/h$, and find the step that minimizes this bound.
+(a) Split the error into the truncation error of [[thm:quad-fd-error]] and two reading errors of at most $\eta$ each, divided by $h$ (as in the optional proof of [[thm:quad-fd-step]]), and show that the forward difference has error at most $\tfrac h2M_2 + 2\eta/h$, and find the step that minimizes this bound.
 
 (b) Evaluate the best step and the bound at $t = 0$, and compare the bound with the true rate there, $0.02\cdot0.10 = 2\times10^{-3}$ mol/(L s).
 

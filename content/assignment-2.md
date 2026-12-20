@@ -61,7 +61,7 @@ print("All checks passed.")
 # Part 5: your code
 ```
 
-**Part 6. Theory.** [[thm:newton]] assumes $f'(r) \ne 0$. This part proves what you observed in Part 2 when that assumption fails. Let
+**Part 6. Theory.** [[thm:newton]] assumes $f'(r) \ne 0$. This part explains what you observed in Part 2 when that assumption fails. Let
 $$ f(x) = (x - r)^m\,q(x), $$
 where $m \ge 2$ is an integer and $q$ is continuously differentiable near $r$ with $q(r) \ne 0$, so $r$ is a root of multiplicity $m$. Write $e_n = x_n - r$, and assume that no iterate equals $r$ exactly.
 
@@ -69,9 +69,11 @@ where $m \ge 2$ is an integer and $q$ is continuously differentiable near $r$ wi
 $$ e_{n+1} = e_n\,\frac{(m - 1)\,q(x_n) + e_n\,q'(x_n)}{m\,q(x_n) + e_n\,q'(x_n)} $$
 whenever the denominator is not zero.
 
-(b) Prove that there is a $\delta > 0$ such that Newton's method converges to $r$ from every $x_0$ with $|x_0 - r| \le \delta$, and that $e_{n+1}/e_n \to 1 - 1/m$. So the convergence is only linear.
+(b) Suppose the iterates converge to $r$, so $e_n \to 0$ and $x_n \to r$. Divide the formula in (a) by $e_n$ and let $n \to \infty$ to show that $e_{n+1}/e_n \to 1 - 1/m$. (Use that $q$ and $q'$ are continuous, so $q(x_n) \to q(r) \ne 0$.) Why does this mean the convergence is only linear?
 
-(c) The **modified Newton method** is $x_{n+1} = x_n - m\,f(x_n)/f'(x_n)$. Find the corresponding formula for $e_{n+1}$, and prove that for $x_0$ close enough to $r$ it converges with $|e_{n+1}| \le C\,e_n^2$ for some constant $C$.
+(c) The **modified Newton method** is $x_{n+1} = x_n - m\,f(x_n)/f'(x_n)$. Following the algebra of (a), show that it gives
+$$ e_{n+1} = e_n^2\,\frac{q'(x_n)}{m\,q(x_n) + e_n\,q'(x_n)}. $$
+Assuming again that the iterates converge to $r$, find the limit of $e_{n+1}/e_n^2$. Why does this mean the convergence is quadratic?
 
 (d) Apply (a)–(c) to $f(x) = (x - 1)^2e^x$ from Part 2. Find the limits of $e_{n+1}/e_n$ for Newton's method and of $e_{n+1}/e_n^2$ for the modified method, and check them numerically (extend your Part 2 code to the modified method). Why is the modified method rarely usable as it stands?
 

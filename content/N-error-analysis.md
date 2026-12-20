@@ -42,7 +42,13 @@ Products of many such factors appear in every error analysis. The bound used for
 
 $$ \prod_{i=1}^{k}(1+\delta_i) = 1+\theta_k, \qquad \lvert\theta_k\rvert \le \gamma_k = \frac{ku}{1-ku}, \qquad \text{if } \lvert\delta_i\rvert \le u \text{ and } ku < 1. $$ {#eq:err-gamma}
 
-To see it, note that the product lies between $(1-u)^k \ge 1 - ku$ and $(1+u)^k \le e^{ku} \le 1/(1-ku)$. The last inequality is $e^{a}(1-a) \le 1$ for $0 \le a < 1$, which holds because $e^{a}(1-a)$ equals 1 at $a = 0$ and has derivative $-ae^{a} \le 0$. So $\lvert\theta_k\rvert \le \max\big(ku,\ \tfrac{1}{1-ku} - 1\big) = \gamma_k$. For any practical $k$, $\gamma_k$ is $ku$ to many digits: even with $k = 10^9$, $ku \approx 1.1\times10^{-7}$.
+<details class="proof"><summary>Proof</summary>
+
+The product lies between $(1-u)^k \ge 1 - ku$ and $(1+u)^k \le e^{ku} \le 1/(1-ku)$. The last inequality is $e^{a}(1-a) \le 1$ for $0 \le a < 1$, which holds because $e^{a}(1-a)$ equals 1 at $a = 0$ and has derivative $-ae^{a} \le 0$. So $\lvert\theta_k\rvert \le \max\big(ku,\ \tfrac{1}{1-ku} - 1\big) = \gamma_k$.
+
+</details>
+
+For any practical $k$, $\gamma_k$ is $ku$ to many digits: even with $k = 10^9$, $ku \approx 1.1\times10^{-7}$.
 
 ## Forward and backward error {#backward}
 

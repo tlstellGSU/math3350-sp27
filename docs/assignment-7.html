@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Assignment 7: Oscillations, Chaos and Neurons – MATH 3350</title>
+<title>Assignment 7: Fixed Points, Switches and Rhythms – MATH 3350</title>
 <link rel="stylesheet" href="static/vendor/codemirror.css">
 <link rel="stylesheet" href="static/style.css">
 <script>window.MathJax={tex:{tags:'ams'}}</script>
@@ -72,7 +72,7 @@
 </ul>
 </nav>
 <main id="main">
-<h1>Assignment 7: Oscillations, Chaos and Neurons</h1>
+<h1>Assignment 7: Fixed Points, Switches and Rhythms</h1>
 
 <div class="toolbar">
 <button id="run-all">Run all examples</button>
@@ -85,10 +85,9 @@
 <pre class="python live start"><code># Start of the notebook: libraries and code from Chapter 9
 import numpy as np
 import matplotlib.pyplot as plt
-from math import sin, cos, exp
+from math import sin, cos
 from scipy.integrate import solve_ivp
-from scipy.optimize import brentq
-from scipy.optimize import least_squares
+from scipy.optimize import brentq, least_squares
 
 def solve(rhs, t_end, y0, args=(), t_eval=None, rtol=1e-8, atol=1e-8):
     &quot;&quot;&quot;Solve from 0 to t_end and check for success.&quot;&quot;&quot;
@@ -96,105 +95,136 @@ def solve(rhs, t_end, y0, args=(), t_eval=None, rtol=1e-8, atol=1e-8):
     if not sol.success:
         raise RuntimeError(sol.message)
     return sol
-C, g_Na, g_K, g_L = 1.0, 120.0, 36.0, 0.3         # uF/cm^2, then mS/cm^2
-E_Na, E_K, E_L = 50.0, -77.0, -54.387             # mV
-def ratio(x, k):
-    &quot;&quot;&quot;x / (1 - exp(-x / k)), with its limit k at x = 0.&quot;&quot;&quot;
-    return k if abs(x) &lt; 1e-7 else x / (1 - exp(-x / k))
-def rates(V):
-    &quot;&quot;&quot;alpha and beta for the gates m, h and n.&quot;&quot;&quot;
-    return ((0.1 * ratio(V + 40, 10), 4 * exp(-(V + 65) / 18)),
-            (0.07 * exp(-(V + 65) / 20), 1 / (1 + exp(-(V + 35) / 10))),
-            (0.01 * ratio(V + 55, 10), 0.125 * exp(-(V + 65) / 80)))
-def hh(t, y, I):
-    V, m, h, n = y
-    (am, bm), (ah, bh), (an, bn) = rates(V)
-    current = g_Na * m**3 * h * (V - E_Na) + g_K * n**4 * (V - E_K) + g_L * (V - E_L)
-    return [(I - current) / C, am * (1 - m) - bm * m, ah * (1 - h) - bh * h, an * (1 - n) - bn * n]
-def gates_at(V):
-    &quot;&quot;&quot;Steady values of m, h and n at a fixed voltage.&quot;&quot;&quot;
-    return [a / (a + b) for a, b in rates(V)]
-rest = brentq(lambda V: hh(0, [V, *gates_at(V)], 0.0)[0], -80, -50)
-a, b, gam = 0.1, 0.01, 0.02
-def fhn(t, y, I):
-    v, w = y
-    return [v * (a - v) * (v - 1) - w + I, b * v - gam * w]</code></pre>
+
+def pendulum(t, y, q, F, Omega):
+    theta, omega = y
+    return [omega, -sin(theta) - q * omega + F * cos(Omega * t)]
+
+q, Omega = 0.5, 2 / 3              # friction and frequency of the push, as in the chapter
+period = 2 * np.pi / Omega</code></pre>
 <p>For each part, add a heading, copy any starter code and check cell shown with it, and write your answer. Submit your <code>.ipynb</code> file in iCollege.</p>
-<p><strong>Part 1. Count spikes.</strong> Write <code>spike_times(t, V, threshold)</code>, which returns the times at which <span class="math inline">\(V\)</span> crosses the threshold from below. Shift the signal to <span class="math inline">\(u = V - \text{threshold}\)</span>. A crossing lies between samples <span class="math inline">\(k\)</span> and <span class="math inline">\(k+1\)</span> when <span class="math inline">\(u_k &lt; 0 \le u_{k+1}\)</span>, and the straight line through the two samples crosses zero at <span class="math display">\[ t_k - u_k\,\frac{t_{k+1} - t_k}{u_{k+1} - u_k}. \]</span></p>
-<pre class="python live exercise"><code>def spike_times(t, V, threshold=0.0):
-    &quot;&quot;&quot;Times of upward threshold crossings, by linear interpolation.&quot;&quot;&quot;
-    t = np.asarray(t, float)
-    u = np.asarray(V, float) - threshold
-    # TODO: k = the indices where u[k] &lt; 0 and u[k+1] &gt;= 0 (use np.where on u[:-1] and u[1:])
-    # TODO: return the crossing times from the formula above, for all k at once
+<p><strong>Part 1. A stability toolkit.</strong> Write two functions that every later part uses. <code>jacobian(f, x, h)</code> approximates the Jacobian matrix of a vector field <span class="math inline">\(\mathbf f\)</span> at the point <span class="math inline">\(\mathbf x\)</span> one column at a time, with the centered difference of <a href="04-calculus.html">Chapter 4</a>: column <span class="math inline">\(k\)</span> is <span class="math display">\[ \frac{\mathbf f(\mathbf x + h\mathbf e_k) - \mathbf f(\mathbf x - h\mathbf e_k)}{2h}, \]</span> where <span class="math inline">\(\mathbf e_k\)</span> is the <span class="math inline">\(k\)</span>-th unit vector. <code>classify(J)</code> names a fixed point of a <span class="math inline">\(2 \times 2\)</span> system from the trace and determinant of its Jacobian, using the table in <a href="09-dynamics.html#stability">Chapter 9</a>. Return <code>"undecided"</code> exactly when the eigenvalues do not decide: when <span class="math inline">\(\det J = 0\)</span> and <span class="math inline">\(\operatorname{tr}J \le 0\)</span> (eigenvalues <span class="math inline">\(0\)</span> and <span class="math inline">\(\operatorname{tr}J\)</span>), or when <span class="math inline">\(\det J &gt; 0\)</span> and <span class="math inline">\(\operatorname{tr}J = 0\)</span>. If <span class="math inline">\(\det J = 0\)</span> and <span class="math inline">\(\operatorname{tr}J &gt; 0\)</span>, one eigenvalue is positive, and the rules below already give “unstable node”. (In floating point an exact zero is rare; Part 2 shows what happens near one.)</p>
+<pre class="python live exercise"><code>def jacobian(f, x, h=1e-6):
+    &quot;&quot;&quot;Centered-difference Jacobian of f (which returns a list or array) at the point x.&quot;&quot;&quot;
+    x = np.asarray(x, float)
+    n = x.size
+    J = np.zeros((n, n))
+    for k in range(n):
+        e = np.zeros(n)
+        e[k] = h
+        # TODO: set column k of J to the centered difference above (wrap each f(...) in np.array)
+    return J
+
+def classify(J):
+    &quot;&quot;&quot;Kind of fixed point of a 2 x 2 system, from the trace and determinant of J.&quot;&quot;&quot;
+    tr, det = np.trace(J), np.linalg.det(J)
+    # TODO: return &quot;saddle&quot; if det &lt; 0, and &quot;undecided&quot; if det == 0 and tr &lt;= 0
+    # TODO: otherwise, if tr &lt; 0 return &quot;stable spiral&quot; or &quot;stable node&quot;, if tr &gt; 0 return
+    #       &quot;unstable spiral&quot; or &quot;unstable node&quot; (spiral when tr**2 &lt; 4*det), and if tr == 0 return &quot;undecided&quot;
     raise NotImplementedError</code></pre>
-<pre class="python live check"><code>ts = np.linspace(0, 10, 1001)
-found = spike_times(ts, np.sin(2 * np.pi * (ts - 0.303)))
-assert np.allclose(found, np.arange(10) + 0.303, atol=1e-4), found
-assert len(spike_times(ts, -np.ones_like(ts))) == 0
-assert np.allclose(spike_times(np.array([0.0, 1.0, 2.0]), np.array([-1.0, 3.0, -1.0])), [0.25])
+<pre class="python live check"><code>f = lambda y: pendulum(0, y, 0.5, 0.0, 1.0)            # the pendulum without a push
+J0 = jacobian(f, [0.0, 0.0])
+assert np.allclose(J0, [[0, 1], [-1, -0.5]], atol=1e-8), J0
+assert classify(J0) == &quot;stable spiral&quot;
+assert classify(jacobian(f, [np.pi, 0.0])) == &quot;saddle&quot;
+assert classify(np.array([[-3.0, 0.0], [0.0, -1.0]])) == &quot;stable node&quot;
+assert classify(np.array([[1.0, 2.0], [-2.0, 1.0]])) == &quot;unstable spiral&quot;
+assert classify(np.array([[0.0, 1.0], [-1.0, 0.0]])) == &quot;undecided&quot;
+assert classify(np.array([[-1.0, 0.0], [0.0, 0.0]])) == &quot;undecided&quot;
 print(&quot;All checks passed.&quot;)</code></pre>
-<p><strong>Part 2. Model-driven: the firing rate.</strong> The code below simulates the Hodgkin–Huxley model from rest for 300 ms at each current from 0 to 20 µA/cm². Fill in the firing rate: count the spikes after the first 100 ms, which leaves 200 ms <span class="math inline">\(= 0.2\)</span> s, and divide by 0.2 s. You should find no repeated firing up to 6 µA/cm², and about 60 spikes per second at 7 µA/cm². (The curve is jagged because it counts whole spikes in 0.2 s, so the rate moves in steps of 5 per second.) Does the rate start near zero when repeated firing begins?</p>
-<pre class="python live exercise"><code>t = np.linspace(0, 300, 6001)
-currents = np.arange(0, 21, 1.0)
-rate = []
-for I in currents:
-    V = solve(hh, 300, [rest, *gates_at(rest)], args=(I,), t_eval=t, rtol=1e-7, atol=1e-7).y[0]
-    # TODO: s = the spike times of V, from your spike_times with threshold 0
-    # TODO: append to rate the number of spikes later than 100 ms, divided by 0.2
-print(rate)
-plt.figure()
-plt.plot(currents, rate, &quot;o-&quot;)
-plt.xlabel(&quot;current I (µA/cm²)&quot;); plt.ylabel(&quot;firing rate (spikes per second)&quot;); plt.tight_layout(); plt.show()</code></pre>
-<p><strong>Part 3. Data-driven: recover the parameters.</strong> The code below records a FitzHugh–Nagumo neuron with noise. Integrating <span class="math inline">\(w&#39; = bv - \gamma w\)</span> from 0 to <span class="math inline">\(t\)</span> gives</p>
-<p><span class="math display">\[ w(t) = b\int_0^t v\,ds - \gamma\int_0^t w\,ds + c, \]</span></p>
-<p>where the constant <span class="math inline">\(c = w(0)\)</span> is treated as a third unknown, because the measured <span class="math inline">\(w(0)\)</span> is noisy too. The equation is <em>linear</em> in <span class="math inline">\(b\)</span>, <span class="math inline">\(\gamma\)</span> and <span class="math inline">\(c\)</span>. The starter code computes the running integrals with <code>cumulative_trapezoid</code> (Chapter 4) and builds the matrix. Solve the least-squares problem. You should find <span class="math inline">\(b \approx 0.0100\)</span> and <span class="math inline">\(\gamma \approx 0.0201\)</span>, close to the true values 0.01 and 0.02. Why is it an advantage that the integrated equation is linear in the unknowns?</p>
-<pre class="python live exercise"><code>from scipy.integrate import cumulative_trapezoid
-t_rec = np.linspace(0, 600, 1201)
-v_rec, w_rec = solve(fhn, 600, [0.0, 0.0], args=(0.1,), t_eval=t_rec).y
-noise = np.random.default_rng(9)
-v_rec = v_rec + noise.normal(0, 0.02, t_rec.size)
-w_rec = w_rec + noise.normal(0, 0.005, t_rec.size)
-
-int_v = cumulative_trapezoid(v_rec, t_rec, initial=0)
-int_w = cumulative_trapezoid(w_rec, t_rec, initial=0)
-A = np.column_stack([int_v, -int_w, np.ones(t_rec.size)])   # unknowns b, gamma, c
-# TODO: solve A x = w_rec by least squares (np.linalg.lstsq), and set b_est, gam_est = x[0], x[1]
-print(f&quot;b = {b_est:.5f}, gamma = {gam_est:.5f}&quot;)</code></pre>
-<pre class="python live check"><code>assert abs(b_est - 0.01) &lt; 5e-4 and abs(gam_est - 0.02) &lt; 1e-3, (b_est, gam_est)
-print(&quot;All checks passed.&quot;)</code></pre>
-<p><strong>Part 4. The limits of prediction.</strong> The Lorenz system is <span class="math inline">\(x&#39; = 10(y - x)\)</span>, <span class="math inline">\(y&#39; = x(28 - z) - y\)</span>, <span class="math inline">\(z&#39; = xy - \tfrac83 z\)</span>. The code below solves it from <span class="math inline">\((1, 1, 1)\)</span> to <span class="math inline">\(t = 40\)</span> with tolerances from <span class="math inline">\(10^{-5}\)</span> to <span class="math inline">\(10^{-10}\)</span>, and compares each run with a reference run at <span class="math inline">\(10^{-12}\)</span>. Fill in the time at which each run first separates from the reference by more than 1. The fit then gives how much later that happens for each factor of 10 in the tolerance. You should find separation times from about 17 to 29, about 2.6 time units more for each factor of 10, and <span class="math inline">\(\lambda \approx 0.9\)</span>. Why does a 10 times smaller tolerance buy only a fixed amount of extra time, and not 10 times as much? Use <a href="09-dynamics.html#eq-horizon">(9.4)</a>.</p>
-<pre class="python live exercise"><code>def lorenz(t, s):
-    x, y, z = s
-    return [10 * (y - x), x * (28 - z) - y, x * y - 8 / 3 * z]
-
-t = np.linspace(0, 40, 4001)
-ref = solve(lorenz, 40, [1.0, 1.0, 1.0], t_eval=t, rtol=1e-12, atol=1e-12).y
-tols = [1e-5, 1e-6, 1e-7, 1e-8, 1e-9, 1e-10]
-T = []
-for tol in tols:
-    y = solve(lorenz, 40, [1.0, 1.0, 1.0], t_eval=t, rtol=tol, atol=tol).y
-    # TODO: dist = the distance between y and ref at each time (np.linalg.norm with axis=0)
-    # TODO: append to T the first time at which dist &gt; 1 (np.argmax of a True/False array finds the first True)
-gain = -np.polyfit(np.log10(tols), T, 1)[0]
-# TODO: lam = the Lyapunov exponent: each factor of 10 in the tolerance adds ln(10) / lam
-print(&quot;separation times:&quot;, T)
-print(f&quot;extra time per factor of 10: {gain:.2f}, lambda = {lam:.2f}&quot;)
-plt.figure()
-plt.semilogx(tols, T, &quot;o-&quot;)
-plt.xlabel(&quot;tolerance&quot;); plt.ylabel(&quot;time of separation&quot;); plt.tight_layout(); plt.show()</code></pre>
-<p><strong>Part 5. Theory.</strong> This part checks hypotheses 1 and 2 of the Hopf theorem (<a href="09-dynamics.html#thm-dyn-hopf">Theorem 9.5</a>) for the FitzHugh–Nagumo model <a href="09-dynamics.html#eq-fhn">(9.10)</a> with the chapter’s values <span class="math inline">\(a = 0.1\)</span>, <span class="math inline">\(b = 0.01\)</span> and <span class="math inline">\(\gamma = 0.02\)</span>. Write <span class="math inline">\(g(v) = v(a - v)(v - 1)\)</span>, so that <span class="math inline">\(g&#39;(v) = -3v^2 + 2.2v - 0.1\)</span> and <span class="math inline">\(g&#39;&#39;(v) = 2.2 - 6v\)</span>. You may use <span class="math inline">\(\sqrt{3.4} \approx 1.844\)</span>.</p>
+<p><strong>Part 2. Model-driven: a genetic toggle switch.</strong> Two genes each make a protein that blocks the other gene. In units where both proteins break down at rate 1, a standard model of the concentrations <span class="math inline">\(u\)</span> and <span class="math inline">\(v\)</span> is <span class="math display">\[ u&#39; = \frac{\alpha}{1 + v^2} - u, \qquad v&#39; = \frac{\alpha}{1 + u^2} - v, \]</span> where <span class="math inline">\(\alpha &gt; 0\)</span> measures how strongly each gene is switched on. (This is a symmetric version of the model for the switch that Gardner, Cantor and Collins built in the bacterium <em>E. coli</em>; see <a href="L-references.html#gardner-toggle">Appendix C.5</a>. Their model allows different rates and powers for the two genes.) At a fixed point, <span class="math inline">\(u = \alpha/(1 + v^2)\)</span> and <span class="math inline">\(v = \alpha/(1 + u^2)\)</span>. Substituting the second into the first leaves one equation for <span class="math inline">\(u\)</span>: <span class="math display">\[ u = \frac{\alpha}{1 + \big(\alpha/(1 + u^2)\big)^2}. \]</span></p>
 <ol type="a">
-<li><p><em>Computation.</em> The Jacobian at a fixed point <span class="math inline">\((v^*, w^*)\)</span> is <a href="09-dynamics.html#eq-fhn-jacobian">(9.11)</a>. Write <span class="math inline">\(\operatorname{tr}J\)</span> and <span class="math inline">\(\det J\)</span> in terms of <span class="math inline">\(g&#39;(v^*)\)</span>. Show that <span class="math inline">\(\operatorname{tr}J = 0\)</span> exactly when <span class="math inline">\(3(v^*)^2 - 2.2v^* + 0.12 = 0\)</span>, and find the two roots. At those points, find <span class="math inline">\(\det J\)</span> and the eigenvalues <span class="math inline">\(\pm i\omega_0\)</span>.</p></li>
-<li><p><em>Short proof.</em> Prove that for every current <span class="math inline">\(I\)</span> there is exactly one fixed point. <em>Hint for the first step:</em> <span class="math inline">\(w&#39; = 0\)</span> gives <span class="math inline">\(w = bv/\gamma = 0.5\,v\)</span>, and then <span class="math inline">\(v&#39; = 0\)</span> becomes <span class="math inline">\(I = \Psi(v)\)</span> with <span class="math inline">\(\Psi(v) = 0.5\,v - g(v)\)</span>. Show that <span class="math inline">\(\Psi&#39;(v) = 3v^2 - 2.2v + 0.6\)</span> is positive for every <span class="math inline">\(v\)</span>. (You may then use the inverse-function rule of calculus: <span class="math inline">\(v^*(I)\)</span> is differentiable, with <span class="math inline">\(dv^*/dI = 1/\Psi&#39;(v^*)\)</span>.)</p></li>
-<li><p><em>Fill in the missing step.</em> For <span class="math inline">\(I\)</span> near a Hopf point <span class="math inline">\(I^*\)</span>, the real part of the eigenvalue pair is <span class="math inline">\(\alpha(I) = \tfrac12\operatorname{tr}J = \tfrac12\big(g&#39;(v^*(I)) - \gamma\big)\)</span>. The argument for the speed of the crossing reads:</p></li>
+<li><p>For <span class="math inline">\(\alpha = 3\)</span>, find every fixed point, and classify each one with Part 1. You should find three: a saddle at <span class="math inline">\(u = v \approx 1.2134\)</span>, and two stable nodes at about <span class="math inline">\((0.382, 2.618)\)</span> and <span class="math inline">\((2.618, 0.382)\)</span>.</p></li>
+<li><p>The symmetric fixed point <span class="math inline">\(u = v\)</span> solves <span class="math inline">\(u(1 + u^2) = \alpha\)</span>. Find the value <span class="math inline">\(\alpha^*\)</span> of <span class="math inline">\(\alpha\)</span> where the determinant of its Jacobian changes sign. You should find <span class="math inline">\(\alpha^* \approx 2\)</span>.</p></li>
+<li><p>Run the last cell of this part, which starts the switch at two nearby states. Explain the result using (a). Why is this system called a <em>switch</em>, and why is it a memory?</p></li>
+</ol>
+<pre class="python live"><code>def toggle(t, y, alpha):
+    u, v = y
+    return [alpha / (1 + v**2) - u, alpha / (1 + u**2) - v]</code></pre>
+<pre class="python live exercise"><code>alpha = 3.0
+# TODO: g(u) = u minus the right side of the one equation for u above (use alpha)
+g = lambda u: ...
+grid = np.linspace(0, alpha, 3001)               # every fixed point has 0 &lt; u &lt; alpha
+signs = np.sign(g(grid))
+for i in np.where(signs[:-1] != signs[1:])[0]:
+    u = brentq(g, grid[i], grid[i + 1])
+    v = alpha / (1 + u**2)
+    # TODO: J = the Jacobian of toggle at (u, v), from your jacobian (use lambda y: toggle(0, y, alpha))
+    print(f&quot;u = {u:.4f}, v = {v:.4f}: eigenvalues {np.round(np.linalg.eigvals(J), 4)}, {classify(J)}&quot;)</code></pre>
+<pre class="python live exercise"><code>def det_symmetric(alpha):
+    &quot;&quot;&quot;Determinant of the Jacobian at the symmetric fixed point u = v.&quot;&quot;&quot;
+    u = brentq(lambda u: u * (1 + u**2) - alpha, 0, alpha + 1)
+    # TODO: return the determinant of the Jacobian of toggle at (u, u), for this alpha
+    ...
+
+for al in [1.5, 2.5]:
+    print(f&quot;alpha = {al}: det = {det_symmetric(al):+.4f}&quot;)
+# TODO: alpha_star = the root of det_symmetric between 1.5 and 2.5 (use brentq)
+print(f&quot;alpha* = {alpha_star:.6f}&quot;)</code></pre>
+<pre class="python live"><code>t = np.linspace(0, 50, 501)
+plt.figure()
+for y0 in ([1.3, 1.2], [1.2, 1.3]):
+    u, v = solve(toggle, 50, y0, args=(3.0,), t_eval=t).y
+    plt.plot(t, u, label=f&quot;u, start {y0}&quot;)
+    print(f&quot;start {y0}: after 50 time units u = {u[-1]:.4f}, v = {v[-1]:.4f}&quot;)
+plt.xlabel(&quot;time&quot;); plt.ylabel(&quot;concentration u&quot;); plt.legend(); plt.tight_layout(); plt.show()</code></pre><div class="saved"><pre>start [1.3, 1.2]: after 50 time units u = 2.6180, v = 0.3820
+start [1.2, 1.3]: after 50 time units u = 0.3820, v = 2.6180
+</pre><img src="outputs/assignment-7-6-1.png" alt="Plot produced by the code above" loading="lazy"><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<p><strong>Part 3. Data-driven: a neuron that rings.</strong> Near rest, many neurons respond to a brief pulse of current with a decaying oscillation of the voltage, as if the rest state were a stable spiral. If the deviation from rest obeys a linear <span class="math inline">\(2 \times 2\)</span> system whose eigenvalues are <span class="math inline">\(\mu = -\sigma \pm i\omega\)</span>, it has the form <span class="math display">\[ v(t) = A\,e^{-\sigma t}\cos(\omega t + \phi). \]</span> The cell below makes a <em>simulated</em> recording, in mV, sampled every millisecond for 300 ms. Fit the four parameters with <code>least_squares</code> (<a href="07-optimization.html">Chapter 7</a>), and turn the fit into the eigenvalues, the trace and the determinant of the linear system. You should find <span class="math inline">\(\sigma \approx 0.0098\)</span> and <span class="math inline">\(\omega \approx 0.0601\)</span> per ms, so <span class="math inline">\(\operatorname{tr}J \approx -0.0196\)</span> and <span class="math inline">\(\det J \approx 0.0037\)</span>, a ringing frequency of about <span class="math inline">\(9.6\)</span> Hz, and a decay time <span class="math inline">\(1/\sigma\)</span> of about 100 ms.</p>
+<p>Then answer: how does this recording show that the rest state is stable? If a steady current brought the neuron closer to a Hopf bifurcation, how would the recording change, and what would <span class="math inline">\(\sigma\)</span> be at the bifurcation?</p>
+<pre class="python live exercise"><code>rng = np.random.default_rng(7)
+t = np.arange(0, 301.0)                                          # ms
+v_obs = 2.0 * np.exp(-0.01 * t) * np.cos(0.06 * t + 0.3) + rng.normal(0, 0.1, t.size)
+
+def ringing(x, t):
+    A, sigma, omega, phi = x
+    # TODO: return the model A e^(-sigma t) cos(omega t + phi)
+    ...
+
+fit = least_squares(lambda x: ringing(x, t) - v_obs, [1.0, 0.02, 0.05, 0.0])
+A, sigma, omega, phi = fit.x
+print(f&quot;sigma = {sigma:.5f} per ms, omega = {omega:.5f} rad per ms&quot;)
+# TODO: mu = complex(-sigma, omega), the eigenvalue (Appendix A.3, complex numbers);
+#       tr = mu + mu.conjugate() and det = mu * mu.conjugate() (trace = sum, det = product
+#       of the eigenvalues); take .real of each
+print(f&quot;eigenvalues {mu:.4f} and its conjugate; trace {tr:.5f}, determinant {det:.6f}&quot;)
+print(f&quot;frequency {omega / (2 * np.pi) * 1000:.2f} Hz, decay time {1 / sigma:.0f} ms&quot;)
+
+plt.figure()
+plt.plot(t, v_obs, &quot;.&quot;, ms=3, color=&quot;gray&quot;, label=&quot;simulated recording&quot;)
+plt.plot(t, ringing(fit.x, t), label=&quot;fit&quot;)
+plt.xlabel(&quot;time (ms)&quot;); plt.ylabel(&quot;deviation from rest (mV)&quot;); plt.legend(); plt.tight_layout(); plt.show()</code></pre>
+<p><strong>Part 4. Counting the period.</strong> A Poincaré section of the driven pendulum (<a href="09-dynamics.html#chaos">Chapter 9</a>) records the angular velocity once per period of the push. If the motion repeats every <span class="math inline">\(k\)</span> periods, the recorded list satisfies <span class="math inline">\(w_{j+k} = w_j\)</span> for every <span class="math inline">\(j\)</span>. Write <code>period_of(w, tol, kmax)</code>, which returns the smallest <span class="math inline">\(k \le\)</span> <code>kmax</code> with $|w_{j+k} - w_j| &lt; $ <code>tol</code> for every <span class="math inline">\(j\)</span>, or <code>None</code> if there is none. Then run the cell. You should find periods 1, 2 and 4 at <span class="math inline">\(F = 1.35\)</span>, <span class="math inline">\(1.44\)</span> and <span class="math inline">\(1.47\)</span>, and <code>None</code> at <span class="math inline">\(F = 1.2\)</span>. What does <code>None</code> mean here, and why can a computer test never <em>prove</em> that a motion is chaotic?</p>
+<pre class="python live exercise"><code>def period_of(w, tol=1e-3, kmax=16):
+    &quot;&quot;&quot;Smallest k &lt;= kmax with |w[j+k] - w[j]| &lt; tol for all j, or None.&quot;&quot;&quot;
+    w = np.asarray(w, float)
+    for k in range(1, kmax + 1):
+        # TODO: if every |w[k:] - w[:-k]| is below tol, return k
+        pass
+    return None
+
+assert period_of([1.0, 2.0, 1.0, 2.0, 1.0, 2.0]) == 2 and period_of([1.0, 2.0, 3.0, 4.0], kmax=2) is None
+
+def strobe(F, n=32, skip=80):
+    &quot;&quot;&quot;Angular velocity once per period of the push, after a transient.&quot;&quot;&quot;
+    t = np.arange(n + skip + 1) * period
+    y = solve(pendulum, t[-1], [0.2, 0.0], args=(q, F, Omega), t_eval=t, rtol=1e-7, atol=1e-7).y
+    return y[1, skip:]
+
+for F in [1.35, 1.44, 1.47, 1.2]:
+    print(f&quot;F = {F}: period {period_of(strobe(F))}&quot;)</code></pre>
+<p><strong>Part 5. Theory.</strong> This part explains the threshold <span class="math inline">\(\alpha^* = 2\)</span> of Part 2 by hand.</p>
+<ol type="a">
+<li><p><em>Guided argument.</em> Let <span class="math inline">\(\psi(u) = u + u^3\)</span>, so a symmetric fixed point solves <span class="math inline">\(\psi(u) = \alpha\)</span>. Show that the equation has exactly one positive root <span class="math inline">\(u^*\)</span>, in two steps: (i) compute <span class="math inline">\(\psi(0)\)</span> and <span class="math inline">\(\psi(\alpha)\)</span>, and use the intermediate value theorem to show there is a root between <span class="math inline">\(0\)</span> and <span class="math inline">\(\alpha\)</span>; (ii) compute <span class="math inline">\(\psi&#39;(u)\)</span> and explain why a function whose derivative is always positive cannot take the same value twice.</p></li>
+<li><p><em>Computation.</em> At the symmetric fixed point <span class="math inline">\((u^*, u^*)\)</span>, show that the Jacobian is <span class="math display">\[ J = \begin{pmatrix} -1 &amp; -s\\ -s &amp; -1\end{pmatrix}, \qquad s = \frac{2\alpha u^*}{\big(1 + (u^*)^2\big)^2} = \frac{2(u^*)^3}{\alpha}, \]</span> using <span class="math inline">\(1 + (u^*)^2 = \alpha/u^*\)</span> for the second form. Check by multiplying that <span class="math inline">\((1, 1)^{\mathsf T}\)</span> and <span class="math inline">\((1, -1)^{\mathsf T}\)</span> are eigenvectors, and read off their eigenvalues (<a href="C-linear-algebra.html#eigen">Appendix A.3</a>). For <span class="math inline">\(\alpha = 3\)</span>, <span class="math inline">\(u^* \approx 1.2134\)</span>: check your eigenvalues against Part 2(a).</p></li>
+<li><p><em>Fill in the missing step.</em> The argument that the symmetric point turns into a saddle exactly at <span class="math inline">\(\alpha = 2\)</span> reads:</p></li>
 </ol>
 <ol type="1">
-<li>By the chain rule, <span class="math inline">\(\alpha&#39;(I) = \tfrac12\,g&#39;&#39;(v^*)\,\dfrac{dv^*}{dI}\)</span>.</li>
+<li>By (b), <span class="math inline">\(\det J = 1 - s^2\)</span>, so the determinant changes sign where <span class="math inline">\(s = 1\)</span>, that is, where <span class="math inline">\(2(u^*)^3 = \alpha\)</span>.</li>
 <li><em>(missing step)</em></li>
-<li>Therefore <span class="math inline">\(\alpha&#39;(I^*) = \dfrac{\gamma\,g&#39;&#39;(v^*)}{2\,(b - \gamma^2)}\)</span>.</li>
+<li>Therefore <span class="math inline">\(u^* = 1\)</span> and <span class="math inline">\(\alpha^* = 2\)</span>.</li>
 </ol>
-<p>Write step 2, using (b) and the fact that <span class="math inline">\(g&#39;(v^*) = \gamma\)</span> at <span class="math inline">\(I^*\)</span>. Then evaluate <span class="math inline">\(\alpha&#39;(I^*)\)</span> at the two roots of (a). At which one does the rest state lose stability as <span class="math inline">\(I\)</span> increases?</p>
+<p>Write step 2. Then explain why this change of stability is <em>not</em> a Hopf bifurcation, and what the eigenvector of the eigenvalue that crosses zero says about the direction in which the switch leaves the symmetric state.</p>
 <p>Write your answer in a Markdown cell of your notebook; math works between <code>$</code> signs.</p>
 <p><strong>Part 6. AI Acknowledgement.</strong> State which AI tools you used, what they assisted with, and how you verified the result. If you used none, write “AI Acknowledgement: none.”</p>
 <nav class="pager" aria-label="Previous and next page">

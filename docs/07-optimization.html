@@ -93,7 +93,7 @@
 <li>The second-derivative test at a critical point (<a href="B-multivariable.html#critical">Appendix A.2</a>).</li>
 <li>Eigenvalues of symmetric matrices, and positive definite matrices (<a href="C-linear-algebra.html#spectral">Appendix A.3</a>, <a href="C-linear-algebra.html#definite">definite matrices</a>).</li>
 <li>Lagrange multipliers (<a href="B-multivariable.html#lagrange">Appendix A.2</a>).</li>
-<li>Newton’s method for <span class="math inline">\(f(x) = 0\)</span> (<a href="02-roots.html#newton">Chapter 2</a>) and linear least squares (<a href="03-fitting.html#least-squares">Chapter 3</a>).</li>
+<li>Newton’s method for <span class="math inline">\(f(x) = 0\)</span> (<a href="02-roots.html#newton">Chapter 2</a>) and linear least squares (<a href="03-fitting.html#least-squares">Chapter 3</a>), with its standard errors (<a href="03-fitting.html#eq-covariance">(3.11)</a>; variance and covariance are in <a href="Q-probability.html#expectation">Appendix A.5</a>).</li>
 </ul>
 <p>If any of these is unfamiliar, read that section first. <a href="M-readiness.html">Appendix C.1</a> has a short self-check.</p>
 </div>
@@ -8980,7 +8980,7 @@ least_squares: [10.30021787  5.72341445]
 <p><strong>Uncertainty.</strong> Near the best fit the model is almost linear in the parameters, so the formula of Chapter 3, <a href="03-fitting.html#eq-covariance">(3.11)</a>, applies with <span class="math inline">\(J\)</span> in place of <span class="math inline">\(A\)</span>:</p>
 <p><span id="eq-nonlinear-cov"></span><span class="math display">\[ \operatorname{Cov}(\hat{\mathbf p}) \approx \hat\sigma^2(J^{\mathsf T}J)^{-1}, \qquad \hat\sigma^2 = \frac{\|\mathbf r\|^2}{m - n}. \tag{7.12}
 \]</span></p>
-<p>Here <span class="math inline">\(m\)</span> is the number of measurements and <span class="math inline">\(n\)</span> the number of parameters. It is an approximation, so it deserves a test.</p>
+<p>Here <span class="math inline">\(m\)</span> is the number of measurements and <span class="math inline">\(n\)</span> the number of parameters. It is an approximation, so it deserves a test. A 95% interval is the estimate <span class="math inline">\(\pm\)</span> about 2 standard errors (<a href="Q-probability.html#mean">Appendix A.5</a>). With few measurements, <span class="math inline">\(\hat\sigma\)</span> is itself uncertain, and statisticians widen the interval by using a slightly larger multiplier, the <span class="math inline">\(t\)</span> value for <span class="math inline">\(m - n\)</span> degrees of freedom, read from a table: for example 2.447 for 6 and 2.571 for 5.</p>
 <h3 id="recovery">Test the method before trusting it</h3>
 <p>Simulate data with known parameters, fit them, and see whether you get the parameters back. Doing this many times also tests the error bars:</p>
 <pre class="python live"><code>hits, trials = 0, 500

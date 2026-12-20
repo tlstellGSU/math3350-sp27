@@ -15,7 +15,7 @@ title: "Optimization"
 - The second-derivative test at a critical point ([Appendix A.2](B-multivariable.html#critical)).
 - Eigenvalues of symmetric matrices, and positive definite matrices ([Appendix A.3](C-linear-algebra.html#spectral), [definite matrices](C-linear-algebra.html#definite)).
 - Lagrange multipliers ([Appendix A.2](B-multivariable.html#lagrange)).
-- Newton's method for $f(x) = 0$ ([Chapter 2](02-roots.html#newton)) and linear least squares ([Chapter 3](03-fitting.html#least-squares)).
+- Newton's method for $f(x) = 0$ ([Chapter 2](02-roots.html#newton)) and linear least squares ([Chapter 3](03-fitting.html#least-squares)), with its standard errors ([[eq:covariance]]; variance and covariance are in [Appendix A.5](Q-probability.html#expectation)).
 
 If any of these is unfamiliar, read that section first. [Appendix C.1](M-readiness.html) has a short self-check.
 :::
@@ -482,7 +482,7 @@ print("least_squares:", least_squares(lambda p: holling(p, S) - v_obs, x0=[5, 1]
 
 $$ \operatorname{Cov}(\hat{\mathbf p}) \approx \hat\sigma^2(J^{\mathsf T}J)^{-1}, \qquad \hat\sigma^2 = \frac{\|\mathbf r\|^2}{m - n}. $$ {#eq:nonlinear-cov}
 
-Here $m$ is the number of measurements and $n$ the number of parameters. It is an approximation, so it deserves a test.
+Here $m$ is the number of measurements and $n$ the number of parameters. It is an approximation, so it deserves a test. A 95% interval is the estimate $\pm$ about 2 standard errors ([Appendix A.5](Q-probability.html#mean)). With few measurements, $\hat\sigma$ is itself uncertain, and statisticians widen the interval by using a slightly larger multiplier, the $t$ value for $m - n$ degrees of freedom, read from a table: for example 2.447 for 6 and 2.571 for 5.
 
 ### Test the method before trusting it {#recovery}
 

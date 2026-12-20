@@ -5,12 +5,12 @@ title: "Calculus of One Variable"
 ::: {.callout .objectives title="After this appendix you can"}
 - State the intermediate value, mean value and Taylor theorems with their hypotheses, and say which numerical method relies on each.
 - Bound the error of a Taylor polynomial, and use big-O notation correctly.
-- Prove that a contraction has one fixed point and that iteration finds it.
+- Use the contraction mapping theorem to show that a function has one fixed point and that iteration finds it.
 - Use the fundamental theorem of calculus and the mean value theorem for integrals to derive quadrature errors.
 - Decide whether a series converges, and bound the error of stopping it early.
 :::
 
-This appendix collects the results from Calculus I and II that the course uses, with the hypotheses stated in full. Numerical methods are built on these theorems, and they fail exactly when a hypothesis fails. Arguments are labeled **proof** when they are complete and **proof sketch** when a detail is left out. A good free textbook for more is *Calculus, Volumes 1 and 2* from OpenStax.
+This appendix collects the results from Calculus I and II that the course uses, with the hypotheses stated in full. Numerical methods are built on these theorems, and they fail exactly when a hypothesis fails. Most arguments are in collapsible boxes, labeled **Proof** when they are complete and **Proof sketch** when a detail is left out. You can skip them on a first reading. A good free textbook for more is *Calculus, Volumes 1 and 2* from OpenStax.
 
 ```{.python .live .setup}
 import numpy as np
@@ -64,7 +64,11 @@ The case $n = 0$ is the mean value theorem. The remainder looks like the next te
 
 $$ |f(x) - p_n(x)| \le \frac{M}{(n+1)!}\,|x - a|^{n+1}. $$ {#eq:taylor-bound}
 
-**Proof sketch.** Fix $x \ne a$, and choose the number $K$ so that $F(t) = f(t) - p_n(t) - K(t - a)^{n+1}$ vanishes at $t = x$. Here $p_n$ is the Taylor polynomial about $a$, so $F$ and its first $n$ derivatives vanish at $t = a$. By the mean value theorem (Rolle's case), $F'$ vanishes somewhere between $a$ and $x$. Then $F''$ vanishes between $a$ and that point, and so on, until $F^{(n+1)}(\xi) = 0$ for some $\xi$. Since $p_n$ has degree $n$, $F^{(n+1)}(\xi) = f^{(n+1)}(\xi) - (n+1)!\,K = 0$, which gives the formula for $K$.
+<details class="proof"><summary>Proof sketch</summary>
+
+Fix $x \ne a$, and choose the number $K$ so that $F(t) = f(t) - p_n(t) - K(t - a)^{n+1}$ vanishes at $t = x$. Here $p_n$ is the Taylor polynomial about $a$, so $F$ and its first $n$ derivatives vanish at $t = a$. By the mean value theorem (Rolle's case), $F'$ vanishes somewhere between $a$ and $x$. Then $F''$ vanishes between $a$ and that point, and so on, until $F^{(n+1)}(\xi) = 0$ for some $\xi$. Since $p_n$ has degree $n$, $F^{(n+1)}(\xi) = f^{(n+1)}(\xi) - (n+1)!\,K = 0$, which gives the formula for $K$.
+
+</details>
 
 **Example.** Approximate $e^{0.5}$ with $p_3$ about $a = 0$: $1 + 0.5 + 0.125 + 0.0208\overline{3} = 1.6458\overline{3}$. The remainder is $e^\xi (0.5)^4 / 24$ with $0 < \xi < 0.5$, so the error lies between $0.0625/24 \approx 0.00260$ and $e^{0.5}\cdot 0.0625/24 \approx 0.00429$. The true error is $e^{0.5} - 1.6458\overline{3} \approx 0.00289$, inside the bounds.
 
@@ -128,7 +132,11 @@ Suppose $g$ is differentiable on $[a, b]$, maps $[a, b]$ into itself, and satisf
 3. $|x_n - r| \le L^n\,|x_0 - r|$.
 :::
 
-**Proof.** *Existence:* $h(x) = g(x) - x$ has $h(a) = g(a) - a \ge 0$ and $h(b) = g(b) - b \le 0$, because $g$ maps into $[a, b]$. By the intermediate value theorem, $h$ has a root. *Uniqueness:* if $r$ and $s$ are both fixed points, the mean value theorem gives $|r - s| = |g(r) - g(s)| \le L|r - s|$, which forces $r = s$ since $L < 1$. *Convergence:* every $x_n$ stays in $[a, b]$, and $|x_{n+1} - r| = |g(x_n) - g(r)| \le L\,|x_n - r|$. Repeat $n$ times.
+<details class="proof"><summary>Proof</summary>
+
+*Existence:* $h(x) = g(x) - x$ has $h(a) = g(a) - a \ge 0$ and $h(b) = g(b) - b \le 0$, because $g$ maps into $[a, b]$. By the intermediate value theorem, $h$ has a root. *Uniqueness:* if $r$ and $s$ are both fixed points, the mean value theorem gives $|r - s| = |g(r) - g(s)| \le L|r - s|$, which forces $r = s$ since $L < 1$. *Convergence:* every $x_n$ stays in $[a, b]$, and $|x_{n+1} - r| = |g(x_n) - g(r)| \le L\,|x_n - r|$. Repeat $n$ times.
+
+</details>
 
 **Example.** $g(x) = \cos x$ on $[0, 1]$. It maps $[0, 1]$ into $[\cos 1, 1] \approx [0.540, 1]$, and $|g'(x)| = \sin x \le \sin 1 \approx 0.841$. So the iteration converges from any start in $[0, 1]$ to the root $r \approx 0.739085$ of $x - \cos x$. Near $r$ the error shrinks by about $|g'(r)| = \sin r \approx 0.674$ per step, which is the rate in [Chapter 2](02-roots.html#fixed-point-iteration).
 
@@ -214,7 +222,7 @@ print(f"largest term     : {max(abs(x)**k / factorial(k) for k in range(60)):.3e
 
 ## Practice {#practice}
 
-**1.** Show that $x^3 + x - 1 = 0$ has exactly one real root, and find an interval of width $1/4$ that contains it.
+**1.** Show that $x^3 + x - 1 = 0$ has exactly one real root, and find an interval of width $1/4$ that contains it. (Hint: the intermediate value theorem for existence, the sign of $f'$ for uniqueness.)
 
 <details><summary>Answer</summary>
 
@@ -244,7 +252,7 @@ For $f(x) = c_0 + c_1(x - m)$, the odd term integrates to zero, so the integral 
 
 **5. (Astronomy.)** The eccentric anomaly $E$ of a planet on an orbit of eccentricity $e$ solves Kepler's equation $E - e\sin E = M$, where $M$ is the mean anomaly ([Chapter 2](02-roots.html#kepler)). Take $e = 0.2$ and $M = 1$.
 
-(a) Show that the equation has exactly one real solution.
+(a) Show that the equation has exactly one real solution. (Hint: the intermediate value theorem for existence, the sign of $f'$ for uniqueness.)
 
 (b) Show that $g(E) = M + e\sin E$ satisfies the hypotheses of the contraction mapping theorem on $[0, \pi]$, with $L = 0.2$.
 
@@ -326,7 +334,7 @@ For $f(x) = c_0 + c_1(x - m)$, the odd term integrates to zero, so the integral 
 
 (d) $n\log n = o(n^2)$ as $n \to \infty$.
 
-(e) If $E(h) = o(h^2)$, then $E(h)/E(h/2) \to 4$ as $h \to 0$.
+(e) If $E(h) = o(h^2)$, then $E(h)/E(h/2) \to 4$ as $h \to 0$. (Hint: try $E(h) = h^3$ and $E(h) = h^4$.)
 
 <details><summary>Answer</summary>
 

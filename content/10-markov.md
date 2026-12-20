@@ -17,7 +17,7 @@ title: "Markov Chains and Probability"
 - Stationary iterations and the spectral radius ([Chapter 5](05-linear.html#iterative), [Appendix A.3](C-linear-algebra.html#iterations)).
 - Column-stochastic matrices and the steady state of a Markov chain ([Chapter 6](06-eigen.html#markov)), and the power method ([Chapter 6](06-eigen.html#power)).
 - Linear systems of differential equations and `solve_ivp` ([Chapter 8](08-odes.html#solve-ivp)), and the gates of the Hodgkin–Huxley model ([Chapter 9](09-dynamics.html#hh)).
-- Lagrange multipliers ([Appendix A.2](B-multivariable.html#lagrange)).
+- Lagrange multipliers, only for an optional proof ([Appendix A.2](B-multivariable.html#lagrange)).
 
 If any of these is unfamiliar, read that section first. [Appendix C.1](M-readiness.html) has a short self-check.
 :::
@@ -210,9 +210,15 @@ The mean settles at $N/2 = 5$. The distribution does not settle. The state chang
 
 **The lazy chain.** Before each step, flip a coin, and move only on heads. The new matrix is $\tfrac12(I + P)$, with eigenvalues $\tfrac12(1 + 1 - 2k/N) = 1 - k/N$. Now every eigenvalue except $\lambda_1 = 1$ is less than 1 in size, and the next eigenvalue is $\lambda_2 = 1 - 1/N$.
 
-**The steady state.** If each molecule is on the left with probability $\tfrac12$, independently of the others, the count is binomial ([Appendix A.5](Q-probability.html#distributions)): $p_i = \binom{N}{i}2^{-N}$. This is the steady state of both chains. By [[eq:ehrenfest]], row $i$ of $P\mathbf p$ is
+**The steady state.** If each molecule is on the left with probability $\tfrac12$, independently of the others, the count is binomial ([Appendix A.5](Q-probability.html#distributions)): $p_i = \binom{N}{i}2^{-N}$. This is the steady state of both chains. The code in the next section checks this numerically for $N = 10$.
+
+<details class="proof"><summary>Check by hand (optional)</summary>
+
+By [[eq:ehrenfest]], row $i$ of $P\mathbf p$ is
 $$ \frac{i+1}{N}\binom{N}{i+1}2^{-N} + \frac{N-i+1}{N}\binom{N}{i-1}2^{-N} = \left[\binom{N-1}{i} + \binom{N-1}{i-1}\right]2^{-N} = \binom{N}{i}2^{-N}, $$
 using $\frac{i+1}{N}\binom{N}{i+1} = \binom{N-1}{i}$, $\frac{N-i+1}{N}\binom{N}{i-1} = \binom{N-1}{i-1}$, and Pascal's rule.
+
+</details>
 
 ### Computing a steady state {#steady-state}
 
@@ -338,7 +344,7 @@ Let $P$ be column-stochastic in the form [[eq:absorbing-form]], with $\ell$ tran
 
 *Part 1.* Start at transient $j$. Because the top right block of [[eq:absorbing-form]] is zero, the transient part of $\mathbf p_k$ is $Q^k\mathbf e_j$, and $\mathbf 1^{\mathsf T}Q^k\mathbf e_j$ is the probability of still being in a transient state after $k$ steps. A shortest sequence of moves from $j$ to an absorbing state visits each transient state at most once, so it has at most $\ell$ moves. With probability $\pi_j > 0$ the chain follows it, and since absorbing states are never left, it is then absorbed at step $\ell$. So $\mathbf 1^{\mathsf T}Q^\ell\mathbf e_j \le 1 - \pi_j < 1$. Since $Q^\ell$ has nonnegative entries, $\|Q^\ell\|_1$ is its largest column sum, so $c = \|Q^\ell\|_1 < 1$. Every eigenvalue of $Q^\ell$ is at most $\|Q^\ell\|_1$ in size ([Appendix A.3](C-linear-algebra.html#iterations)), and the eigenvalues of $Q^\ell$ are the $\ell$-th powers of those of $Q$, so $\rho(Q)^\ell \le c < 1$.
 
-*Part 2.* The columns of $Q$ add to at most 1, so $\|Q\|_1 \le 1$, and $\|Q^k\|_1 \le c^{\lfloor k/\ell\rfloor}$. So each entry of the partial sums $S_K = I + Q + \cdots + Q^{K-1}$ converges, by comparison with a geometric series, to a limit $S$. Since $(I - Q)S_K = I - Q^K \to I$, we get $(I - Q)S = I$. So $I - Q$ is nonsingular and $S = N$.
+*Part 2.* The columns of $Q$ add to at most 1, so $\|Q\|_1 \le 1$, and $\|Q^k\|_1 \le c^{\lfloor k/\ell\rfloor}$. So each entry of the partial sums $S_K = I + Q + \cdots + Q^{K-1}$ converges, by comparison with a geometric series, to a limit $S$. Since $(I - Q)S_K = I - Q^K \to I$, we get $(I - Q)S = I$. So $I - Q$ is nonsingular and $S = W$.
 
 *Part 3.* The number of visits to $i$ is $\sum_{k\ge0}\mathbf 1[X_k = i]$, and $\Pr(X_k = i) = (Q^k)_{ij}$ for transient $i$. The expected value of a sum of nonnegative terms is the sum of their expected values, even for infinitely many terms, so the expected number of visits is $\sum_k(Q^k)_{ij} = W_{ij}$. The steps before absorption are the visits to all transient states, so $t_j = \sum_iW_{ij}$. Then $\mathbf t^{\mathsf T}(I - Q) = \mathbf 1^{\mathsf T}W(I - Q) = \mathbf 1^{\mathsf T}$; transpose this. The solution is unique because $I - Q^{\mathsf T}$ is nonsingular.
 
@@ -426,13 +432,13 @@ print("All checks passed.")
 
 ::: {.callout .quiz title="Check yourself"}
 1. Starting from transient state $j$, what is the meaning of column $j$ of $W = (I - Q)^{-1}$, and of its sum?
-2. In the Moran model, why does every column of $Q$ for a state next to an absorbing one add to less than 1, while the others add to exactly 1? Why is $\|Q\|_1 = 1$ not enough for part 1 of [[thm:markov-absorbing]], and how does the proof get around it?
-3. A student solves $(I - Q)\mathbf t = \mathbf 1$ instead of $(I - Q^{\mathsf T})\mathbf t = \mathbf 1$. For which $Q$ does this give the right answer?
+2. In the Moran model, why does every column of $Q$ for a state next to an absorbing one add to less than 1, while the others add to exactly 1? Why can absorption still be certain when $\|Q\|_1 = 1$? (*Hint:* within a few steps, every start has a positive chance of being absorbed.)
+3. A student solves $(I - Q)\mathbf t = \mathbf 1$ instead of $(I - Q^{\mathsf T})\mathbf t = \mathbf 1$. Name a kind of $Q$ for which this gives the right answer.
 
 <details><summary>Answers</summary>
 
 1. $W_{ij}$ is the expected number of steps spent in transient state $i$ before absorption, counting the start. The column sum is the expected number of steps before absorption, $t_j$.
-2. From $i = 1$ the chain can move to $0$, and from $i = M - 1$ to $M$, so part of those columns is in $R$. From the other transient states every move stays transient. $\|Q\|_1 = 1$ only gives $\rho(Q) \le 1$. The proof uses $Q^\ell$ instead: within $\ell$ steps every start has a positive chance of absorption, so every column of $Q^\ell$ adds to less than 1.
+2. From $i = 1$ the chain can move to $0$, and from $i = M - 1$ to $M$, so part of those columns is in $R$. From the other transient states every move stays transient. $\|Q\|_1 = 1$ only gives $\rho(Q) \le 1$, but within a few steps, say $\ell$, every start has a positive chance of absorption. So every column of $Q^\ell$ adds to less than 1, $\|Q^\ell\|_1 < 1$, and the chance of still being transient shrinks geometrically.
 3. In particular, when $Q$ is symmetric, as for the fair random walk in the exercise. The neutral Moran model is not an example, and the shortcut really fails there: the wrong system gives $t_i = 50$ for every start, while the correct values run from 28.3 to 64.6. There $Q_{i+1,i} = b_i = i(M - i)/M^2$ but $Q_{i,i+1} = d_{i+1} = (i + 1)(M - i - 1)/M^2$.
 
 </details>
@@ -444,7 +450,7 @@ Molecules react and ion channels open at random *times*, not at fixed steps. In 
 
 - If each event $j$ would occur after an independent exponential time with rate $a_j$, the first of them occurs after an exponential time with rate $a_0 = \sum_j a_j$.
 - The first event is $j$ with probability $a_j/a_0$, and which event comes first is independent of when it comes. Indeed, with $T_j$ independent and exponential with rates $a_j$,
-$$ \Pr\big(\text{event } j \text{ is first, and } T_j > t\big) = \int_t^\infty a_re^{-a_rs}\prod_{q \ne j}e^{-a_qs}\,ds = \frac{a_j}{a_0}\,e^{-a_0t}, $$
+$$ \Pr\big(\text{event } j \text{ is first, and } T_j > t\big) = \int_t^\infty a_je^{-a_js}\prod_{q \ne j}e^{-a_qs}\,ds = \frac{a_j}{a_0}\,e^{-a_0t}, $$
 which is the product of $\Pr(\text{event } j \text{ is first}) = a_j/a_0$ (set $t = 0$) and $\Pr(\min_q T_q > t) = e^{-a_0t}$.
 
 Because the exponential distribution is memoryless, nothing is lost by drawing fresh times after each event. This is **Gillespie's algorithm**, described for chemical reactions in [Gillespie (1977)](L-references.html#gillespie-1977). It produces exact sample paths of the chain, with no time step and no discretization error; [Norris](L-references.html#norris), Chapter 2, constructs continuous-time chains in the same way.
@@ -795,7 +801,7 @@ By [[thm:markov-inverse-transform]], $F^{-1}(U)$ with $U$ uniform has the right 
 
 (a) Write the $4 \times 4$ transition matrix as $P = (1 - \tfrac43a)I + \tfrac a3\mathbf 1\mathbf 1^{\mathsf T}$, where $\mathbf 1\mathbf 1^{\mathsf T}$ is the matrix of all ones. Use $\mathbf 1\mathbf 1^{\mathsf T}\mathbf 1 = 4\cdot\mathbf 1$ and $\mathbf 1\mathbf 1^{\mathsf T}\mathbf v = \mathbf 0$ when $\mathbf 1^{\mathsf T}\mathbf v = 0$ to find the eigenvalues of $P$. What is the steady state?
 
-(b) Show that the probability that a site has its original base after $k$ steps is $\tfrac14 + \tfrac34(1 - \tfrac43a)^k$. Evaluate it for $k = 100$, using $0.99^{100} \approx 0.366$.
+(b) Show that the probability that a site has its original base after $k$ steps is $\tfrac14 + \tfrac34(1 - \tfrac43a)^k$. *Hint:* write $\mathbf e_1 = \tfrac14\mathbf 1 + (\mathbf e_1 - \tfrac14\mathbf 1)$ and apply (a) to each piece. Evaluate it for $k = 100$, using $0.99^{100} \approx 0.366$.
 
 (c) The simulation below follows 2000 sites for 100 steps and prints `fraction unchanged: 0.5235, standard error 0.0112`. Is the output consistent with (b)? About how many sites would be needed to bring the standard error down to $0.001$?
 
@@ -825,7 +831,7 @@ print(f"fraction unchanged: {same.mean():.4f}, standard error {same.std(ddof=1) 
 
 (a) Once the channel is open, how long does it stay open, on average? With what probability does it inactivate rather than close?
 
-(b) Starting closed, how many times does the channel open, on average, before it inactivates? What is the expected total time spent open?
+(b) Starting closed, how many times does the channel open, on average, before it inactivates? What is the expected total time spent open? (You may use: expected total time = expected number of openings × mean length of one opening, [Appendix A.5](Q-probability.html#expectation).)
 
 (c) Gillespie's algorithm is in state O, with the events ordered O → C, O → I. It draws $u_1 = 0.6$ for the waiting time and $u_2 = 0.7$ for the event. Find the waiting time and the event. Use $\ln 0.4 \approx -0.916$.
 
