@@ -113,7 +113,7 @@ print(total_energy([1.0, 2.0], [3.0, &quot;4.0&quot;]))</code></pre>
 <p>Read it from the bottom:</p>
 <ul>
 <li><strong>The last line</strong> names the error and says what was wrong: <code>TypeError: unsupported operand type(s) for ** or pow(): 'str' and 'int'</code>. A string reached arithmetic.</li>
-<li><strong>The lines above</strong> show where. The last frame is <code>kinetic</code>, at <code>v**2</code>. The frame above it is the call inside <code>total_energy</code>, and the top one is your call with <code>"4.0"</code>.</li>
+<li><strong>The lines above</strong> show where. The last frame is <code>kinetic</code>, at <code>v**2</code>. Above it are two frames for the line inside <code>total_energy</code>: one labeled <code>&lt;genexpr&gt;</code>, for the generator expression inside <code>sum</code>, and one for <code>total_energy</code> itself. The top one is your call with <code>"4.0"</code>.</li>
 <li><strong>The bug is usually in your code, not in a library.</strong> If the bottom frames are inside NumPy or SciPy, go up to the last frame in your own code. That is where the bad value went in.</li>
 </ul>
 <h2 id="common">The ten common errors</h2>
@@ -316,7 +316,7 @@ assert a &lt; b, f&quot;empty interval [{a}, {b}]&quot;</code></pre>
 <li>Press F5 and choose <strong>Python File</strong>, or for a notebook cell use <strong>Debug Cell</strong> from the menu next to the cell’s run button.</li>
 <li>The program stops at the breakpoint. The <strong>Variables</strong> panel shows every variable, and arrays can be expanded.</li>
 <li>Step with F10 (next line), F11 (into a function) and Shift+F11 (out of it). Continue with F5.</li>
-<li>Right-click a breakpoint to add a <strong>condition</strong>, such as <code>k == 37</code> or <code>not np.isfinite(err)</code>. The program then stops only when it matters, which is invaluable in a loop of 10,000 steps.</li>
+<li>Right-click a breakpoint to add a <strong>condition</strong>, such as <code>k == 37</code> or <code>not np.isfinite(err)</code>. The program then stops only when the condition is true. This is invaluable in a loop of 10,000 steps.</li>
 </ol>
 <p>Add expressions to the <strong>Watch</strong> panel, such as <code>x.shape</code> or <code>abs(f(x))</code>, to see them update as you step.</p>
 <h2 id="notebooks">Notebooks keep hidden state</h2>
@@ -326,7 +326,7 @@ assert a &lt; b, f&quot;empty interval [{a}, {b}]&quot;</code></pre>
 <li>Before you submit, use <strong>Restart</strong> and <strong>Run All</strong> (<a href="F-vscode.html#run">Appendix B.2</a>).</li>
 </ul>
 <h2 id="help">Asking for help</h2>
-<p>When you are stuck, write a <strong>minimal example</strong>: the shortest code that still shows the problem, with its exact output. Making it often reveals the bug. If not, it lets someone else help quickly. Include:</p>
+<p>When you are stuck, write a <strong>minimal example</strong>: the shortest code that still shows the problem, with its exact output. Writing one often reveals the bug. If it does not, it lets someone else help you quickly. Include:</p>
 <ol type="1">
 <li>what you expected and what happened instead,</li>
 <li>the full error message, or the wrong number and the right one,</li>
@@ -345,21 +345,21 @@ assert a &lt; b, f&quot;empty interval [{a}, {b}]&quot;</code></pre>
 <summary>
 Answer
 </summary>
-The loop takes <code>n - 1</code> steps, so it stops at <span class="math inline">\(t = 1 - h\)</span> and compares with the exact value at the wrong time. Stopping one step early changes the result by about <span class="math inline">\(e^{-1}h\)</span>, which is itself first order, so the order test cannot see it. The two errors even have nearly the same size: for <span class="math inline">\(n = 10\)</span> the buggy and the correct versions give <span class="math inline">\(0.0195\)</span> and <span class="math inline">\(0.0192\)</span>. An order test only catches bugs that change the order. The guard here is to track the time, <code>t += h</code> in the loop, and <code>assert np.isclose(t, 1.0)</code> at the end.
+The loop takes <code>n - 1</code> steps, so it stops at <span class="math inline">\(t = 1 - h\)</span> and compares with the exact value at the wrong time. Stopping one step early changes the result by about <span class="math inline">\(e^{-1}h\)</span>, which is itself first order, so the order test cannot see it. The two errors even have nearly the same size: for <span class="math inline">\(n = 10\)</span> the buggy and the correct versions give <span class="math inline">\(0.0195\)</span> and <span class="math inline">\(0.0192\)</span>. An order test only catches bugs that change the order. The guard is to track the time: add <code>t += h</code> in the loop and <code>assert np.isclose(t, 1.0)</code> at the end.
 </details>
 <p><strong>2.</strong> A student writes <code>x = np.zeros(5); x[2] = np.sqrt(-1)</code>, and later finds <code>np.mean(x)</code> is <code>nan</code>. Where did the <code>nan</code> come from, and how could they have found it at once?</p>
 <details>
 <summary>
 Answer
 </summary>
-<code>np.sqrt(-1)</code> is <code>nan</code> with a warning. With <code>np.seterr(all="raise")</code> the line itself would have raised a <code>FloatingPointError</code>. Alternatively <code>assert np.all(np.isfinite(x))</code> after filling the array.
+The <code>nan</code> came from <code>np.sqrt(-1)</code>, which returns <code>nan</code> with a warning. With <code>np.seterr(all="raise")</code>, that line would have raised a <code>FloatingPointError</code> at once. Another way is to put <code>assert np.all(np.isfinite(x))</code> after filling the array.
 </details>
 <p><strong>3.</strong> A loop <code>while abs(x_new - x) &gt; tol:</code> never ends. Name two possible causes, and a way to make the loop safe.</p>
 <details>
 <summary>
 Answer
 </summary>
-The iteration may diverge or cycle, or <code>tol</code> may be smaller than rounding allows (for example <code>1e-20</code> for numbers near 1). Make it safe with a maximum number of iterations that raises an error when reached, as the algorithms in <a href="02-roots.html">Chapter 2</a> do.
+Two possible causes: the iteration diverges or cycles, or <code>tol</code> is smaller than rounding allows (for example <code>1e-20</code> for numbers near 1). Make it safe with a maximum number of iterations that raises an error when reached, as the algorithms in <a href="02-roots.html">Chapter 2</a> do.
 </details>
 <nav class="pager" aria-label="Previous and next page">
 <a href="O-numpy.html">← From Mathematics to NumPy</a>

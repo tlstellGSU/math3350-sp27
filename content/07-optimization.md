@@ -6,6 +6,7 @@ title: "Optimization"
 - State a scientific question as "minimize this function", with or without constraints.
 - Use golden-section search, gradient descent and Newton's method, and compare their costs.
 - Fit nonlinear models to data, and report the uncertainty of the parameters.
+- Explain why stochastic gradient descent uses small random batches of data, and check it against an exact answer.
 - Recognize local minima, and use several starting points.
 :::
 
@@ -29,7 +30,7 @@ If any of these is unfamiliar, read that section first. [Appendix C.1](M-readine
 :::
 
 ::: {.callout .plan title="One week"}
-1. One variable, gradients and Newton's method
+1. One variable, gradients (including stochastic gradient descent) and Newton's method
 2. Nonlinear fitting, local minima and constraints
 :::
 
@@ -78,11 +79,11 @@ from scipy.optimize import minimize, minimize_scalar, least_squares
 
 Suppose that $f$ has a single minimum in $[a, b]$. Compare $f$ at two inside points $c < d$. If $f(c) < f(d)$, the minimum is in $[a, d]$. Otherwise it is in $[c, b]$. 
 
-**Where to put the points.** Let each step keep a fraction $w$ of the interval, so on $[0, 1]$ the points are $c = 1 - w$ and $d = w$. If we keep $[0, w]$, its own right-hand point is at $w\cdot w$. We want that to be the old point $c$, so that its value can be reused:
+**Where to put the points.** Let each step keep a fraction $w$ of the interval, so on $[0, 1]$ the points are $c = 1 - w$ and $d = w$. If we keep $[0, w]$, its own right-hand inside point is at $w\cdot w$. We want that to be the old point $c$, so that its value can be reused:
 
 $$ w^2 = 1 - w \quad\Longrightarrow\quad w = \frac{\sqrt5 - 1}{2} \approx 0.618. $$ {#eq:golden}
 
-Each step then costs one new evaluation and shrinks the interval by the factor $0.618 = 1/\varphi$. Reaching a width $\delta$ takes about $\ln\big((b-a)/\delta\big)/0.481$ steps.
+Each step then costs one new evaluation and shrinks the interval by the factor $0.618 = 1/\varphi$, where $\varphi$ is the golden ratio. Reaching a width $\delta$ takes about $\ln\big((b-a)/\delta\big)/0.481$ steps.
 
 ![Golden-section search on $f(x) = (x - 2)^2$ over $[0, 5]$. Step through it. Each row is one step, and the shaded band on the curve is the current bracket. The orange point is the only new evaluation, because the other one is reused.](anim:golden)
 
@@ -127,7 +128,7 @@ In both cases the algorithm computes the one missing point from the same formula
 
 </details>
 
-So the loop stops after the smallest $k$ with $w^k(b_0 - a_0) \le \delta$, that is, $k = \big\lceil \ln\big((b_0 - a_0)/\delta\big)/\ln(1/w)\big\rceil$ with $\ln(1/w) \approx 0.481$, and the midpoint it returns is within $\delta/2$ of $x^*$. If $f$ is not unimodal, the comparison can throw away the part of the interval that contains the lowest value, and the search finds some other local minimum.
+So the loop stops after the smallest $k$ with $w^k(b_0 - a_0) \le \delta$, that is, $k = \big\lceil \ln\big((b_0 - a_0)/\delta\big)/\ln(1/w)\big\rceil$ with $\ln(1/w) \approx 0.481$. The midpoint it returns is within $\delta/2$ of $x^*$. If $f$ is not unimodal, the comparison can throw away the part of the interval that contains the lowest value, and the search finds some other local minimum.
 
 
 ```{.python .live .setup}
@@ -164,13 +165,13 @@ print(f"error: {abs(r - exact):.1e}")
 Real cans are taller than this, so the model leaves something out, such as the thicker metal in the ends, the waste from cutting circles, or the shape of a hand. The optimum of a model is only as good as the model.
 
 ::: {.callout .note title="Why not ask for 15 digits?"}
-Near a minimum, $f(x) \approx f(x^*) + \tfrac12 f''(x^*)(x-x^*)^2$. A change of $\delta$ in $x$ changes $f$ by about $\tfrac12 f''(x^*)\,\delta^2$, which disappears into the rounding of $f$, about $\varepsilon|f(x^*)|$, once $\delta$ is near $\sqrt{2\varepsilon|f(x^*)|/f''(x^*)}$: roughly $\sqrt\varepsilon \approx 10^{-8}$ times the scale of the problem. (For the can, $f \approx 277$ and $f'' \approx 38$ give about $6\times10^{-8}$, the same size as the error the box above reports, and larger than the $\delta/2$ that the algorithm promises in exact arithmetic.) Comparing values of $f$ cannot locate a minimum much better than that. Solving $f'(x) = 0$ can.
+Near a minimum, $f(x) \approx f(x^*) + \tfrac12 f''(x^*)(x-x^*)^2$. A change of $\delta$ in $x$ changes $f$ by about $\tfrac12 f''(x^*)\,\delta^2$. The rounding error in $f$ is about $\varepsilon|f(x^*)|$, and the change disappears into it once $\delta$ is near $\sqrt{2\varepsilon|f(x^*)|/f''(x^*)}$: roughly $\sqrt\varepsilon \approx 10^{-8}$ times the scale of the problem. (For the can, $f \approx 277$ and $f'' \approx 38$ give about $6\times10^{-8}$, the same order as the error of about $3\times10^{-8}$ that the code above prints, and larger than the $\delta/2$ that the algorithm promises in exact arithmetic.) Comparing values of $f$ cannot locate a minimum much better than that. Solving $f'(x) = 0$ can.
 :::
 
 ::: {.callout .quiz title="Check yourself"}
 1. Bisection keeps half of the interval at each step. Why does golden-section search not simply put $c$ and $d$ very close to the middle, so that it also keeps about half?
 2. A function has two local minima in $[a, b]$. What can golden-section search return?
-3. Golden-section search on the can problem stops with an error of about $3\times10^{-8}$, larger than the $\delta/2 = 5\times10^{-9}$ that [[thm:opt-golden]] promises, even with `tol=1e-8`. Which assumption of [[thm:opt-golden]] fails in the computer?
+3. On the can problem, golden-section search with `tol=1e-8` stops with an error of about $3\times10^{-8}$. That is larger than the $\delta/2 = 5\times10^{-9}$ that [[thm:opt-golden]] promises. Which assumption of [[thm:opt-golden]] fails in the computer?
 
 <details><summary>Answers</summary>
 
@@ -201,7 +202,7 @@ Here $\kappa$ is the condition number of $H$. With $\kappa = 10$ the factor is $
 
 ![Gradient descent on $f = \tfrac12(x_1^2 + 10x_2^2)$ from $(8, 1.5)$ with three step sizes, side by side. Step through it to 25 steps. A small step is slow. The best fixed step zigzags but converges. A step above $2/L = 0.2$ diverges.](anim:gd-steps)
 
-**By hand.** From $\mathbf x = (8, 1.5)$ with $\alpha = 0.1$: $\nabla f = (8, 15)$, so the next point is $(7.2, 0)$. The second coordinate is solved in one step because $\alpha = 1/10$ matches its eigenvalue. The first still has to shrink by $0.9$ per step.
+**By hand.** From $\mathbf x = (8, 1.5)$ with $\alpha = 0.1$: $\nabla f = (8, 15)$, so the next point is $(7.2, 0)$. The second coordinate is solved in one step because $\alpha = 1/10$ is the reciprocal of its eigenvalue. The first still has to shrink by $0.9$ per step.
 
 ```{.python .live}
 alpha = 0.18    #@ slider 0.02 0.22 0.01
@@ -226,7 +227,7 @@ In a long narrow valley, gradient descent zigzags. A small step is slow along th
 
 ### Choosing the step as you go {#line-search}
 
-For most functions $L$ is not known, and it changes from place to place. A **backtracking line search** tries a long step and shortens it until $f$ goes down enough. "Enough" means at least a fixed share $c$ of what the slope promises. Along the line, the slope at $\alpha = 0$ is $-\|\nabla f\|^2$, so the test is
+For most functions $L$ is not known, and it changes from place to place. A **backtracking line search** tries a long step and shortens it until $f$ goes down enough. "Enough" means at least a fixed share $c$ of the decrease that the slope predicts. Along the line, the slope at $\alpha = 0$ is $-\|\nabla f\|^2$, so the test is
 
 $$ f(\mathbf x - \alpha\nabla f) \le f(\mathbf x) - c\,\alpha\,\|\nabla f\|^2, \qquad 0 < c < 1. $$ {#eq:armijo}
 
@@ -246,7 +247,7 @@ fail: no convergence after $k_{\max}$ steps
 
 **Does the inner loop end?** If the Hessian eigenvalues are at most $L$, then $f(\mathbf x - \alpha\mathbf g) \le f(\mathbf x) - \alpha\|\mathbf g\|^2 + \tfrac L2\alpha^2\|\mathbf g\|^2$. With $c = \tfrac12$, the test passes as soon as $\alpha \le 1/L$. So the search finds a safe step without knowing $L$.
 
-**Exact line search.** At the other extreme, choose $\alpha_k$ to minimize $f(\mathbf x_k - \alpha\,\nabla f(\mathbf x_k))$ exactly. For a quadratic this has a formula. Any quadratic with a symmetric positive definite Hessian $H$ can be written $f(\mathbf x) = f^* + \tfrac12(\mathbf x - \mathbf x^*)^{\mathsf T}H(\mathbf x - \mathbf x^*)$, and with $\mathbf g_k = \nabla f(\mathbf x_k)$, setting the derivative in $\alpha$ to zero gives $\alpha_k = \mathbf g_k^{\mathsf T}\mathbf g_k/\mathbf g_k^{\mathsf T}H\mathbf g_k$. The natural way to measure the error is the **energy norm** $\|\mathbf e\|_H = \sqrt{\mathbf e^{\mathsf T}H\mathbf e}$, because $f(\mathbf x) - f^* = \tfrac12\|\mathbf x - \mathbf x^*\|_H^2$.
+**Exact line search.** At the other extreme, choose $\alpha_k$ to minimize $f(\mathbf x_k - \alpha\,\nabla f(\mathbf x_k))$ exactly. For a quadratic this has a formula. Any quadratic with a symmetric positive definite Hessian $H$ can be written $f(\mathbf x) = f^* + \tfrac12(\mathbf x - \mathbf x^*)^{\mathsf T}H(\mathbf x - \mathbf x^*)$. With $\mathbf g_k = \nabla f(\mathbf x_k)$, setting the derivative with respect to $\alpha$ to zero gives $\alpha_k = \mathbf g_k^{\mathsf T}\mathbf g_k/\mathbf g_k^{\mathsf T}H\mathbf g_k$. The natural way to measure the error is the **energy norm** $\|\mathbf e\|_H = \sqrt{\mathbf e^{\mathsf T}H\mathbf e}$, because $f(\mathbf x) - f^* = \tfrac12\|\mathbf x - \mathbf x^*\|_H^2$.
 
 ::: {.theorem #thm:opt-steepest title="Steepest descent with exact line search on a quadratic"}
 Let $f(\mathbf x) = f^* + \tfrac12(\mathbf x - \mathbf x^*)^{\mathsf T}H(\mathbf x - \mathbf x^*)$, where $H$ is symmetric positive definite with eigenvalues in $[\mu, L]$, $\mu > 0$, and let $\kappa = L/\mu$. Let $\mathbf x_{k+1} = \mathbf x_k - \alpha_k\nabla f(\mathbf x_k)$ with the exact line search step $\alpha_k$. Then the errors $\mathbf e_k = \mathbf x_k - \mathbf x^*$ satisfy
@@ -267,13 +268,71 @@ For $\lambda \in [\mu, L]$, $|1 - \alpha^*\lambda|$ is largest at the ends, wher
 
 The line search does not need to know $\mu$ or $L$, yet it does as well as the best fixed step. It does not do better in the worst case: for $H = \operatorname{diag}(1, \kappa)$ and $\mathbf x_0 - \mathbf x^* = (\kappa, 1)$, one step gives $\mathbf x_1 - \mathbf x^* = \tfrac{\kappa - 1}{\kappa + 1}(\kappa, -1)$, and every later step reduces the energy norm by exactly $(\kappa - 1)/(\kappa + 1)$. That is the zigzag in the valley.
 
+### Data-driven: a few data points at a time {#sgd}
+
+When a model is fitted to data, the function to minimize is usually an average over the data points. For a model with coefficients $\mathbf c$ and $m$ points, the mean squared residual is
+
+$$ F(\mathbf c) = \frac1m\sum_{i=1}^m \ell_i(\mathbf c), \qquad \ell_i(\mathbf c) = \big(y_i - \text{model}(x_i; \mathbf c)\big)^2, $$ {#eq:average-loss}
+
+and its gradient is the average of the $m$ gradients $\nabla\ell_i$. One step of gradient descent therefore touches every data point. With millions of points, each step is expensive, and most of that work is spent making a step direction more precise than it needs to be.
+
+**Stochastic gradient descent** replaces the full average by the average over a small random **batch** $B$ of $b$ points, drawn anew at every step:
+
+$$ \mathbf c_{k+1} = \mathbf c_k - \alpha_k\,\frac1b\sum_{i\in B_k}\nabla\ell_i(\mathbf c_k). $$ {#eq:sgd}
+
+If the batch is drawn uniformly at random, the batch gradient is an unbiased estimate of $\nabla F$: its expected value is the true gradient ([Appendix A.5](Q-probability.html#expectation)). Each step is cheap, but noisy. With a fixed step size the iterates do not settle at the minimum; they keep moving around it, in a region whose size grows with $\alpha$. So the step size is reduced as the iteration goes on. Robbins and Monro ([1951](L-references.html#robbins-monro)) showed that steps with $\sum_k\alpha_k = \infty$ and $\sum_k\alpha_k^2 < \infty$, such as $\alpha_k = \alpha_0/k$, are enough for convergence under suitable conditions. The first condition lets the iterates travel any distance, and the second makes the noise die out.
+
+The box fits a straight line to $m = 100{,}000$ simulated points with both methods, and checks both against the exact least-squares answer from `np.linalg.lstsq`. The work is counted in passes through the data. One pass is one step of gradient descent, which uses the best fixed step of [[eq:gd-rate]] (the Hessian of $F$ is $\tfrac2m A^{\mathsf T}A$, which is close to $2\operatorname{diag}(1, \tfrac13)$ for these data, so $\mu \approx \tfrac23$, $L \approx 2$ and $\alpha^* \approx 0.75$). For stochastic gradient descent, one pass is $m/b$ steps, and the step size is $0.1/(1 + k)$ in pass $k = 0, 1, \ldots$
+
+```{.python .live}
+p = 5   #@ slider 3 10 1
+batch = 2**p
+rng = np.random.default_rng(3)
+m = 100_000
+x = rng.uniform(-1, 1, m)
+y = 2.0 - 3.0 * x + rng.normal(0, 0.5, m)        # simulated: truth c0 = 2, c1 = -3
+A = np.column_stack([np.ones(m), x])
+best = np.linalg.lstsq(A, y, rcond=None)[0]      # the exact least-squares answer, to check against
+
+def gradient(c, rows):
+    """Gradient of the mean squared residual over the given rows."""
+    r = y[rows] - A[rows] @ c
+    return -2 * A[rows].T @ r / len(r)
+
+passes = 5
+c_full = np.zeros(2); c_sgd = np.zeros(2)
+err_full = [np.linalg.norm(c_full - best)]; err_sgd = [np.linalg.norm(c_sgd - best)]
+steps_per_pass = m // batch
+for k in range(passes):
+    c_full = c_full - 0.75 * gradient(c_full, np.arange(m))         # one step uses every point
+    alpha = 0.1 / (1 + k)                                           # the step shrinks after each pass
+    for _ in range(steps_per_pass):
+        c_sgd = c_sgd - alpha * gradient(c_sgd, rng.integers(0, m, batch))
+    err_full.append(np.linalg.norm(c_full - best)); err_sgd.append(np.linalg.norm(c_sgd - best))
+
+print(f"least squares:       {best.round(4)}")
+print(f"gradient descent:    {c_full.round(4)}   ({passes} steps)")
+print(f"stochastic, b = {batch:<4} {c_sgd.round(4)}   ({passes * steps_per_pass} steps)")
+plt.figure()
+plt.semilogy(err_full, "o-", label="gradient descent, all points")
+plt.semilogy(err_sgd, "s-", label=f"stochastic, batches of {batch}")
+plt.xlabel("passes through the data"); plt.ylabel("distance from the least-squares answer")
+plt.legend(); plt.tight_layout(); plt.show()
+```
+
+After five passes, gradient descent has taken five steps and is still $0.11$ from the least-squares answer, since each step halves the error ($(\kappa - 1)/(\kappa + 1) = \tfrac12$ with $\kappa = 3$). With batches of 32, stochastic gradient descent has taken 15,625 steps and is within $0.007$ of it. It is within $0.04$ after the first pass already. Its error does not fall smoothly: each pass ends at a slightly different place, because of the noise in the steps. Move the slider to change the batch size. Larger batches give fewer, steadier steps.
+
+Is $0.007$ good enough? The data are noisy, and the standard errors of the fitted coefficients ([[eq:covariance]]) are about $0.002$ for the intercept and $0.003$ for the slope. Precision much beyond the uncertainty that the data themselves carry is not worth paying for. That is the reason stochastic methods stop early.
+
+For this linear problem, `lstsq` is still the right tool: it finds the exact answer in one pass. Stochastic gradient descent matters when the model is nonlinear in many parameters and the data are too large to use at once. It is the method, in many variants, by which the models of machine learning, including neural networks, are fitted to data. This course stops at the method itself.
+
 ## Newton's method and quasi-Newton methods
 
 Gradient descent uses only the slope. Newton's method uses the curvature as well: it jumps to the minimum of the quadratic model [[eq:quadratic-model]]. Setting the gradient of the model with respect to $\mathbf s$ to zero gives $\nabla f + H\mathbf s = \mathbf 0$. This is the same as solving $\nabla f = \mathbf 0$ with the method of [Chapter 2](02-roots.html), with $H$ as the Jacobian:
 
 $$ H(\mathbf x_k)\,\mathbf s = -\nabla f(\mathbf x_k), \qquad \mathbf x_{k+1} = \mathbf x_k + \mathbf s. $$ {#eq:newton-opt}
 
-It reaches the minimum of a quadratic in one step, whatever the condition number. Near a minimum where $H$ is positive definite, and $H$ changes smoothly (is Lipschitz continuous), it converges quadratically. Far away it can head for a saddle point or a maximum, so practical codes add safeguards.
+It reaches the minimum of a quadratic in one step, whatever the condition number. Near a minimum where $H$ is positive definite and changes smoothly (is Lipschitz continuous), it converges quadratically. Far away it can head for a saddle point or a maximum, so practical codes add safeguards.
 
 ::: {.algorithm #alg:newton-opt title="Newton's method with safeguards"}
 Input: $f$, $\nabla f$, the Hessian $H$, a starting point $\mathbf x$, a tolerance $\delta$, and a limit $k_{\max}$
@@ -383,12 +442,14 @@ A wrong formula for the gradient is the most common bug in optimization. Compare
 1. The Hessian of a quadratic has eigenvalues 1 and 100. Gradient descent with the best fixed step reduces the error by what factor per step, and about how many steps does each correct digit cost?
 2. Newton's method minimizes a quadratic in one step, whatever its condition number. Why is it not always the method of choice?
 3. In BFGS, why is the update skipped when $\mathbf y^{\mathsf T}\mathbf s \le 0$?
+4. Stochastic gradient descent with batches of 100 is run on $m = 10^6$ data points. How many steps make one pass through the data, and why is the step size reduced as the passes go on?
 
 <details><summary>Answers</summary>
 
 1. $\kappa = 100$, so the factor is $99/101 \approx 0.980$, and one digit costs $\ln 10/\ln(101/99) \approx 115$ steps.
 2. Each step needs the Hessian and a linear solve, $O(n^3)$ work for $n$ variables. Far from a minimum the Hessian may not be positive definite, and then the step can head for a saddle point or a maximum; [[thm:opt-newton-1d]] is only local.
 3. The update keeps $B$ positive definite only when $\mathbf y^{\mathsf T}\mathbf s > 0$. A positive definite $B$ makes $\mathbf p = -B\mathbf g$ a downhill direction, since $\mathbf g^{\mathsf T}\mathbf p = -\mathbf g^{\mathsf T}B\mathbf g < 0$.
+4. One pass is $10^6/100 = 10^4$ steps. Each batch gradient is a noisy estimate of the true gradient, so with a fixed step the iterates keep moving around the minimum. Shrinking the step makes the noise die out, as in the Robbins–Monro conditions.
 
 </details>
 :::
@@ -439,7 +500,7 @@ When the residuals are small, the last sum is small. Dropping it turns Newton's 
 
 $$ J^{\mathsf T}J\,\mathbf s = -J^{\mathsf T}\mathbf r. $$ {#eq:gauss-newton}
 
-These are the normal equations [[eq:normal]] for the linearized problem, so each step is an ordinary linear fit. Far from the solution the step can be much too long. The **Levenberg–Marquardt** method adds $\lambda I$, which is the regularization of [Chapter 5](05-linear.html#inverse) again. A small $\lambda$ gives Gauss–Newton. A large $\lambda$ gives a short step downhill, $\mathbf s \approx -\nabla \Phi/\lambda$.
+These are the normal equations [[eq:normal]] for the linearized problem, so each step is an ordinary linear fit. Far from the solution the step can be much too long. The **Levenberg–Marquardt** method adds $\lambda I$ to $J^{\mathsf T}J$, which is the regularization of [Chapter 5](05-linear.html#inverse) again. A small $\lambda$ gives Gauss–Newton. A large $\lambda$ gives a short step downhill, $\mathbf s \approx -\nabla \Phi/\lambda$.
 
 ::: {.algorithm #alg:lm title="Levenberg–Marquardt"}
 Input: residuals $\mathbf r(\mathbf p)$, their Jacobian $J(\mathbf p)$, a starting guess $\mathbf p$, a tolerance $\delta$, and a limit $k_{\max}$
@@ -482,7 +543,7 @@ print("least_squares:", least_squares(lambda p: holling(p, S) - v_obs, x0=[5, 1]
 
 $$ \operatorname{Cov}(\hat{\mathbf p}) \approx \hat\sigma^2(J^{\mathsf T}J)^{-1}, \qquad \hat\sigma^2 = \frac{\|\mathbf r\|^2}{m - n}. $$ {#eq:nonlinear-cov}
 
-Here $m$ is the number of measurements and $n$ the number of parameters. It is an approximation, so it deserves a test. A 95% interval is the estimate $\pm$ about 2 standard errors ([Appendix A.5](Q-probability.html#mean)). With few measurements, $\hat\sigma$ is itself uncertain, and statisticians widen the interval by using a slightly larger multiplier, the $t$ value for $m - n$ degrees of freedom, read from a table: for example 2.447 for 6 and 2.571 for 5.
+Here $m$ is the number of measurements and $n$ the number of parameters. It is an approximation, so it deserves a test. A 95% interval is the estimate $\pm$ about 2 standard errors ([Appendix A.5](Q-probability.html#mean)). With few measurements, $\hat\sigma$ is itself uncertain, so statisticians widen the interval with a slightly larger multiplier. This is the $t$ value for $m - n$ degrees of freedom, read from a table: for example, 2.447 for 6 degrees of freedom and 2.571 for 5.
 
 ### Test the method before trusting it {#recovery}
 
@@ -578,7 +639,7 @@ print("sides:", sol.x, " area:", -sol.fun, " fence used:", 2 * sol.x[0] + sol.x[
 
 The multiplier has a meaning: it is the rate at which the best value grows when the constraint is relaxed. With $F$ meters of fence the best area is $F^2/8$, and its derivative at $F = 100$ is $25$. One more meter of fence is worth about 25 m².
 
-An inequality such as $x \ge 0$ is either **active** (the solution sits on the boundary, and it acts like an equality) or it is not, and then it can be ignored. `minimize` sorts this out for you. If the objective and all constraints are linear, the problem is a **linear program**. Use `scipy.optimize.linprog`, which finds the global optimum.
+An inequality such as $x \ge 0$ is either **active**, when the solution sits on the boundary and the inequality acts like an equality, or inactive, when it can be ignored. `minimize` sorts this out for you. If the objective and all constraints are linear, the problem is a **linear program**. Use `scipy.optimize.linprog`, which finds the global optimum.
 
 
 ::: {.callout .quiz title="Check yourself"}
@@ -596,7 +657,7 @@ An inequality such as $x \ge 0$ is either **active** (the solution sits on the b
 :::
 
 ::: {.callout .next title="Where this leads"}
-With inequality constraints, the Lagrange condition becomes the Karush–Kuhn–Tucker (KKT) conditions, which add a sign condition on each multiplier, and require it to be zero unless its constraint is active. Nocedal and Wright, *Numerical Optimization* (2nd ed., Springer, 2006), proves the convergence of line-search, trust-region, quasi-Newton and constrained methods. Boyd and Vandenberghe, *Convex Optimization* (Cambridge University Press, 2004), develops the convex problems, including linear programs, where every local minimum is global. The conjugate gradient method of Chapter 5 is itself a minimizer of $\tfrac12\mathbf x^{\mathsf T}A\mathbf x - \mathbf b^{\mathsf T}\mathbf x$, with energy-norm error at most $2\big((\sqrt\kappa - 1)/(\sqrt\kappa + 1)\big)^k$ times the initial one, much better than the $\big((\kappa - 1)/(\kappa + 1)\big)^k$ of [[thm:opt-steepest]]. In Chapter 8, the least-squares methods of this chapter fit a differential equation to data.
+With inequality constraints, the Lagrange condition becomes the Karush–Kuhn–Tucker (KKT) conditions, which add a sign condition on each multiplier, and require it to be zero unless its constraint is active. Nocedal and Wright, *Numerical Optimization* (2nd ed., Springer, 2006), proves the convergence of line-search, trust-region, quasi-Newton and constrained methods. Boyd and Vandenberghe, *Convex Optimization* (Cambridge University Press, 2004), develops the convex problems, including linear programs, where every local minimum is global. The conjugate gradient method of Chapter 5 itself minimizes $\tfrac12\mathbf x^{\mathsf T}A\mathbf x - \mathbf b^{\mathsf T}\mathbf x$. Its energy-norm error after $k$ steps is at most $2\big((\sqrt\kappa - 1)/(\sqrt\kappa + 1)\big)^k$ times the initial one, much better than the $\big((\kappa - 1)/(\kappa + 1)\big)^k$ of [[thm:opt-steepest]]. In Chapter 8, the least-squares methods of this chapter fit a differential equation to data.
 :::
 
 ## Summary
@@ -606,6 +667,7 @@ With inequality constraints, the Lagrange condition becomes the Karush–Kuhn–
 | One variable, bracketed | `minimize_scalar` |
 | Smooth, several variables | BFGS, with a checked gradient |
 | Sum of squares | `least_squares` |
+| Average over too many data points to use at once | stochastic gradient descent, checked on a problem with a known answer |
 | Several local minima | many starting points, or a global search |
 | Linear objective and constraints | `linprog` |
 
@@ -613,60 +675,94 @@ With inequality constraints, the Lagrange condition becomes the Karush–Kuhn–
 
 ## Practice problems {#practice}
 
-These problems are similar in scope to exam questions: about 10–15 minutes each, by hand with a calculator, without a computer. A solution is hidden under each one.
+These problems are similar in scope to exam questions: about 10–15 minutes each, by hand with a calculator, without a computer. When a problem shows code and its output, read them; you do not need to run anything. A solution is hidden under each one.
 
 **Problem 1 (Engineering: an open water tank).** An open-top cylindrical tank must hold $V = \pi$ m³ of water. The metal for the bottom and the side costs the same per square meter.
 
-(a) Show that the area of metal is $A(r) = \pi r^2 + 2V/r$, and find the radius and height that minimize it.
+(a) Show that the area of metal is $A(r) = \pi r^2 + 2V/r$.
 
-(b) Show that $A$ is convex on $(0, \infty)$, and explain why your answer to (a) is the global minimum.
+(b) Find the radius and height that minimize $A$.
 
-(c) Do one pass of golden-section search ([[alg:golden]]) on $[0.5, 2]$, with $w \approx 0.618$. Find $c$ and $d$, decide which bracket is kept (you may use $A(c) \approx 9.47$ and $A(d) \approx 10.80$), and give the one new point to be evaluated.
+(c) Show that $A$ is convex on $(0, \infty)$.
 
-(d) How many passes are needed to shrink the bracket to a width of $10^{-3}$ m?
+(d) Explain why your answer to (b) is the global minimum.
+
+(e) Do one pass of golden-section search ([[alg:golden]]) on $[0.5, 2]$, with $w \approx 0.618$. Find $c$ and $d$.
+
+(f) Use $A(c) \approx 9.47$ and $A(d) \approx 10.80$ to decide which bracket is kept.
+
+(g) Give the one new point to be evaluated in the next pass.
+
+(h) Starting from $[0.5, 2]$, how many passes are needed to shrink the bracket to a width of $10^{-3}$ m?
 
 <details><summary>Solution</summary>
 
-(a) The height is $h = V/(\pi r^2)$. The bottom has area $\pi r^2$ and the side $2\pi rh = 2V/r$. Then $A'(r) = 2\pi r - 2V/r^2 = 0$ gives $r^3 = V/\pi = 1$, so $r = 1$ m and $h = V/\pi = 1$ m. The best open tank is as tall as its radius, and $A = 3\pi \approx 9.42$ m².
+(a) The height is $h = V/(\pi r^2)$. The bottom has area $\pi r^2$ and the side $2\pi rh = 2V/r$.
 
-(b) $A''(r) = 2\pi + 4V/r^3 > 0$ for every $r > 0$, so $A$ is convex on the convex set $(0, \infty)$. Then $r = 1$ is a strict local minimum by [[thm:opt-conditions]], and a global one by [[thm:opt-convex]].
+(b) $A'(r) = 2\pi r - 2V/r^2 = 0$ gives $r^3 = V/\pi = 1$, so $r = 1$ m and $h = V/\pi = 1$ m. The best open tank is as tall as its radius, and $A = 3\pi \approx 9.42$ m².
 
-(c) $b - a = 1.5$, so $c = 2 - 0.618(1.5) = 1.073$ and $d = 0.5 + 0.618(1.5) = 1.427$. Since $A(c) < A(d)$, keep $[a, d] = [0.5, 1.427]$. The old $c = 1.073$ becomes the new $d$, and the new point is $c = 1.427 - 0.618(0.927) = 0.854$.
+(c) $A''(r) = 2\pi + 4V/r^3 > 0$ for every $r > 0$, so $A$ is convex on the convex set $(0, \infty)$.
 
-(d) By [[thm:opt-golden]] the width after $k$ passes is $1.5\,w^k$. We need $k \ge \ln(1500)/\ln(1/w) = 7.31/0.481 \approx 15.2$, so 16 passes (18 evaluations of $A$).
+(d) Since $A$ is convex by (c), $r = 1$ is a strict local minimum by [[thm:opt-conditions]], and a global one by [[thm:opt-convex]].
+
+(e) $b - a = 1.5$, so $c = 2 - 0.618(1.5) = 1.073$ and $d = 0.5 + 0.618(1.5) = 1.427$.
+
+(f) Since $A(c) < A(d)$, keep $[a, d] = [0.5, 1.427]$.
+
+(g) The old $c = 1.073$ becomes the new $d$, and the new point is $c = 1.427 - 0.618(0.927) = 0.854$.
+
+(h) By [[thm:opt-golden]] the width after $k$ passes is $1.5\,w^k$. We need $k \ge \ln(1500)/\ln(1/w) = 7.31/0.481 \approx 15.2$, so 16 passes (18 evaluations of $A$).
 
 </details>
 
 **Problem 2 (Physics: equilibrium of two springs).** Two identical springs of stiffness $k = 10$ N/m hang in series from a ceiling, and a force $F = 2$ N pulls down on the lower end. Let $x_1$ and $x_2$ be the downward displacements of the joint and of the lower end. Ignoring the springs' weight, the potential energy is
 $$ U(x_1, x_2) = \tfrac12 k x_1^2 + \tfrac12 k (x_2 - x_1)^2 - F x_2. $$
 
-(a) Find the equilibrium from $\nabla U = \mathbf 0$, and explain the answer physically.
+(a) Find the equilibrium from $\nabla U = \mathbf 0$.
 
-(b) Find the Hessian $H$. Show that it is positive definite, and explain why the equilibrium is the global minimum of $U$.
+(b) Explain the answer to (a) physically.
 
-(c) Do one step of steepest descent with exact line search from $\mathbf x_0 = (0, 0)$, using $\alpha = \mathbf g^{\mathsf T}\mathbf g/\mathbf g^{\mathsf T}H\mathbf g$.
+(c) Find the Hessian $H$.
 
-(d) The eigenvalues of $H$ are $k(3 \pm \sqrt5)/2$. Show that [[thm:opt-steepest]] gives the factor $\sqrt5/3 \approx 0.745$, and find how many steps guarantee that $U - U^*$ has dropped by a factor $10^{10}$.
+(d) Show that $H$ is positive definite.
+
+(e) Explain why the equilibrium is the global minimum of $U$.
+
+(f) Do one step of steepest descent with exact line search from $\mathbf x_0 = (0, 0)$, using $\alpha = \mathbf g^{\mathsf T}\mathbf g/\mathbf g^{\mathsf T}H\mathbf g$.
+
+(g) The eigenvalues of $H$ are $k(3 \pm \sqrt5)/2$. Show that [[thm:opt-steepest]] gives the factor $\sqrt5/3 \approx 0.745$.
+
+(h) Using the factor from (g), find how many steps guarantee that $U - U^*$ has dropped by a factor $10^{10}$.
 
 <details><summary>Solution</summary>
 
-(a) $\partial U/\partial x_1 = kx_1 - k(x_2 - x_1) = 0$ and $\partial U/\partial x_2 = k(x_2 - x_1) - F = 0$. So $x_2 - x_1 = F/k = 0.2$ m and $x_1 = x_2 - x_1 = 0.2$ m, so $\mathbf x^* = (0.2, 0.4)$ m. Each spring carries the full force $F$ and stretches by $F/k$.
+(a) $\partial U/\partial x_1 = kx_1 - k(x_2 - x_1) = 0$ and $\partial U/\partial x_2 = k(x_2 - x_1) - F = 0$. Then $x_2 - x_1 = F/k = 0.2$ m and $x_1 = x_2 - x_1 = 0.2$ m, so $\mathbf x^* = (0.2, 0.4)$ m.
 
-(b) $H = k\begin{pmatrix} 2 & -1\\ -1 & 1\end{pmatrix} = \begin{pmatrix} 20 & -10\\ -10 & 10\end{pmatrix}$. Its trace, $30$, and determinant, $100$, are positive, so both eigenvalues are positive. $H$ is the same at every point, so $U$ is convex, and the equilibrium is a strict local minimum ([[thm:opt-conditions]]) and the global minimum ([[thm:opt-convex]]).
+(b) Each spring carries the full force $F$ and stretches by $F/k$.
 
-(c) $\mathbf g = \nabla U(\mathbf 0) = (0, -2)$, $H\mathbf g = (20, -20)$, so $\mathbf g^{\mathsf T}\mathbf g = 4$, $\mathbf g^{\mathsf T}H\mathbf g = 40$ and $\alpha = 0.1$. Then $\mathbf x_1 = \mathbf 0 - 0.1\,\mathbf g = (0, 0.2)$.
+(c) $H = k\begin{pmatrix} 2 & -1\\ -1 & 1\end{pmatrix} = \begin{pmatrix} 20 & -10\\ -10 & 10\end{pmatrix}$.
 
-(d) $(\kappa - 1)/(\kappa + 1) = (\lambda_{\max} - \lambda_{\min})/(\lambda_{\max} + \lambda_{\min}) = k\sqrt5/(3k) = \sqrt5/3$. Since $U - U^* = \tfrac12\|\mathbf e\|_H^2$, a factor $10^{10}$ in $U - U^*$ is a factor $10^5$ in the energy norm. The number of steps must be at least $\ln(10^5)/\ln(3/\sqrt5) \approx 11.51/0.294 \approx 39.2$, so 40 steps. This is a guarantee; a particular start can do better.
+(d) The trace of $H$, $30$, and its determinant, $100$, are positive, so both eigenvalues are positive.
+
+(e) $H$ is the same at every point, so $U$ is convex, and the equilibrium is a strict local minimum ([[thm:opt-conditions]]) and the global minimum ([[thm:opt-convex]]).
+
+(f) $\mathbf g = \nabla U(\mathbf 0) = (0, -2)$, $H\mathbf g = (20, -20)$, so $\mathbf g^{\mathsf T}\mathbf g = 4$, $\mathbf g^{\mathsf T}H\mathbf g = 40$ and $\alpha = 0.1$. Then $\mathbf x_1 = \mathbf 0 - 0.1\,\mathbf g = (0, 0.2)$.
+
+(g) $(\kappa - 1)/(\kappa + 1) = (\lambda_{\max} - \lambda_{\min})/(\lambda_{\max} + \lambda_{\min}) = k\sqrt5/(3k) = \sqrt5/3$.
+
+(h) Since $U - U^* = \tfrac12\|\mathbf e\|_H^2$, a factor $10^{10}$ in $U - U^*$ is a factor $10^5$ in the energy norm. The number of steps must be at least $\ln(10^5)/\ln(3/\sqrt5) \approx 11.51/0.294 \approx 39.2$, so 40 steps. This is a guarantee; a particular start can do better.
 
 </details>
 
-**Problem 3 (Chemistry: a first-order rate constant).** A reactant decays as $c(t) = e^{-kt}$ mol/L, with the starting concentration 1 mol/L known. Two hypothetical measurements are $c(1\text{ min}) = 0.61$ and $c(2\text{ min}) = 0.36$ mol/L.
+**Problem 3 (Chemistry: a first-order rate constant).** A reactant with a known starting concentration of 1 mol/L decays as $c(t) = e^{-kt}$ mol/L. Two hypothetical measurements are $c(1\text{ min}) = 0.61$ and $c(2\text{ min}) = 0.36$ mol/L.
 
-(a) Write the residuals $r_i(k)$ and the Jacobian entries $J_i = dr_i/dk$. Show that for one parameter the Gauss–Newton step [[eq:gauss-newton]] is $s = -\sum_i J_ir_i/\sum_i J_i^2$.
+(a) Write the residuals $r_i(k)$ and the Jacobian entries $J_i = dr_i/dk$.
 
-(b) Take one Gauss–Newton step from $k_0 = 0.4$ per minute. Use $e^{-0.4} \approx 0.6703$ and $e^{-0.8} \approx 0.4493$.
+(b) Show that for one parameter the Gauss–Newton step [[eq:gauss-newton]] is $s = -\sum_i J_ir_i/\sum_i J_i^2$.
 
-(c) With six measurements, this code
+(c) Take one Gauss–Newton step from $k_0 = 0.4$ per minute. Use $e^{-0.4} \approx 0.6703$ and $e^{-0.8} \approx 0.4493$.
+
+(d) With six measurements, this code
 
 ```python
 t = np.array([0.5, 1, 2, 3, 4, 6])                      # minutes
@@ -686,19 +782,33 @@ k = 0.4987 per minute, standard error 0.0046
 residuals: [-0.011  0.007 -0.001  0.004 -0.004  0.   ]
 ```
 
-Why does the code divide by `t.size - 1`? Give a 95% interval for $k$ (the $t$ value for 5 degrees of freedom is 2.571), and estimate the half-life. Do the residuals suggest that the first-order model is wrong?
+Why does the code divide by `t.size - 1`?
+
+(e) The $t$ value for 5 degrees of freedom is 2.571. Use it to give a 95% interval for $k$.
+
+(f) Using the fitted $k$, estimate the half-life.
+
+(g) Do the residuals suggest that the first-order model is wrong?
 
 <details><summary>Solution</summary>
 
-(a) $r_i = e^{-kt_i} - c_i$ and $J_i = -t_ie^{-kt_i}$. With one parameter, $J^{\mathsf T}J = \sum J_i^2$ and $J^{\mathsf T}\mathbf r = \sum J_ir_i$ are numbers, so $J^{\mathsf T}J\,s = -J^{\mathsf T}\mathbf r$ gives the formula.
+(a) $r_i = e^{-kt_i} - c_i$ and $J_i = -t_ie^{-kt_i}$.
 
-(b) $\mathbf r = (0.6703 - 0.61,\ 0.4493 - 0.36) = (0.0603,\ 0.0893)$ and $J = (-0.6703,\ -0.8987)$. Then $\sum J_ir_i = -0.0404 - 0.0803 = -0.1207$ and $\sum J_i^2 = 0.4493 + 0.8076 = 1.2569$, so $s = 0.0960$ and $k_1 = 0.496$ per minute. (The least-squares value for these two points is $0.504$; a second step reaches it to three digits.)
+(b) With one parameter, $J^{\mathsf T}J = \sum J_i^2$ and $J^{\mathsf T}\mathbf r = \sum J_ir_i$ are numbers, so $J^{\mathsf T}J\,s = -J^{\mathsf T}\mathbf r$ gives the formula.
 
-(c) $\hat\sigma^2 = \|\mathbf r\|^2/(m - n)$ by [[eq:nonlinear-cov]], with $m = 6$ measurements and $n = 1$ parameter. The interval is $0.4987 \pm 2.571(0.0046) = 0.4987 \pm 0.0118$, about $[0.487, 0.511]$ per minute. The half-life is $\ln 2/k \approx 1.39$ min. The residuals are small (at most 0.011) and change sign with no pattern, so they give no evidence against the model.
+(c) $\mathbf r = (0.6703 - 0.61,\ 0.4493 - 0.36) = (0.0603,\ 0.0893)$ and $J = (-0.6703,\ -0.8987)$. Then $\sum J_ir_i = -0.0404 - 0.0803 = -0.1207$ and $\sum J_i^2 = 0.4493 + 0.8076 = 1.2569$, so $s = 0.0960$ and $k_1 = 0.496$ per minute. (The least-squares value for these two points is $0.504$; a second step reaches it to three digits.)
+
+(d) $\hat\sigma^2 = \|\mathbf r\|^2/(m - n)$ by [[eq:nonlinear-cov]], with $m = 6$ measurements and $n = 1$ parameter.
+
+(e) The interval is $0.4987 \pm 2.571(0.0046) = 0.4987 \pm 0.0118$, about $[0.487, 0.511]$ per minute.
+
+(f) The half-life is $\ln 2/k \approx 1.39$ min.
+
+(g) The residuals are small (at most 0.011) and change sign with no pattern, so they give no evidence against the model.
 
 </details>
 
-**Problem 4 (Biology: the period of a daily rhythm).** An animal's activity is recorded every 2 hours for 3 days (simulated, hypothetical data), and the model $\cos(2\pi t/P)$ is fitted for the period $P$ from six starting guesses:
+**Problem 4 (Biology: the period of a daily rhythm).** An animal's activity is recorded every 2 hours for 3 days (the data here are simulated). The model $\cos(2\pi t/P)$ is fitted for the period $P$, starting from six different guesses:
 
 ```python
 rng = np.random.default_rng(3)
@@ -719,19 +829,23 @@ start 30 h: period  23.86 h, sum of squares   3.63, success True
 start 40 h: period  40.12 h, sum of squares  37.04, success True
 ```
 
-(a) Which period would you report, and what does `success True` mean for the other three?
+(a) Which period would you report?
 
-(b) Explain why the sum of squares, as a function of $P$, has many local minima over three days of data.
+(b) What does `success True` mean for the other three periods?
 
-(c) Suppose a third of the starting values in $[10, 40]$ lead to the best fit. How many random starts are needed to find it with probability at least 99%?
+(c) Explain why the sum of squares, as a function of $P$, has many local minima over three days of data.
+
+(d) Suppose a third of the starting values in $[10, 40]$ lead to the best fit. How many random starts are needed to find it with probability at least 99%?
 
 <details><summary>Solution</summary>
 
-(a) $P = 23.86$ h, which has by far the smallest sum of squares and was reached from three starts. `success True` only means that the solver stopped at a point where it could not go further downhill: a local minimum. It does not mean the global one.
+(a) $P = 23.86$ h, which has by far the smallest sum of squares and was reached from three starts.
 
-(b) Near $t = 70$ h, changing $P$ from 24 to 20 h changes the number of cycles from about 2.9 to 3.5, half a cycle. So as $P$ varies, the model moves in and out of phase with the late data, and the sum of squares rises and falls repeatedly.
+(b) `success True` only means that the solver stopped at a point where it could not go further downhill: a local minimum. It does not mean the global one.
 
-(c) All $N$ starts miss with probability $(2/3)^N \le 0.01$, so $N \ge \ln 0.01/\ln(2/3) \approx 11.4$: 12 starts. A better first guess is also available: the biology says a daily rhythm is near 24 h.
+(c) Near $t = 70$ h, changing $P$ from 24 to 20 h changes the number of cycles from about 2.9 to 3.5, a shift of about half a cycle. So as $P$ varies, the model moves in and out of phase with the late data, and the sum of squares rises and falls repeatedly.
+
+(d) All $N$ starts miss with probability $(2/3)^N \le 0.01$, so $N \ge \ln 0.01/\ln(2/3) \approx 11.4$: 12 starts. A better first guess is also available: the biology says a daily rhythm is near 24 h.
 
 </details>
 
@@ -741,9 +855,11 @@ start 40 h: period  40.12 h, sum of squares  37.04, success True
 
 (b) Take one step of Newton's method for a minimum, $x_1 = x_0 - f'(x_0)/f''(x_0)$, from $x_0 = 5$. Use $e^{-5} \approx 0.006738$.
 
-(c) The minimizer is $x^* = 4.96511$. Which theorem predicts how fast the iteration converges, and roughly how large will the error be after the next step?
+(c) The minimizer is $x^* = 4.96511$. Which theorem predicts how fast the iteration converges?
 
-(d) With $hc/k_B = 1.4388\times10^{-2}$ m·K, find the brightest wavelength for the Sun, whose effective temperature is 5772 K.
+(d) Using that theorem, roughly how large will the error be after the next step?
+
+(e) With $hc/k_B = 1.4388\times10^{-2}$ m·K, find the brightest wavelength for the Sun, whose effective temperature is 5772 K.
 
 <details><summary>Solution</summary>
 
@@ -751,9 +867,11 @@ start 40 h: period  40.12 h, sum of squares  37.04, success True
 
 (b) $f'(5) = -1 + 1/0.993262 = 0.006784$. Differentiating again, $f''(x) = 5/x^2 - e^{-x}/(1 - e^{-x})^2$, so $f''(5) = 0.2 - 0.006830 = 0.19317$. Then $x_1 = 5 - 0.006784/0.19317 = 5 - 0.0351 = 4.9649$.
 
-(c) $f$ is smooth near $x^*$ and $f''(x^*) > 0$, so [[thm:opt-newton-1d]] applies: the error is roughly squared at each step. The error of $x_1$ is about $2.3\times10^{-4}$, so the next is of order $10^{-8}$ (in fact $1.0\times10^{-8}$).
+(c) $f$ is smooth near $x^*$ and $f''(x^*) > 0$, so [[thm:opt-newton-1d]] applies: the error is roughly squared at each step.
 
-(d) $\lambda_{\max}T = hc/(k_Bx^*) = 1.4388\times10^{-2}/4.9651 = 2.898\times10^{-3}$ m·K, which is Wien's displacement law. For the Sun, $\lambda_{\max} = 2.898\times10^{-3}/5772$ m $\approx 502$ nm, in the green part of the spectrum.
+(d) The error of $x_1$ is about $2.3\times10^{-4}$, so the next is of order $10^{-8}$ (in fact $1.0\times10^{-8}$).
+
+(e) $\lambda_{\max}T = hc/(k_Bx^*) = 1.4388\times10^{-2}/4.9651 = 2.898\times10^{-3}$ m·K, which is Wien's displacement law. For the Sun, $\lambda_{\max} = 2.898\times10^{-3}/5772$ m $\approx 502$ nm, in the green part of the spectrum.
 
 </details>
 
@@ -781,33 +899,81 @@ It prints `steps 142, r = 0.740000, |V'(r)| = 8.9e-09, alpha = 0.00390625`. A co
 
 (b) The start $r = 0.4$ Å is on the steep repulsive wall of the potential. Explain why this start makes the bug costly.
 
-(c) Show that $V''(r_e) = 2Da^2 \approx 33.9$ eV/Å². Near $r_e$, $V \approx \tfrac12V''(r_e)(r - r_e)^2$. Show that for this quadratic the test in the `while` loop passes exactly when $\alpha \le 1/V''(r_e) \approx 0.0295$. Which $\alpha$ does the corrected code use near the minimum, and by what factor does each step shrink the error?
+(c) Show that $V''(r_e) = 2Da^2 \approx 33.9$ eV/Å².
+
+(d) Near $r_e$, $V \approx \tfrac12V''(r_e)(r - r_e)^2$. Show that for this quadratic the test in the `while` loop passes exactly when $\alpha \le 1/V''(r_e) \approx 0.0295$.
+
+(e) Using (d), which $\alpha$ does the corrected code use near the minimum?
+
+(f) By what factor does each step with that $\alpha$ shrink the error?
 
 <details><summary>Solution</summary>
 
-(a) $\alpha$ is never reset to 1, so it can only shrink. Put `alpha = 1.0` as the first line inside the `for` loop (before or after `g = dV(r)`), as in [[alg:descent]].
+(a) $\alpha$ is never reset to 1, so it can only shrink. Put `alpha = 1.0` inside the `for` loop, anywhere before the `while` loop, as in [[alg:descent]].
 
 (b) On the steep wall $|V'|$ is large, so the first steps need a very small $\alpha$ to pass the test. Without the reset, that small $\alpha$ (here $1/256$) is kept for the rest of the run, also in the gentle region near the minimum where a step 4 times longer would be accepted.
 
-(c) With $E = e^{-a(r - r_e)}$, $V' = 2DaE(1 - E)$ and $V'' = 2Da^2E(2E - 1)$, which is $2Da^2 = 2(4.7)(1.9)^2 \approx 33.9$ at $r_e$, where $E = 1$. For $V = \tfrac12Le^2$ with $e = r - r_e$ and $L = V''(r_e)$, $g = Le$ and the test is $\tfrac12L(1 - \alpha L)^2e^2 \le \tfrac12Le^2 - \tfrac12\alpha L^2e^2$, that is, $(1 - \alpha L)^2 \le 1 - \alpha L$, which holds exactly when $0 \le \alpha L \le 1$. Halving from 1, the first value below $0.0295$ is $1/64 \approx 0.0156$. Each step multiplies the error by $1 - L/64 \approx 0.47$. With $1/256$ the factor is $1 - L/256 \approx 0.87$, which explains the many extra steps.
+(c) With $E = e^{-a(r - r_e)}$, $V' = 2DaE(1 - E)$ and $V'' = 2Da^2E(2E - 1)$, which is $2Da^2 = 2(4.7)(1.9)^2 \approx 33.9$ at $r_e$, where $E = 1$.
+
+(d) For $V = \tfrac12Le^2$ with $e = r - r_e$ and $L = V''(r_e)$, $g = Le$ and the test is $\tfrac12L(1 - \alpha L)^2e^2 \le \tfrac12Le^2 - \tfrac12\alpha L^2e^2$, that is, $(1 - \alpha L)^2 \le 1 - \alpha L$, which holds exactly when $0 \le \alpha L \le 1$.
+
+(e) Halving from 1, the first value below $0.0295$ is $1/64 \approx 0.0156$.
+
+(f) Each step multiplies the error by $1 - L/64 \approx 0.47$. With $1/256$ the factor is $1 - L/256 \approx 0.87$, which explains the many extra steps.
 
 </details>
 
 **Problem 7 (Engineering: the strongest beam from a log).** The bending strength of a rectangular beam of width $w$ and height $h$ is proportional to $wh^2$. The beam is cut from a round log of diameter $d$, so $w^2 + h^2 = d^2$.
 
-(a) Use a Lagrange multiplier ([[eq:lagrange-multiplier]]) to find the best $w$ and $h$, and the multiplier $\lambda$. Check the hypothesis on $\nabla g$.
+(a) Check the hypothesis that $\nabla g \ne \mathbf 0$, where $g = w^2 + h^2 - d^2$.
 
-(b) Evaluate the answer for $d = 30$ cm.
+(b) Use a Lagrange multiplier ([[eq:lagrange-multiplier]]) to find the best $w$ and $h$, and the multiplier $\lambda$.
 
-(c) The constraint level is $d^2$. Use $\lambda$ to estimate how much $wh^2$ grows if the log is 31 cm instead of 30 cm.
+(c) Evaluate the answer to (b) for $d = 30$ cm.
+
+(d) The constraint level is $d^2$. Use $\lambda$ to estimate how much $wh^2$ grows if the log is 31 cm instead of 30 cm.
 
 <details><summary>Solution</summary>
 
-(a) Let $f = wh^2$ and $g = w^2 + h^2 - d^2$. Then $\nabla f = (h^2,\ 2wh)$ and $\nabla g = (2w,\ 2h)$, which is never zero on the circle. From $2wh = 2\lambda h$ with $h > 0$, $\lambda = w$. Then $h^2 = 2\lambda w = 2w^2$, and the constraint gives $3w^2 = d^2$. So $w = d/\sqrt3$, $h = \sqrt2\,w = d\sqrt{2/3}$, and $\lambda = d/\sqrt3$.
+(a) $\nabla g = (2w,\ 2h)$, which is never zero on the circle.
 
-(b) $w = 17.3$ cm, $h = 24.5$ cm, with $h/w = \sqrt2$.
+(b) Let $f = wh^2$. Then $\nabla f = (h^2,\ 2wh)$ and, from (a), $\nabla g = (2w,\ 2h)$. From $2wh = 2\lambda h$ with $h > 0$, $\lambda = w$. Then $h^2 = 2\lambda w = 2w^2$, and the constraint gives $3w^2 = d^2$. So $w = d/\sqrt3$, $h = \sqrt2\,w = d\sqrt{2/3}$, and $\lambda = d/\sqrt3$.
 
-(c) The best value grows at the rate $\lambda$ per unit of $d^2$. From 30 to 31 cm, $d^2$ grows by 61 cm², so $wh^2$ grows by about $17.32 \times 61 \approx 1057$ cm³. (The exact best value is $2d^3/(3\sqrt3)$, which grows by 1074 cm³.)
+(c) $w = 17.3$ cm, $h = 24.5$ cm, with $h/w = \sqrt2$.
+
+(d) The best value grows at the rate $\lambda$ per unit of $d^2$. From 30 to 31 cm, $d^2$ grows by 61 cm², so $wh^2$ grows by about $17.32 \times 61 \approx 1057$ cm³. (The exact best value is $2d^3/(3\sqrt3)$, which grows by 1074 cm³.)
+
+</details>
+
+**Problem 8 (Electrical engineering: a resistance from a data logger).** A data logger records the current $I$ through a resistor and the voltage $V$ across it (hypothetical data). Ohm's law says $V = cI$, where $c$ is the resistance in kΩ.
+
+| current $I$ (mA) | 1 | 2 | 3 | 4 |
+|:--|:--|:--|:--|:--|
+| voltage $V$ (V) | 2.1 | 3.9 | 6.2 | 7.8 |
+
+The average loss [[eq:average-loss]] is $F(c) = \tfrac14\sum_{i=1}^4\ell_i(c)$ with $\ell_i(c) = (V_i - cI_i)^2$.
+
+(a) Find the exact least-squares value of $c$ by setting $F'(c) = 0$.
+
+(b) Find the derivative $\ell_i'(c)$.
+
+(c) Do two steps of stochastic gradient descent [[eq:sgd]] with batches of one point, from $c_0 = 0$ with $\alpha = 0.05$, using point 3 for the first step and point 1 for the second.
+
+(d) Do one step of gradient descent with the full average $F'(c)$, from $c_0 = 0$ with $\alpha = 0.05$.
+
+(e) Explain why, with a fixed $\alpha$ and batches of one point, the stochastic iterates never settle exactly at the answer of (a).
+
+<details><summary>Solution</summary>
+
+(a) $F'(c) = -\tfrac12\sum_i I_i(V_i - cI_i) = 0$ gives $c = \sum_i I_iV_i/\sum_i I_i^2 = (2.1 + 7.8 + 18.6 + 31.2)/30 = 59.7/30 = 1.99$ kΩ.
+
+(b) $\ell_i'(c) = -2I_i(V_i - cI_i)$.
+
+(c) Step 1, point 3: $\ell_3'(0) = -2 \cdot 3 \cdot 6.2 = -37.2$, so $c_1 = 0 + 0.05 \cdot 37.2 = 1.86$. Step 2, point 1: $\ell_1'(1.86) = -2 \cdot 1 \cdot (2.1 - 1.86) = -0.48$, so $c_2 = 1.86 + 0.05 \cdot 0.48 = 1.884$.
+
+(d) $F'(0) = -\tfrac12 \cdot 59.7 = -29.85$, so $c_1 = 0.05 \cdot 29.85 \approx 1.49$. This one step used all four points; the two stochastic steps in (c) used two points and came closer to $1.99$.
+
+(e) Each point has its own best value $V_i/I_i$: $2.1$, $1.95$, $2.07$ and $1.95$. At $c = 1.99$ the full gradient is zero, but the gradient of a single point is not, so a step with a fixed $\alpha$ moves $c$ away again. The iterates keep moving near $1.99$; only a step size that shrinks to zero lets them settle.
 
 </details>
 

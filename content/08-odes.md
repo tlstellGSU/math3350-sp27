@@ -340,7 +340,7 @@ sol.nfev     # number of evaluations of f, a measure of cost
 
 Consider $y' = -\lambda\,(y - \cos t)$ with a large $\lambda$. After a short transient, the solution follows $\cos t$ smoothly. Even so, Euler multiplies any deviation by $(1 - h\lambda)$ at each step, so it is stable only when $|1 - h\lambda| \le 1$, that is, $h \le 2/\lambda$. The step is limited by stability, not by accuracy. Such problems are called **stiff**.
 
-**The test equation.** Near any solution, small differences obey a linear equation, and each mode behaves like $y' = \lambda y$, where $\lambda$ may now be any real or complex number (the $\lambda$ of the example above appears here as $-\lambda$). One step of a method turns $y_n$ into $R(z)\,y_n$ with $z = h\lambda$:
+**The test equation.** Near any solution, small differences obey a linear equation, and each mode behaves like $y' = \lambda y$, where $\lambda$ may now be any real or complex number. (The $\lambda$ of the example above corresponds to $-\lambda$ here.) One step of a method turns $y_n$ into $R(z)\,y_n$ with $z = h\lambda$:
 
 $$ R_{\text{Euler}}(z) = 1 + z, \qquad R_{\text{Heun}}(z) = 1 + z + \tfrac{z^2}{2}, \qquad R_{\text{RK4}}(z) = 1 + z + \tfrac{z^2}{2} + \tfrac{z^3}{6} + \tfrac{z^4}{24}. $$ {#eq:amplification}
 
@@ -486,7 +486,7 @@ One infected person in a fully susceptible population infects $R_0 = \beta/\gamm
 
 **Conservation.** The three derivatives add to zero, so $S + I + R = N$ at all times.
 
-**Final size.** Dividing $dS/dt$ by $dR/dt$ gives $dS/dR = -R_0S/N$, so $S = S(0)e^{-R_0R/N}$ when $R(0) = 0$. As $t\to\infty$, $I \to 0$, and the number $S_\infty$ never infected solves
+**Final size.** Dividing $dS/dt$ by $dR/dt$ gives $dS/dR = -R_0S/N$, so $S = S(0)e^{-R_0R/N}$ when $R(0) = 0$. As $t\to\infty$, $I \to 0$, and the number $S_\infty$ of people never infected satisfies
 
 $$ S_\infty = S(0)\, \exp\!\left(-R_0\, \frac{N - S_\infty}{N}\right). $$
 
@@ -549,7 +549,7 @@ print(f"simulation, t = 400:  {S[-1]:,.2f}")
 
 ## Data-driven: a real outbreak {#influenza}
 
-In January 1978, influenza spread through an English boarding school with 763 boys. These are the numbers confined to bed each day, from 22 January to 4 February, reported in the *British Medical Journal* of March 4, 1978 ([reference](L-references.html#bmj1978)). The report gave them in a graph, so the exact values differ a little between sources. These come from the [`outbreaks` R package](https://www.reconverse.org/outbreaks/reference/influenza_england_1978_school.html). In total, 512 boys became ill.
+In January 1978, influenza spread through an English boarding school with 763 boys. These are the numbers of boys confined to bed each day, from 22 January to 4 February, reported in the *British Medical Journal* of March 4, 1978 ([reference](L-references.html#bmj1978)). The report gave them in a graph, so the exact values differ a little between sources. These come from the [`outbreaks` R package](https://www.reconverse.org/outbreaks/reference/influenza_england_1978_school.html). In total, 512 boys became ill.
 
 ```{.python .live .setup}
 in_bed = np.array([3, 8, 26, 76, 225, 298, 258, 233, 189, 128, 68, 29, 14, 4])
@@ -571,7 +571,7 @@ compare one prediction that was not used in the fit with independent data
 return $\hat{\mathbf p}$, the uncertainties, and the result of the comparison
 :::
 
-The tolerances matter: the solver's error enters the residuals, and an error that changes as the parameters change makes the sum of squares rough, which confuses the optimizer.
+The tolerances matter. The solver's error enters the residuals. If that error changes as the parameters change, the sum of squares becomes rough, and that confuses the optimizer.
 
 ```{.python .live}
 def residuals(p, t, data):
@@ -592,7 +592,7 @@ plt.plot(tt, simulate_sir(beta, gamma, N_school, I_init, tt)[1], label="fitted S
 plt.xlabel("days after 22 January 1978"); plt.ylabel("boys"); plt.legend(); plt.tight_layout(); plt.show()
 ```
 
-Two parameters and a starting value follow 14 measurements closely. Many reports would stop here.
+With two parameters and a starting value, the model follows 14 measurements closely. Many reports would stop here.
 
 ### Validate: test a prediction that was not fitted {#validate}
 
@@ -622,7 +622,7 @@ Put $n$ points inside the interval, with spacing $h$, and replace each derivativ
 
 $$ \frac{-u_{i-1} + 2u_i - u_{i+1}}{h^2} = f_i, \qquad i = 1, \ldots, n, $$ {#eq:fd}
 
-which is the tridiagonal system of [Chapter 5](05-linear.html#sparse). From the table in [Chapter 4](04-calculus.html#derivatives), the second difference differs from $u''$ by $\tfrac{h^2}{12}u''''$ plus higher-order terms, so each row of [[eq:fd]] is off by $-\tfrac{h^2}{12}u''''$. Each equation is therefore wrong by $O(h^2)$. On $[0, 1]$ the system is also stable: the eigenvalues of [[eq:rod-eigenvalues]], divided by $h^2$, are all at least the smallest one, which is at least 8 and tends to $\pi^2$ as $h \to 0$. So the solution is wrong by $O(h^2)$ too, at least in the root-mean-square sense; the two theorems below make this precise and give the bound at every grid point.
+which is the tridiagonal system of [Chapter 5](05-linear.html#sparse). From the table in [Chapter 4](04-calculus.html#derivatives), the second difference differs from $u''$ by $\tfrac{h^2}{12}u''''$ plus higher-order terms, so each row of [[eq:fd]] is off by $-\tfrac{h^2}{12}u''''$. Each equation is therefore wrong by $O(h^2)$. On $[0, 1]$ the system is also stable: the smallest eigenvalue of [[eq:rod-eigenvalues]], divided by $h^2$, is at least 8 and tends to $\pi^2$ as $h \to 0$. So the solution is wrong by $O(h^2)$ too, at least in the root-mean-square sense; the two theorems below make this precise and give the bound at every grid point.
 
 ![The stencil. Each equation links a point to its two neighbors. The values at the ends are known and move to the right-hand side.](fig:stencil)
 
@@ -637,7 +637,7 @@ solve the tridiagonal system // Thomas algorithm, $O(n)$
 return $u_1, \ldots, u_n$, and check the observed order by halving $h$
 :::
 
-The system is solved by [[alg:thomas]] in $O(n)$ operations. That algorithm needs no pivoting when the matrix is symmetric positive definite, and part 1 of [[thm:bvp-stability]] below shows that it is whenever $r \ge 0$. (With $r = 0$ the rows are only weakly diagonally dominant, so positive definiteness is the reason that applies.) The setup cell turns both algorithms into code:
+The system is solved by [[alg:thomas]] in $O(n)$ operations. That algorithm needs no pivoting when the matrix is symmetric positive definite, and part 1 of [[thm:bvp-stability]] below shows that it is whenever $r \ge 0$. (With $r = 0$ the rows are only weakly diagonally dominant, so diagonal dominance alone does not settle it; positive definiteness does.) The setup cell turns both algorithms into code:
 
 ```{.python .live .setup}
 def thomas(lower, diag, upper, b):
@@ -742,7 +742,7 @@ Nonlinear boundary value problems lead to nonlinear systems with the same tridia
 
 <details><summary>Answers</summary>
 
-1. $-(\sin\pi x)'' = \pi^2\sin\pi x$, so $-u'' - \pi^2u = 0$, and $\sin 0 = \sin\pi = 0$. So this problem has two different solutions, $0$ and $\sin\pi x$: with $r$ negative, uniqueness can fail, which is why the theorem needs $r \ge 0$. (For reading: the optional proof uses $r \ge 0$ in parts 2 and 3.) Also, the matrix with the constant $r = -(2 - 2\cos\pi h)/h^2$ is singular, by [[eq:rod-eigenvalues]].
+1. $-(\sin\pi x)'' = \pi^2\sin\pi x$, so $-u'' - \pi^2u = 0$, and $\sin 0 = \sin\pi = 0$. So this problem has two different solutions, $0$ and $\sin\pi x$: with $r$ negative, uniqueness can fail, which is why the theorem needs $r \ge 0$. (For reading: the optional proof uses $r \ge 0$ in all three parts.) Also, the matrix with the constant $r = -(2 - 2\cos\pi h)/h^2$ is singular, by [[eq:rod-eigenvalues]].
 2. [[thm:bvp-convergence]]: the exact solution $x(1 - x)/2$ has $u'''' = 0$, so $M_4 = 0$ and the bound is zero.
 3. Also about 4: $e^x$ is smooth, so the error behaves like a constant times $h^2$, and [[thm:bvp-convergence]] guarantees it is at most $(b-a)^2M_4h^2/96$ with $M_4 = e$.
 
@@ -771,7 +771,9 @@ $$ \text{efficiency} = \frac{\tanh(m\ell)}{m\ell}. $$ {#eq:fin-efficiency}
 
 For $m = 15$ per meter and $\ell = 0.1$ m, $m\ell = 1.5$, so the efficiency is $0.905/1.5 = 0.60$.
 
-**The tip condition in the code.** The condition at the tip is on $\theta'$, not on $\theta$, so [[alg:fd]] and its two theorems do not apply as stated. A centered difference at the tip, $(\theta_{n+1} - \theta_{n-1})/(2h) = 0$, uses a "ghost" point outside the fin. It gives $\theta_{n+1} = \theta_{n-1}$, and the equation at the tip becomes $-2\theta_{n-1} + (2 + m^2h^2)\,\theta_n = 0$. That is the $-2$ in the code below. The matrix is no longer symmetric, but every row is strictly diagonally dominant ($2 + m^2h^2 > 2$), so [[alg:thomas]] still needs no pivoting. A one-sided difference at the tip would be only first order; the observed errors below show that the ghost point keeps the method second order. The constant $m$ depends on the heat-transfer coefficient, which is hard to calculate and easy to infer from data. We solve the equation with finite differences, and fit $m$ to thermometer readings:
+**The tip condition in the code.** The condition at the tip is on $\theta'$, not on $\theta$, so [[alg:fd]] and its two theorems do not apply as stated. A centered difference at the tip, $(\theta_{n+1} - \theta_{n-1})/(2h) = 0$, uses a "ghost" point outside the fin. It gives $\theta_{n+1} = \theta_{n-1}$, and the equation at the tip becomes $-2\theta_{n-1} + (2 + m^2h^2)\,\theta_n = 0$. That is the $-2$ in the code below. The matrix is no longer symmetric, but every row is strictly diagonally dominant ($2 + m^2h^2 > 2$), so [[alg:thomas]] still needs no pivoting. A one-sided difference at the tip would be only first order; the observed errors below show that the ghost point keeps the method second order.
+
+The constant $m$ depends on the heat-transfer coefficient, which is hard to calculate and easy to infer from data. We solve the equation with finite differences, and fit $m$ to thermometer readings:
 
 ```{.python .live .setup}
 def fin(m, length=0.1, excess=80.0, n=100):
@@ -805,7 +807,7 @@ print(f"efficiency: {100 * trapezoid(th, x) / (x[-1] - x[0]) / 80:.0f}% of the h
 This small example contains the whole course. A balance law gave the equation, a linear solver gave its solution, an exact formula verified the code, and data gave the one number that theory could not.
 
 ::: {.callout .next title="Where this leads"}
-Multistep methods (Adams and BDF) reuse earlier values instead of new stages, and their convergence theory adds a stability condition on the recurrence itself. Hairer, Nørsett and Wanner, *Solving Ordinary Differential Equations I: Nonstiff Problems*, and Hairer and Wanner, *Solving Ordinary Differential Equations II: Stiff and Differential-Algebraic Problems* (both Springer), are the standard references for order conditions, step-size control and stiffness. For orbits and other systems with a conserved energy, symplectic methods with a fixed step keep the energy error small and bounded over very long times; see Hairer, Lubich and Wanner, *Geometric Numerical Integration* (Springer). Chapter 9 uses these solvers to study equilibria, oscillations and chaos. The finite-difference theorems of the last section, consistency plus stability giving convergence, are the one-dimensional case of the error analysis of finite differences for partial differential equations, where the same maximum principle and comparison-function argument work for Poisson's equation in two and three dimensions; see R. J. LeVeque, *Finite Difference Methods for Ordinary and Partial Differential Equations* (SIAM, 2007; [reference](L-references.html#leveque)).
+Multistep methods (Adams and BDF) reuse earlier values instead of new stages, and their convergence theory adds a stability condition on the recurrence itself. Hairer, Nørsett and Wanner, *Solving Ordinary Differential Equations I: Nonstiff Problems*, and Hairer and Wanner, *Solving Ordinary Differential Equations II: Stiff and Differential-Algebraic Problems* (both Springer), are the standard references for order conditions, step-size control and stiffness. For orbits and other systems with a conserved energy, symplectic methods with a fixed step keep the energy error small and bounded over very long times; see Hairer, Lubich and Wanner, *Geometric Numerical Integration* (Springer). Chapter 9 uses these solvers to study equilibria, oscillations and chaos. The finite-difference theorems of the last section show that consistency plus stability gives convergence. They are the one-dimensional case of the error analysis of finite differences for partial differential equations, where the same maximum principle and comparison-function argument work for Poisson's equation in two and three dimensions; see R. J. LeVeque, *Finite Difference Methods for Ordinary and Partial Differential Equations* (SIAM, 2007; [reference](L-references.html#leveque)).
 :::
 
 ## Summary
@@ -823,25 +825,53 @@ Multistep methods (Adams and BDF) reuse earlier values instead of new stages, an
 
 ## Practice problems {#practice}
 
-These problems are similar in scope to exam questions: about 10–15 minutes each, by hand with a calculator, without a computer. A solution is hidden under each one.
+These problems are similar in scope to exam questions: about 10–15 minutes each, by hand with a calculator, without a computer. When a problem shows code and its output, read them; you do not need to run anything. A solution is hidden under each one.
 
 **Problem 1 (Chemistry: the reaction chain A → B → C).** In the first-order reactions $A \to B \to C$, the concentrations obey
 $$ a' = -k_1a, \qquad b' = k_1a - k_2b, \qquad c' = k_2b, $$
 with $a(0) = 1$ mol/L, $b(0) = c(0) = 0$, $k_1 = 1$ per minute and $k_2 = 2$ per minute.
 
-(a) Show that $a + b + c$ is constant. Verify that $b(t) = e^{-t} - e^{-2t}$, and find when $b$ is largest and its largest value.
+(a) Show that $a + b + c$ is constant.
 
-(b) Take two steps of Euler's method and one step of Heun's method [[eq:heun]] with $h = 0.1$ min. Compare $b$ with the exact $b(0.1) = 0.0861$ and $b(0.2) = 0.1484$.
+(b) Verify that $b(t) = e^{-t} - e^{-2t}$.
 
-(c) Now suppose B is very short-lived, with $k_2 = 1000$ per minute. Find the eigenvalues of the Jacobian, and the largest stable step for Euler's method. Why is this problem called stiff, and what would you use instead?
+(c) Find the time when $b$ is largest, and that largest value.
+
+(d) Take two steps of Euler's method with $h = 0.1$ min.
+
+(e) Take one step of Heun's method [[eq:heun]] with $h = 0.1$ min.
+
+(f) Compare your values of $b$ from (d) and (e) with the exact values $b(0.1) = 0.0861$ and $b(0.2) = 0.1484$.
+
+(g) Now suppose B is very short-lived, with $k_2 = 1000$ per minute. Find the eigenvalues of the Jacobian.
+
+(h) Using (g), find the largest stable step for Euler's method.
+
+(i) Why is this problem called stiff?
+
+(j) What would you use instead of Euler's method?
 
 <details><summary>Solution</summary>
 
-(a) $a' + b' + c' = -k_1a + k_1a - k_2b + k_2b = 0$. With $a = e^{-t}$, $b = e^{-t} - e^{-2t}$ gives $b' = -e^{-t} + 2e^{-2t}$ and $a - 2b = -e^{-t} + 2e^{-2t}$, so $b' = k_1a - k_2b$, and $b(0) = 0$. Then $b' = 0$ when $e^{-t} = 2e^{-2t}$, that is, $t = \ln 2 \approx 0.693$ min, where $b = \tfrac12 - \tfrac14 = 0.25$ mol/L.
+(a) $a' + b' + c' = -k_1a + k_1a - k_2b + k_2b = 0$.
 
-(b) Euler: the slope at the start is $(-1, 1, 0)$, so $(a, b, c) = (0.9, 0.1, 0)$ after one step. The slope there is $(-0.9,\ 0.9 - 0.2,\ 0.2) = (-0.9, 0.7, 0.2)$, so the second step gives $(0.81, 0.17, 0.02)$. Heun: $k_1 = (-1, 1, 0)$, the predicted point is $(0.9, 0.1, 0)$, and $k_2 = (-0.9, 0.7, 0.2)$, so $y_1 = (1, 0, 0) + 0.05\,(-1.9, 1.7, 0.2) = (0.905, 0.085, 0.01)$. Euler's $b$ is $0.1$ and $0.17$ against $0.0861$ and $0.1484$; Heun's $0.085$ is within $0.0011$. Both keep $a + b + c = 1$.
+(b) With $a = e^{-t}$, $b = e^{-t} - e^{-2t}$ gives $b' = -e^{-t} + 2e^{-2t}$ and $a - 2b = -e^{-t} + 2e^{-2t}$, so $b' = k_1a - k_2b$, and $b(0) = 0$.
 
-(c) The Jacobian $\begin{pmatrix} -k_1 & 0 & 0\\ k_1 & -k_2 & 0\\ 0 & k_2 & 0\end{pmatrix}$ is lower triangular, so its eigenvalues are $-1$, $-1000$ and $0$. By [[thm:ode-stability]], Euler needs $h \le 2/1000 = 0.002$ min, although $a$ and $c$ change on a time scale of a minute. The step is limited by stability, not accuracy: the problem is stiff. Backward Euler is stable for every $h$, and `solve_ivp` with `method="Radau"` or `"BDF"` would be the practical choice.
+(c) $b' = 0$ when $e^{-t} = 2e^{-2t}$, that is, $t = \ln 2 \approx 0.693$ min, where $b = \tfrac12 - \tfrac14 = 0.25$ mol/L.
+
+(d) Euler: the slope at the start is $(-1, 1, 0)$, so $(a, b, c) = (0.9, 0.1, 0)$ after one step. The slope there is $(-0.9,\ 0.9 - 0.2,\ 0.2) = (-0.9, 0.7, 0.2)$, so the second step gives $(0.81, 0.17, 0.02)$.
+
+(e) Heun: $k_1 = (-1, 1, 0)$, the predicted point is $(0.9, 0.1, 0)$, and $k_2 = (-0.9, 0.7, 0.2)$, so $y_1 = (1, 0, 0) + 0.05\,(-1.9, 1.7, 0.2) = (0.905, 0.085, 0.01)$.
+
+(f) Euler's $b$ is $0.1$ and $0.17$ against $0.0861$ and $0.1484$; Heun's $0.085$ is within $0.0011$. Both keep $a + b + c = 1$.
+
+(g) The Jacobian $\begin{pmatrix} -k_1 & 0 & 0\\ k_1 & -k_2 & 0\\ 0 & k_2 & 0\end{pmatrix}$ is lower triangular, so its eigenvalues are $-1$, $-1000$ and $0$.
+
+(h) By [[thm:ode-stability]], Euler needs $h \le 2/1000 = 0.002$ min.
+
+(i) The step from (h) is tiny, although $a$ and $c$ change on a time scale of a minute. The step is limited by stability, not accuracy: the problem is stiff.
+
+(j) Backward Euler is stable for every $h$, and `solve_ivp` with `method="Radau"` or `"BDF"` would be the practical choice.
 
 </details>
 
@@ -851,9 +881,13 @@ with $g = 9.81$ m/s² and terminal speed $v_T = 50$ m/s. The exact solution is $
 
 (a) Take two steps of Euler's method with $h = 1$ s. The exact values are $v(1) = 9.69$ and $v(2) = 18.67$ m/s.
 
-(b) On $0 \le v \le v_T$, show that $L = 2g/v_T$ is a Lipschitz constant (*hint:* the largest $|\partial f/\partial v|$, as in [Appendix A.4](D-odes.html#existence)) and that $|v''| \le M = 2g^2/v_T$ (*hint:* differentiate the equation, $v'' = \frac{\partial f}{\partial v}\,v'$). Evaluate the bound of [[thm:ode-euler-global]] at $t = 10$ s for $h = 0.1$ s. (Assume that the Euler values stay in $[0, v_T]$, which is true here; $e^{3.924} \approx 50.6$.)
+(b) Let $f(v)$ be the right-hand side of the equation. On $0 \le v \le v_T$, show that $L = 2g/v_T$ is a Lipschitz constant. (*Hint:* find the largest $|\partial f/\partial v|$, as in [Appendix A.4](D-odes.html#existence).)
 
-(c) The code
+(c) Show that $|v''| \le M = 2g^2/v_T$. (*Hint:* differentiate the equation, $v'' = \frac{\partial f}{\partial v}\,v'$.)
+
+(d) You may assume that the Euler values stay in $[0, v_T]$, which is true here, and use $e^{3.924} \approx 50.6$. Using $L$ from (b) and $M$ from (c), evaluate the bound of [[thm:ode-euler-global]] at $t = 10$ s for $h = 0.1$ s.
+
+(e) The code
 
 ```python
 g, vT, h = 9.81, 50.0, 0.1
@@ -864,35 +898,71 @@ exact = vT * np.tanh(g * 10 / vT)
 print(f"Euler v(10) = {v:.4f} m/s, exact {exact:.4f} m/s, error {abs(v - exact):.1e}")
 ```
 
-prints `Euler v(10) = 48.1579 m/s, exact 48.0621 m/s, error 9.6e-02`. Compare with (b), and explain the difference.
+prints `Euler v(10) = 48.1579 m/s, exact 48.0621 m/s, error 9.6e-02`. Compare this error with the bound from (d).
+
+(f) Explain the difference between the error and the bound.
 
 <details><summary>Solution</summary>
 
 (a) $v_1 = 0 + 1 \cdot 9.81 = 9.81$. Then $v_2 = 9.81 + 9.81\,(1 - 9.81^2/2500) = 9.81 + 9.81(0.9615) = 19.24$ m/s. Both are too large, by 0.12 and 0.57 m/s.
 
-(b) $\partial f/\partial v = -2gv/v_T^2$, so $|\partial f/\partial v| \le 2g/v_T = 0.392$ per second on $[0, v_T]$, and the mean value theorem gives $L = 2g/v_T$. Next, $v'' = -(2g/v_T^2)\,v\,v'$, with $0 \le v \le v_T$ and $0 \le v' \le g$, so $|v''| \le 2g^2/v_T$. Then $hM/(2L) = hg/2 = 0.49$ m/s and $e^{10L} - 1 \approx 49.6$, so the bound is about $24$ m/s.
+(b) $\partial f/\partial v = -2gv/v_T^2$, so $|\partial f/\partial v| \le 2g/v_T = 0.392$ per second on $[0, v_T]$, and the mean value theorem gives $L = 2g/v_T$.
 
-(c) The actual error, $0.096$ m/s, is about 250 times smaller than the bound. The bound allows errors to be amplified by $e^{Lt}$, because $L$ bounds $|\partial f/\partial v|$ without its sign. Here $\partial f/\partial v \le 0$: solutions approach each other as they near $v_T$, so errors made early are damped instead of amplified. The theorem is a guarantee, and here a very cautious one.
+(c) $v'' = -(2g/v_T^2)\,v\,v'$, with $0 \le v \le v_T$ and $0 \le v' \le g$, so $|v''| \le 2g^2/v_T$.
+
+(d) $hM/(2L) = hg/2 = 0.49$ m/s and $e^{10L} - 1 \approx 49.6$, so the bound is about $24$ m/s.
+
+(e) The actual error, $0.096$ m/s, is about 250 times smaller than the bound.
+
+(f) The bound allows errors to be amplified by $e^{Lt}$, because $L$ bounds $|\partial f/\partial v|$ without its sign. Here $\partial f/\partial v \le 0$: solutions approach each other as they near $v_T$, so errors made early are damped instead of amplified. The theorem is a guarantee, and here a very cautious one.
 
 </details>
 
-**Problem 3 (Geology: the lead-210 decay chain).** Lead-210, used to date lake and marine sediments from the last century or so, decays through bismuth-210 to polonium-210. The half-lives are 22.2 years, 5.01 days and 138.4 days. The numbers of atoms obey
+**Problem 3 (Geology: the lead-210 decay chain).** Lead-210, used to date lake and marine sediments from the last century or so, decays through bismuth-210 to polonium-210. The half-lives are 22.2 years, 5.01 days and 138.4 days. The numbers of atoms $P$, $B$ and $O$ obey
 $$ P' = -\lambda_PP, \qquad B' = \lambda_PP - \lambda_BB, \qquad O' = \lambda_BB - \lambda_OO, $$
 with decay constants $\lambda = \ln 2/(\text{half-life})$.
 
-(a) Compute $\lambda_P$, $\lambda_B$ and $\lambda_O$ per day ($\ln 2 \approx 0.693$, one year $= 365.25$ days). Find the eigenvalues of the Jacobian, the largest stable step for Euler's method, and the least number of Euler steps that a 100-year simulation needs.
+(a) Compute $\lambda_P$, $\lambda_B$ and $\lambda_O$ per day ($\ln 2 \approx 0.693$, one year $= 365.25$ days).
 
-(b) Backward Euler with a step of one year multiplies each mode by $1/(1 + h\lambda)$. Compute these factors, and compare them with the exact factors $e^{-h\lambda}$, which are about $10^{-22}$, $0.160$ and $0.9693$. What does backward Euler get right, and what does it get wrong?
+(b) Find the eigenvalues of the Jacobian.
 
-(c) After a few weeks, $B$ changes only as slowly as $P$. Setting $B' \approx 0$, find $B/P$, and show that the two isotopes then have the same activity $\lambda N$.
+(c) Find the largest stable step for Euler's method.
+
+(d) Using (c), find the least number of Euler steps that a 100-year simulation needs.
+
+(e) Backward Euler with a step of one year multiplies each mode by $1/(1 + h\lambda)$. Compute these factors.
+
+(f) Compare the factors from (e) with the exact factors $e^{-h\lambda}$, which are about $10^{-22}$, $0.160$ and $0.9693$.
+
+(g) What does backward Euler get right?
+
+(h) What does backward Euler get wrong?
+
+(i) After a few weeks, $B$ changes only on the slow time scale of $P$. Setting $B' \approx 0$, find $B/P$.
+
+(j) Using (i), show that the two isotopes then have the same activity $\lambda N$.
 
 <details><summary>Solution</summary>
 
-(a) $\lambda_P = 0.693/(22.2 \times 365.25) \approx 8.55\times10^{-5}$, $\lambda_B = 0.693/5.01 \approx 0.138$ and $\lambda_O = 0.693/138.4 \approx 0.00501$ per day. The Jacobian is lower triangular with diagonal $-\lambda_P, -\lambda_B, -\lambda_O$, which are its eigenvalues. Euler is stable only if $h \le 2/\lambda_B \approx 14.5$ days ([[thm:ode-stability]]), so 100 years need at least $36{,}525/14.456 \approx 2526.7$, that is 2527 steps, although $P$ changes on a scale of decades. The ratio $\lambda_B/\lambda_P \approx 1600$ makes the problem stiff.
+(a) $\lambda_P = 0.693/(22.2 \times 365.25) \approx 8.55\times10^{-5}$, $\lambda_B = 0.693/5.01 \approx 0.138$ and $\lambda_O = 0.693/138.4 \approx 0.00501$ per day.
 
-(b) With $h = 365.25$ days: $h\lambda_B \approx 50.5$, $h\lambda_O \approx 1.83$ and $h\lambda_P \approx 0.0312$, so the factors are $1/51.5 \approx 0.019$, $1/2.83 \approx 0.35$ and $1/1.0312 \approx 0.9697$. All are below 1, so nothing blows up. The slow lead-210 mode, which a 100-year study cares about, is off by about 0.05% per step; over 100 one-year steps this compounds to about 5% ($1.0005^{100} \approx 1.05$), so a 100-year run would use a shorter step or a higher-order method. The fast modes are damped, as they should be, but by the wrong amounts: 0.35 instead of 0.16 for polonium. The details of the first year are wrong; the long-term behavior is right.
+(b) The Jacobian is lower triangular with diagonal $-\lambda_P, -\lambda_B, -\lambda_O$, which are its eigenvalues.
 
-(c) $B' \approx 0$ gives $\lambda_BB \approx \lambda_PP$, so $B/P \approx \lambda_P/\lambda_B \approx 6.2\times10^{-4}$. Then the activities $\lambda_BB$ and $\lambda_PP$ are equal. This is why the activity of lead-210 in a sediment can be measured through its daughters once they have reached equilibrium: a few weeks for bismuth-210, about two years for polonium-210.
+(c) Euler is stable only if $h \le 2/\lambda_B \approx 14.5$ days ([[thm:ode-stability]]).
+
+(d) With that step, 100 years need at least $36{,}525/14.459 \approx 2526.1$, that is 2527 steps, although $P$ changes on a scale of decades. The ratio $\lambda_B/\lambda_P \approx 1600$ makes the problem stiff.
+
+(e) With $h = 365.25$ days: $h\lambda_B \approx 50.5$, $h\lambda_O \approx 1.83$ and $h\lambda_P \approx 0.0312$, so the factors are $1/51.5 \approx 0.019$, $1/2.83 \approx 0.35$ and $1/1.0312 \approx 0.9697$.
+
+(f) The slow lead-210 mode, which a 100-year study cares about, is off by about 0.05% per step; over 100 one-year steps this compounds to about 5% ($1.0005^{100} \approx 1.05$), so a 100-year run would use a shorter step or a higher-order method. The fast modes are damped, as they should be, but by the wrong amounts: 0.35 instead of 0.16 for polonium.
+
+(g) All the factors are between 0 and 1, so nothing blows up or oscillates, and every mode decays, as it should. The qualitative behavior is right, although the slow mode is off by a few percent over a century, as (f) shows.
+
+(h) The fast modes are damped by the wrong amounts, as (f) shows, so the details of the first year are wrong.
+
+(i) $B' \approx 0$ gives $\lambda_BB \approx \lambda_PP$, so $B/P \approx \lambda_P/\lambda_B \approx 6.2\times10^{-4}$.
+
+(j) From (i), the activities $\lambda_BB$ and $\lambda_PP$ are equal. This is why the activity of lead-210 in a sediment can be measured through its daughters once they have reached equilibrium: a few weeks for bismuth-210, about two years for polonium-210.
 
 </details>
 
@@ -930,43 +1000,85 @@ Euler h = 2pi/4000: energy error +7.2e-02, radius 1.170288
 RK4   h = 2pi/4000: energy error -2.3e-14, radius 1.000000
 ```
 
-(a) As a simpler model of an oscillation, take $x' = v$, $v' = -x$ with energy $E = \tfrac12(x^2 + v^2)$. Show that one Euler step multiplies $E$ by exactly $1 + h^2$. Relate this to $R(z) = 1 + z$ with $z = \pm ih$.
+(a) As a simpler model of an oscillation, take $x' = v$, $v' = -x$ with energy $E = \tfrac12(x^2 + v^2)$. Show that one Euler step multiplies $E$ by exactly $1 + h^2$.
 
-(b) What happens to the Euler orbit, according to the output? Is that consistent with (a)?
+(b) Relate the factor $1 + h^2$ from (a) to $R(z) = 1 + z$ with $z = \pm ih$.
 
-(c) Halving $h$ reduces Euler's energy error by a factor of only about 1.5, not 2. Why is that not a contradiction of first-order convergence? Why should you not read an order from the two RK4 lines?
+(c) What happens to the Euler orbit, according to the output?
+
+(d) Is your answer to (c) consistent with (a)?
+
+(e) Halving $h$ reduces Euler's energy error by a factor of only about 1.5, not 2. Why does that not contradict first-order convergence?
+
+(f) Why should you not read an order from the two RK4 lines?
 
 <details><summary>Solution</summary>
 
-(a) $x_{n+1} = x_n + hv_n$ and $v_{n+1} = v_n - hx_n$, so $x_{n+1}^2 + v_{n+1}^2 = x_n^2 + 2hx_nv_n + h^2v_n^2 + v_n^2 - 2hx_nv_n + h^2x_n^2 = (1 + h^2)(x_n^2 + v_n^2)$. The eigenvalues of this system are $\pm i$, so $z = \pm ih$ and $|R(z)|^2 = |1 \pm ih|^2 = 1 + h^2 > 1$: the imaginary axis is outside Euler's stability disk, and every step adds energy.
+(a) $x_{n+1} = x_n + hv_n$ and $v_{n+1} = v_n - hx_n$, so
+$$
+\begin{aligned}
+x_{n+1}^2 + v_{n+1}^2 &= x_n^2 + 2hx_nv_n + h^2v_n^2 + v_n^2 - 2hx_nv_n + h^2x_n^2\\
+&= (1 + h^2)(x_n^2 + v_n^2).
+\end{aligned}
+$$
 
-(b) Euler's energy rises by 0.11 (from $-0.5$ toward 0) and the radius grows by 29%: the planet spirals outward. This matches (a), where each step multiplies the size of the oscillation by $\sqrt{1 + h^2} > 1$.
+(b) The eigenvalues of this system are $\pm i$, so $z = \pm ih$ and $|R(z)|^2 = |1 \pm ih|^2 = 1 + h^2 > 1$: the imaginary axis is outside Euler's stability disk, and every step adds energy.
 
-(c) First order means the error is about $Ch$ *as $h \to 0$*. Here the error is not small (the radius is off by 17–29%), so higher-order terms still matter, and the ratio is still approaching 2. The RK4 errors are tiny. Rerunning in extended precision gives $-2.7\times10^{-13}$ at $h = 2\pi/2000$, the same as the printed value, so that one is the method's own error; at $h = 2\pi/4000$ it gives $-8.3\times10^{-15}$, so the printed $-2.3\times10^{-14}$ is mostly rounding from the 40,000 steps. The ratio of about 11 therefore mixes the method's error with rounding and does not measure the order.
+(c) Euler's energy rises by 0.11 (from $-0.5$ toward 0) and the radius grows by 29%: the planet spirals outward.
+
+(d) This matches (a), where each step multiplies the size of the oscillation by $\sqrt{1 + h^2} > 1$.
+
+(e) First order means the error is about $Ch$ *as $h \to 0$*. Here the error is not small (the radius is off by 17–29%), so higher-order terms still matter, and the ratio is still approaching 2.
+
+(f) The RK4 errors are tiny. Rerunning in extended precision gives $-2.7\times10^{-13}$ at $h = 2\pi/2000$, the same as the printed value, so that one is the method's own error; at $h = 2\pi/4000$ it gives $-8.3\times10^{-15}$, so the printed $-2.3\times10^{-14}$ is mostly rounding from the 40,000 steps. The ratio of about 11 therefore mixes the method's error with rounding and does not measure the order.
 
 </details>
 
 **Problem 5 (Neuroscience: the leaky integrate-and-fire neuron).** Below threshold, the membrane potential of a model neuron obeys
 $$ \tau_{\mathrm m} V' = -(V - E_L) + RI, $$
-with $\tau_{\mathrm m} = 10$ ms, $E_L = -65$ mV and a constant input $RI = 20$ mV (hypothetical but typical values). When $V$ reaches $V_{\text{th}} = -50$ mV, the neuron fires a spike and $V$ is reset to $E_L$.
+with $\tau_{\mathrm m} = 10$ ms, $E_L = -65$ mV and a constant input $RI = 20$ mV (hypothetical values). When $V$ reaches $V_{\text{th}} = -50$ mV, the neuron fires a spike and $V$ is reset to $E_L$.
 
-(a) Solve the equation with $V(0) = E_L$ (*hint:* with $u = V - E_L$ it is the cooling law of [Chapter 1](01-foundations.html), solved in [Appendix A.4](D-odes.html#exact)), and show that the time to the first spike is $T = \tau_{\mathrm m}\ln\big(RI/(RI - (V_{\text{th}} - E_L))\big)$. Evaluate $T$ and the firing rate ($\ln 4 \approx 1.386$).
+(a) Solve the equation with $V(0) = E_L$. (*Hint:* with $u = V - E_L$ it is the cooling law of [Chapter 1](01-foundations.html), solved in [Appendix A.4](D-odes.html#exact).)
 
-(b) Take two Euler steps with $h = 1$ ms from $V = -65$ mV. The exact values are $-63.10$ and $-61.37$ mV. Explain from the shape of $V(t)$ why Euler's values are too high, and what that does to the computed spike time.
+(b) Using your solution from (a), show that the time to the first spike is $T = \tau_{\mathrm m}\ln\big(RI/(RI - (V_{\text{th}} - E_L))\big)$.
 
-(c) For which steps $h$ is Euler's method stable for this equation? What does Euler do with $h = 15$ ms?
+(c) Using $\ln 4 \approx 1.386$, evaluate $T$.
+
+(d) Using (c), find the firing rate.
+
+(e) Take two Euler steps with $h = 1$ ms from $V = -65$ mV. The exact values are $-63.10$ and $-61.37$ mV.
+
+(f) Explain from the shape of $V(t)$ why Euler's values in (e) are too high.
+
+(g) What does that overshoot do to the computed spike time?
+
+(h) For which steps $h$ is Euler's method stable for this equation?
+
+(i) What does Euler do with $h = 15$ ms?
 
 <details><summary>Solution</summary>
 
-(a) Let $u = V - E_L$. Then $\tau_{\mathrm m} u' = -u + RI$ with $u(0) = 0$, so $u = RI\,(1 - e^{-t/\tau_{\mathrm m}})$ and $V(t) = E_L + RI\,(1 - e^{-t/\tau_{\mathrm m}})$. Setting $V = V_{\text{th}}$ gives $e^{-T/\tau_{\mathrm m}} = 1 - (V_{\text{th}} - E_L)/RI$, which is the formula. Here $T = 10\ln(20/5) = 10\ln 4 \approx 13.9$ ms, and the neuron fires about $1000/13.9 \approx 72$ times per second.
+(a) Let $u = V - E_L$. Then $\tau_{\mathrm m} u' = -u + RI$ with $u(0) = 0$, so $u = RI\,(1 - e^{-t/\tau_{\mathrm m}})$ and $V(t) = E_L + RI\,(1 - e^{-t/\tau_{\mathrm m}})$.
 
-(b) $V' = (-(V + 65) + 20)/10$. At $V = -65$, $V' = 2$ mV/ms, so $V_1 = -63.0$. There $V' = 1.8$, so $V_2 = -61.2$. $V(t)$ is concave ($V'' = -(RI/\tau_{\mathrm m}^2)e^{-t/\tau_{\mathrm m}} < 0$), so each tangent line lies above the curve and Euler overshoots. The computed potential reaches threshold early, so the computed spike comes too soon and the computed firing rate is too high.
+(b) Setting $V = V_{\text{th}}$ gives $e^{-T/\tau_{\mathrm m}} = 1 - (V_{\text{th}} - E_L)/RI$, which is the formula.
 
-(c) Differences between solutions obey $u' = -u/\tau_{\mathrm m}$, the test equation with $\lambda = -1/\tau_{\mathrm m}$. By [[thm:ode-stability]], Euler is stable for $h \le 2\tau_{\mathrm m} = 20$ ms. With $h = 15$ ms, each step multiplies the difference from the steady state by $1 - h/\tau_{\mathrm m} = -0.5$: the values overshoot and oscillate around it while they converge. Stable, but useless for timing spikes.
+(c) $T = 10\ln(20/5) = 10\ln 4 \approx 13.9$ ms.
+
+(d) The neuron fires about $1000/13.9 \approx 72$ times per second.
+
+(e) $V' = (-(V + 65) + 20)/10$. At $V = -65$, $V' = 2$ mV/ms, so $V_1 = -63.0$. There $V' = 1.8$, so $V_2 = -61.2$.
+
+(f) $V(t)$ is concave ($V'' = -(RI/\tau_{\mathrm m}^2)e^{-t/\tau_{\mathrm m}} < 0$), so each tangent line lies above the curve and Euler overshoots.
+
+(g) The computed potential reaches threshold early, so the computed spike comes too soon and the computed firing rate is too high.
+
+(h) Differences between solutions obey $u' = -u/\tau_{\mathrm m}$, the test equation with $\lambda = -1/\tau_{\mathrm m}$. By [[thm:ode-stability]], Euler is stable for $h \le 2\tau_{\mathrm m} = 20$ ms.
+
+(i) With $h = 15$ ms, each step multiplies the difference from the steady state by $1 - h/\tau_{\mathrm m} = -0.5$: the values overshoot and oscillate around it while they converge. Stable, but useless for timing spikes.
 
 </details>
 
-**Problem 6 (Nuclear science: a radioactive decay chain).** In a decay chain, a parent nuclide decays at rate $\lambda_P$ into a daughter that itself decays at rate $\lambda_D$. With rates $\lambda_P = 0.054$ and $\lambda_D = 0.41$ per day (half-lives of about 12.8 and 1.7 days, roughly those of the fission products barium-140 and lanthanum-140), the parent fraction is $e^{-\lambda_Pt}$, and the daughter fraction $D(t)$ obeys
+**Problem 6 (Nuclear science: a radioactive decay chain).** In a decay chain, a parent nuclide decays at rate $\lambda_P$ into a daughter that itself decays at rate $\lambda_D$. Take $\lambda_P = 0.054$ and $\lambda_D = 0.41$ per day. These give half-lives of about 12.8 and 1.7 days, roughly those of the fission products barium-140 and lanthanum-140. The parent fraction is $e^{-\lambda_Pt}$, and the daughter fraction $D(t)$ obeys
 $$ D' = \lambda_Pe^{-\lambda_Pt} - \lambda_DD, \qquad D(0) = 0, $$
 with exact solution $D(t) = \dfrac{\lambda_P}{\lambda_D - \lambda_P}\big(e^{-\lambda_Pt} - e^{-\lambda_Dt}\big)$, the simplest case of Bateman's equations. A student tests a Heun solver:
 
@@ -1005,45 +1117,77 @@ h = 0.10   error 2.583e-04     1.98
 h = 0.05   error 1.299e-04     1.99
 ```
 
-(a) What does the last column measure? What order does the table show, and what order should Heun's method have?
+(a) What does the last column measure?
 
-(b) Find the bug and write the corrected line. Explain why the bug would *not* show up in the chapter's convergence test on the logistic equation.
+(b) What order does the table show?
 
-(c) After the fix, the error at $h = 0.05$ days is $3.8\times10^{-6}$. Predict the error at $h = 0.025$. When does the daughter fraction peak? (Set $D' = 0$.)
+(c) What order should Heun's method have?
+
+(d) Find the bug and write the corrected line.
+
+(e) Explain why the bug would *not* show up in the chapter's convergence test on the logistic equation.
+
+(f) After the fix, the error at $h = 0.05$ days is $3.8\times10^{-6}$. Predict the error at $h = 0.025$.
+
+(g) When does the daughter fraction peak? (Set $D' = 0$.)
 
 <details><summary>Solution</summary>
 
-(a) The ratio $E(2h)/E(h)$. A ratio of $2^p$ means order $p$; here it is 2, so the observed order is 1. Heun's method is second order, so the ratio should approach 4.
+(a) The ratio $E(2h)/E(h)$.
 
-(b) The second slope is evaluated at the wrong time. The line should be `k2 = f(t[k] + h, y[k] + h * k1)`, as in [[eq:heun]]. With the bug, $k_2 = f(t, y + hf) = f + hf_yf + O(h^2)$, which is missing the term $hf_t$, so the step is wrong by about $\tfrac{h^2}{2}f_t$: the local error is $O(h^2)$, and by [[thm:ode-one-step]] the global error is only $O(h)$. Here $f_t = -\lambda_P^2e^{-\lambda_Pt} \ne 0$ because the parent's decay feeds the daughter at a rate that changes with time. The logistic equation does not depend on $t$, so $f_t = 0$ and the bug has no effect there. A test problem should exercise every input of the function.
+(b) A ratio of $2^p$ means order $p$; here the ratio is about 2, so the observed order is 1.
 
-(c) Second order: halving $h$ divides the error by about 4, so about $9.5\times10^{-7}$. (Running it gives $9.46\times10^{-7}$.) From the exact solution, $D' = 0$ when $\lambda_Pe^{-\lambda_Pt} = \lambda_De^{-\lambda_Dt}$, that is, at $t = \dfrac{\ln(\lambda_D/\lambda_P)}{\lambda_D - \lambda_P} = \dfrac{\ln 7.59}{0.356} \approx 5.7$ days, when about $9.7\%$ of the original atoms are daughter atoms.
+(c) Heun's method is second order, so the ratio should approach 4.
+
+(d) The second slope is evaluated at the wrong time. The line should be `k2 = f(t[k] + h, y[k] + h * k1)`, as in [[eq:heun]].
+
+(e) With the bug, $k_2 = f(t, y + hf) = f + hf_yf + O(h^2)$, which is missing the term $hf_t$, so the step is wrong by about $\tfrac{h^2}{2}f_t$: the local error is $O(h^2)$, and by [[thm:ode-one-step]] the global error is only $O(h)$. Here $f_t = -\lambda_P^2e^{-\lambda_Pt} \ne 0$ because the parent's decay feeds the daughter at a rate that changes with time. The logistic equation does not depend on $t$, so $f_t = 0$ and the bug has no effect there. A test problem should exercise every input of the function.
+
+(f) Second order: halving $h$ divides the error by about 4, so about $9.5\times10^{-7}$. (Running it gives $9.46\times10^{-7}$.)
+
+(g) From the exact solution, $D' = 0$ when $\lambda_Pe^{-\lambda_Pt} = \lambda_De^{-\lambda_Dt}$, that is, at $t = \dfrac{\ln(\lambda_D/\lambda_P)}{\lambda_D - \lambda_P} = \dfrac{\ln 7.59}{0.356} \approx 5.7$ days, when about $9.7\%$ of the original atoms are daughter atoms.
 
 </details>
 
 **Problem 7 (Engineering: a cable under a uniform load).** A hypothetical cable spans $\ell = 4$ m with tension $T = 500$ N and carries a load of $w = 20$ N/m. For small sag, the sag $u(x)$ (downward, in meters) satisfies $-u'' = w/T$ with $u(0) = u(4) = 0$.
 
-(a) Use [[alg:fd]] with $n = 3$ inner points ($h = 1$ m). Write the three equations and solve them by hand.
+(a) Use [[alg:fd]] with $n = 3$ inner points ($h = 1$ m). Write the three equations.
 
-(b) Find the exact solution, and explain why your answers in (a) have no error at all.
+(b) Solve the equations of (a) by hand.
 
-(c) The load is changed to an uneven one, between $0$ and $30$ N/m along the cable. Without solving anything, show that for every $n$ the finite-difference sag is never negative and never more than $0.12$ m.
+(c) Find the exact solution.
+
+(d) Explain why your answers in (b) have no error at all.
+
+(e) The load is replaced by an uneven one that varies between $0$ and $30$ N/m along the cable. Without solving anything, show that for every $n$ the finite-difference sag is never negative.
+
+(f) Without solving anything, show that for every $n$ the finite-difference sag is never more than $0.12$ m.
 
 <details><summary>Solution</summary>
 
-(a) With $h = 1$ and $w/T = 0.04$, the equations are $2u_1 - u_2 = 0.04$, $-u_1 + 2u_2 - u_3 = 0.04$ and $-u_2 + 2u_3 = 0.04$. By symmetry $u_1 = u_3$, so $-2u_1 + 2u_2 = 0.04$. Adding this to the first equation gives $u_2 = 0.08$, and then $u_1 = u_3 = 0.06$ m.
+(a) With $h = 1$ and $w/T = 0.04$, the equations are $2u_1 - u_2 = 0.04$, $-u_1 + 2u_2 - u_3 = 0.04$ and $-u_2 + 2u_3 = 0.04$.
 
-(b) Integrating twice, $u = 0.02\,x(4 - x)$, which gives $u(1) = u(3) = 0.06$ and $u(2) = 0.08$. Since $u'''' = 0$, $M_4 = 0$ in [[thm:bvp-convergence]], so the error bound is zero: the centered second difference is exact for quadratics.
+(b) By symmetry $u_1 = u_3$, so $-2u_1 + 2u_2 = 0.04$. Adding this to the first equation gives $u_2 = 0.08$, and then $u_1 = u_3 = 0.06$ m.
 
-(c) Now $0 \le g_i = w(x_i)/T \le 30/500 = 0.06$ per meter, and $r = 0$. Since $A\mathbf u = \mathbf g \ge \mathbf 0$, part 2 of [[thm:bvp-stability]] gives $\mathbf u \ge \mathbf 0$. Part 3 gives $\|\mathbf u\|_\infty \le \tfrac18(b - a)^2\|\mathbf g\|_\infty = \tfrac{16}{8} \times 0.06 = 0.12$ m.
+(c) Integrating twice, $u = 0.02\,x(4 - x)$.
+
+(d) The exact solution gives $u(1) = u(3) = 0.06$ and $u(2) = 0.08$. Since $u'''' = 0$, $M_4 = 0$ in [[thm:bvp-convergence]], so the error bound is zero: the centered second difference is exact for quadratics.
+
+(e) Now $0 \le g_i = w(x_i)/T \le 30/500 = 0.06$ per meter, and $r = 0$. Since $A\mathbf u = \mathbf g \ge \mathbf 0$, part 2 of [[thm:bvp-stability]] gives $\mathbf u \ge \mathbf 0$.
+
+(f) With $0 \le g_i \le 0.06$ per meter, as in (e), part 3 of [[thm:bvp-stability]] gives $\|\mathbf u\|_\infty \le \tfrac18(b - a)^2\|\mathbf g\|_\infty = \tfrac{16}{8} \times 0.06 = 0.12$ m.
 
 </details>
 
 **Problem 8 (Geology: a geotherm with radioactive heating).** In a hypothetical crust of thickness $\ell = 30$ km, radioactive decay produces heat at a constant rate $H = 10^{-6}$ W/m³, and the conductivity is $k = 2.5$ W/(m·K). With $x$ the depth, the steady temperature satisfies $-kT'' = H$, with $T(0) = 10$ °C at the surface and $T(\ell) = 500$ °C at the base.
 
-(a) Show that $T(x) = T(0) + \big(T(\ell) - T(0)\big)\,x/\ell + \dfrac{H}{2k}\,x(\ell - x)$. How much warmer than the straight line is the middle of the crust, and what is the temperature there?
+(a) Show that $T(x) = T(0) + \big(T(\ell) - T(0)\big)\,x/\ell + \dfrac{H}{2k}\,x(\ell - x)$.
 
-(b) The code below prints `temperature at 15 km: 255000045.00 C`. Find the bug and write the corrected lines.
+(b) How much warmer than the straight line is the middle of the crust?
+
+(c) What is the temperature in the middle of the crust?
+
+(d) The code below prints `temperature at 15 km: 255000045.00 C`.
 
 ```python
 kc, H, depth, T_s, T_b = 2.5, 1e-6, 30e3, 10.0, 500.0    # W/(m K), W/m^3, m, deg C, deg C
@@ -1057,15 +1201,25 @@ T = np.linalg.solve(A, g)
 print(f"temperature at 15 km: {T[n // 2]:.2f} C")
 ```
 
-(c) After the fix, what does the code print, and why exactly that number?
+Find the bug and write the corrected lines.
+
+(e) After the fix, what does the code print?
+
+(f) Why does it print exactly that number?
 
 <details><summary>Solution</summary>
 
-(a) The linear part has second derivative 0, and $\big(\tfrac{H}{2k}x(\ell - x)\big)'' = \tfrac{H}{2k}(-2) = -H/k$, so $-kT'' = H$. At $x = 0$ and $x = \ell$ the quadratic term vanishes, so the end values hold. In the middle, the extra term is $H\ell^2/(8k) = 10^{-6} \times (3 \times 10^4)^2/20 = 45$ K, so $T(15\text{ km}) = 10 + 245 + 45 = 300$ °C.
+(a) The linear part has second derivative 0, and $\big(\tfrac{H}{2k}x(\ell - x)\big)'' = \tfrac{H}{2k}(-2) = -H/k$, so $-kT'' = H$. At $x = 0$ and $x = \ell$ the quadratic term vanishes, so the end values hold.
 
-(b) The end values must be divided by $h^2$, as in [[alg:fd]]: `g[0] += T_s / h**2` and `g[-1] += T_b / h**2`. Here $h^2 = 10^6$ m², so the bug multiplies the end values by $10^6$ relative to the rest. That is exactly what the output shows: $255 \times 10^6 + 45$.
+(b) In the middle, the extra term is $H\ell^2/(8k) = 10^{-6} \times (3 \times 10^4)^2/20 = 45$ K.
 
-(c) It prints `temperature at 15 km: 300.00 C`. The solution is quadratic, so the finite-difference values are exact by [[thm:bvp-convergence]] ($M_4 = 0$), and $x = 15$ km is the grid point with index $n//2 = 14$, that is $x_{15} = 15h$.
+(c) $T(15\text{ km}) = 10 + 245 + 45 = 300$ °C.
+
+(d) The end values must be divided by $h^2$, as in [[alg:fd]]: `g[0] += T_s / h**2` and `g[-1] += T_b / h**2`. Here $h^2 = 10^6$ m², so the bug multiplies the end values by $10^6$ relative to the rest. That is exactly what the output shows: $255 \times 10^6 + 45$.
+
+(e) It prints `temperature at 15 km: 300.00 C`.
+
+(f) The solution is quadratic, so the finite-difference values are exact by [[thm:bvp-convergence]] ($M_4 = 0$), and $x = 15$ km is the grid point with index $n//2 = 14$, that is $x_{15} = 15h$.
 
 </details>
 

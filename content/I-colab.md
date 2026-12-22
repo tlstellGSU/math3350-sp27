@@ -42,7 +42,7 @@ Assignments are **not** done in the chapter notebook. Each assignment gets a new
 
 ## Your own assignment notebook {#own-notebook}
 
-For every assignment, start a new, empty notebook. Writing your own notebook from the start is how you will work on the project and after the course, and it keeps your submission short: only your work, not the chapter.
+For every assignment, start a new, empty notebook. This is how you will work on the project and after the course. It also keeps your submission short: only your work, not the chapter.
 
 1. **Create it.** In Colab, **File → New notebook in Drive**. (In VS Code: open the Command Palette with Ctrl+Shift+P, or ⌘⇧P on a Mac, and run **Create: New Jupyter Notebook**.)
 2. **Name it** `A3_Lastname_Firstname.ipynb`, with the assignment number. In Colab, click the name at the top left to change it.
@@ -60,9 +60,9 @@ For every assignment, start a new, empty notebook. Writing your own notebook fro
 
 You may copy any code from the chapters into your notebook and change it: the examples are there to be reused. Say in a comment where it came from, for example `# adapted from Chapter 3, spline example`.
 
-The **Run all** in step 7 is the real test. A notebook that only works because of cells you ran earlier, in another notebook or before you deleted them, fails there, and then fails for whoever grades it ([Appendix B.7](H-debugging.html#notebooks)).
+The **Run all** in step 7 is the real test. If a notebook works only because of cells you ran earlier (in another notebook, or before you deleted them), it fails there. It would fail the same way for whoever grades it ([Appendix B.7](H-debugging.html#notebooks)).
 
-Uploading puts a copy in your Google Drive, in a folder named **Colab Notebooks**. From then on, open it from **File → Open notebook** or from Drive.
+Uploading a chapter notebook puts a copy in your Google Drive, in a folder named **Colab Notebooks**. From then on, open it from **File → Open notebook** or from Drive.
 
 ## Saving and submitting {#save}
 

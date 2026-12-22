@@ -282,7 +282,7 @@ Divide by $\sum_j|x_j| > 0$.
 
 </details>
 
-Both hypotheses are needed. The columns of $\begin{pmatrix} 2 & -1\\ -1 & 2\end{pmatrix}$ add to 1, but it has a negative entry, and its eigenvalues are 1 and 3. If, in addition, every entry of some power of $P$ is positive, the Perron–Frobenius theorem says more: the eigenvalue 1 is simple, every other eigenvalue has $|\lambda| < 1$, and the steady state has positive entries (Horn and Johnson, *Matrix Analysis*, Chapter 8). Then the chain forgets where it started and settles to that single steady state. The second-largest eigenvalue in size, $\lambda_2$, which can be negative or complex, sets how fast through $|\lambda_2|$. For the chain above, the eigenvalues are $1$, $0.5$ and $0.2$. The original PageRank algorithm ranks web pages in this way, with one "place" per page.
+Both hypotheses are needed. The columns of $\begin{pmatrix} 2 & -1\\ -1 & 2\end{pmatrix}$ add to 1, but it has a negative entry, and its eigenvalues are 1 and 3. If, in addition, every entry of some power of $P$ is positive, the Perron–Frobenius theorem says more: the eigenvalue 1 is simple, every other eigenvalue has $|\lambda| < 1$, and the steady state has positive entries (Horn and Johnson, *Matrix Analysis*, Chapter 8). Then the chain forgets where it started and settles to that single steady state. How fast it settles is set by $|\lambda_2|$, where $\lambda_2$ is the second-largest eigenvalue in size. It can be negative or complex. For the chain above, the eigenvalues are $1$, $0.5$ and $0.2$. The original PageRank algorithm ranks web pages in this way, with one "place" per page.
 
 
 ::: {.callout .quiz title="Check yourself"}
@@ -602,35 +602,68 @@ The QR algorithm in this chapter is the basic form. Library codes first reduce t
 
 These problems are similar in scope to exam questions: about 10–15 minutes each, by hand with a calculator, without a computer. A solution is hidden under each one.
 
-**Problem 1 (Physics: two coupled oscillators).** Two equal masses $m = 1$ kg are each held by a spring of stiffness $k = 16$ N/m to a wall, and joined to each other by a weaker spring of stiffness $k_c = 4.5$ N/m. The displacements $x_1$ and $x_2$ are measured from rest. (Two pendulums joined by a weak spring behave the same way for small swings, with $g/\ell$ in place of $k/m$.)
+**Problem 1 (Physics: two coupled oscillators).** Two equal masses $m = 1$ kg are each held to a wall by a spring of stiffness $k = 16$ N/m. They are joined to each other by a weaker spring of stiffness $k_c = 4.5$ N/m. The displacements $x_1$ and $x_2$ are measured from rest. (Two pendulums joined by a weak spring behave the same way for small swings, with $g/\ell$ in place of $k/m$.)
 
-(a) Use Newton's second law to show that $\ddot{\mathbf x} = -K\mathbf x$ with $K = \begin{pmatrix} 20.5 & -4.5\\ -4.5 & 20.5\end{pmatrix}$ s$^{-2}$. Show that $\mathbf x(t) = \mathbf v\cos(\omega t)$ is a solution exactly when $K\mathbf v = \omega^2\mathbf v$.
+(a) Use Newton's second law to show that $\ddot{\mathbf x} = -K\mathbf x$ with $K = \begin{pmatrix} 20.5 & -4.5\\ -4.5 & 20.5\end{pmatrix}$ s$^{-2}$.
 
-(b) Find the eigenvalues and eigenvectors of $K$ by hand, and the two angular frequencies. Describe each mode in words. Where do the eigenvalues lie relative to the Gershgorin disks of $K$?
+(b) Show that $\mathbf x(t) = \mathbf v\cos(\omega t)$ is a solution of the system in (a) exactly when $K\mathbf v = \omega^2\mathbf v$.
 
-(c) Mass 1 is pulled out by 1 cm and both masses are released from rest. Write $\mathbf x(t)$ as a combination of the modes, and show that $x_1(t) = \cos(4.5t)\cos(0.5t)$ cm and $x_2(t) = \sin(4.5t)\sin(0.5t)$ cm. *Hint:* $\cos A + \cos B = 2\cos\frac{A+B}{2}\cos\frac{A-B}{2}$ and $\cos A - \cos B = -2\sin\frac{A+B}{2}\sin\frac{A-B}{2}$. When does mass 1 first come to rest for a moment while mass 2 swings with the full amplitude?
+(c) Find the eigenvalues and eigenvectors of $K$ by hand.
+
+(d) Using (b) and (c), find the two angular frequencies.
+
+(e) Describe each mode in words.
+
+(f) Where do the eigenvalues lie relative to the Gershgorin disks of $K$?
+
+(g) Mass 1 is pulled out by 1 cm and both masses are released from rest. Write $\mathbf x(t)$ as a combination of the modes.
+
+(h) Show that $x_1(t) = \cos(4.5t)\cos(0.5t)$ cm and $x_2(t) = \sin(4.5t)\sin(0.5t)$ cm. *Hint:* $\cos a + \cos b = 2\cos\frac{a+b}{2}\cos\frac{a-b}{2}$ and $\cos a - \cos b = -2\sin\frac{a+b}{2}\sin\frac{a-b}{2}$.
+
+(i) When does mass 1 first come to rest for a moment while mass 2 swings with the full amplitude?
 
 <details><summary>Solution</summary>
 
-(a) Mass 1 feels $-kx_1$ from its wall spring and $-k_c(x_1 - x_2)$ from the coupling spring, so $m\ddot x_1 = -(k + k_c)x_1 + k_cx_2$, and similarly for mass 2. Dividing by $m = 1$ gives $K$ with $k + k_c = 20.5$ on the diagonal and $-k_c = -4.5$ off it. If $\mathbf x = \mathbf v\cos\omega t$, then $\ddot{\mathbf x} = -\omega^2\mathbf v\cos\omega t$, and $\ddot{\mathbf x} = -K\mathbf x$ for all $t$ exactly when $K\mathbf v = \omega^2\mathbf v$.
+(a) Mass 1 feels $-kx_1$ from its wall spring and $-k_c(x_1 - x_2)$ from the coupling spring, so $m\ddot x_1 = -(k + k_c)x_1 + k_cx_2$, and similarly for mass 2. Dividing by $m = 1$ gives $K$ with $k + k_c = 20.5$ on the diagonal and $-k_c = -4.5$ off it.
 
-(b) $\det(K - \lambda I) = (20.5 - \lambda)^2 - 4.5^2 = 0$ gives $\lambda = 16$ and $\lambda = 25$, with eigenvectors $(1, 1)$ and $(1, -1)$. So $\omega = 4$ and $5$ rad/s. In the slow mode the masses move together and the coupling spring is never stretched, so $\omega^2 = k/m$. In the fast mode they move in opposite directions, and the coupling spring adds $2k_c$. Both Gershgorin disks are $|z - 20.5| \le 4.5$, the interval $[16, 25]$ for real $z$, and the eigenvalues are exactly its two ends.
+(b) If $\mathbf x = \mathbf v\cos\omega t$, then $\ddot{\mathbf x} = -\omega^2\mathbf v\cos\omega t$, and $\ddot{\mathbf x} = -K\mathbf x$ for all $t$ exactly when $K\mathbf v = \omega^2\mathbf v$.
 
-(c) $\mathbf x(0) = (1, 0) = \tfrac12(1, 1) + \tfrac12(1, -1)$, and starting from rest means cosines only:
+(c) $\det(K - \lambda I) = (20.5 - \lambda)^2 - 4.5^2 = 0$ gives $\lambda = 16$ and $\lambda = 25$, with eigenvectors $(1, 1)$ and $(1, -1)$.
+
+(d) Each eigenvalue is $\omega^2$, so $\omega = 4$ and $5$ rad/s.
+
+(e) In the slow mode the masses move together and the coupling spring is never stretched, so $\omega^2 = k/m$. In the fast mode they move in opposite directions, and the coupling spring adds $2k_c$.
+
+(f) Both Gershgorin disks are $|z - 20.5| \le 4.5$, the interval $[16, 25]$ for real $z$, and the eigenvalues are exactly its two ends.
+
+(g) $\mathbf x(0) = (1, 0) = \tfrac12(1, 1) + \tfrac12(1, -1)$, and starting from rest means cosines only:
 $$ \mathbf x(t) = \tfrac12\begin{pmatrix} 1\\ 1\end{pmatrix}\cos 4t + \tfrac12\begin{pmatrix} 1\\ -1\end{pmatrix}\cos 5t. $$
-With $\cos a + \cos b = 2\cos\frac{a+b}{2}\cos\frac{a-b}{2}$ and $\cos a - \cos b = -2\sin\frac{a+b}{2}\sin\frac{a-b}{2}$, $x_1 = \cos(4.5t)\cos(0.5t)$ and $x_2 = \sin(4.5t)\sin(0.5t)$. The slow factor $\cos(0.5t)$ is zero first at $t = \pi \approx 3.14$ s. Then $x_1(t) = 0$ and $x_2(t) = \sin(4.5\pi) = 1$ cm: the energy has moved completely to mass 2.
+
+(h) With $\cos a + \cos b = 2\cos\frac{a+b}{2}\cos\frac{a-b}{2}$ and $\cos a - \cos b = -2\sin\frac{a+b}{2}\sin\frac{a-b}{2}$, $x_1 = \cos(4.5t)\cos(0.5t)$ and $x_2 = \sin(4.5t)\sin(0.5t)$.
+
+(i) The slow factor $\cos(0.5t)$ is zero first at $t = \pi \approx 3.14$ s. Then $x_1(t) = 0$ and $x_2(t) = \sin(4.5\pi) = 1$ cm: the energy has moved completely to mass 2.
 
 </details>
 
-**Problem 2 (Ecology: a Leslie matrix).** A hypothetical insect population has two age classes. First-year females have on average 0.8 daughters, 60% of them survive to a second year, and second-year females have 0.8 daughters and then die. So $\mathbf x_{k+1} = L\mathbf x_k$ with
+**Problem 2 (Ecology: a Leslie matrix).** A hypothetical insect population has two age classes. First-year females have on average 0.8 daughters each, and 60% of first-year females survive to a second year. Second-year females have 0.8 daughters each and then die. So $\mathbf x_{k+1} = L\mathbf x_k$ with
 
 $$ L = \begin{pmatrix} 0.8 & 0.8\\ 0.6 & 0\end{pmatrix}. $$
 
-(a) Find the eigenvalues of $L$ and an eigenvector for the larger one. What are the long-term growth rate and the stable age distribution?
+(a) Find the eigenvalues of $L$.
 
-(b) Show that $\mathbf w = (3, 2)$ satisfies $\mathbf w^{\mathsf T}L = 1.2\,\mathbf w^{\mathsf T}$, and that $\mathbf w$ is perpendicular to the eigenvector of the other eigenvalue. Use this to show that $c_1 \ne 0$ in [[thm:ch6-power]] (*hint:* multiply $\mathbf x_0 = c_1\mathbf v_1 + c_2\mathbf v_2$ on the left by $\mathbf w^{\mathsf T}$) for every starting population that is nonnegative and not zero.
+(b) Find an eigenvector for the larger eigenvalue.
 
-(c) This code runs the power method from $\mathbf x = (1, 0)$:
+(c) What is the long-term growth rate?
+
+(d) What is the stable age distribution?
+
+(e) Show that $\mathbf w = (3, 2)$ satisfies $\mathbf w^{\mathsf T}L = 1.2\,\mathbf w^{\mathsf T}$.
+
+(f) Show that $\mathbf w$ is perpendicular to the eigenvector of the other eigenvalue.
+
+(g) Use (e) and (f) to show that $c_1 \ne 0$ in [[thm:ch6-power]] for every starting population that is nonnegative and not zero. *Hint:* multiply $\mathbf x_0 = c_1\mathbf v_1 + c_2\mathbf v_2$ on the left by $\mathbf w^{\mathsf T}$.
+
+(h) This code runs the power method from $\mathbf x = (1, 0)$:
 
 ```python
 import numpy as np
@@ -659,15 +692,37 @@ It prints
 x = [0.66671183 0.33328817]
 ```
 
-From step 4 on, what is the ratio of successive errors? Explain its size and its sign with [[thm:ch6-power]]. Why is the rate not squared, as it was for the symmetric example in the chapter? About how many steps give an error below $10^{-10}$?
+From step 4 on, what is the ratio of successive errors?
+
+(i) Explain the size and the sign of the ratio in (h) with [[thm:ch6-power]].
+
+(j) Why is the rate in (h) not squared, as it was for the symmetric example in the chapter?
+
+(k) About how many steps of the code in (h) give an error below $10^{-10}$?
 
 <details><summary>Solution</summary>
 
-(a) $\det(L - \lambda I) = \lambda^2 - 0.8\lambda - 0.48 = 0$, so $\lambda = (0.8 \pm \sqrt{0.64 + 1.92})/2 = (0.8 \pm 1.6)/2$: $\lambda_1 = 1.2$ and $\lambda_2 = -0.4$. From the second row of $(L - 1.2I)\mathbf v = \mathbf 0$, $0.6v_1 = 1.2v_2$, so $\mathbf v_1 = (2, 1)$. The population grows by 20% a year, and in the long run two thirds of the females are in their first year.
+(a) $\det(L - \lambda I) = \lambda^2 - 0.8\lambda - 0.48 = 0$, so $\lambda = (0.8 \pm \sqrt{0.64 + 1.92})/2 = (0.8 \pm 1.6)/2$: $\lambda_1 = 1.2$ and $\lambda_2 = -0.4$.
 
-(b) $\mathbf w^{\mathsf T}L = (3\cdot0.8 + 2\cdot0.6,\ 3\cdot0.8) = (3.6, 2.4) = 1.2\,(3, 2)$. For $\lambda_2 = -0.4$, the first row gives $1.2v_1 + 0.8v_2 = 0$, so $\mathbf v_2 = (-2, 3)$, and $\mathbf w^{\mathsf T}\mathbf v_2 = -6 + 6 = 0$. (In general, $1.2\,\mathbf w^{\mathsf T}\mathbf v_2 = \mathbf w^{\mathsf T}L\mathbf v_2 = -0.4\,\mathbf w^{\mathsf T}\mathbf v_2$ forces $\mathbf w^{\mathsf T}\mathbf v_2 = 0$.) So if $\mathbf x_0 = c_1\mathbf v_1 + c_2\mathbf v_2$, then $\mathbf w^{\mathsf T}\mathbf x_0 = c_1\,\mathbf w^{\mathsf T}\mathbf v_1 = 8c_1$. Both entries of $\mathbf w$ are positive, so $\mathbf w^{\mathsf T}\mathbf x_0 > 0$ for any nonnegative, nonzero $\mathbf x_0$, and $c_1 > 0$.
+(b) From the second row of $(L - 1.2I)\mathbf v = \mathbf 0$, $0.6v_1 = 1.2v_2$, so $\mathbf v_1 = (2, 1)$.
 
-(c) The ratios are about $-0.41$, $-0.31$, $-0.34$ and $-0.33$, approaching $\lambda_2/\lambda_1 = -0.4/1.2 = -1/3$. The size is $|\lambda_2/\lambda_1|$, and the sign alternates because $\lambda_2 < 0$, so the $\mathbf v_2$ part of the vector changes sign every step. A full answer can simply say that [[thm:ch6-power]] proves the squared rate only for a symmetric matrix, and $L$ is not symmetric. (For the curious: the squared rate needs the dominant right eigenvector to be a left eigenvector as well, as it is for a symmetric matrix. Here the left eigenvector is $\mathbf w = (3, 2)$ from part (b), which is not parallel to $\mathbf v_1 = (2, 1)$.) From $4.87\times10^{-5}$ at step 8, another factor of about $5\times10^{-6}$ takes $\ln(4.9\times10^5)/\ln 3 \approx 12$ steps, so about 20 steps in all. The last line is the stable age distribution of part (a), $(2/3, 1/3)$.
+(c) The population grows by 20% a year.
+
+(d) In the long run two thirds of the females are in their first year.
+
+(e) $\mathbf w^{\mathsf T}L = (3\cdot0.8 + 2\cdot0.6,\ 3\cdot0.8) = (3.6, 2.4) = 1.2\,(3, 2)$.
+
+(f) For $\lambda_2 = -0.4$, the first row gives $1.2v_1 + 0.8v_2 = 0$, so $\mathbf v_2 = (-2, 3)$, and $\mathbf w^{\mathsf T}\mathbf v_2 = -6 + 6 = 0$. (In general, $1.2\,\mathbf w^{\mathsf T}\mathbf v_2 = \mathbf w^{\mathsf T}L\mathbf v_2 = -0.4\,\mathbf w^{\mathsf T}\mathbf v_2$ forces $\mathbf w^{\mathsf T}\mathbf v_2 = 0$.)
+
+(g) If $\mathbf x_0 = c_1\mathbf v_1 + c_2\mathbf v_2$, then $\mathbf w^{\mathsf T}\mathbf x_0 = c_1\,\mathbf w^{\mathsf T}\mathbf v_1 = 8c_1$. Both entries of $\mathbf w$ are positive, so $\mathbf w^{\mathsf T}\mathbf x_0 > 0$ for any nonnegative, nonzero $\mathbf x_0$, and $c_1 > 0$.
+
+(h) The ratios are about $-0.41$, $-0.31$, $-0.34$ and $-0.33$, approaching $\lambda_2/\lambda_1 = -0.4/1.2 = -1/3$. The last line is the stable age distribution of (d), $(2/3, 1/3)$.
+
+(i) The size is $|\lambda_2/\lambda_1|$, and the sign alternates because $\lambda_2 < 0$, so the $\mathbf v_2$ part of the vector changes sign every step.
+
+(j) A full answer can simply say that [[thm:ch6-power]] proves the squared rate only for a symmetric matrix, and $L$ is not symmetric. (For the curious: the squared rate needs the dominant right eigenvector to be a left eigenvector as well, as it is for a symmetric matrix. Here the left eigenvector is $\mathbf w = (3, 2)$ from (e), which is not parallel to $\mathbf v_1 = (2, 1)$.)
+
+(k) From $4.87\times10^{-5}$ at step 8, another factor of about $2\times10^{-6}$ takes $\ln(4.9\times10^5)/\ln 3 \approx 12$ steps, so about 20 steps in all.
 
 </details>
 
@@ -680,9 +735,15 @@ From step 4 on, what is the ratio of successive errors? Explain its size and its
 
 (a) Center each neuron's rates, and compute the covariance matrix $C = X^{\mathsf T}X/(m - 1)$ of [[eq:pca]] by hand.
 
-(b) Find the eigenvalues of $C$, the first principal component, and the share of the variance it explains. What is the score of trial 1 on the first component?
+(b) Find the eigenvalues of $C$.
 
-(c) A student runs
+(c) Find the first principal component.
+
+(d) What share of the variance does the first component explain?
+
+(e) What is the score of trial 1 on the first component?
+
+(f) A student runs
 
 ```python
 import numpy as np
@@ -702,15 +763,25 @@ first component: [-0.89442719 -0.4472136 ]
 share of variance: [0.71010205 0.28989795]
 ```
 
-The first component has the opposite sign to yours. Is that an error? The share of variance does not match your answer to (b). Find the bug, and correct the line.
+The first component has the opposite sign to yours. Is that an error?
+
+(g) The student's share of variance in (f) does not match your answer to (d). Find the bug, and correct the line.
 
 <details><summary>Solution</summary>
 
 (a) The means are 20 and 10. Centered, neuron 1 is $(3, -1, -3, 1, 0)$ and neuron 2 is $(2, -2, 0, 0, 0)$. The sums of squares are $20$ and $8$, and the sum of products is $3\cdot2 + (-1)(-2) = 8$. Dividing by $m - 1 = 4$ gives $C = \begin{pmatrix} 5 & 2\\ 2 & 2\end{pmatrix}$.
 
-(b) $\lambda^2 - 7\lambda + 6 = 0$, so $\lambda = 6$ and $1$. For $\lambda = 6$, $-v_1 + 2v_2 = 0$, so the first component is $(2, 1)/\sqrt5 \approx (0.894, 0.447)$. It explains $6/7 \approx 86\%$ of the variance. The neurons rise and fall together, and along this component neuron 1 moves twice as far as neuron 2. The score of trial 1 is $(3, 2)\cdot(2, 1)/\sqrt5 = 8/\sqrt5 \approx 3.58$.
+(b) $\lambda^2 - 7\lambda + 6 = 0$, so $\lambda = 6$ and $1$.
 
-(c) The sign is not an error: if $\mathbf v$ is a principal component, so is $-\mathbf v$. The bug is in `explained`. The variance along component $i$ is $\sigma_i^2/(m - 1)$, so the line should be `explained = sig**2 / np.sum(sig**2)`. Here $\sigma_1 = \sqrt{4\cdot6} \approx 4.899$ and $\sigma_2 = \sqrt{4\cdot1} = 2$. The buggy line gives $4.899/6.899 \approx 0.710$; the correct one gives $24/28 \approx 0.857$.
+(c) For $\lambda = 6$, $-v_1 + 2v_2 = 0$, so the first component is $(2, 1)/\sqrt5 \approx (0.894, 0.447)$. The neurons rise and fall together, and along this component neuron 1 moves twice as far as neuron 2.
+
+(d) It explains $6/7 \approx 86\%$ of the variance.
+
+(e) The score of trial 1 is $(3, 2)\cdot(2, 1)/\sqrt5 = 8/\sqrt5 \approx 3.58$.
+
+(f) The sign is not an error: if $\mathbf v$ is a principal component, so is $-\mathbf v$.
+
+(g) The bug is in `explained`. The variance along component $i$ is $\sigma_i^2/(m - 1)$, so the line should be `explained = sig**2 / np.sum(sig**2)`. Here $\sigma_1 = \sqrt{4\cdot6} \approx 4.899$ and $\sigma_2 = \sqrt{4\cdot1} = 2$. The buggy line gives $4.899/6.899 \approx 0.710$; the correct one gives $24/28 \approx 0.857$.
 
 </details>
 
@@ -718,19 +789,35 @@ The first component has the opposite sign to yours. Is that an error? The share 
 
 $$ P = \begin{pmatrix} 0.8 & 0.1 & 0\\ 0.2 & 0.8 & 0.2\\ 0 & 0.1 & 0.8\end{pmatrix}. $$
 
-(a) Show that $\mathbf 1^{\mathsf T}\mathbf p_{k+1} = \mathbf 1^{\mathsf T}\mathbf p_k$ for any column-stochastic $P$, so the total probability stays 1. Find the steady state of this chain by hand.
+(a) Show that $\mathbf 1^{\mathsf T}\mathbf p_{k+1} = \mathbf 1^{\mathsf T}\mathbf p_k$ for any column-stochastic $P$, so the total probability stays 1.
 
-(b) Use Gershgorin's theorem with column sums to give a second proof that every eigenvalue of a column-stochastic matrix has $|\lambda| \le 1$. *Hint:* column $j$ gives the disk $|z - P_{jj}| \le 1 - P_{jj}$; for $z$ in it, write $z = P_{jj} + (z - P_{jj})$ and use the triangle inequality $|a + b| \le |a| + |b|$ ([Appendix A.3](C-linear-algebra.html#complex)). What do the row-sum disks give for this $P$, and what do the column-sum disks give?
+(b) Find the steady state of this chain by hand.
 
-(c) Check that $(-1, 0, 1)$ is an eigenvector of $P$, and find its eigenvalue. The eigenvalues are $1$, $0.8$ and $0.6$. Starting in shape A, about how many nanoseconds pass before the distance to the steady state has shrunk by a factor of 1000?
+(c) Use Gershgorin's theorem with column sums to give a second proof that every eigenvalue of a column-stochastic matrix has $|\lambda| \le 1$. *Hint:* column $j$ gives the disk $|z - P_{jj}| \le 1 - P_{jj}$. For $z$ in it, write $z = P_{jj} + (z - P_{jj})$ and use the triangle inequality $|a + b| \le |a| + |b|$ ([Appendix A.3](C-linear-algebra.html#complex)).
+
+(d) For this $P$, what do the row-sum disks give?
+
+(e) For this $P$, what do the column-sum disks give?
+
+(f) Check that $(-1, 0, 1)$ is an eigenvector of $P$, and find its eigenvalue.
+
+(g) For reference, the three eigenvalues of $P$ are $1$, $0.8$ and $0.6$. Starting in shape A, about how many nanoseconds pass before the distance to the steady state has shrunk by a factor of 1000?
 
 <details><summary>Solution</summary>
 
-(a) $\mathbf 1^{\mathsf T}P = \mathbf 1^{\mathsf T}$ because the columns add to 1, so $\mathbf 1^{\mathsf T}\mathbf p_{k+1} = \mathbf 1^{\mathsf T}P\mathbf p_k = \mathbf 1^{\mathsf T}\mathbf p_k$. For the steady state $(a, b, c)$, row 1 of $P\mathbf p = \mathbf p$ gives $0.8a + 0.1b = a$, so $b = 2a$. Row 3 gives $0.1b + 0.8c = c$, so $c = b/2 = a$. Then $a + 2a + a = 1$, and $\mathbf p = (0.25, 0.5, 0.25)$.
+(a) $\mathbf 1^{\mathsf T}P = \mathbf 1^{\mathsf T}$ because the columns add to 1, so $\mathbf 1^{\mathsf T}\mathbf p_{k+1} = \mathbf 1^{\mathsf T}P\mathbf p_k = \mathbf 1^{\mathsf T}\mathbf p_k$.
 
-(b) Column $j$ gives the disk with center $P_{jj}$ and radius $\sum_{i\ne j}P_{ij} = 1 - P_{jj}$, using $P_{ij} \ge 0$. Every point of that disk has $|z| \le P_{jj} + (1 - P_{jj}) = 1$. So every eigenvalue, which lies in one of the disks, has $|\lambda| \le 1$. For this $P$, the row disks are $|z - 0.8| \le 0.1$, $\le 0.4$ and $\le 0.1$, which only give $|\lambda| \le 1.2$. The column disks are all $|z - 0.8| \le 0.2$. They give $|\lambda| \le 1$, and also $\operatorname{Re}\lambda \ge 0.6$, so no eigenvalue is near $-1$, and the chain cannot flip back and forth from step to step.
+(b) For the steady state $(a, b, c)$, row 1 of $P\mathbf p = \mathbf p$ gives $0.8a + 0.1b = a$, so $b = 2a$. Row 3 gives $0.1b + 0.8c = c$, so $c = b/2 = a$. Then $a + 2a + a = 1$, and $\mathbf p = (0.25, 0.5, 0.25)$.
 
-(c) $P(-1, 0, 1) = (-0.8,\ -0.2 + 0.2,\ 0.8) = 0.8\,(-1, 0, 1)$, so the eigenvalue is $0.8$. The slowest part of the distance to the steady state shrinks like $0.8^k$, and $0.8^k = 10^{-3}$ at $k = \ln 10^{-3}/\ln 0.8 \approx 31$ ns. (A simulation from $\mathbf p_0 = (1, 0, 0)$ is consistent with this: the sum of the absolute differences from the steady state falls from $1.5$ to about $0.001$ after 31 steps.)
+(c) Column $j$ gives the disk with center $P_{jj}$ and radius $\sum_{i\ne j}P_{ij} = 1 - P_{jj}$, using $P_{ij} \ge 0$. Every point of that disk has $|z| \le P_{jj} + (1 - P_{jj}) = 1$. So every eigenvalue, which lies in one of the disks, has $|\lambda| \le 1$.
+
+(d) For this $P$, the row disks are $|z - 0.8| \le 0.1$, $\le 0.4$ and $\le 0.1$, which only give $|\lambda| \le 1.2$.
+
+(e) The column disks are all $|z - 0.8| \le 0.2$. They give $|\lambda| \le 1$, and also $\operatorname{Re}\lambda \ge 0.6$, so no eigenvalue is near $-1$, and the chain cannot flip back and forth from step to step.
+
+(f) $P(-1, 0, 1) = (-0.8,\ -0.2 + 0.2,\ 0.8) = 0.8\,(-1, 0, 1)$, so the eigenvalue is $0.8$.
+
+(g) The slowest part of the distance to the steady state shrinks like $0.8^k$, and $0.8^k = 10^{-3}$ at $k = \ln 10^{-3}/\ln 0.8 \approx 31$ ns. (A simulation from $\mathbf p_0 = (1, 0, 0)$ is consistent with this: the sum of the absolute differences from the steady state falls from $1.5$ to about $0.001$ after 31 steps.)
 
 </details>
 
@@ -740,19 +827,39 @@ $$ A = \begin{pmatrix} 3 & 3\\ 1 & 1\\ 1 & -1\end{pmatrix}, $$
 
 with one row per gauge and one column per load.
 
-(a) Compute $A^{\mathsf T}A$, the singular values of $A$, and the singular vectors $\mathbf v_1$, $\mathbf v_2$, $\mathbf u_1$, $\mathbf u_2$, by hand.
+(a) Compute $A^{\mathsf T}A$.
 
-(b) Find the best rank-1 approximation $A_1$, and check [[thm:ch6-eckart-young]] in both norms.
+(b) Using (a), find the singular values of $A$ by hand.
 
-(c) A colleague proposes the rank-1 matrix $B = \begin{pmatrix} 3 & 3\\ 1 & 1\\ 1 & 1\end{pmatrix}$, which matches five of the six readings exactly. Compute $\|A - B\|_2$ and compare. What is $\kappa_2(A)$, and how many digits would the normal equations lose compared with QR, in a least-squares problem with this matrix?
+(c) Find the singular vectors $\mathbf v_1$, $\mathbf v_2$, $\mathbf u_1$, $\mathbf u_2$ by hand.
+
+(d) Find the best rank-1 approximation $A_1$.
+
+(e) Check [[thm:ch6-eckart-young]] for $A_1$ in both norms.
+
+(f) A colleague proposes the rank-1 matrix $B = \begin{pmatrix} 3 & 3\\ 1 & 1\\ 1 & 1\end{pmatrix}$, which matches five of the six readings exactly. Compute $\|A - B\|_2$ and compare it with the error of $A_1$.
+
+(g) Find $\kappa_2(A)$.
+
+(h) In a least-squares problem with this matrix, how many digits would the normal equations lose, compared with QR?
 
 <details><summary>Solution</summary>
 
-(a) $A^{\mathsf T}A = \begin{pmatrix} 11 & 9\\ 9 & 11\end{pmatrix}$, with eigenvalues $20$ and $2$ and eigenvectors $\mathbf v_1 = (1, 1)/\sqrt2$ and $\mathbf v_2 = (1, -1)/\sqrt2$. So $\sigma_1 = \sqrt{20} = 2\sqrt5 \approx 4.47$ and $\sigma_2 = \sqrt2 \approx 1.41$. Then $\mathbf u_1 = A\mathbf v_1/\sigma_1 = (6, 2, 0)/(\sqrt2\cdot2\sqrt5) = (3, 1, 0)/\sqrt{10}$ and $\mathbf u_2 = A\mathbf v_2/\sigma_2 = (0, 0, 2)/2 = (0, 0, 1)$. (Each pair $\mathbf u_i, \mathbf v_i$ may be multiplied by $-1$ together.)
+(a) $A^{\mathsf T}A = \begin{pmatrix} 11 & 9\\ 9 & 11\end{pmatrix}$.
 
-(b) $A_1 = \sigma_1\mathbf u_1\mathbf v_1^{\mathsf T} = \frac{2\sqrt5}{\sqrt{10}\sqrt2}(3, 1, 0)^{\mathsf T}(1, 1) = \begin{pmatrix} 3 & 3\\ 1 & 1\\ 0 & 0\end{pmatrix}$. The error $A - A_1 = \begin{pmatrix} 0 & 0\\ 0 & 0\\ 1 & -1\end{pmatrix}$ is $\sigma_2\mathbf u_2\mathbf v_2^{\mathsf T}$. Its 2-norm is $\|(1, -1)\|_2 = \sqrt2 = \sigma_2$, and its Frobenius norm is $\sqrt{1 + 1} = \sqrt2$, which is $\sqrt{\sigma_2^2}$ since $p = 2$.
+(b) $A^{\mathsf T}A$ has eigenvalues $20$ and $2$. So $\sigma_1 = \sqrt{20} = 2\sqrt5 \approx 4.47$ and $\sigma_2 = \sqrt2 \approx 1.41$.
 
-(c) $A - B = \begin{pmatrix} 0 & 0\\ 0 & 0\\ 0 & -2\end{pmatrix}$, so $\|A - B\|_2 = 2 > \sqrt2$. Matching most entries is not the same as being close in norm, and the theorem guarantees that no rank-1 matrix beats $\sqrt2$. $\kappa_2(A) = \sigma_1/\sigma_2 = \sqrt{10} \approx 3.2$, so the normal equations, with $\kappa_2(A^{\mathsf T}A) = 10$, lose about one digit in place of the half digit that QR loses. Both are harmless here.
+(c) The eigenvectors of $A^{\mathsf T}A$ are $\mathbf v_1 = (1, 1)/\sqrt2$ and $\mathbf v_2 = (1, -1)/\sqrt2$. Then $\mathbf u_1 = A\mathbf v_1/\sigma_1 = (6, 2, 0)/(\sqrt2\cdot2\sqrt5) = (3, 1, 0)/\sqrt{10}$ and $\mathbf u_2 = A\mathbf v_2/\sigma_2 = (0, 0, 2)/2 = (0, 0, 1)$. (Each pair $\mathbf u_i, \mathbf v_i$ may be multiplied by $-1$ together.)
+
+(d) $A_1 = \sigma_1\mathbf u_1\mathbf v_1^{\mathsf T} = \frac{2\sqrt5}{\sqrt{10}\sqrt2}(3, 1, 0)^{\mathsf T}(1, 1) = \begin{pmatrix} 3 & 3\\ 1 & 1\\ 0 & 0\end{pmatrix}$.
+
+(e) The error $A - A_1 = \begin{pmatrix} 0 & 0\\ 0 & 0\\ 1 & -1\end{pmatrix}$ is $\sigma_2\mathbf u_2\mathbf v_2^{\mathsf T}$. Its 2-norm is $\|(1, -1)\|_2 = \sqrt2 = \sigma_2$, and its Frobenius norm is $\sqrt{1 + 1} = \sqrt2$, which is $\sqrt{\sigma_2^2}$ since $p = 2$.
+
+(f) $A - B = \begin{pmatrix} 0 & 0\\ 0 & 0\\ 0 & -2\end{pmatrix}$, so $\|A - B\|_2 = 2 > \sqrt2$. Matching most entries is not the same as being close in norm, and the theorem guarantees that no rank-1 matrix beats $\sqrt2$.
+
+(g) $\kappa_2(A) = \sigma_1/\sigma_2 = \sqrt{10} \approx 3.2$.
+
+(h) The normal equations, with $\kappa_2(A^{\mathsf T}A) = 10$, lose about one digit in place of the half digit that QR loses. Both are harmless here.
 
 </details>
 
@@ -762,9 +869,13 @@ $$ K = \begin{pmatrix} 30 & -10 & 0\\ -10 & 20 & -10\\ 0 & -10 & 10\end{pmatrix}
 
 in units of $10^7$ N/m, and each floor has mass $10^5$ kg. The vibration frequencies satisfy $\omega^2 = 100\lambda$ s$^{-2}$, where $\lambda$ is an eigenvalue of $K$. All numbers are hypothetical.
 
-(a) Draw the Gershgorin disks of $K$. What interval must contain its eigenvalues? Can Gershgorin's theorem alone show that $K$ is nonsingular?
+(a) Draw the Gershgorin disks of $K$.
 
-(b) Shifted inverse iteration with $\sigma = 0$ ([[alg:inverse-iteration]]):
+(b) Using (a), what interval must contain the eigenvalues of $K$?
+
+(c) Can Gershgorin's theorem alone show that $K$ is nonsingular?
+
+(d) This code runs shifted inverse iteration ([[alg:inverse-iteration]]) with $\sigma = 0$:
 
 ```python
 import numpy as np
@@ -780,7 +891,7 @@ for k in range(1, 7):
 print("eigvalsh:", np.linalg.eigvalsh(K))
 ```
 
-prints
+It prints
 
 ```
 1   lam = 2.73381295   residual = 1.1e+00
@@ -792,17 +903,41 @@ prints
 eigvalsh: [ 2.67949192 20.         37.32050808]
 ```
 
-Which eigenvalue does it find, and why that one? Explain the factor by which the residual shrinks each step. What is the lowest frequency of the building in Hz? Which shift would you use to find the middle eigenvalue quickly, and at what rate would it converge?
+Which eigenvalue does it find, and why that one?
 
-(c) Another student writes `z = np.linalg.solve(K - sigma, x)`. With $\sigma = 0$ the output is the same. What does `K - sigma` compute when $\sigma = 2$, and what is the correct line?
+(e) Explain the factor by which the residual in (d) shrinks each step.
+
+(f) What is the lowest frequency of the building in Hz?
+
+(g) Which shift would you use to find the middle eigenvalue quickly?
+
+(h) With the shift of (g), at what rate would the method converge?
+
+(i) Another student writes `z = np.linalg.solve(K - sigma, x)`. With $\sigma = 0$ the output is the same. What does `K - sigma` compute when $\sigma = 2$?
+
+(j) What is the correct line for the student in (i)?
 
 <details><summary>Solution</summary>
 
-(a) Row 1: $|z - 30| \le 10$, so $[20, 40]$ on the real line. Row 2: $|z - 20| \le 20$, so $[0, 40]$. Row 3: $|z - 10| \le 10$, so $[0, 20]$. $K$ is symmetric, so its eigenvalues are real ([[thm:ch6-spectral]]) and lie in $[0, 40]$. Gershgorin alone cannot exclude $\lambda = 0$, because two disks reach $0$. ($K$ is in fact positive definite, by the energy argument of Chapter 5, Problem 1.)
+(a) Row 1: $|z - 30| \le 10$, so $[20, 40]$ on the real line. Row 2: $|z - 20| \le 20$, so $[0, 40]$. Row 3: $|z - 10| \le 10$, so $[0, 20]$.
 
-(b) It finds the smallest eigenvalue, $\lambda \approx 2.6795$, because with $\sigma = 0$ the eigenvalue of $K$ closest to the shift becomes the largest eigenvalue of $K^{-1}$. The power method on $K^{-1}$ converges at the rate $|\lambda_{\min} - \sigma|/|\lambda_{\text{next}} - \sigma| = 2.68/20 \approx 0.13$, and the residuals shrink by about that factor: $1.6\times10^{-2}/1.2\times10^{-1} \approx 0.13$, $2.1\times10^{-3}/1.6\times10^{-2} \approx 0.13$. The lowest frequency is $\omega = 10\sqrt{2.6795} \approx 16.4$ rad/s, or $f = \omega/2\pi \approx 2.6$ Hz. For the middle eigenvalue $20$, take a shift near it, such as $\sigma = 19$: the distances are $1$, $16.3$ and $18.3$, so the rate is about $1/16.3 \approx 0.06$ per step.
+(b) $K$ is symmetric, so its eigenvalues are real ([[thm:ch6-spectral]]) and lie in $[0, 40]$.
 
-(c) `K - sigma` subtracts $\sigma$ from **every** entry, including the zeros, so for $\sigma = 2$ it is $\begin{pmatrix} 28 & -12 & -2\\ -12 & 18 & -12\\ -2 & -12 & 8\end{pmatrix}$, a different matrix. Only the diagonal should change: `z = np.linalg.solve(K - sigma * np.eye(3), x)`. With $\sigma = 0$ the two lines agree, so the test with $\sigma = 0$ cannot catch the bug.
+(c) No. Gershgorin alone cannot exclude $\lambda = 0$, because two disks reach $0$. ($K$ is in fact positive definite, by the energy argument of Chapter 5, Problem 1.)
+
+(d) It finds the smallest eigenvalue, $\lambda \approx 2.6795$, because with $\sigma = 0$ the eigenvalue of $K$ closest to the shift becomes the largest eigenvalue of $K^{-1}$.
+
+(e) The power method on $K^{-1}$ converges at the rate $|\lambda_{\min} - \sigma|/|\lambda_{\text{next}} - \sigma| = 2.68/20 \approx 0.13$, and the residuals shrink by about that factor: $1.6\times10^{-2}/1.2\times10^{-1} \approx 0.13$, $2.1\times10^{-3}/1.6\times10^{-2} \approx 0.13$.
+
+(f) The lowest frequency is $\omega = 10\sqrt{2.6795} \approx 16.4$ rad/s, or $f = \omega/2\pi \approx 2.6$ Hz.
+
+(g) For the middle eigenvalue $20$, take a shift near it, such as $\sigma = 19$.
+
+(h) With $\sigma = 19$ the distances are $1$, $16.3$ and $18.3$, so the rate is about $1/16.3 \approx 0.06$ per step.
+
+(i) `K - sigma` subtracts $\sigma$ from **every** entry, including the zeros, so for $\sigma = 2$ it is $\begin{pmatrix} 28 & -12 & -2\\ -12 & 18 & -12\\ -2 & -12 & 8\end{pmatrix}$, a different matrix.
+
+(j) Only the diagonal should change: `z = np.linalg.solve(K - sigma * np.eye(3), x)`. With $\sigma = 0$ the two lines agree, so the test with $\sigma = 0$ cannot catch the bug.
 
 </details>
 

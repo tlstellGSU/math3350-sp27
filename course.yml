@@ -16,6 +16,7 @@ office_hours: "TBD"
 instructor_github: "tlstellGSU"   # students invite this account to their private repositories
 repo_url: "https://github.com/tlstellGSU/math3350-sp27"          # e.g. https://github.com/<user>/<repo>; adds repo and Colab links
 branch: main
+site_url: "https://tlstellgsu.github.io/math3350-sp27/"   # links in the PDFs point here
 pyodide: "314.0.8"
 credit: "Some material adapted with permission from MATH 3350 materials by Dr. Yi Jiang, Georgia State University (Spring 2026)."
 
@@ -100,11 +101,11 @@ parts:
 chapters:
   - {n: 1, file: 01-foundations, title: "Foundations of Scientific Computing", model: "Law of cooling", data: "Predict from early measurements"}
   - {n: 2, file: 02-roots, title: "Root-Finding and Nonlinear Systems", model: "Satellite orbits", data: "Match a parameter to a measurement"}
-  - {n: 3, file: 03-fitting, title: "Interpolation and Least Squares", model: "Population growth law", data: "U.S. census"}
+  - {n: 3, file: 03-fitting, title: "Interpolation and Least Squares", model: "Population growth law", data: "U.S. census; is a trend real?"}
   - {n: 4, file: 04-calculus, title: "Numerical Differentiation and Integration", model: "The heat capacity of a solid (Debye model); pendulum period (Assignment 4)", data: "Speed and energy from sensors"}
-  - {n: 5, file: 05-linear, title: "Linear Systems", model: "Electric circuits, heat in a rod", data: "Sharpen a blurred signal"}
+  - {n: 5, file: 05-linear, title: "Linear Systems", model: "Electric circuits, heat in a rod and a plate", data: "Sharpen a blurred signal, smooth a noisy record"}
   - {n: 6, file: 06-eigen, title: "Eigenvalues, QR and the SVD", model: "Vibration modes, Markov chains", data: "Patterns in sensor data"}
-  - {n: 7, file: 07-optimization, title: "Optimization", model: "Best design, lowest energy", data: "Fit a predator's feeding rate"}
+  - {n: 7, file: 07-optimization, title: "Optimization", model: "Best design, lowest energy", data: "Fit a predator's feeding rate; fit a line to 100,000 points"}
   - {n: 8, file: 08-odes, title: "Solving Differential Equations", model: "SIR epidemic model", data: "A 1978 influenza outbreak"}
   - {n: 9, file: 09-dynamics, title: "Oscillations, Chaos and Neurons", model: "Pendulum, nerve cell", data: "Gate recordings"}
   - {n: 10, file: 10-markov, title: "Markov Chains and Probability", model: "Diffusion, genetic drift, ion channels, dimerization", data: "A transition matrix from a weather record"}

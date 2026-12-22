@@ -87,6 +87,7 @@
 <li>Solve it by Gaussian elimination and LU factorization, and explain why pivoting matters.</li>
 <li>Use the condition number to predict how many digits you can trust.</li>
 <li>Choose between direct and iterative methods, and use sparse matrices.</li>
+<li>Store a sparse matrix in CSR format, build one for a two-dimensional model, and explain how the ordering of the unknowns controls fill-in.</li>
 </ul>
 </div>
 <div class="callout prereq"><p class="callout-title">What you need</p><ul>
@@ -470,14 +471,191 @@ print(f&quot;memory: sparse {(A.data.nbytes + A.indices.nbytes + A.indptr.nbytes
 memory: sparse 4.0 MB, dense 80 GB
 </pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
 <p>A tridiagonal system takes <span class="math inline">\(O(n)\)</span> time. Using the structure turned an impossible problem into an instant one.</p>
+<h3 id="sparse-storage">Storing only the nonzeros</h3>
+<p>A sparse format stores each nonzero entry together with its position, and nothing else. Take</p>
+<p><span class="math display">\[ M = \begin{pmatrix} 4 &amp; 0 &amp; 0 &amp; 1\\ 0 &amp; 3 &amp; -1 &amp; 0\\ 2 &amp; 0 &amp; 5 &amp; 0\\ 0 &amp; 0 &amp; 0 &amp; 6 \end{pmatrix}, \]</span></p>
+<p>which has 7 nonzero entries out of 16. In this section rows and columns are counted from 0, as Python counts them.</p>
+<p><strong>Coordinate (COO) format</strong> keeps three lists of the same length: the row, the column and the value of each nonzero.</p>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">row</th>
+<th style="text-align: right;">0</th>
+<th style="text-align: right;">0</th>
+<th style="text-align: right;">1</th>
+<th style="text-align: right;">1</th>
+<th style="text-align: right;">2</th>
+<th style="text-align: right;">2</th>
+<th style="text-align: right;">3</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">column</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">value</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;"><span class="math inline">\(-1\)</span></td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">6</td>
+</tr>
+</tbody>
+</table></div>
+<p>COO is easy to build: to add an entry, append three numbers. It is wasteful for computing, because every entry repeats its row number.</p>
+<p><strong>Compressed sparse row (CSR) format</strong> lists the values row by row and replaces the row list by pointers to where each row starts:</p>
+<ul>
+<li><code>data</code> <span class="math inline">\(= [4, 1, 3, -1, 2, 5, 6]\)</span>, the values, row by row;</li>
+<li><code>indices</code> <span class="math inline">\(= [0, 3, 1, 2, 0, 2, 3]\)</span>, the column of each value;</li>
+<li><code>indptr</code> <span class="math inline">\(= [0, 2, 4, 6, 7]\)</span>, of length <span class="math inline">\(n + 1\)</span>: row <span class="math inline">\(i\)</span> is stored in positions <code>indptr[i]</code> up to, but not including, <code>indptr[i+1]</code>.</li>
+</ul>
+<p>So row 2 is in positions 4 and 5: the values <span class="math inline">\(2\)</span> and <span class="math inline">\(5\)</span>, in columns <span class="math inline">\(0\)</span> and <span class="math inline">\(2\)</span>. The last pointer is the number of nonzeros. With 8-byte values and 4-byte integers, CSR needs <span class="math inline">\(12\,\mathrm{nnz} + 4(n + 1)\)</span> bytes, where nnz is the number of nonzeros, against <span class="math inline">\(8n^2\)</span> bytes for the full array. <strong>CSC</strong> (compressed sparse column) is the same idea with the roles of rows and columns exchanged.</p>
+<p>The product <span class="math inline">\(M\mathbf x\)</span> visits each stored entry once:</p>
+<div id="alg-csr" class="algorithm">
+<p><span class="alg-title"><strong>Algorithm 5.5</strong> Matrix–vector product in CSR format</span></p>
+<p><strong>Input:</strong> <code>data</code>, <code>indices</code>, <code>indptr</code> of an <span class="math inline">\(n \times n\)</span> matrix <span class="math inline">\(A\)</span>, and a vector <span class="math inline">\(\mathbf x\)</span>, counting from 0<br />
+<strong>Output:</strong> <span class="math inline">\(\mathbf y = A\mathbf x\)</span></p>
+<ol type="1">
+<li><span class="lv0"><strong>for</strong> <span class="math inline">\(i = 0, \ldots, n-1\)</span> <strong>do</strong></span></li>
+<li><span class="lv1"><span class="math inline">\(y_i \gets 0\)</span></span></li>
+<li><span class="lv1"><strong>for</strong> <span class="math inline">\(p = \texttt{indptr}[i], \ldots, \texttt{indptr}[i+1] - 1\)</span> <strong>do</strong> <span class="math inline">\(y_i \gets y_i + \texttt{data}[p]\,x_{\texttt{indices}[p]}\)</span></span></li>
+<li><span class="lv0"><strong>return</strong> <span class="math inline">\(\mathbf y\)</span></span> <span class="note">one multiplication and one addition per nonzero: <span class="math inline">\(2\,\mathrm{nnz}\)</span> operations</span></li>
+</ol>
+</div>
+<p>For <span class="math inline">\(\mathbf x = (1, 2, 3, 4)\)</span>: row 0 gives <span class="math inline">\(4\cdot1 + 1\cdot4 = 8\)</span>, row 1 gives <span class="math inline">\(3\cdot2 + (-1)\cdot3 = 3\)</span>, row 2 gives <span class="math inline">\(2\cdot1 + 5\cdot3 = 17\)</span>, and row 3 gives <span class="math inline">\(6\cdot4 = 24\)</span>. A full product would take <span class="math inline">\(2n^2\)</span> operations, most of them multiplications by zero. Jacobi’s method and conjugate gradient, in <a href="#iterative">the next section</a>, touch <span class="math inline">\(A\)</span> only through this product, so each of their steps costs <span class="math inline">\(O(\mathrm{nnz})\)</span>.</p>
+<pre class="python live"><code>M = np.array([[4, 0, 0, 1], [0, 3, -1, 0], [2, 0, 5, 0], [0, 0, 0, 6]], dtype=float)
+A = sp.csr_matrix(M)
+print(&quot;data:   &quot;, A.data)
+print(&quot;indices:&quot;, A.indices)
+print(&quot;indptr: &quot;, A.indptr)
+
+def csr_times(data, indices, indptr, x):
+    &quot;&quot;&quot;Matrix-vector product from the three CSR arrays.&quot;&quot;&quot;
+    y = np.zeros(len(indptr) - 1)
+    for i in range(len(y)):
+        for p in range(indptr[i], indptr[i + 1]):
+            y[i] += data[p] * x[indices[p]]
+    return y
+
+x = np.array([1.0, 2.0, 3.0, 4.0])
+print(&quot;by the loop:&quot;, csr_times(A.data, A.indices, A.indptr, x), &quot;  by SciPy:&quot;, A @ x)</code></pre><div class="saved"><pre>data:    [ 4.  1.  3. -1.  2.  5.  6.]
+indices: [0 3 1 2 0 2 3]
+indptr:  [0 2 4 6 7]
+by the loop: [ 8.  3. 17. 24.]   by SciPy: [ 8.  3. 17. 24.]
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<p><strong>Which format for which job.</strong> Build a matrix in COO form, from lists of rows, columns and values, or with <code>sp.diags</code> when it has a few full diagonals. Convert it once with <code>.tocsr()</code> for products, or <code>.tocsc()</code> for <code>spsolve</code> and <code>splu</code>, whose factorizations work column by column. Two habits waste the savings. Building the full array first and converting it needs the <span class="math inline">\(8n^2\)</span> bytes that sparse storage was meant to avoid. Assigning entries one at a time to a CSR matrix, as in <code>A[i, j] = v</code>, shifts the arrays on every new entry, and SciPy warns: <em>Changing the sparsity structure of a csr_matrix is expensive. lil_matrix is more efficient.</em></p>
+<h3 id="plate">Model-driven: heat in a square plate</h3>
+<p>A thin square plate, <span class="math inline">\(0 \le x, y \le 1\)</span>, is held at temperature <span class="math inline">\(0\)</span> on its edges and heated by a source <span class="math inline">\(f(x, y)\)</span>. Its steady temperature satisfies <span class="math inline">\(-(u_{xx} + u_{yy}) = f\)</span>. Put <span class="math inline">\(m\)</span> grid points in each direction inside the plate, with spacing <span class="math inline">\(h = 1/(m+1)\)</span>, and write <span class="math inline">\(u_{i,j}\)</span> for the temperature at <span class="math inline">\((x_i, y_j)\)</span>. The second difference of <a href="04-calculus.html#derivatives">Chapter 4</a> in each direction gives the <strong>five-point formula</strong></p>
+<p><span id="eq-plate"></span><span class="math display">\[ \frac{4u_{i,j} - u_{i-1,j} - u_{i+1,j} - u_{i,j-1} - u_{i,j+1}}{h^2} = f_{i,j}, \tag{5.6}
+\]</span></p>
+<p>one equation for each of the <span class="math inline">\(n = m^2\)</span> unknowns, with <span class="math inline">\(u = 0\)</span> wherever a neighbor lies on the edge. To build <span class="math inline">\(A\mathbf u = \mathbf f\)</span>, number the unknowns row by row, <span class="math inline">\(k = i + mj\)</span> for <span class="math inline">\(i, j = 0, \ldots, m-1\)</span>. The left and right neighbors of unknown <span class="math inline">\(k\)</span> are <span class="math inline">\(k \mp 1\)</span>, and the neighbors below and above are <span class="math inline">\(k \mp m\)</span>. Each row of <span class="math inline">\(A\)</span> has at most 5 nonzeros. A grid point next to the edge loses one entry for each of its neighbors that lies on the edge. Each of the four edges has <span class="math inline">\(m\)</span> grid points next to it, and a corner point is next to two edges, so it loses two entries. That removes <span class="math inline">\(4m\)</span> entries in all, so</p>
+<p><span class="math display">\[ \mathrm{nnz}(A) = 5m^2 - 4m. \]</span></p>
+<pre class="python live setup"><code>def plate(m):
+    &quot;&quot;&quot;Sparse matrix of the five-point formula on an m-by-m grid, in CSC format.&quot;&quot;&quot;
+    h = 1 / (m + 1)
+    rows, cols, vals = [], [], []
+    for j in range(m):
+        for i in range(m):
+            k = i + m * j
+            rows.append(k); cols.append(k); vals.append(4.0)
+            for di, dj in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
+                if 0 &lt;= i + di &lt; m and 0 &lt;= j + dj &lt; m:      # a neighbor on the edge contributes 0
+                    rows.append(k); cols.append((i + di) + m * (j + dj)); vals.append(-1.0)
+    return sp.coo_matrix((vals, (rows, cols)), shape=(m * m, m * m)).tocsc() / h**2</code></pre>
+<p>To verify the code, choose the answer first. The function <span class="math inline">\(u = \sin(\pi x)\sin(\pi y)\)</span> is zero on the edges and satisfies <span class="math inline">\(-(u_{xx} + u_{yy}) = 2\pi^2u\)</span>, so with <span class="math inline">\(f = 2\pi^2u\)</span> the computed temperatures should approach it. Each second difference is off by <span class="math inline">\(O(h^2)\)</span>, and the system is stable, as <a href="08-odes.html#bvp">Chapter 8</a> shows for the rod. So halving <span class="math inline">\(h\)</span> should divide the error by about 4.</p>
+<pre class="python live"><code>for m in [50, 100, 200]:
+    A = plate(m)
+    g = np.linspace(0, 1, m + 2)[1:-1]
+    X, Y = np.meshgrid(g, g)                       # row j of X, Y is the grid row y = g[j]
+    exact = (np.sin(np.pi * X) * np.sin(np.pi * Y)).ravel()   # ravel numbers them k = i + m j
+    u = spla.spsolve(A, 2 * np.pi**2 * exact)
+    print(f&quot;m = {m:3d}: {m*m:6d} unknowns, nnz = {A.nnz:6d} (5m^2 - 4m = {5*m*m - 4*m:6d}), &quot;
+          f&quot;largest error {np.max(np.abs(u - exact)):.2e}&quot;)</code></pre><div class="saved"><pre>m =  50:   2500 unknowns, nnz =  12300 (5m^2 - 4m =  12300), largest error 3.16e-04
+m = 100:  10000 unknowns, nnz =  49600 (5m^2 - 4m =  49600), largest error 8.06e-05
+m = 200:  40000 unknowns, nnz = 199200 (5m^2 - 4m = 199200), largest error 2.04e-05
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<p>With <span class="math inline">\(m = 200\)</span> there are <span class="math inline">\(40\,000\)</span> unknowns. The full matrix would take <span class="math inline">\(8 \cdot 40\,000^2\)</span> bytes, about 13 GB, while the sparse one has fewer than <span class="math inline">\(200\,000\)</span> nonzeros.</p>
+<h3 id="fill-in">Fill-in and ordering</h3>
+<p>Elimination subtracts a multiple of the pivot row from each row below it that has a nonzero in the pivot column. If the pivot row has a nonzero in a column where such a row has a zero, that zero becomes nonzero. This is <strong>fill-in</strong>, and the right-hand panel of the figure above shows how much of it the plate produces.</p>
+<p><strong>Worked example.</strong> A hub connected to three outlying points gives the <strong>arrowhead</strong> matrix on the left; the same equations with the hub numbered last give the one on the right:</p>
+<p><span class="math display">\[ A_1 = \begin{pmatrix} 4 &amp; 1 &amp; 1 &amp; 1\\ 1 &amp; 4 &amp; 0 &amp; 0\\ 1 &amp; 0 &amp; 4 &amp; 0\\ 1 &amp; 0 &amp; 0 &amp; 4 \end{pmatrix}, \qquad A_2 = \begin{pmatrix} 4 &amp; 0 &amp; 0 &amp; 1\\ 0 &amp; 4 &amp; 0 &amp; 1\\ 0 &amp; 0 &amp; 4 &amp; 1\\ 1 &amp; 1 &amp; 1 &amp; 4 \end{pmatrix}. \]</span></p>
+<p>In <span class="math inline">\(A_1\)</span>, eliminating the first column subtracts <span class="math inline">\(\tfrac14\)</span> of row 0 from each of rows 1–3. Each of them picks up <span class="math inline">\(-\tfrac14\)</span> in every column where row 0 is nonzero, and the lower-right <span class="math inline">\(3 \times 3\)</span> block becomes</p>
+<p><span class="math display">\[ \begin{pmatrix} 3.75 &amp; -0.25 &amp; -0.25\\ -0.25 &amp; 3.75 &amp; -0.25\\ -0.25 &amp; -0.25 &amp; 3.75 \end{pmatrix}, \]</span></p>
+<p>completely full. In <span class="math inline">\(A_2\)</span>, the first three columns each have one entry below the diagonal, in the last row. Eliminating them changes only the last row, which was already full: its diagonal becomes <span class="math inline">\(4 - 3\cdot\tfrac14 = 3.25\)</span>, and no zero is filled. The factors are</p>
+<p><span class="math display">\[ L = \begin{pmatrix} 1 &amp; &amp; &amp; \\ 0 &amp; 1 &amp; &amp; \\ 0 &amp; 0 &amp; 1 &amp; \\ \tfrac14 &amp; \tfrac14 &amp; \tfrac14 &amp; 1 \end{pmatrix}, \qquad U = \begin{pmatrix} 4 &amp; 0 &amp; 0 &amp; 1\\ &amp; 4 &amp; 0 &amp; 1\\ &amp; &amp; 4 &amp; 1\\ &amp; &amp; &amp; 3.25 \end{pmatrix}, \]</span></p>
+<p>with as many nonzeros as <span class="math inline">\(A_2\)</span> itself. Renumbering the unknowns reorders the equations and the unknowns, but it does not change the solution. It can still change the cost of elimination completely. The example suggests a rule: eliminate first the unknowns with the fewest neighbors. This is the <strong>minimum degree</strong> ordering, and sparse solvers use fast versions of it. No efficient method is known for finding the ordering with the least possible fill (<a href="L-references.html#yannakakis">Yannakakis 1981</a>), so these orderings are good, not best.</p>
+<p>For the plate numbered row by row, every nonzero lies within <span class="math inline">\(m\)</span> places of the diagonal, and elimination fills that whole band. The factors then have about <span class="math inline">\(2mn = 2m^3\)</span> nonzeros, against <span class="math inline">\(5m^2\)</span> in <span class="math inline">\(A\)</span>. SciPy’s <code>splu</code> lets us choose the ordering and count the result:</p>
+<pre class="python live"><code>A = plate(100)
+print(f&quot;nonzeros in A: {A.nnz}&quot;)
+for order in [&quot;NATURAL&quot;, &quot;COLAMD&quot;, &quot;MMD_AT_PLUS_A&quot;]:
+    lu = spla.splu(A, permc_spec=order)
+    print(f&quot;{order:14s} nonzeros in L and U: {lu.L.nnz + lu.U.nnz:8d}&quot;)</code></pre><div class="saved"><pre>nonzeros in A: 49600
+NATURAL        nonzeros in L and U:  2000198
+COLAMD         nonzeros in L and U:   645750
+MMD_AT_PLUS_A  nonzeros in L and U:   371346
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<p><code>NATURAL</code> keeps the row-by-row numbering, <code>COLAMD</code> is the default of <code>splu</code> and <code>spsolve</code>, and <code>MMD_AT_PLUS_A</code> is a minimum degree ordering suited to symmetric matrices like this one. Row-by-row numbering gives about 40 times the nonzeros of <span class="math inline">\(A\)</span>, and even the best of the three about 7 times. In three dimensions fill-in is far worse, and this is why very large problems use the iterative methods of the <a href="#iterative">next section</a>, which never change <span class="math inline">\(A\)</span>.</p>
+<h3 id="smoothing">Data-driven: smoothing a long noisy record</h3>
+<p>A sensor records <span class="math inline">\(n\)</span> values <span class="math inline">\(y_1, \ldots, y_n\)</span> of a slowly changing quantity, with noise. A smooth estimate <span class="math inline">\(\mathbf z\)</span> should stay close to the data and should not bend sharply. Measure the bending by the second differences <span class="math inline">\(z_{i-1} - 2z_i + z_{i+1}\)</span>. Collect them as <span class="math inline">\(D\mathbf z\)</span>, where <span class="math inline">\(D\)</span> is the <span class="math inline">\((n-2) \times n\)</span> matrix whose rows are <span class="math inline">\((\ldots, 1, -2, 1, \ldots)\)</span>, and minimize</p>
+<p><span class="math display">\[ \|\mathbf y - \mathbf z\|^2 + \lambda\,\|D\mathbf z\|^2. \]</span></p>
+<p>Setting the gradient to zero, exactly as for <a href="#eq-ridge">(5.5)</a> but with a penalty on bending instead of on size, gives</p>
+<p><span id="eq-smoother"></span><span class="math display">\[ (I + \lambda D^{\mathsf T}D)\,\mathbf z = \mathbf y. \tag{5.7}
+\]</span></p>
+<p>This is the <strong>Whittaker smoother</strong>. <a href="L-references.html#whittaker">Whittaker (1923)</a> penalized third differences. Second differences, used here, are a common modern choice. <a href="L-references.html#eilers">Eilers (2003)</a> made the method popular as a fast smoother for long records. Each value is linked only to the two on either side, so the matrix has five diagonals and <span class="math inline">\(5n - 6\)</span> nonzeros. It is symmetric positive definite, because <span class="math inline">\(\mathbf v^{\mathsf T}(I + \lambda D^{\mathsf T}D)\mathbf v = \|\mathbf v\|^2 + \lambda\|D\mathbf v\|^2 &gt; 0\)</span> for <span class="math inline">\(\mathbf v \ne \mathbf 0\)</span>. As for the deblurring example, we simulate the record, so that the true signal is known.</p>
+<pre class="python live"><code>n = 20_000
+t = np.linspace(0, 10, n)
+true = np.sin(t) + 0.5 * np.sin(3 * t) * np.exp(-t / 5)
+y = true + 0.3 * np.random.default_rng(1).normal(size=n)      # simulated measurements
+
+D = sp.diags([np.ones(n - 2), -2 * np.ones(n - 2), np.ones(n - 2)], [0, 1, 2], shape=(n - 2, n))
+p = 6   #@ slider 4 13 1
+lam = 10.0**p                                                  # lambda = 10^p
+S = (sp.eye(n) + lam * D.T @ D).tocsc()
+z = spla.spsolve(S, y)
+
+print(f&quot;nonzeros: {S.nnz} (5n - 6 = {5 * n - 6}); a full matrix would need {8 * n**2 / 1e9:.1f} GB&quot;)
+print(f&quot;root-mean-square error: data {np.sqrt(np.mean((y - true)**2)):.3f}, smoothed {np.sqrt(np.mean((z - true)**2)):.3f}&quot;)
+plt.figure()
+plt.plot(t, y, &quot;.&quot;, ms=1, alpha=0.3, label=&quot;simulated data&quot;)
+plt.plot(t, true, &quot;k--&quot;, label=&quot;true signal&quot;); plt.plot(t, z, label=&quot;smoothed&quot;)
+plt.xlabel(&quot;time&quot;); plt.legend(markerscale=10); plt.tight_layout(); plt.show()</code></pre><div class="saved"><pre>nonzeros: 99994 (5n - 6 = 99994); a full matrix would need 3.2 GB
+root-mean-square error: data 0.298, smoothed 0.027
+</pre><img src="outputs/05-linear-15-1.png" alt="Plot produced by the code above" loading="lazy"><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<p>The second difference of a smooth curve sampled this finely is tiny: about <span class="math inline">\(h^2\)</span> times its second derivative, with <span class="math inline">\(h = 5\times10^{-4}\)</span>. So <span class="math inline">\(\lambda\)</span> has to be large before the penalty matters. Move the slider. At <span class="math inline">\(\lambda = 10^6\)</span> the error is already about ten times smaller than in the data. It is smallest near <span class="math inline">\(\lambda = 10^9\)</span>, about <span class="math inline">\(0.013\)</span>. Beyond that the curve begins to flatten real features: the error is about <span class="math inline">\(0.06\)</span> at <span class="math inline">\(10^{11}\)</span> and <span class="math inline">\(0.29\)</span> at <span class="math inline">\(10^{13}\)</span>, no better than the raw data. We can see this only because the data are simulated; with real data, choosing <span class="math inline">\(\lambda\)</span> is the same question as for the deblurring example. Large <span class="math inline">\(\lambda\)</span> also makes the matrix worse conditioned, with <span class="math inline">\(\kappa \le 1 + 16\lambda\)</span>, but <code>spsolve</code> still returns an answer far more accurate than the noise.</p>
+<div class="callout quiz"><p class="callout-title">Check yourself</p><ol type="1">
+<li>A <span class="math inline">\(3 \times 3\)</span> matrix has CSR arrays <code>data</code> <span class="math inline">\(= [2, 1, 5, 3]\)</span>, <code>indices</code> <span class="math inline">\(= [0, 2, 1, 2]\)</span>, <code>indptr</code> <span class="math inline">\(= [0, 2, 3, 4]\)</span>. Write the matrix and compute its product with <span class="math inline">\((1, 1, 1)\)</span>.</li>
+<li>How many nonzeros does the plate matrix have when <span class="math inline">\(m = 3\)</span>? Which unknown has all four neighbors inside the grid?</li>
+<li>Why does numbering the hub of the arrowhead matrix last avoid fill-in?</li>
+</ol>
+<details>
+<summary>
+Answers
+</summary>
+<ol type="1">
+<li><span class="math inline">\(\begin{pmatrix} 2 &amp; 0 &amp; 1\\ 0 &amp; 5 &amp; 0\\ 0 &amp; 0 &amp; 3\end{pmatrix}\)</span>, and the product is <span class="math inline">\((3, 5, 3)\)</span>.</li>
+<li><span class="math inline">\(5\cdot9 - 4\cdot3 = 33\)</span>: the <span class="math inline">\(9\)</span> diagonal entries, plus <span class="math inline">\(2\)</span> neighbors for each of the 4 corners, <span class="math inline">\(3\)</span> for each of the 4 edge midpoints, and <span class="math inline">\(4\)</span> for the center, <span class="math inline">\(8 + 12 + 4 = 24\)</span> in all. The center unknown, <span class="math inline">\(k = 1 + 3\cdot1 = 4\)</span>, is the only one with all four neighbors inside.</li>
+<li>Eliminating a column changes only the rows below the pivot that have a nonzero in the pivot column. With the hub last, the only such row, for each of the first three columns, is the hub’s row, which is already full, so no zero can fill.</li>
+</ol>
+</details>
+</div>
 <h2 id="iterative">Iterative methods</h2>
 <p>For very large problems in two or three dimensions, even sparse factorization can fill in too many zeros. Iterative methods start from a guess and improve it, and need only products with <span class="math inline">\(A\)</span>.</p>
 <p><strong>Jacobi’s method</strong> solves equation <span class="math inline">\(i\)</span> for <span class="math inline">\(x_i\)</span>, using the old values of all the others:</p>
-<p><span id="eq-jacobi"></span><span class="math display">\[ x_i^{\text{new}} = \frac{1}{a_{ii}}\Big(b_i - \sum_{j\neq i} a_{ij}x_j^{\text{old}}\Big). \tag{5.6}
+<p><span id="eq-jacobi"></span><span class="math display">\[ x_i^{\text{new}} = \frac{1}{a_{ii}}\Big(b_i - \sum_{j\neq i} a_{ij}x_j^{\text{old}}\Big). \tag{5.8}
 \]</span></p>
 <p><strong>Gauss–Seidel</strong> uses each new value as soon as it is available.</p>
 <div id="alg-jacobi" class="algorithm">
-<p><span class="alg-title"><strong>Algorithm 5.5</strong> Jacobi and Gauss–Seidel iteration</span></p>
+<p><span class="alg-title"><strong>Algorithm 5.6</strong> Jacobi and Gauss–Seidel iteration</span></p>
 <p><strong>Input:</strong> <span class="math inline">\(A\)</span> with nonzero diagonal, <span class="math inline">\(\mathbf b\)</span>, a starting guess <span class="math inline">\(\mathbf x\)</span>, a tolerance <span class="math inline">\(\delta\)</span>, and a limit <span class="math inline">\(k_{\max}\)</span><br />
 <strong>Output:</strong> an approximate solution of <span class="math inline">\(A\mathbf x = \mathbf b\)</span></p>
 <ol type="1">
@@ -1879,9 +2057,9 @@ z
 <p><strong>Figure 5.5 (animation).</strong> Jacobi and Gauss–Seidel on the small system <span class="math inline">\(3x_1 + x_2 = 5\)</span>, <span class="math inline">\(x_1 + 2x_2 = 5\)</span>, whose solution is <span class="math inline">\((1, 2)\)</span>. Step through the sweeps. Each equation is a line, and solving it for one unknown moves onto that line. Gauss–Seidel moves along one axis at a time, using each new value at once, and converges faster.</p>
 </div>
 <p><strong>When do they converge?</strong> Split <span class="math inline">\(A = D + R\)</span> into its diagonal and the rest. Jacobi is <span class="math inline">\(\mathbf x^{\text{new}} = D^{-1}(\mathbf b - R\mathbf x^{\text{old}})\)</span>. The true solution satisfies the same equation, so the error obeys</p>
-<p><span id="eq-jacobi-error"></span><span class="math display">\[ \mathbf e^{\text{new}} = M\mathbf e^{\text{old}}, \qquad M = -D^{-1}R. \tag{5.7}
+<p><span id="eq-jacobi-error"></span><span class="math display">\[ \mathbf e^{\text{new}} = M\mathbf e^{\text{old}}, \qquad M = -D^{-1}R. \tag{5.9}
 \]</span></p>
-<p>This is the fixed-point iteration of <a href="02-roots.html">Chapter 2</a> with a matrix in place of <span class="math inline">\(g&#39;(r)\)</span>. It converges from every start exactly when every eigenvalue of <span class="math inline">\(M\)</span> is smaller than 1 in size. A simple condition that guarantees it is <strong>strict diagonal dominance</strong>: in each row, <span class="math inline">\(|a_{ii}| &gt; \sum_{j\ne i}|a_{ij}|\)</span>. It is sufficient, not necessary: the rod matrix has <span class="math inline">\(2 = 1 + 1\)</span> in its inner rows, only <em>weakly</em> dominant, yet Jacobi converges on it, because every eigenvalue of <span class="math inline">\(M\)</span> is at most <span class="math inline">\(\cos\big(\pi/(n+1)\big) &lt; 1\)</span> in size (these eigenvalues are worked out in <a href="06-eigen.html#eq-rod-eigenvalues">(6.4)</a> of Chapter 6).</p>
+<p>This is the fixed-point iteration of <a href="02-roots.html">Chapter 2</a> with a matrix in place of <span class="math inline">\(g&#39;(r)\)</span>. It converges from every start exactly when every eigenvalue of <span class="math inline">\(M\)</span> is smaller than 1 in size. A simple condition that guarantees it is <strong>strict diagonal dominance</strong>: in each row, <span class="math inline">\(|a_{ii}| &gt; \sum_{j\ne i}|a_{ij}|\)</span>. It is sufficient, not necessary. The inner rows of the rod matrix have <span class="math inline">\(2 = 1 + 1\)</span>, so it is only <em>weakly</em> dominant. Yet Jacobi converges on it, because every eigenvalue of <span class="math inline">\(M\)</span> is at most <span class="math inline">\(\cos\big(\pi/(n+1)\big) &lt; 1\)</span> in size. These eigenvalues are worked out in <a href="06-eigen.html#eq-rod-eigenvalues">(6.4)</a> of Chapter 6.</p>
 <p>Jacobi and Gauss–Seidel are both <strong>stationary iterations</strong> <span class="math inline">\(\mathbf x_{k+1} = M\mathbf x_k + \mathbf c\)</span>, with a fixed matrix <span class="math inline">\(M\)</span>. For Jacobi, <span class="math inline">\(M = -D^{-1}R\)</span> and <span class="math inline">\(\mathbf c = D^{-1}\mathbf b\)</span>. The spectral radius <span class="math inline">\(\rho(M)\)</span> is the largest size <span class="math inline">\(|\lambda|\)</span> of an eigenvalue of <span class="math inline">\(M\)</span>.</p>
 <div id="thm-ch5-stationary" class="theorem">
 <p><span class="thm-title"><strong>Theorem 5.5</strong> (Convergence of a stationary iteration).</span> Let <span class="math inline">\(M\)</span> be a real <span class="math inline">\(n \times n\)</span> matrix and <span class="math inline">\(\mathbf c \in \mathbb R^n\)</span>, and suppose that <span class="math inline">\(\mathbf x^* = M\mathbf x^* + \mathbf c\)</span>. The iteration <span class="math inline">\(\mathbf x_{k+1} = M\mathbf x_k + \mathbf c\)</span> converges to <span class="math inline">\(\mathbf x^*\)</span> from every starting vector <span class="math inline">\(\mathbf x_0\)</span> exactly when <span class="math inline">\(\rho(M) &lt; 1\)</span>. If <span class="math inline">\(\|M\| &lt; 1\)</span> in some induced matrix norm, then <span class="math inline">\(\rho(M) &lt; 1\)</span> and <span class="math inline">\(\|\mathbf x_k - \mathbf x^*\| \le \|M\|^k\,\|\mathbf x_0 - \mathbf x^*\|\)</span>.</p>
@@ -1890,7 +2068,7 @@ z
 <summary>
 Proof (complete except for one case, marked)
 </summary>
-<p>The error <span class="math inline">\(\mathbf e_k = \mathbf x_k - \mathbf x^*\)</span> obeys <span class="math inline">\(\mathbf e_{k+1} = M\mathbf e_k\)</span>, so <span class="math inline">\(\mathbf e_k = M^k\mathbf e_0\)</span>, as in <a href="#eq-jacobi-error">(5.7)</a>.</p>
+<p>The error <span class="math inline">\(\mathbf e_k = \mathbf x_k - \mathbf x^*\)</span> obeys <span class="math inline">\(\mathbf e_{k+1} = M\mathbf e_k\)</span>, so <span class="math inline">\(\mathbf e_k = M^k\mathbf e_0\)</span>, as in <a href="#eq-jacobi-error">(5.9)</a>.</p>
 <p><em>Convergence needs <span class="math inline">\(\rho(M) &lt; 1\)</span>.</em> Suppose that <span class="math inline">\(M\mathbf v = \lambda\mathbf v\)</span> with <span class="math inline">\(|\lambda| \ge 1\)</span> and <span class="math inline">\(\mathbf v \ne \mathbf 0\)</span>, possibly complex. Write <span class="math inline">\(\mathbf v = \mathbf p + i\mathbf q\)</span> with <span class="math inline">\(\mathbf p\)</span> and <span class="math inline">\(\mathbf q\)</span> real, and start from <span class="math inline">\(\mathbf e_0 = \mathbf p\)</span> and from <span class="math inline">\(\mathbf e_0 = \mathbf q\)</span>. Since <span class="math inline">\(M\)</span> is real, <span class="math inline">\(M^k\mathbf p + iM^k\mathbf q = M^k\mathbf v = \lambda^k\mathbf v\)</span>, and so <span class="math inline">\(\|M^k\mathbf p\|_2^2 + \|M^k\mathbf q\|_2^2 = |\lambda|^{2k}\|\mathbf v\|_2^2 \ge \|\mathbf v\|_2^2 &gt; 0\)</span>. The two errors cannot both tend to zero.</p>
 <p><em>If <span class="math inline">\(\|M\| &lt; 1\)</span>.</em> Then <span class="math inline">\(\|\mathbf e_k\| \le \|M\|^k\|\mathbf e_0\| \to 0\)</span> for every start, so <span class="math inline">\(\rho(M) &lt; 1\)</span> by the previous paragraph.</p>
 <p><em>If <span class="math inline">\(\rho(M) &lt; 1\)</span> and <span class="math inline">\(M\)</span> is diagonalizable.</em> Then <span class="math inline">\(M^k = V\Lambda^kV^{-1}\)</span> (complex if necessary), and <span class="math inline">\(\Lambda^k \to 0\)</span> because every <span class="math inline">\(|\lambda_i| &lt; 1\)</span>. So <span class="math inline">\(\mathbf e_k \to \mathbf 0\)</span>.</p>
@@ -1898,7 +2076,7 @@ Proof (complete except for one case, marked)
 </details>
 <p>For the rod, <span class="math inline">\(M = I - \tfrac12K\)</span>, where <span class="math inline">\(K\)</span> is the matrix with <span class="math inline">\(2\)</span> on the diagonal and <span class="math inline">\(-1\)</span> beside it. It is symmetric, hence diagonalizable, with <span class="math inline">\(\rho(M) = \cos\frac{\pi}{n+1} &lt; 1\)</span> by <a href="06-eigen.html#eq-rod-eigenvalues">(6.4)</a>, so the proved case of the theorem applies. Strict diagonal dominance gives a bound in a norm, with no eigenvalues needed:</p>
 <div id="thm-ch5-jacobi" class="theorem">
-<p><span class="thm-title"><strong>Theorem 5.6</strong> (Jacobi converges for strictly diagonally dominant matrices).</span> Suppose that <span class="math inline">\(|a_{ii}| &gt; \sum_{j \ne i}|a_{ij}|\)</span> for every row <span class="math inline">\(i\)</span>, and let <span class="math inline">\(q = \max_i \sum_{j\ne i}|a_{ij}|/|a_{ii}|\)</span>, so that <span class="math inline">\(q &lt; 1\)</span>. Then <span class="math inline">\(A\)</span> is nonsingular, and for every <span class="math inline">\(\mathbf b\)</span> and every starting guess, Jacobi’s iteration <a href="#eq-jacobi">(5.6)</a> converges to the solution of <span class="math inline">\(A\mathbf x = \mathbf b\)</span>, with <span class="math display">\[ \|\mathbf e^{\text{new}}\|_\infty \le q\,\|\mathbf e^{\text{old}}\|_\infty. \]</span></p>
+<p><span class="thm-title"><strong>Theorem 5.6</strong> (Jacobi converges for strictly diagonally dominant matrices).</span> Suppose that <span class="math inline">\(|a_{ii}| &gt; \sum_{j \ne i}|a_{ij}|\)</span> for every row <span class="math inline">\(i\)</span>, and let <span class="math inline">\(q = \max_i \sum_{j\ne i}|a_{ij}|/|a_{ii}|\)</span>, so that <span class="math inline">\(q &lt; 1\)</span>. Then <span class="math inline">\(A\)</span> is nonsingular, and for every <span class="math inline">\(\mathbf b\)</span> and every starting guess, Jacobi’s iteration <a href="#eq-jacobi">(5.8)</a> converges to the solution of <span class="math inline">\(A\mathbf x = \mathbf b\)</span>, with <span class="math display">\[ \|\mathbf e^{\text{new}}\|_\infty \le q\,\|\mathbf e^{\text{old}}\|_\infty. \]</span></p>
 </div>
 <details class="proof">
 <summary>
@@ -1906,7 +2084,7 @@ Proof
 </summary>
 <p>The Jacobi matrix <span class="math inline">\(M = -D^{-1}R\)</span> has zeros on its diagonal and entries <span class="math inline">\(-a_{ij}/a_{ii}\)</span> elsewhere. Its <span class="math inline">\(\infty\)</span>-norm is its largest absolute row sum (<a href="C-linear-algebra.html#norms">Appendix A.3</a>), which is <span class="math inline">\(q\)</span>.</p>
 <p><em>Nonsingular.</em> If <span class="math inline">\(A\mathbf z = \mathbf 0\)</span>, then <span class="math inline">\(D\mathbf z = -R\mathbf z\)</span>, so <span class="math inline">\(\mathbf z = M\mathbf z\)</span> and <span class="math inline">\(\|\mathbf z\|_\infty \le q\|\mathbf z\|_\infty\)</span>. Since <span class="math inline">\(q &lt; 1\)</span>, <span class="math inline">\(\mathbf z = \mathbf 0\)</span>.</p>
-<p><em>Convergence.</em> So <span class="math inline">\(A\mathbf x = \mathbf b\)</span> has a solution, and by <a href="#eq-jacobi-error">(5.7)</a>, <span class="math inline">\(\|\mathbf e^{\text{new}}\|_\infty = \|M\mathbf e^{\text{old}}\|_\infty \le q\|\mathbf e^{\text{old}}\|_\infty\)</span>.</p>
+<p><em>Convergence.</em> So <span class="math inline">\(A\mathbf x = \mathbf b\)</span> has a solution, and by <a href="#eq-jacobi-error">(5.9)</a>, <span class="math inline">\(\|\mathbf e^{\text{new}}\|_\infty = \|M\mathbf e^{\text{old}}\|_\infty \le q\|\mathbf e^{\text{old}}\|_\infty\)</span>.</p>
 </details>
 <div id="fig-iterative" class="figure">
 <img src="figures/iterative.svg" alt="Relative residual against step for the rod with 30 points. Here Gauss–Seidel needs about half as many steps as Jacobi. The conjugate gradient method finishes in at most 30." loading="lazy">
@@ -1925,10 +2103,10 @@ Proof
 for n in [10, 20, 40]:
     _, hist = jacobi(rod(n), np.ones(n), 2000)
     plt.semilogy(hist / hist[0], label=f&quot;n = {n}&quot;)
-plt.xlabel(&quot;step&quot;); plt.ylabel(&quot;relative residual&quot;); plt.legend(); plt.tight_layout(); plt.show()</code></pre><div class="saved"><img src="outputs/05-linear-12-0.png" alt="Plot produced by the code above" loading="lazy"><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+plt.xlabel(&quot;step&quot;); plt.ylabel(&quot;relative residual&quot;); plt.legend(); plt.tight_layout(); plt.show()</code></pre><div class="saved"><img src="outputs/05-linear-17-0.png" alt="Plot produced by the code above" loading="lazy"><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
 <p>Doubling <span class="math inline">\(n\)</span> makes Jacobi about four times slower, because its error factor for this matrix is <span class="math inline">\(\cos\frac{\pi}{n+1} \approx 1 - \frac{\pi^2}{2(n+1)^2}\)</span>. Better methods exist. For symmetric positive definite matrices, the <strong>conjugate gradient</strong> method is the standard choice. It minimizes the energy <span class="math inline">\(\tfrac12\mathbf x^{\mathsf T}A\mathbf x - \mathbf b^{\mathsf T}\mathbf x\)</span>, whose gradient is <span class="math inline">\(A\mathbf x - \mathbf b\)</span>, and it chooses each direction so that earlier progress is not undone:</p>
 <div id="alg-cg" class="algorithm">
-<p><span class="alg-title"><strong>Algorithm 5.6</strong> Conjugate gradient method</span></p>
+<p><span class="alg-title"><strong>Algorithm 5.7</strong> Conjugate gradient method</span></p>
 <p><strong>Input:</strong> a symmetric positive definite <span class="math inline">\(A\)</span>, <span class="math inline">\(\mathbf b\)</span>, and a tolerance <span class="math inline">\(\delta\)</span><br />
 <strong>Output:</strong> an approximate solution of <span class="math inline">\(A\mathbf x = \mathbf b\)</span></p>
 <ol type="1">
@@ -1997,25 +2175,31 @@ Answers
 <td style="text-align: left;"><span class="math inline">\(O(n)\)</span></td>
 </tr>
 <tr class="even">
+<td style="text-align: left;">Large and sparse, two dimensions</td>
+<td style="text-align: left;"><code>spsolve</code> or <code>splu</code>, with a fill-reducing ordering</td>
+<td style="text-align: left;">depends on fill-in</td>
+</tr>
+<tr class="odd">
 <td style="text-align: left;">Very large and sparse</td>
 <td style="text-align: left;">conjugate gradient and relatives</td>
 <td style="text-align: left;">products with <span class="math inline">\(A\)</span></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">Ill-conditioned, noisy data</td>
 <td style="text-align: left;">regularize, or use the SVD</td>
 <td style="text-align: left;">see <a href="06-eigen.html">Chapter 6</a></td>
 </tr>
 </tbody>
 </table></div>
-<p><strong>References and further reading</strong> (optional; full details in <a href="L-references.html">Appendix C.5</a>): <a href="L-references.html#brown">Brown</a>, 15.1–15.5; <a href="L-references.html#stanescu">Stanescu and Lee</a>, 2.4, 2.6 and 5.1; <a href="L-references.html#mitsotakis">Mitsotakis</a>, Ch. 9; <a href="L-references.html#smith">Smith</a>, 5.4 and 5.7–5.10; <a href="L-references.html#kutz">Kutz</a>, 2.1–2.2.</p>
+<p><strong>References and further reading</strong> (optional; full details in <a href="L-references.html">Appendix C.5</a>): <a href="L-references.html#brown">Brown</a>, 15.1–15.5; <a href="L-references.html#stanescu">Stanescu and Lee</a>, 2.4, 2.6 and 5.1; <a href="L-references.html#mitsotakis">Mitsotakis</a>, Ch. 9; <a href="L-references.html#smith">Smith</a>, 5.4 and 5.7–5.10; <a href="L-references.html#kutz">Kutz</a>, 2.1–2.2. On sparse matrices, orderings and fill-in: <a href="L-references.html#davis-sparse">Davis</a>, Chapters 2 and 7.</p>
 <h2 id="practice">Practice problems</h2>
 <p>These problems are similar in scope to exam questions: about 10–15 minutes each, by hand with a calculator, without a computer. A solution is hidden under each one.</p>
-<p><span id="problem-1"></span><strong>Problem 1 (Engineering: a three-story frame).</strong> A three-story building is modelled as three floors joined by columns that resist sideways motion like springs. Story <span class="math inline">\(i\)</span> has stiffness <span class="math inline">\(k_i\)</span>, and a sideways load <span class="math inline">\(f_i\)</span> acts on floor <span class="math inline">\(i\)</span>. The floor displacements <span class="math inline">\(\mathbf u\)</span> satisfy <span class="math inline">\(K\mathbf u = \mathbf f\)</span> with</p>
+<p><span id="problem-1"></span><strong>Problem 1 (Engineering: a three-story frame).</strong> A three-story building is modeled as three floors joined by columns that resist sideways motion like springs. Story <span class="math inline">\(i\)</span> has stiffness <span class="math inline">\(k_i\)</span>, and a sideways load <span class="math inline">\(f_i\)</span> acts on floor <span class="math inline">\(i\)</span>. The floor displacements <span class="math inline">\(\mathbf u\)</span> satisfy <span class="math inline">\(K\mathbf u = \mathbf f\)</span> with</p>
 <p><span class="math display">\[ K = \begin{pmatrix} k_1 + k_2 &amp; -k_2 &amp; 0\\ -k_2 &amp; k_2 + k_3 &amp; -k_3\\ 0 &amp; -k_3 &amp; k_3 \end{pmatrix}. \]</span></p>
 <p>Use the hypothetical values <span class="math inline">\(k_1 = 6\)</span>, <span class="math inline">\(k_2 = 3\)</span>, <span class="math inline">\(k_3 = 2\)</span> (in kN/mm) and <span class="math inline">\(\mathbf f = (6, 6, 6)\)</span> kN.</p>
 <ol type="a">
-<li><p>Show that <span class="math inline">\(\mathbf u^{\mathsf T}K\mathbf u = k_1u_1^2 + k_2(u_2 - u_1)^2 + k_3(u_3 - u_2)^2\)</span>, and conclude that <span class="math inline">\(K\)</span> is positive definite whenever every <span class="math inline">\(k_i &gt; 0\)</span>.</p></li>
+<li><p>Show that <span class="math inline">\(\mathbf u^{\mathsf T}K\mathbf u = k_1u_1^2 + k_2(u_2 - u_1)^2 + k_3(u_3 - u_2)^2\)</span>.</p></li>
+<li><p>Using (a), conclude that <span class="math inline">\(K\)</span> is positive definite whenever every <span class="math inline">\(k_i &gt; 0\)</span>.</p></li>
 <li><p>Compute the Cholesky factor <span class="math inline">\(L\)</span> of <span class="math inline">\(K\)</span> by hand, following <a href="#alg-cholesky">Algorithm 5.3</a>.</p></li>
 <li><p>Use <span class="math inline">\(L\)</span> to find the displacements. Check your answer in one row of <span class="math inline">\(K\mathbf u = \mathbf f\)</span>.</p></li>
 </ol>
@@ -2024,18 +2208,23 @@ Answers
 Solution
 </summary>
 <ol type="a">
-<li><p>Expand the right side: <span class="math inline">\(k_1u_1^2 + k_2(u_1^2 - 2u_1u_2 + u_2^2) + k_3(u_2^2 - 2u_2u_3 + u_3^2)\)</span>. The coefficients of <span class="math inline">\(u_1^2\)</span>, <span class="math inline">\(u_2^2\)</span> and <span class="math inline">\(u_3^2\)</span> are <span class="math inline">\(k_1 + k_2\)</span>, <span class="math inline">\(k_2 + k_3\)</span> and <span class="math inline">\(k_3\)</span>, the diagonal of <span class="math inline">\(K\)</span>. The cross terms <span class="math inline">\(-2k_2u_1u_2\)</span> and <span class="math inline">\(-2k_3u_2u_3\)</span> match the off-diagonal entries <span class="math inline">\(-k_2\)</span> and <span class="math inline">\(-k_3\)</span>, each counted twice. With every <span class="math inline">\(k_i &gt; 0\)</span> the sum is <span class="math inline">\(\ge 0\)</span>, and it is <span class="math inline">\(0\)</span> only if <span class="math inline">\(u_1 = 0\)</span>, <span class="math inline">\(u_2 = u_1\)</span> and <span class="math inline">\(u_3 = u_2\)</span>, that is, <span class="math inline">\(\mathbf u = \mathbf 0\)</span>. (The quantity <span class="math inline">\(\tfrac12\mathbf u^{\mathsf T}K\mathbf u\)</span> is the stored elastic energy.)</p></li>
+<li><p>Expand the right side: <span class="math inline">\(k_1u_1^2 + k_2(u_1^2 - 2u_1u_2 + u_2^2) + k_3(u_2^2 - 2u_2u_3 + u_3^2)\)</span>. The coefficients of <span class="math inline">\(u_1^2\)</span>, <span class="math inline">\(u_2^2\)</span> and <span class="math inline">\(u_3^2\)</span> are <span class="math inline">\(k_1 + k_2\)</span>, <span class="math inline">\(k_2 + k_3\)</span> and <span class="math inline">\(k_3\)</span>, the diagonal of <span class="math inline">\(K\)</span>. The cross terms <span class="math inline">\(-2k_2u_1u_2\)</span> and <span class="math inline">\(-2k_3u_2u_3\)</span> match the off-diagonal entries <span class="math inline">\(-k_2\)</span> and <span class="math inline">\(-k_3\)</span>, each counted twice.</p></li>
+<li><p>With every <span class="math inline">\(k_i &gt; 0\)</span> the sum in (a) is <span class="math inline">\(\ge 0\)</span>, and it is <span class="math inline">\(0\)</span> only if <span class="math inline">\(u_1 = 0\)</span>, <span class="math inline">\(u_2 = u_1\)</span> and <span class="math inline">\(u_3 = u_2\)</span>, that is, <span class="math inline">\(\mathbf u = \mathbf 0\)</span>. (The quantity <span class="math inline">\(\tfrac12\mathbf u^{\mathsf T}K\mathbf u\)</span> is the stored elastic energy.)</p></li>
 <li><p><span class="math inline">\(K = \begin{pmatrix} 9 &amp; -3 &amp; 0\\ -3 &amp; 5 &amp; -2\\ 0 &amp; -2 &amp; 2\end{pmatrix}\)</span>. Column 1: <span class="math inline">\(L_{11} = \sqrt9 = 3\)</span>, <span class="math inline">\(L_{21} = -3/3 = -1\)</span>, <span class="math inline">\(L_{31} = 0\)</span>. Column 2: <span class="math inline">\(d = 5 - 1 = 4\)</span>, so <span class="math inline">\(L_{22} = 2\)</span>, and <span class="math inline">\(L_{32} = (-2 - 0)/2 = -1\)</span>. Column 3: <span class="math inline">\(d = 2 - 0 - 1 = 1\)</span>, so <span class="math inline">\(L_{33} = 1\)</span>:</p></li>
 </ol>
 <p><span class="math display">\[ L = \begin{pmatrix} 3 &amp; 0 &amp; 0\\ -1 &amp; 2 &amp; 0\\ 0 &amp; -1 &amp; 1\end{pmatrix}. \]</span></p>
-<ol start="3" type="a">
+<ol start="4" type="a">
 <li><span class="math inline">\(L\mathbf y = \mathbf f\)</span>: <span class="math inline">\(y_1 = 6/3 = 2\)</span>, <span class="math inline">\(y_2 = (6 + 2)/2 = 4\)</span>, <span class="math inline">\(y_3 = 6 + 4 = 10\)</span>. Then <span class="math inline">\(L^{\mathsf T}\mathbf u = \mathbf y\)</span>: <span class="math inline">\(u_3 = 10\)</span>, <span class="math inline">\(u_2 = (4 + 10)/2 = 7\)</span>, <span class="math inline">\(u_1 = (2 + 7)/3 = 3\)</span>. So <span class="math inline">\(\mathbf u = (3, 7, 10)\)</span> mm. Check, row 1: <span class="math inline">\(9\cdot3 - 3\cdot7 = 6\)</span>.</li>
 </ol>
 </details>
 <p><span id="problem-2"></span><strong>Problem 2 (Chemical engineering: reactors with recycle).</strong> A feed of <span class="math inline">\(3\)</span> L/min with concentration <span class="math inline">\(50\)</span> mg/L enters tank 1 of three well-mixed tanks in series. A flow of <span class="math inline">\(4\)</span> L/min passes from tank 1 to tank 2 to tank 3. From tank 3, <span class="math inline">\(1\)</span> L/min is pumped back to tank 1 and the rest leaves. In each tank the substance decays at a rate of <span class="math inline">\((2\text{ L/min})\cdot c_i\)</span>, where <span class="math inline">\(c_i\)</span> is the concentration in that tank. All numbers are hypothetical.</p>
 <ol type="a">
-<li><p>Write the steady-state mass balance (mass in = mass out + mass decayed) for each tank, and show that it is <span class="math inline">\(A\mathbf c = \mathbf b\)</span> with <span class="math inline">\(A = \begin{pmatrix} 6 &amp; 0 &amp; -1\\ -4 &amp; 6 &amp; 0\\ 0 &amp; -4 &amp; 6\end{pmatrix}\)</span> and <span class="math inline">\(\mathbf b = (150, 0, 0)\)</span>. Is <span class="math inline">\(A\)</span> strictly diagonally dominant? What is <span class="math inline">\(q\)</span> in <a href="#thm-ch5-jacobi">Theorem 5.6</a>?</p></li>
-<li><p>Do two Jacobi steps by hand from <span class="math inline">\(\mathbf c = \mathbf 0\)</span>. Check that the exact solution is <span class="math inline">\((27, 18, 12)\)</span>. How many steps does <a href="#thm-ch5-jacobi">Theorem 5.6</a> guarantee are enough to make every entry of the error smaller than <span class="math inline">\(0.01\)</span> mg/L?</p></li>
+<li><p>Write the steady-state mass balance (mass in = mass out + mass decayed) for each tank, and show that it is <span class="math inline">\(A\mathbf c = \mathbf b\)</span> with <span class="math inline">\(A = \begin{pmatrix} 6 &amp; 0 &amp; -1\\ -4 &amp; 6 &amp; 0\\ 0 &amp; -4 &amp; 6\end{pmatrix}\)</span> and <span class="math inline">\(\mathbf b = (150, 0, 0)\)</span>.</p></li>
+<li><p>Is <span class="math inline">\(A\)</span> strictly diagonally dominant?</p></li>
+<li><p>What is <span class="math inline">\(q\)</span> in <a href="#thm-ch5-jacobi">Theorem 5.6</a>?</p></li>
+<li><p>Do two Jacobi steps by hand from <span class="math inline">\(\mathbf c = \mathbf 0\)</span>.</p></li>
+<li><p>Check that the exact solution is <span class="math inline">\((27, 18, 12)\)</span>.</p></li>
+<li><p>How many steps does <a href="#thm-ch5-jacobi">Theorem 5.6</a> guarantee are enough to make every entry of the error smaller than <span class="math inline">\(0.01\)</span> mg/L?</p></li>
 <li><p>A student writes:</p></li>
 </ol>
 <pre class="python"><code>def jacobi(A, b, x, steps):
@@ -2043,33 +2232,51 @@ Solution
     for _ in range(steps):
         x = (b - A @ x) / D
     return x</code></pre>
-<p>After one step from <code>x = np.zeros(3)</code> it returns the same vector as your first step. After 30 steps the entries are in the thousands and growing. Find the bug and correct the line. Why is the first step right anyway?</p>
+<p>After one step from <code>x = np.zeros(3)</code> it returns the same vector as your first step. After 30 steps the entries are in the thousands and growing. Find the bug and correct the line.</p>
+<ol start="8" type="a">
+<li>Why is the first step of the student’s code right anyway?</li>
+</ol>
 <details>
 <summary>
 Solution
 </summary>
 <ol type="a">
-<li><p>Tank 1: in <span class="math inline">\(3\cdot50 + 1\cdot c_3\)</span>, out <span class="math inline">\(4c_1\)</span>, decay <span class="math inline">\(2c_1\)</span>, so <span class="math inline">\(6c_1 - c_3 = 150\)</span>. Tank 2: <span class="math inline">\(4c_1 = 4c_2 + 2c_2\)</span>, so <span class="math inline">\(-4c_1 + 6c_2 = 0\)</span>. Tank 3: <span class="math inline">\(4c_2 = 4c_3 + 2c_3\)</span>, so <span class="math inline">\(-4c_2 + 6c_3 = 0\)</span>. Each row has <span class="math inline">\(6 &gt; 1\)</span> or <span class="math inline">\(6 &gt; 4\)</span>, so <span class="math inline">\(A\)</span> is strictly diagonally dominant, with <span class="math inline">\(q = \max(1/6, 4/6, 4/6) = 2/3\)</span>.</p></li>
-<li><p>Step 1: <span class="math inline">\(c_1 = (150 + 0)/6 = 25\)</span>, <span class="math inline">\(c_2 = 0\)</span>, <span class="math inline">\(c_3 = 0\)</span>. Step 2: <span class="math inline">\(c_1 = (150 + 0)/6 = 25\)</span>, <span class="math inline">\(c_2 = 4\cdot25/6 \approx 16.67\)</span>, <span class="math inline">\(c_3 = 0\)</span>. Check: <span class="math inline">\(6\cdot27 - 12 = 150\)</span>, <span class="math inline">\(-4\cdot27 + 6\cdot18 = 0\)</span> and <span class="math inline">\(-4\cdot18 + 6\cdot12 = 0\)</span>. The first error is <span class="math inline">\(\|\mathbf e_0\|_\infty = 27\)</span>, and <span class="math inline">\(27(2/3)^k &lt; 0.01\)</span> needs <span class="math inline">\(k &gt; \ln 2700/\ln 1.5 \approx 19.5\)</span>, so 20 steps are enough. (In fact 10 steps suffice here. The theorem gives a guarantee, not the exact count.)</p></li>
-<li><p><code>A @ x</code> includes the diagonal term <span class="math inline">\(a_{ii}x_i\)</span>, so the line must add the old value back: <code>x = x + (b - A @ x) / D</code>. From <span class="math inline">\(\mathbf x = \mathbf 0\)</span> both versions give <span class="math inline">\(\mathbf b/D\)</span>, so the first step cannot show the bug. The buggy line is <span class="math inline">\(\mathbf x_{k+1} = (M - I)\mathbf x_k + D^{-1}\mathbf b\)</span>. Its fixed point solves <span class="math inline">\((A + D)\mathbf x = \mathbf b\)</span>, the wrong system, and here <span class="math inline">\(\rho(M - I) \approx 1.26 &gt; 1\)</span>, so it diverges by <a href="#thm-ch5-stationary">Theorem 5.5</a>.</p></li>
+<li><p>Tank 1: in <span class="math inline">\(3\cdot50 + 1\cdot c_3\)</span>, out <span class="math inline">\(4c_1\)</span>, decay <span class="math inline">\(2c_1\)</span>, so <span class="math inline">\(6c_1 - c_3 = 150\)</span>. Tank 2: <span class="math inline">\(4c_1 = 4c_2 + 2c_2\)</span>, so <span class="math inline">\(-4c_1 + 6c_2 = 0\)</span>. Tank 3: <span class="math inline">\(4c_2 = 4c_3 + 2c_3\)</span>, so <span class="math inline">\(-4c_2 + 6c_3 = 0\)</span>.</p></li>
+<li><p>Yes. Each row has <span class="math inline">\(6 &gt; 1\)</span> or <span class="math inline">\(6 &gt; 4\)</span>, so <span class="math inline">\(A\)</span> is strictly diagonally dominant.</p></li>
+<li><p><span class="math inline">\(q = \max(1/6, 4/6, 4/6) = 2/3\)</span>.</p></li>
+<li><p>Step 1: <span class="math inline">\(c_1 = (150 + 0)/6 = 25\)</span>, <span class="math inline">\(c_2 = 0\)</span>, <span class="math inline">\(c_3 = 0\)</span>. Step 2: <span class="math inline">\(c_1 = (150 + 0)/6 = 25\)</span>, <span class="math inline">\(c_2 = 4\cdot25/6 \approx 16.67\)</span>, <span class="math inline">\(c_3 = 0\)</span>.</p></li>
+<li><p>Check: <span class="math inline">\(6\cdot27 - 12 = 150\)</span>, <span class="math inline">\(-4\cdot27 + 6\cdot18 = 0\)</span> and <span class="math inline">\(-4\cdot18 + 6\cdot12 = 0\)</span>.</p></li>
+<li><p>The first error is <span class="math inline">\(\|\mathbf e_0\|_\infty = 27\)</span>, and <span class="math inline">\(27(2/3)^k &lt; 0.01\)</span> needs <span class="math inline">\(k &gt; \ln 2700/\ln 1.5 \approx 19.5\)</span>, so 20 steps are enough. (In fact 10 steps suffice here. The theorem gives a guarantee, not the exact count.)</p></li>
+<li><p><code>A @ x</code> includes the diagonal term <span class="math inline">\(a_{ii}x_i\)</span>, so the line must add the old value back: <code>x = x + (b - A @ x) / D</code>. The buggy line is <span class="math inline">\(\mathbf x_{k+1} = (M - I)\mathbf x_k + D^{-1}\mathbf b\)</span>. Its fixed point solves <span class="math inline">\((A + D)\mathbf x = \mathbf b\)</span>, the wrong system, and here <span class="math inline">\(\rho(M - I) \approx 1.26 &gt; 1\)</span>, so it diverges by <a href="#thm-ch5-stationary">Theorem 5.5</a>.</p></li>
+<li><p>From <span class="math inline">\(\mathbf x = \mathbf 0\)</span> both versions give <span class="math inline">\(\mathbf b/D\)</span>, so the first step cannot show the bug.</p></li>
 </ol>
 </details>
 <p><span id="problem-3"></span><strong>Problem 3 (Geology: travel times through two layers).</strong> A seismic wave that crosses two rock layers takes time <span class="math inline">\(t = \ell_1s_1 + \ell_2s_2\)</span>, where <span class="math inline">\(\ell_j\)</span> is the length of its path in layer <span class="math inline">\(j\)</span> and <span class="math inline">\(s_j\)</span> is the <strong>slowness</strong> of layer <span class="math inline">\(j\)</span> (s/km, one over the speed). Two rays give the system <span class="math inline">\(A\mathbf s = \mathbf t\)</span> with</p>
 <p><span class="math display">\[ A = \begin{pmatrix} 2 &amp; 1\\ 2 &amp; 1.1\end{pmatrix} \text{ km}. \]</span></p>
 <p>Take the hypothetical true slownesses <span class="math inline">\(\mathbf s = (0.25, 0.5)\)</span> s/km, that is, speeds of 4 and 2 km/s.</p>
 <ol type="a">
-<li><p>Compute <span class="math inline">\(\mathbf t\)</span>, <span class="math inline">\(A^{-1}\)</span> and <span class="math inline">\(\kappa_\infty(A)\)</span>.</p></li>
-<li><p>The second travel time is measured <span class="math inline">\(0.01\)</span> s too long. Find the slownesses that the data now give, and the speeds. Compare the relative change in <span class="math inline">\(\mathbf s\)</span> with the bound of <a href="#thm-ch5-perturbation">Theorem 5.4</a>, in the <span class="math inline">\(\infty\)</span>-norm.</p></li>
-<li><p>Explain in terms of the two rays why this system is ill-conditioned. What kind of third ray would help, and how would you then solve the system?</p></li>
+<li><p>Compute <span class="math inline">\(\mathbf t\)</span>.</p></li>
+<li><p>Compute <span class="math inline">\(A^{-1}\)</span>.</p></li>
+<li><p>Compute <span class="math inline">\(\kappa_\infty(A)\)</span>.</p></li>
+<li><p>The second travel time is measured <span class="math inline">\(0.01\)</span> s too long. Find the slownesses that the data now give, and the speeds.</p></li>
+<li><p>Compare the relative change in <span class="math inline">\(\mathbf s\)</span> from (d) with the bound of <a href="#thm-ch5-perturbation">Theorem 5.4</a>, in the <span class="math inline">\(\infty\)</span>-norm.</p></li>
+<li><p>Explain in terms of the two rays why this system is ill-conditioned.</p></li>
+<li><p>What kind of third ray would help?</p></li>
+<li><p>With such a third ray, how would you solve the system?</p></li>
 </ol>
 <details>
 <summary>
 Solution
 </summary>
 <ol type="a">
-<li><p><span class="math inline">\(\mathbf t = (2\cdot0.25 + 0.5,\ 2\cdot0.25 + 1.1\cdot0.5) = (1.0, 1.05)\)</span> s. <span class="math inline">\(\det A = 2.2 - 2 = 0.2\)</span>, so <span class="math inline">\(A^{-1} = \frac{1}{0.2}\begin{pmatrix} 1.1 &amp; -1\\ -2 &amp; 2\end{pmatrix} = \begin{pmatrix} 5.5 &amp; -5\\ -10 &amp; 10\end{pmatrix}\)</span>. The largest row sums are <span class="math inline">\(\|A\|_\infty = 3.1\)</span> and <span class="math inline">\(\|A^{-1}\|_\infty = 20\)</span>, so <span class="math inline">\(\kappa_\infty(A) = 62\)</span>.</p></li>
-<li><p><span class="math inline">\(\delta\mathbf s = A^{-1}(0, 0.01) = (-0.05, 0.1)\)</span>, so the data give <span class="math inline">\(\mathbf s = (0.20, 0.60)\)</span> s/km: speeds of 5 and about 1.67 km/s instead of 4 and 2. The relative change is <span class="math inline">\(\|\delta\mathbf s\|_\infty/\|\mathbf s\|_\infty = 0.1/0.5 = 0.2\)</span>, from a relative data error of <span class="math inline">\(0.01/1.05 \approx 0.0095\)</span>: an amplification of 21. The bound allows <span class="math inline">\(62 \times 0.0095 \approx 0.59\)</span>, so it holds.</p></li>
-<li><p>Both rays spend nearly the same fraction of their path in each layer, so the rows of <span class="math inline">\(A\)</span> are nearly parallel. The two times measure nearly the same combination <span class="math inline">\(2s_1 + s_2\)</span>, and the difference between the layers is hidden in a small difference of two times. A ray with a very different split helps, for example one that travels only in layer 2, with row <span class="math inline">\((0, 3)\)</span>. With three equations and two unknowns, solve by least squares (<a href="03-fitting.html#least-squares">Chapter 3</a>). For that <span class="math inline">\(3 \times 2\)</span> matrix, <span class="math inline">\(\kappa_2 \approx 1.7\)</span> instead of <span class="math inline">\(51\)</span> for the <span class="math inline">\(2 \times 2\)</span> system.</p></li>
+<li><p><span class="math inline">\(\mathbf t = (2\cdot0.25 + 0.5,\ 2\cdot0.25 + 1.1\cdot0.5) = (1.0, 1.05)\)</span> s.</p></li>
+<li><p><span class="math inline">\(\det A = 2.2 - 2 = 0.2\)</span>, so <span class="math inline">\(A^{-1} = \frac{1}{0.2}\begin{pmatrix} 1.1 &amp; -1\\ -2 &amp; 2\end{pmatrix} = \begin{pmatrix} 5.5 &amp; -5\\ -10 &amp; 10\end{pmatrix}\)</span>.</p></li>
+<li><p>The largest row sums are <span class="math inline">\(\|A\|_\infty = 3.1\)</span> and <span class="math inline">\(\|A^{-1}\|_\infty = 20\)</span>, so <span class="math inline">\(\kappa_\infty(A) = 62\)</span>.</p></li>
+<li><p><span class="math inline">\(\delta\mathbf s = A^{-1}(0, 0.01) = (-0.05, 0.1)\)</span>, so the data give <span class="math inline">\(\mathbf s = (0.20, 0.60)\)</span> s/km: speeds of 5 and about 1.67 km/s instead of 4 and 2.</p></li>
+<li><p>The relative change is <span class="math inline">\(\|\delta\mathbf s\|_\infty/\|\mathbf s\|_\infty = 0.1/0.5 = 0.2\)</span>, from a relative data error of <span class="math inline">\(0.01/1.05 \approx 0.0095\)</span>: an amplification of 21. The bound allows <span class="math inline">\(62 \times 0.0095 \approx 0.59\)</span>, so it holds.</p></li>
+<li><p>Both rays spend nearly the same fraction of their path in each layer, so the rows of <span class="math inline">\(A\)</span> are nearly parallel. The two times measure nearly the same combination <span class="math inline">\(2s_1 + s_2\)</span>, and the difference between the layers is hidden in a small difference of two times.</p></li>
+<li><p>A ray with a very different split helps, for example one that travels only in layer 2, with row <span class="math inline">\((0, 3)\)</span>.</p></li>
+<li><p>With three equations and two unknowns, solve by least squares (<a href="03-fitting.html#least-squares">Chapter 3</a>). For that <span class="math inline">\(3 \times 2\)</span> matrix, <span class="math inline">\(\kappa_2 \approx 1.7\)</span> instead of <span class="math inline">\(51\)</span> for the <span class="math inline">\(2 \times 2\)</span> system.</p></li>
 </ol>
 </details>
 <p><span id="problem-4"></span><strong>Problem 4 (Physics: steady heat in a rod).</strong> The steady temperature in a rod leads to the matrix with <span class="math inline">\(2\)</span> on the diagonal and <span class="math inline">\(-1\)</span> beside it, as in <a href="#sparse">the section on sparse matrices</a> (the factor <span class="math inline">\(1/h^2\)</span> does not change Jacobi). This code counts the Jacobi steps needed to reduce the residual by a factor of <span class="math inline">\(10^6\)</span>:</p>
@@ -2089,46 +2296,64 @@ n = 10   steps =   333   cos(pi/(n+1)) = 0.9595
 n = 20   steps =  1223   cos(pi/(n+1)) = 0.9888
 n = 40   steps =  4670   cos(pi/(n+1)) = 0.9971</code></pre>
 <ol type="a">
-<li><p>By what factor does the number of steps grow each time <span class="math inline">\(n\)</span> doubles? Explain it with <span class="math inline">\(\rho(M) = \cos\frac{\pi}{n+1}\)</span>: estimate the number of steps <span class="math inline">\(k\)</span> from <span class="math inline">\(\rho(M)^k = 10^{-6}\)</span>, and use <span class="math inline">\(\ln\cos\theta \approx -\theta^2/2\)</span>.</p></li>
+<li><p>By what factor does the number of steps grow each time <span class="math inline">\(n\)</span> doubles?</p></li>
+<li><p>Explain the factor in (a) with <span class="math inline">\(\rho(M) = \cos\frac{\pi}{n+1}\)</span>: estimate the number of steps <span class="math inline">\(k\)</span> from <span class="math inline">\(\rho(M)^k = 10^{-6}\)</span>, and use <span class="math inline">\(\ln\cos\theta \approx -\theta^2/2\)</span>.</p></li>
 <li><p>Predict the number of steps for <span class="math inline">\(n = 80\)</span>.</p></li>
-<li><p>This matrix is not strictly diagonally dominant, so <a href="#thm-ch5-jacobi">Theorem 5.6</a> does not apply. Which theorem does guarantee convergence, and why do its hypotheses hold?</p></li>
+<li><p>This matrix is not strictly diagonally dominant, so <a href="#thm-ch5-jacobi">Theorem 5.6</a> does not apply. Which theorem does guarantee convergence?</p></li>
+<li><p>Why do the hypotheses of the theorem in (d) hold?</p></li>
 </ol>
 <details>
 <summary>
 Solution
 </summary>
 <ol type="a">
-<li><p><span class="math inline">\(333/96 \approx 3.5\)</span>, <span class="math inline">\(1223/333 \approx 3.7\)</span> and <span class="math inline">\(4670/1223 \approx 3.8\)</span>: close to 4, and approaching it. From <span class="math inline">\(\rho^k = 10^{-6}\)</span>, <span class="math inline">\(k = \ln 10^6/(-\ln\cos\frac{\pi}{n+1}) \approx 2(n+1)^2\ln(10^6)/\pi^2 \approx 2.8\,(n+1)^2\)</span>. Doubling <span class="math inline">\(n\)</span> multiplies this by about 4. For <span class="math inline">\(n = 10\)</span> the formula gives <span class="math inline">\(334\)</span> (using the exact logarithm), against 333 observed.</p></li>
+<li><p><span class="math inline">\(333/96 \approx 3.5\)</span>, <span class="math inline">\(1223/333 \approx 3.7\)</span> and <span class="math inline">\(4670/1223 \approx 3.8\)</span>: close to 4, and approaching it.</p></li>
+<li><p>From <span class="math inline">\(\rho^k = 10^{-6}\)</span>, <span class="math inline">\(k = \ln 10^6/(-\ln\cos\frac{\pi}{n+1}) \approx 2(n+1)^2\ln(10^6)/\pi^2 \approx 2.8\,(n+1)^2\)</span>. Doubling <span class="math inline">\(n\)</span> multiplies this by about 4. For <span class="math inline">\(n = 10\)</span> the formula gives <span class="math inline">\(334\)</span> (using the exact logarithm), against 333 observed.</p></li>
 <li><p>About <span class="math inline">\(4 \times 4670 \approx 19\,000\)</span>. The formula gives <span class="math inline">\(\ln 10^6/(-\ln\cos\frac{\pi}{81}) \approx 18\,400\)</span>. (Running the code gives 18 233.)</p></li>
-<li><p><a href="#thm-ch5-stationary">Theorem 5.5</a>. Jacobi here is <span class="math inline">\(\mathbf x_{k+1} = M\mathbf x_k + \mathbf b/2\)</span> with <span class="math inline">\(M = I - \tfrac12A\)</span>, which is symmetric, hence diagonalizable, and has <span class="math inline">\(\rho(M) = \cos\frac{\pi}{n+1} &lt; 1\)</span>. The proved case of the theorem covers it.</p></li>
+<li><p><a href="#thm-ch5-stationary">Theorem 5.5</a>.</p></li>
+<li><p>Jacobi here is <span class="math inline">\(\mathbf x_{k+1} = M\mathbf x_k + \mathbf b/2\)</span> with <span class="math inline">\(M = I - \tfrac12A\)</span>, which is symmetric, hence diagonalizable, and has <span class="math inline">\(\rho(M) = \cos\frac{\pi}{n+1} &lt; 1\)</span>. The proved case of the theorem covers it.</p></li>
 </ol>
 </details>
 <p><span id="problem-5"></span><strong>Problem 5 (Biology: fish in two connected lakes).</strong> In a hypothetical model, each year 50% of the fish in lake 1 survive and stay, and 30% survive and swim to lake 2. In lake 2, 60% survive and stay, and 20% swim to lake 1. The rest die. Each year, 100 fish are stocked in lake 1 and 80 in lake 2. So <span class="math inline">\(\mathbf x_{k+1} = M\mathbf x_k + \mathbf c\)</span> with</p>
 <p><span class="math display">\[ M = \begin{pmatrix} 0.5 &amp; 0.2\\ 0.3 &amp; 0.6\end{pmatrix}, \qquad \mathbf c = \begin{pmatrix} 100\\ 80\end{pmatrix}. \]</span></p>
 <ol type="a">
-<li><p>What does each column sum of <span class="math inline">\(M\)</span> mean? Compute <span class="math inline">\(\|M\|_1\)</span> and use <a href="#thm-ch5-stationary">Theorem 5.5</a> to show that the populations settle down from any start.</p></li>
-<li><p>Find the steady state by hand. Find the eigenvalues of <span class="math inline">\(M\)</span>, and estimate how many years it takes for the error to shrink by a factor of 1000.</p></li>
-<li><p>Suppose instead that no fish die, so that each column of <span class="math inline">\(M\)</span> sums to 1. Show that <span class="math inline">\(I - M\)</span> is singular, and that the total number of fish grows by 180 every year. Which hypothesis of <a href="#thm-ch5-stationary">Theorem 5.5</a> fails?</p></li>
+<li><p>What does each column sum of <span class="math inline">\(M\)</span> mean?</p></li>
+<li><p>Compute <span class="math inline">\(\|M\|_1\)</span>.</p></li>
+<li><p>Use (b) and <a href="#thm-ch5-stationary">Theorem 5.5</a> to show that the populations settle down from any start.</p></li>
+<li><p>Find the steady state by hand.</p></li>
+<li><p>Find the eigenvalues of <span class="math inline">\(M\)</span>.</p></li>
+<li><p>Using (e), estimate how many years it takes for the error to shrink by a factor of 1000.</p></li>
+<li><p>Suppose instead that no fish die, so that each column of <span class="math inline">\(M\)</span> sums to 1. Show that <span class="math inline">\(I - M\)</span> is singular.</p></li>
+<li><p>With the columns of (g), show that the total number of fish grows by 180 every year.</p></li>
+<li><p>In the case of (g), which hypothesis of <a href="#thm-ch5-stationary">Theorem 5.5</a> fails?</p></li>
 </ol>
 <details>
 <summary>
 Solution
 </summary>
 <ol type="a">
-<li><p>Column <span class="math inline">\(j\)</span> adds the fractions of the fish in lake <span class="math inline">\(j\)</span> that are alive somewhere next year: <span class="math inline">\(0.8\)</span> for both lakes. <span class="math inline">\(\|M\|_1\)</span> is the largest absolute column sum, <span class="math inline">\(0.8 &lt; 1\)</span>, so the iteration converges from every start, with <span class="math inline">\(\|\mathbf x_k - \mathbf x^*\|_1 \le 0.8^k\,\|\mathbf x_0 - \mathbf x^*\|_1\)</span>.</p></li>
-<li><p><span class="math inline">\((I - M)\mathbf x = \mathbf c\)</span> is <span class="math inline">\(\begin{pmatrix} 0.5 &amp; -0.2\\ -0.3 &amp; 0.4\end{pmatrix}\mathbf x = \begin{pmatrix} 100\\ 80\end{pmatrix}\)</span>, with determinant <span class="math inline">\(0.2 - 0.06 = 0.14\)</span>. So <span class="math inline">\(\mathbf x = \frac{1}{0.14}\begin{pmatrix} 0.4\cdot100 + 0.2\cdot80\\ 0.3\cdot100 + 0.5\cdot80\end{pmatrix} = \frac{1}{0.14}\begin{pmatrix} 56\\ 70\end{pmatrix} = \begin{pmatrix} 400\\ 500\end{pmatrix}\)</span>. The eigenvalues solve <span class="math inline">\(\lambda^2 - 1.1\lambda + 0.24 = 0\)</span>, so <span class="math inline">\(\lambda = (1.1 \pm 0.5)/2 = 0.8\)</span> and <span class="math inline">\(0.3\)</span>. The error shrinks like <span class="math inline">\(0.8^k\)</span>, and <span class="math inline">\(0.8^k = 10^{-3}\)</span> at <span class="math inline">\(k = \ln 10^{-3}/\ln 0.8 \approx 31\)</span> years.</p></li>
-<li><p>With columns that sum to 1, <span class="math inline">\(\mathbf 1^{\mathsf T}M = \mathbf 1^{\mathsf T}\)</span>, so <span class="math inline">\(\mathbf 1^{\mathsf T}(I - M) = \mathbf 0^{\mathsf T}\)</span>: the rows of <span class="math inline">\(I - M\)</span> add to zero, and it is singular. The total <span class="math inline">\(T_k = \mathbf 1^{\mathsf T}\mathbf x_k\)</span> obeys <span class="math inline">\(T_{k+1} = \mathbf 1^{\mathsf T}M\mathbf x_k + \mathbf 1^{\mathsf T}\mathbf c = T_k + 180\)</span>. The theorem assumes a fixed point <span class="math inline">\(\mathbf x^*\)</span>, and there is none: <span class="math inline">\(\mathbf 1^{\mathsf T}(I - M)\mathbf x^* = 0 \ne 180 = \mathbf 1^{\mathsf T}\mathbf c\)</span>. Also <span class="math inline">\(\rho(M) \ge 1\)</span>, since <span class="math inline">\(1\)</span> is an eigenvalue of <span class="math inline">\(M^{\mathsf T}\)</span> and so of <span class="math inline">\(M\)</span>.</p></li>
+<li><p>Column <span class="math inline">\(j\)</span> adds the fractions of the fish in lake <span class="math inline">\(j\)</span> that are alive somewhere next year: <span class="math inline">\(0.8\)</span> for both lakes.</p></li>
+<li><p><span class="math inline">\(\|M\|_1\)</span> is the largest absolute column sum, <span class="math inline">\(0.8\)</span>.</p></li>
+<li><p><span class="math inline">\(\|M\|_1 = 0.8 &lt; 1\)</span>, so the iteration converges from every start, with <span class="math inline">\(\|\mathbf x_k - \mathbf x^*\|_1 \le 0.8^k\,\|\mathbf x_0 - \mathbf x^*\|_1\)</span>.</p></li>
+<li><p><span class="math inline">\((I - M)\mathbf x = \mathbf c\)</span> is <span class="math inline">\(\begin{pmatrix} 0.5 &amp; -0.2\\ -0.3 &amp; 0.4\end{pmatrix}\mathbf x = \begin{pmatrix} 100\\ 80\end{pmatrix}\)</span>, with determinant <span class="math inline">\(0.2 - 0.06 = 0.14\)</span>. So <span class="math inline">\(\mathbf x = \frac{1}{0.14}\begin{pmatrix} 0.4\cdot100 + 0.2\cdot80\\ 0.3\cdot100 + 0.5\cdot80\end{pmatrix} = \frac{1}{0.14}\begin{pmatrix} 56\\ 70\end{pmatrix} = \begin{pmatrix} 400\\ 500\end{pmatrix}\)</span>.</p></li>
+<li><p>The eigenvalues solve <span class="math inline">\(\lambda^2 - 1.1\lambda + 0.24 = 0\)</span>, so <span class="math inline">\(\lambda = (1.1 \pm 0.5)/2 = 0.8\)</span> and <span class="math inline">\(0.3\)</span>.</p></li>
+<li><p>The error shrinks like <span class="math inline">\(0.8^k\)</span>, and <span class="math inline">\(0.8^k = 10^{-3}\)</span> at <span class="math inline">\(k = \ln 10^{-3}/\ln 0.8 \approx 31\)</span> years.</p></li>
+<li><p>With columns that sum to 1, <span class="math inline">\(\mathbf 1^{\mathsf T}M = \mathbf 1^{\mathsf T}\)</span>, so <span class="math inline">\(\mathbf 1^{\mathsf T}(I - M) = \mathbf 0^{\mathsf T}\)</span>: the rows of <span class="math inline">\(I - M\)</span> add to zero, and it is singular.</p></li>
+<li><p>The total <span class="math inline">\(T_k = \mathbf 1^{\mathsf T}\mathbf x_k\)</span> obeys <span class="math inline">\(T_{k+1} = \mathbf 1^{\mathsf T}M\mathbf x_k + \mathbf 1^{\mathsf T}\mathbf c = T_k + 180\)</span>.</p></li>
+<li><p>The theorem assumes a fixed point <span class="math inline">\(\mathbf x^*\)</span>, and there is none: <span class="math inline">\(\mathbf 1^{\mathsf T}(I - M)\mathbf x^* = 0 \ne 180 = \mathbf 1^{\mathsf T}\mathbf c\)</span>. Also <span class="math inline">\(\rho(M) \ge 1\)</span>, since <span class="math inline">\(1\)</span> is an eigenvalue of <span class="math inline">\(M^{\mathsf T}\)</span> and so of <span class="math inline">\(M\)</span>.</p></li>
 </ol>
 </details>
 <p><span id="problem-6"></span><strong>Problem 6 (Chemistry: balancing a reaction).</strong> Copper reacts with dilute nitric acid:</p>
 <p><span class="math display">\[ a\,\mathrm{Cu} + b\,\mathrm{HNO_3} \to c\,\mathrm{Cu(NO_3)_2} + d\,\mathrm{NO} + e\,\mathrm{H_2O}. \]</span></p>
 <ol type="a">
-<li>Write one equation for each element (Cu, H, N, O). Set <span class="math inline">\(c = 3\)</span>, and show that <span class="math inline">\((b, d, e)\)</span> then solve</li>
+<li><p>Write one equation for each element (Cu, H, N, O).</p></li>
+<li><p>Set <span class="math inline">\(c = 3\)</span>, and show that <span class="math inline">\((b, d, e)\)</span> then solve</p></li>
 </ol>
 <p><span class="math display">\[ \begin{pmatrix} 1 &amp; 0 &amp; -2\\ 1 &amp; -1 &amp; 0\\ 3 &amp; -1 &amp; -1\end{pmatrix}\begin{pmatrix} b\\ d\\ e\end{pmatrix} = \begin{pmatrix} 0\\ 6\\ 18\end{pmatrix}, \]</span></p>
 <p>with the rows in the order H, N, O.</p>
-<ol start="2" type="a">
-<li><p>Solve the system by Gaussian elimination with partial pivoting, by hand. Give <span class="math inline">\(P\)</span>, <span class="math inline">\(L\)</span> and <span class="math inline">\(U\)</span>, and the balanced equation.</p></li>
+<ol start="3" type="a">
+<li><p>Do Gaussian elimination with partial pivoting on the system above, by hand. Give <span class="math inline">\(P\)</span>, <span class="math inline">\(L\)</span> and <span class="math inline">\(U\)</span>.</p></li>
+<li><p>Using the factors <span class="math inline">\(P\)</span>, <span class="math inline">\(L\)</span> and <span class="math inline">\(U\)</span>, find the balanced equation.</p></li>
 <li><p>A classmate orders the unknowns as <span class="math inline">\((d, e, b)\)</span>, keeps the rows in the order H, N, O, and runs the chapter’s <code>lu_no_pivot</code>:</p></li>
 </ol>
 <pre class="python"><code>A = np.array([[0, -2, 1], [-1, 0, 1], [-1, -1, 3]])   # unknowns (d, e, b); rows H, N, O
@@ -2138,19 +2363,48 @@ print(U)</code></pre>
 <pre><code>[[  0.  -2.   1.]
  [  0. -inf  inf]
  [  0.   0.  nan]]</code></pre>
-<p>Explain this output with <a href="#thm-ch5-lu">Theorem 5.1</a>. Why does <code>np.linalg.solve(A, [0, 6, 18])</code> have no trouble?</p>
+<p>Explain this output with <a href="#thm-ch5-lu">Theorem 5.1</a>.</p>
+<ol start="6" type="a">
+<li>Why does <code>np.linalg.solve(A, [0, 6, 18])</code>, with the classmate’s matrix <code>A</code>, have no trouble?</li>
+</ol>
 <details>
 <summary>
 Solution
 </summary>
 <ol type="a">
-<li><p>Cu: <span class="math inline">\(a = c\)</span>. H: <span class="math inline">\(b = 2e\)</span>. N: <span class="math inline">\(b = 2c + d\)</span>. O: <span class="math inline">\(3b = 6c + d + e\)</span>. With <span class="math inline">\(c = 3\)</span> (so <span class="math inline">\(a = 3\)</span>): <span class="math inline">\(b - 2e = 0\)</span>, <span class="math inline">\(b - d = 6\)</span> and <span class="math inline">\(3b - d - e = 18\)</span>.</p></li>
+<li><p>Cu: <span class="math inline">\(a = c\)</span>. H: <span class="math inline">\(b = 2e\)</span>. N: <span class="math inline">\(b = 2c + d\)</span>. O: <span class="math inline">\(3b = 6c + d + e\)</span>.</p></li>
+<li><p>With <span class="math inline">\(c = 3\)</span> (so <span class="math inline">\(a = 3\)</span>): <span class="math inline">\(b - 2e = 0\)</span>, <span class="math inline">\(b - d = 6\)</span> and <span class="math inline">\(3b - d - e = 18\)</span>.</p></li>
 <li><p>Column 1: the largest entry is the 3 in the O row, so exchange it to the top, giving the order O, N, H. The multipliers are <span class="math inline">\(1/3\)</span> and <span class="math inline">\(1/3\)</span>. The N row becomes <span class="math inline">\((0, -\tfrac23, \tfrac13 \mid 0)\)</span> and the H row becomes <span class="math inline">\((0, \tfrac13, -\tfrac53 \mid -6)\)</span>. Column 2: <span class="math inline">\(|-\tfrac23| &gt; |\tfrac13|\)</span>, so no exchange, and the multiplier is <span class="math inline">\(\tfrac13/(-\tfrac23) = -\tfrac12\)</span>. The H row becomes <span class="math inline">\((0, 0, -\tfrac32 \mid -6)\)</span>. So</p></li>
 </ol>
 <p><span class="math display">\[ P = \begin{pmatrix} 0 &amp; 0 &amp; 1\\ 0 &amp; 1 &amp; 0\\ 1 &amp; 0 &amp; 0\end{pmatrix}, \quad L = \begin{pmatrix} 1 &amp; 0 &amp; 0\\ \tfrac13 &amp; 1 &amp; 0\\ \tfrac13 &amp; -\tfrac12 &amp; 1\end{pmatrix}, \quad U = \begin{pmatrix} 3 &amp; -1 &amp; -1\\ 0 &amp; -\tfrac23 &amp; \tfrac13\\ 0 &amp; 0 &amp; -\tfrac32\end{pmatrix}. \]</span></p>
-<p>Back substitution: <span class="math inline">\(e = 4\)</span>, then <span class="math inline">\(-\tfrac23d + \tfrac43 = 0\)</span> gives <span class="math inline">\(d = 2\)</span>, then <span class="math inline">\(3b - 2 - 4 = 18\)</span> gives <span class="math inline">\(b = 8\)</span>. The balanced equation is <span class="math inline">\(3\,\mathrm{Cu} + 8\,\mathrm{HNO_3} \to 3\,\mathrm{Cu(NO_3)_2} + 2\,\mathrm{NO} + 4\,\mathrm{H_2O}\)</span>. Check, oxygen: <span class="math inline">\(24 = 18 + 2 + 4\)</span>.</p>
-<ol start="3" type="a">
-<li>The H equation does not contain <span class="math inline">\(d\)</span>, so <span class="math inline">\(a_{11} = 0\)</span> and <span class="math inline">\(\det A_1 = 0\)</span>. By <a href="#thm-ch5-lu">Theorem 5.1</a>(a) this matrix has no LU factorization without exchanges. The code divides by the zero pivot: both multipliers in column 1 are <span class="math inline">\(-1/0 = -\infty\)</span>, so rows 2 and 3 pick up <span class="math inline">\(\pm\infty\)</span> (the products <span class="math inline">\(-\infty\cdot0\)</span> in column 1 are <code>nan</code>, but the code then overwrites those entries with 0). In column 2 the next multiplier is <span class="math inline">\(-\infty/-\infty\)</span>, which is <code>nan</code>, and it spreads through row 3. The matrix itself is nonsingular (<span class="math inline">\(\det A = -3\)</span>), so by <a href="#thm-ch5-lu">Theorem 5.1</a>(b) partial pivoting always finds a nonzero pivot, and <code>np.linalg.solve</code>, which pivots, returns <span class="math inline">\((d, e, b) = (2, 4, 8)\)</span>.</li>
+<ol start="4" type="a">
+<li><p>Back substitution: <span class="math inline">\(e = 4\)</span>, then <span class="math inline">\(-\tfrac23d + \tfrac43 = 0\)</span> gives <span class="math inline">\(d = 2\)</span>, then <span class="math inline">\(3b - 2 - 4 = 18\)</span> gives <span class="math inline">\(b = 8\)</span>. The balanced equation is <span class="math inline">\(3\,\mathrm{Cu} + 8\,\mathrm{HNO_3} \to 3\,\mathrm{Cu(NO_3)_2} + 2\,\mathrm{NO} + 4\,\mathrm{H_2O}\)</span>. Check, oxygen: <span class="math inline">\(24 = 18 + 2 + 4\)</span>.</p></li>
+<li><p>The H equation does not contain <span class="math inline">\(d\)</span>, so <span class="math inline">\(a_{11} = 0\)</span> and <span class="math inline">\(\det A_1 = 0\)</span>. By <a href="#thm-ch5-lu">Theorem 5.1</a>(a) this matrix has no LU factorization without exchanges. The code divides by the zero pivot: both multipliers in column 1 are <span class="math inline">\(-1/0 = -\infty\)</span>, so rows 2 and 3 pick up <span class="math inline">\(\pm\infty\)</span> (the products <span class="math inline">\(-\infty\cdot0\)</span> in column 1 are <code>nan</code>, but the code then overwrites those entries with 0). In column 2 the next multiplier is <span class="math inline">\(-\infty/-\infty\)</span>, which is <code>nan</code>, and it spreads through row 3.</p></li>
+<li><p>The matrix itself is nonsingular (<span class="math inline">\(\det A = -3\)</span>), so by <a href="#thm-ch5-lu">Theorem 5.1</a>(b) partial pivoting always finds a nonzero pivot, and <code>np.linalg.solve</code>, which pivots, returns <span class="math inline">\((d, e, b) = (2, 4, 8)\)</span>.</p></li>
+</ol>
+</details>
+<p><span id="problem-7"></span><strong>Problem 7 (Hydrology: groundwater under steady recharge).</strong> A square aquifer is bounded on all four sides by rivers that hold the water table at height <span class="math inline">\(0\)</span>, and rain recharges it evenly. A simple linear model, in suitable units, gives the same equation as for the plate: the height <span class="math inline">\(u\)</span> of the water table satisfies <span class="math inline">\(-(u_{xx} + u_{yy}) = f\)</span>, with <span class="math inline">\(f = 18\)</span>. Use the five-point formula <a href="#eq-plate">(5.6)</a> on the unit square with <span class="math inline">\(m = 2\)</span>. Then <span class="math inline">\(h = \tfrac13\)</span> and <span class="math inline">\(h^2 f = 2\)</span>, and there are four unknowns, numbered <span class="math inline">\(k = i + 2j\)</span>.</p>
+<ol type="a">
+<li><p>Multiply <a href="#eq-plate">(5.6)</a> by <span class="math inline">\(h^2\)</span> and write the <span class="math inline">\(4 \times 4\)</span> system <span class="math inline">\(B\mathbf u = \mathbf c\)</span>, where <span class="math inline">\(B = h^2A\)</span>.</p></li>
+<li><p>Give the CSR arrays <code>data</code>, <code>indices</code> and <code>indptr</code> of <span class="math inline">\(B\)</span>, counting from 0. Check the number of nonzeros against <span class="math inline">\(5m^2 - 4m\)</span>.</p></li>
+<li><p>Explain why all four heights are equal.</p></li>
+<li><p>Using (c), find the four heights. Then check your answer with the CSR product of <a href="#alg-csr">Algorithm 5.5</a>.</p></li>
+<li><p>Eliminate the first column of <span class="math inline">\(B\)</span> without pivoting.</p></li>
+<li><p>Which zero entries of <span class="math inline">\(B\)</span> fill in during the step of (e)?</p></li>
+<li><p>After the step of (e), does any further fill occur?</p></li>
+</ol>
+<details>
+<summary>
+Solution
+</summary>
+<ol type="a">
+<li><p>Unknown 0 is at <span class="math inline">\((i, j) = (0, 0)\)</span>, with neighbors 1 (to the right) and 2 (above); unknown 3 is opposite it. So <span class="math display">\[ B = \begin{pmatrix} 4 &amp; -1 &amp; -1 &amp; 0\\ -1 &amp; 4 &amp; 0 &amp; -1\\ -1 &amp; 0 &amp; 4 &amp; -1\\ 0 &amp; -1 &amp; -1 &amp; 4 \end{pmatrix}, \qquad \mathbf c = (2, 2, 2, 2). \]</span></p></li>
+<li><p><code>data</code> <span class="math inline">\(= [4, -1, -1, -1, 4, -1, -1, 4, -1, -1, -1, 4]\)</span>, <code>indices</code> <span class="math inline">\(= [0, 1, 2, 0, 1, 3, 0, 2, 3, 1, 2, 3]\)</span>, <code>indptr</code> <span class="math inline">\(= [0, 3, 6, 9, 12]\)</span>. There are <span class="math inline">\(12 = 5\cdot4 - 4\cdot2\)</span> nonzeros.</p></li>
+<li><p>The square, the recharge and the edge values are unchanged by reflecting across either center line, and these reflections carry the four grid points onto one another. A reflected solution is again a solution. There is only one solution, because every row of <span class="math inline">\(B\)</span> has <span class="math inline">\(4 &gt; 1 + 1\)</span>, so <span class="math inline">\(B\)</span> is strictly diagonally dominant and therefore nonsingular by <a href="#thm-ch5-jacobi">Theorem 5.6</a>. So the four heights are equal.</p></li>
+<li><p>With all four heights equal, each row reads <span class="math inline">\(4u - u - u = 2\)</span>, so <span class="math inline">\(u = 1\)</span>: all four heights are 1. Check: with <span class="math inline">\(\mathbf x = (1, 1, 1, 1)\)</span>, the CSR loop adds the three stored values of each row, <span class="math inline">\(4 - 1 - 1 = 2\)</span>, which is <span class="math inline">\(\mathbf c\)</span>.</p></li>
+<li><p>The multiplier for rows 1 and 2 is <span class="math inline">\(-\tfrac14\)</span>, so add <span class="math inline">\(\tfrac14\)</span> of row 0 to each of them. Row 1 becomes <span class="math inline">\((0, 3.75, -0.25, -1)\)</span>. Row 2 becomes <span class="math inline">\((0, -0.25, 3.75, -1)\)</span>. Row 3 has no entry in column 0 and is unchanged.</p></li>
+<li><p>In row 1 the zero in column 2 fills, and in row 2 the zero in column 1 fills. So two entries fill in, at positions <span class="math inline">\((1, 2)\)</span> and <span class="math inline">\((2, 1)\)</span>.</p></li>
+<li><p>No. The remaining <span class="math inline">\(3 \times 3\)</span> block, rows and columns 1–3, is now full, so later steps cannot fill anything more.</p></li>
 </ol>
 </details>
 <h2 id="assignment">Assignments 5 and 6</h2>
@@ -2175,7 +2429,13 @@ Solution
 <li><a href="#a-small-residual-does-not-prove-a-small-error" id="toc-a-small-residual-does-not-prove-a-small-error">A small residual does not prove a small error</a></li>
 </ul></li>
 <li><a href="#inverse" id="toc-inverse">Data-driven: recovering a hidden cause</a></li>
-<li><a href="#sparse" id="toc-sparse">Sparse matrices</a></li>
+<li><a href="#sparse" id="toc-sparse">Sparse matrices</a>
+<ul>
+<li><a href="#sparse-storage" id="toc-sparse-storage">Storing only the nonzeros</a></li>
+<li><a href="#plate" id="toc-plate">Model-driven: heat in a square plate</a></li>
+<li><a href="#fill-in" id="toc-fill-in">Fill-in and ordering</a></li>
+<li><a href="#smoothing" id="toc-smoothing">Data-driven: smoothing a long noisy record</a></li>
+</ul></li>
 <li><a href="#iterative" id="toc-iterative">Iterative methods</a></li>
 <li><a href="#summary" id="toc-summary">Summary</a></li>
 <li><a href="#practice" id="toc-practice">Practice problems</a></li>

@@ -91,7 +91,7 @@ There are three different products, and they are easy to confuse:
 
 `A * B` is **not** matrix multiplication. For two square matrices of the same size both run without error, and usually give different answers.
 
-**Broadcasting** decides what `*`, `+`, `-`, `/` and comparisons do when the shapes differ. Line the shapes up on the right. Moving left, each pair of sizes must be equal, or one of them must be 1 (it is then stretched to match), or one shape has run out (it is treated as 1). Otherwise NumPy raises an error.
+**Broadcasting** decides what `*`, `+`, `-`, `/` and comparisons do when the shapes differ. Line the shapes up on the right. Moving left, each pair of sizes must agree: they are equal, or one of them is 1 and is stretched to match. If one shape runs out of sizes first, its missing sizes count as 1. Otherwise NumPy raises an error.
 
 **Worked example.** A data set `X` has 5 measurements (rows) from 3 sensors (columns), shape `(5, 3)`.
 
@@ -170,7 +170,7 @@ This gives $y = (4, 2, 2)$, as in the hand computation of [Chapter 5](05-linear.
 | $\lVert A\rVert_2$, $\lVert A\rVert_\infty$, $\lVert A\rVert_1$ | `norm(A, 2)`, `norm(A, np.inf)`, `norm(A, 1)` | `norm(A)` alone is the **Frobenius** norm |
 | $\kappa_2(A)$ | `np.linalg.cond(A)` | 2-norm by default; `cond(A, np.inf)` for the $\infty$-norm |
 
-**Never form the inverse to solve a system.** `inv(A) @ b` costs about three times as much as `solve(A, b)`, which factors $A$ once and substitutes, and it is usually less accurate ([Chapter 5](05-linear.html#lu)). The same goes for formulas: $\mathbf x = A^{-1}\mathbf b$ in a book means "solve", and $(A^{\mathsf T}A)^{-1}A^{\mathsf T}\mathbf y$ means "use `lstsq`".
+**Never form the inverse to solve a system.** `solve(A, b)` factors $A$ once and substitutes. `inv(A) @ b` costs about three times as much, and it is usually less accurate ([Chapter 5](05-linear.html#lu)). The same goes for formulas: $\mathbf x = A^{-1}\mathbf b$ in a book means "solve", and $(A^{\mathsf T}A)^{-1}A^{\mathsf T}\mathbf y$ means "use `lstsq`".
 
 **`eigh` trusts you.** It assumes symmetry and reads only the lower triangle, so a nonsymmetric matrix gives a confident wrong answer:
 
@@ -186,7 +186,7 @@ print("U * s @ Vt reproduces A:", np.allclose(U * s @ Vt, A))   # U * s scales c
 print("first right singular vector v_1 = Vt[0] =", Vt[0])
 ```
 
-Two broadcasting idioms in the last lines are worth learning: `U * s` multiplies column $i$ of `U` by $\sigma_i$, which is $U\Sigma$ without building $\Sigma$, and `Vt[0]` (a row of $V^{\mathsf T}$) is the first right singular vector $\mathbf v_1$.
+Two idioms in the last lines are worth learning. First, `U * s` multiplies column $i$ of `U` by $\sigma_i$, which gives $U\Sigma$ without building $\Sigma$. Second, `Vt[0]`, a row of $V^{\mathsf T}$, is the first right singular vector $\mathbf v_1$.
 
 ## Floating-point comparisons {#comparisons}
 
@@ -235,7 +235,7 @@ This section translates three algorithm boxes from the chapters into Python, one
 - $u_i$ is `u[i-1]` (also shift by one);
 - $l_i$ is `l[i-2]`, a **shift by two**, because the lower diagonal starts at $l_2$.
 
-In the table, `i` in the code is the 0-based index, so `i` = $i - 1$.
+In the table, the code's `i` is the 0-based index: code `i` equals the pseudocode's $i - 1$.
 
 | Pseudocode (1-based) | Python (0-based) | Shift |
 |:---|:---|:---|
@@ -309,7 +309,7 @@ print("caller's d unchanged:", np.array_equal(d, d_before))
 | $U_{i,\,j:n} \gets U_{i,\,j:n} - L_{ij}\,U_{j,\,j:n}$ | `U[i, j:] = U[i, j:] - L[i, j] * U[j, j:]` |
 | return $P, L, U$ | `return P, L, U` |
 
-The `dtype=float` matters: if `A` holds integers, `U = np.array(A)` is an integer array, and every update is silently truncated (practice problem 4). In the last line, the pseudocode's columns $j, \ldots, n$ are the 0-based columns `j`, …, `n-1` for the 0-based loop variable `j` (which is the pseudocode's $j - 1$), and that is the slice `j:`. The pseudocode never sets $U_{ij}$ to zero explicitly; the update makes it $U_{ij} - (U_{ij}/U_{jj})U_{jj}$, which in floating point can be a rounding-level number instead of an exact 0. Chapter 5's `lu_no_pivot` sets it to `0.0` for that reason, and `np.triu(U)` does the same afterwards.
+The `dtype=float` matters: if `A` holds integers, `U = np.array(A)` is an integer array, and every update is silently truncated (practice problem 4). In the update of row $i$, the pseudocode's columns $j, \ldots, n$ are the 0-based columns `j`, …, `n-1`, where the code's `j` is the pseudocode's $j - 1$. That is the slice `j:`. The pseudocode never sets $U_{ij}$ to zero explicitly. The update makes it $U_{ij} - (U_{ij}/U_{jj})U_{jj}$, which in floating point can be a tiny rounding error instead of an exact 0. Chapter 5's `lu_no_pivot` sets it to `0.0` for that reason, and `np.triu(U)` does the same afterwards.
 
 SciPy's `sla.lu(A)` returns `P, L, U` with $A = PLU$, while the chapter's convention is $PA = LU$. The two permutation matrices are transposes of each other.
 
@@ -398,7 +398,7 @@ print("system, agrees with solve_ivp to", f"{np.max(np.abs(mine - lib)):.1e}", "
 
 ## Practice {#practice}
 
-These are written at the scope of an exam question: read the code, predict what it prints, and fix it. No computer needed.
+These are exam-style questions: read the code, predict what it prints, and fix it. Do them by hand, without a computer.
 
 **1. (Off by one.)** The code should compute $\sum_{i=1}^{n} i^2$ for $n = 4$.
 
@@ -410,11 +410,23 @@ for i in range(1, n):
 print(total)
 ```
 
-(a) What does it print, and what is the correct value? (b) Fix the loop. (c) Write the sum as one NumPy expression.
+(a) What does it print?
+
+(b) What is the correct value?
+
+(c) Fix the loop.
+
+(d) Write the sum as one NumPy expression.
 
 <details><summary>Solution</summary>
 
-(a) `range(1, 4)` is 1, 2, 3, so it prints `14`. The correct value is $1 + 4 + 9 + 16 = 30$. (b) `for i in range(1, n + 1):`. (c) `np.sum(np.arange(1, n + 1)**2)`, or `(np.arange(1, n + 1)**2).sum()`.
+(a) `range(1, 4)` is 1, 2, 3, so it prints `14`.
+
+(b) The correct value is $1 + 4 + 9 + 16 = 30$.
+
+(c) `for i in range(1, n + 1):`.
+
+(d) `np.sum(np.arange(1, n + 1)**2)`, or `(np.arange(1, n + 1)**2).sum()`.
 
 </details>
 
@@ -446,7 +458,11 @@ U[0], U[1] = U[1], U[0]
 print(U)
 ```
 
-(a) What does it print? (b) Explain why, and give a correct line.
+(a) What does it print?
+
+(b) Explain why it prints that.
+
+(c) Give a correct line.
 
 <details><summary>Solution</summary>
 
@@ -455,11 +471,13 @@ print(U)
 [[3. 4.]
  [3. 4.]]
 ```
-(b) The right side is the tuple `(U[1], U[0])` of **views** into `U`, not copies. The first assignment copies row 1 into row 0, so the view `U[0]` now holds `[3, 4]`, and the second assignment copies that into row 1. Correct: `U[[0, 1]] = U[[1, 0]]` (fancy indexing on the right makes a copy), or `U[[j, k]] = U[[k, j]]` in general.
+(b) The right side is the tuple `(U[1], U[0])` of **views** into `U`, not copies. The first assignment copies row 1 into row 0. The view `U[0]` now holds `[3, 4]`, so the second assignment copies `[3, 4]` into row 1.
+
+(c) `U[[0, 1]] = U[[1, 0]]` (fancy indexing on the right makes a copy), or `U[[j, k]] = U[[k, j]]` in general.
 
 </details>
 
-**4. (A silent truncation.)** One step of elimination on the matrix of [Chapter 5](05-linear.html#lu) with a different second row:
+**4. (A silent truncation.)** The code below does one step of elimination. The matrix is the one in [Chapter 5](05-linear.html#lu), with a different second row:
 
 ```python
 A = np.array([[2, 1], [4, 3]])
@@ -467,16 +485,27 @@ A[1] = A[1] - 2.5 * A[0]
 print(A)
 ```
 
-(a) What should the second row be in exact arithmetic? (b) What does the code print, and why? (c) Fix it.
+(a) What should the second row be in exact arithmetic?
+
+(b) What does the code print?
+
+(c) Explain why it prints that.
+
+(d) Fix it.
 
 <details><summary>Solution</summary>
 
-(a) $(4 - 5,\ 3 - 2.5) = (-1, 0.5)$. (b) It prints
+(a) $(4 - 5,\ 3 - 2.5) = (-1, 0.5)$.
+
+(b) It prints
 ```
 [[ 2  1]
  [-1  0]]
 ```
-`A` is an integer array because every entry was written as an integer. The right side is a float array, and assigning it into an integer array truncates $0.5$ to $0$ without any warning. (c) `A = np.array([[2, 1], [4, 3]], dtype=float)`, as `lu_no_pivot` in Chapter 5 and `lu_pp` above do.
+
+(c) `A` is an integer array, because every entry was written as an integer. The right side is a float array. Assigning it into an integer array truncates $0.5$ to $0$ without any warning.
+
+(d) `A = np.array([[2, 1], [4, 3]], dtype=float)`, as `lu_no_pivot` in Chapter 5 and `lu_pp` above do.
 
 </details>
 
@@ -492,11 +521,19 @@ while t != 1.0:
 print(steps, t)
 ```
 
-(a) What does it print? (b) Why does `t` never equal `1.0`? (c) Rewrite the loop so that it takes exactly 10 steps and ends at exactly $t = 1$.
+(a) What does it print?
+
+(b) Why does `t` never equal `1.0`?
+
+(c) Rewrite the loop so that it takes exactly 10 steps and ends at exactly $t = 1$.
 
 <details><summary>Solution</summary>
 
-(a) `21 2.1000000000000005`: the safety `break` is what stops it. (b) 0.1 is not a binary fraction ([Chapter 1](01-foundations.html#floating-point)), and after ten additions `t` is `0.9999999999999999`, so the test `t != 1.0` is still true, and from then on `t` only moves away from 1. (c) Count steps with an integer and compute `t` from it:
+(a) `21 2.1000000000000005`: the safety `break` is what stops it.
+
+(b) 0.1 is not a binary fraction ([Chapter 1](01-foundations.html#floating-point)). After ten additions `t` is `0.9999999999999999`, so the test `t != 1.0` is still true. From then on, `t` only moves away from 1.
+
+(c) Count steps with an integer and compute `t` from it:
 ```python
 n_steps = round(1.0 / h)          # 10
 for k in range(1, n_steps + 1):
@@ -506,17 +543,29 @@ At `k = 10`, `t = 10 * 0.1`, which rounds to exactly `1.0`. (In general, `np.lin
 
 </details>
 
-**6. (Centering data.)** `X` holds 5 measurements (rows) from each of 3 sensors (columns). The code should subtract each sensor's mean.
+**6. (Centering data.)** `X` holds 5 measurements (rows) from each of 3 sensors (columns). The code should subtract each sensor's mean from that sensor's column.
 
 ```python
 X = np.arange(15.0).reshape(5, 3)
 Xc = X - X.mean(axis=1)
 ```
 
-(a) What happens? (b) Fix it, and say what `Xc.mean(axis=0)` should then print. (c) If `X` had 3 measurements from 3 sensors, what would the buggy line do?
+(a) What happens?
+
+(b) Fix it.
+
+(c) After the fix, what should `Xc.mean(axis=0)` print?
+
+(d) If `X` had 3 measurements from 3 sensors, what would the buggy line do?
 
 <details><summary>Solution</summary>
 
-(a) `ValueError: operands could not be broadcast together with shapes (5,3) (5,)`. `X.mean(axis=1)` is the mean of each *row*, shape `(5,)`, and 5 does not match the trailing size 3. (b) `Xc = X - X.mean(axis=0)`: shape `(3,)` broadcasts across the rows, and `Xc.mean(axis=0)` prints `[0. 0. 0.]`. (c) With shape `(3, 3)` the row means have shape `(3,)`, which broadcasts, so the code runs without error and subtracts the mean of row $j$ from column $j$. That is a wrong answer with no message, which is why you should check shapes, not just whether the code runs.
+(a) `ValueError: operands could not be broadcast together with shapes (5,3) (5,)`. `X.mean(axis=1)` is the mean of each *row*, shape `(5,)`, and 5 does not match the trailing size 3.
+
+(b) `Xc = X - X.mean(axis=0)`: shape `(3,)` broadcasts across the rows.
+
+(c) `Xc.mean(axis=0)` prints `[0. 0. 0.]`.
+
+(d) With shape `(3, 3)`, the row means have shape `(3,)`, which broadcasts. The code runs without error and subtracts the mean of row $j$ from column $j$. The answer is wrong and there is no message. This is why you should check shapes, not just whether the code runs.
 
 </details>

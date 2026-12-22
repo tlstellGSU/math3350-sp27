@@ -177,7 +177,7 @@ print(&quot;Var(A + A) =&quot;, (A + A).var(), &quot;  four times Var(A), not tw
 Var(A + B) = 1.0833994948196117   sum of variances: 1.0833333333333333
 Var(A + A) = 3.9965649590155277   four times Var(A), not twice
 </pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
-<p><strong>A random number of terms.</strong> Let <span class="math inline">\(T_1, T_2, \ldots\)</span> be independent, each with the same distribution as <span class="math inline">\(T\)</span> and a finite mean, and let <span class="math inline">\(N\)</span> be a random count in <span class="math inline">\(\{0, 1, 2, \ldots\}\)</span> with a finite mean that is independent of all the <span class="math inline">\(T_i\)</span>. Then the total <span class="math inline">\(S = T_1 + \cdots + T_N\)</span> has <span class="math display">\[ \operatorname{E}[S] = \operatorname{E}[N]\,\operatorname{E}[T]. \]</span> The reason: given <span class="math inline">\(N = n\)</span>, linearity gives the total the mean <span class="math inline">\(n\operatorname{E}[T]\)</span>, and averaging over <span class="math inline">\(n\)</span> with the weights <span class="math inline">\(\Pr(N = n)\)</span> (the law of total probability, applied to means) gives <span class="math inline">\(\sum_n n\operatorname{E}[T]\Pr(N = n) = \operatorname{E}[N]\operatorname{E}[T]\)</span>. For example, roll a fair die and then toss that many fair coins. The expected number of heads is <span class="math inline">\(3.5 \times \tfrac12 = 1.75\)</span>. <a href="10-markov.html">Chapter 10</a>, Problem 3, uses this rule for the total time a channel spends open over a random number of openings. There the hypothesis holds: by part 3 of the theorem on <a href="#exponential">the first of several exponential events</a>, how long an opening lasts is independent of how it ends, so the number of openings is independent of their lengths. The independence of <span class="math inline">\(N\)</span> from the terms matters: if you stop as soon as a term is large, the stopping rule depends on the terms and the formula can fail.</p>
+<p><strong>A random number of terms.</strong> Let <span class="math inline">\(T_1, T_2, \ldots\)</span> be independent, each with the same distribution as <span class="math inline">\(T\)</span> and a finite mean, and let <span class="math inline">\(N\)</span> be a random count in <span class="math inline">\(\{0, 1, 2, \ldots\}\)</span> that has a finite mean and is independent of all the <span class="math inline">\(T_i\)</span>. Then the total <span class="math inline">\(S = T_1 + \cdots + T_N\)</span> has <span class="math display">\[ \operatorname{E}[S] = \operatorname{E}[N]\,\operatorname{E}[T]. \]</span> The reason: given <span class="math inline">\(N = n\)</span>, linearity gives the total the mean <span class="math inline">\(n\operatorname{E}[T]\)</span>. Averaging over <span class="math inline">\(n\)</span> with the weights <span class="math inline">\(\Pr(N = n)\)</span> (the law of total probability, applied to means) gives <span class="math inline">\(\sum_n n\operatorname{E}[T]\Pr(N = n) = \operatorname{E}[N]\operatorname{E}[T]\)</span>. For example, roll a fair die and then toss that many fair coins. The expected number of heads is <span class="math inline">\(3.5 \times \tfrac12 = 1.75\)</span>. <a href="10-markov.html">Chapter 10</a>, Problem 3, uses this rule for the total time a channel spends open over a random number of openings. There the hypothesis holds: by part 3 of the theorem on <a href="#exponential">the first of several exponential events</a>, how long an opening lasts is independent of how it ends, so the number of openings is independent of their lengths. The independence of <span class="math inline">\(N\)</span> from the terms matters: if you stop as soon as a term is large, the stopping rule depends on the terms and the formula can fail.</p>
 <h3 id="covariance">Covariance</h3>
 <p>Two random variables can vary together. Their <strong>covariance</strong> is <span class="math display">\[ \operatorname{Cov}(X, Y) = \operatorname{E}\big[(X - \operatorname{E}X)(Y - \operatorname{E}Y)\big] = \operatorname{E}[XY] - \operatorname{E}[X]\operatorname{E}[Y]. \]</span> The second form follows by expanding the product and using linearity. It is positive when <span class="math inline">\(X\)</span> and <span class="math inline">\(Y\)</span> tend to be above their means together, and negative when one tends to be above its mean while the other is below. <span class="math inline">\(\operatorname{Cov}(X, X) = \operatorname{Var}(X)\)</span>. Independent variables have covariance <span class="math inline">\(0\)</span>, since <span class="math inline">\(\operatorname{E}[XY] = \operatorname{E}[X]\operatorname{E}[Y]\)</span>. In general, expanding the square <span class="math inline">\((X - \operatorname{E}X + Y - \operatorname{E}Y)^2\)</span> gives <span class="math inline">\(\operatorname{Var}(X + Y) = \operatorname{Var}(X) + \operatorname{Var}(Y) + 2\operatorname{Cov}(X, Y)\)</span>.</p>
 <p><strong>The covariance matrix.</strong> A <strong>random vector</strong> <span class="math inline">\(\mathbf y = (y_1, \ldots, y_m)\)</span> is a list of random variables, such as <span class="math inline">\(m\)</span> measurements. Its mean <span class="math inline">\(\operatorname{E}[\mathbf y]\)</span> is the vector of the means <span class="math inline">\(\operatorname{E}[y_i]\)</span>. Its <strong>covariance matrix</strong> <span class="math inline">\(\operatorname{Cov}(\mathbf y)\)</span> is the <span class="math inline">\(m \times m\)</span> matrix whose <span class="math inline">\((i, j)\)</span> entry is <span class="math inline">\(\operatorname{Cov}(y_i, y_j)\)</span>. In matrix form, <span class="math display">\[ \operatorname{Cov}(\mathbf y) = \operatorname{E}\big[(\mathbf y - \operatorname{E}[\mathbf y])(\mathbf y - \operatorname{E}[\mathbf y])^{\mathsf T}\big], \]</span> where the expectation of a matrix is taken entry by entry. The matrix is symmetric, and its diagonal holds the variances. If the <span class="math inline">\(y_i\)</span> are independent, each with variance <span class="math inline">\(\sigma^2\)</span>, then <span class="math inline">\(\operatorname{Cov}(\mathbf y) = \sigma^2 I\)</span>.</p>
@@ -239,7 +239,7 @@ Proof
 <li>The central limit theorem gives the statement that <span class="math inline">\(\hat I\)</span> is within two standard errors of <span class="math inline">\(I\)</span> about 95% of the time, for large <span class="math inline">\(N\)</span>.</li>
 <li>Chebyshev’s inequality gives a guarantee for every <span class="math inline">\(N\)</span>, with no limit: if <span class="math inline">\(\sigma_f &gt; 0\)</span>, then <span class="math inline">\(\Pr(\lvert\hat I - I\rvert \ge 2\,V\sigma_f/\sqrt N) \le 1/4\)</span>. It is weaker, but it is not an approximation.</li>
 </ul>
-<p>Run the box below. It repeats a sample mean of <span class="math inline">\(N\)</span> exponential values (a skewed distribution with <span class="math inline">\(\mu = \sigma = 1\)</span>) many times. The spread matches <span class="math inline">\(\sigma/\sqrt N\)</span> for every <span class="math inline">\(N\)</span>. The 95% intervals built from <span class="math inline">\(s\)</span> cover the true mean noticeably less often than 95% for small <span class="math inline">\(N\)</span> (about 87% of the time at <span class="math inline">\(N = 10\)</span>), and close to 95% by <span class="math inline">\(N = 200\)</span>. The central limit theorem is a statement about large <span class="math inline">\(N\)</span>.</p>
+<p>Run the box below. It computes the sample mean of <span class="math inline">\(N\)</span> exponential values (a skewed distribution with <span class="math inline">\(\mu = \sigma = 1\)</span>), and repeats this many times. The spread matches <span class="math inline">\(\sigma/\sqrt N\)</span> for every <span class="math inline">\(N\)</span>. The 95% intervals built from <span class="math inline">\(s\)</span> cover the true mean noticeably less often than 95% for small <span class="math inline">\(N\)</span> (about 87% of the time at <span class="math inline">\(N = 10\)</span>), and close to 95% by <span class="math inline">\(N = 200\)</span>. The central limit theorem is a statement about large <span class="math inline">\(N\)</span>.</p>
 <pre class="python live"><code>N = 10   #@ slider 2 200 2
 reps = 20_000
 X = rng.exponential(1.0, (reps, N))  # mu = 1, sigma = 1
@@ -322,9 +322,9 @@ intervals xbar +- 1.96 se that contain mu: 0.874
 <p>Some notes on the table:</p>
 <ul>
 <li>A <strong>Bernoulli</strong> variable is the indicator of one event that has probability <span class="math inline">\(p\)</span>. Its mean is <span class="math inline">\(p\)</span>, and since <span class="math inline">\(X^2 = X\)</span>, its variance is <span class="math inline">\(p - p^2\)</span>.</li>
-<li>A <strong>binomial</strong> variable counts the successes in <span class="math inline">\(n\)</span> independent Bernoulli<span class="math inline">\((p)\)</span> trials. Any one order of <span class="math inline">\(k\)</span> successes and <span class="math inline">\(n - k\)</span> failures has probability <span class="math inline">\(p^k(1 - p)^{n-k}\)</span>, by independence. The number of different orders is the <strong>binomial coefficient</strong> <span class="math display">\[ \binom nk = \frac{n!}{k!\,(n - k)!}, \]</span> read “<span class="math inline">\(n\)</span> choose <span class="math inline">\(k\)</span>”, the number of ways to choose which <span class="math inline">\(k\)</span> of the <span class="math inline">\(n\)</span> trials are the successes. For example, exactly one affected child among four can happen in <span class="math inline">\(\binom41 = \tfrac{4!}{1!\,3!} = 4\)</span> orders (the affected child is the first, second, third or fourth), so its probability is <span class="math inline">\(4\cdot\tfrac14\cdot\big(\tfrac34\big)^3 = \tfrac{27}{64}\)</span>. Similarly <span class="math inline">\(\binom42 = 6\)</span>. The binomial variable is a sum <span class="math inline">\(X_1 + \cdots + X_n\)</span> of independent Bernoulli variables, so it is a sum <span class="math inline">\(X_1 + \cdots + X_n\)</span> of independent Bernoulli variables. Linearity gives the mean <span class="math inline">\(np\)</span>, and the variance of a sum of independent variables gives <span class="math inline">\(np(1 - p)\)</span>, with no algebra on the pmf.</li>
+<li>A <strong>binomial</strong> variable counts the successes in <span class="math inline">\(n\)</span> independent Bernoulli<span class="math inline">\((p)\)</span> trials. Any one order of <span class="math inline">\(k\)</span> successes and <span class="math inline">\(n - k\)</span> failures has probability <span class="math inline">\(p^k(1 - p)^{n-k}\)</span>, by independence. The number of different orders is the <strong>binomial coefficient</strong> <span class="math display">\[ \binom nk = \frac{n!}{k!\,(n - k)!}, \]</span> read “<span class="math inline">\(n\)</span> choose <span class="math inline">\(k\)</span>”, the number of ways to choose which <span class="math inline">\(k\)</span> of the <span class="math inline">\(n\)</span> trials are the successes. For example, exactly one affected child among four can happen in <span class="math inline">\(\binom41 = \tfrac{4!}{1!\,3!} = 4\)</span> orders (the affected child is the first, second, third or fourth), so its probability is <span class="math inline">\(4\cdot\tfrac14\cdot\big(\tfrac34\big)^3 = \tfrac{27}{64}\)</span>. Similarly <span class="math inline">\(\binom42 = 6\)</span>. The binomial variable is a sum <span class="math inline">\(X_1 + \cdots + X_n\)</span> of independent Bernoulli variables. Linearity gives the mean <span class="math inline">\(np\)</span>, and the variance of a sum of independent variables gives <span class="math inline">\(np(1 - p)\)</span>, with no algebra on the pmf.</li>
 <li>A <strong>geometric</strong> variable counts the trials up to and including the first success: <span class="math inline">\(k - 1\)</span> failures and then a success. Some books count only the failures, <span class="math inline">\(0, 1, 2, \ldots\)</span>, which lowers the mean by <span class="math inline">\(1\)</span> to <span class="math inline">\((1 - p)/p\)</span> and leaves the variance unchanged. The mean follows from the series <span class="math inline">\(\sum_{k \ge 1} k q^{k-1} = 1/(1 - q)^2\)</span> for <span class="math inline">\(\lvert q\rvert &lt; 1\)</span> (<a href="A-calculus.html#series">Appendix A.1</a>), with <span class="math inline">\(q = 1 - p\)</span>.</li>
-<li>A <strong>Poisson</strong> variable has mean <span class="math inline">\(\sum_{k \ge 1} k e^{-\lambda}\lambda^k/k! = \lambda e^{-\lambda}\sum_{k \ge 1}\lambda^{k-1}/(k-1)! = \lambda\)</span>. It is the limit of the binomial for many trials with a small chance each: if <span class="math inline">\(n \to \infty\)</span> with <span class="math inline">\(np = \lambda\)</span> fixed, the Binomial<span class="math inline">\((n, p)\)</span> pmf tends to the Poisson<span class="math inline">\((\lambda)\)</span> pmf at each <span class="math inline">\(k\)</span>. That is why counts of rare independent events, such as decays among a huge number of nuclei, photons from a faint star, or spikes from a neuron modeled as firing at a constant rate, are modeled as Poisson. Its standard deviation is <span class="math inline">\(\sqrt\lambda\)</span>, so a count of about <span class="math inline">\(\lambda\)</span> has a relative uncertainty of about <span class="math inline">\(1/\sqrt\lambda\)</span>. For large <span class="math inline">\(\lambda\)</span>, a Poisson count is approximately normal with mean <span class="math inline">\(\lambda\)</span> and variance <span class="math inline">\(\lambda\)</span>. The reason is the central limit theorem: for a whole number <span class="math inline">\(\lambda\)</span>, split the time into <span class="math inline">\(\lambda\)</span> windows, each with mean count <span class="math inline">\(1\)</span>; the count is then a sum of <span class="math inline">\(\lambda\)</span> independent Poisson<span class="math inline">\((1)\)</span> counts, and the number of terms grows with <span class="math inline">\(\lambda\)</span>. Practice 6(b) uses this.</li>
+<li>A <strong>Poisson</strong> variable has mean <span class="math inline">\(\sum_{k \ge 1} k e^{-\lambda}\lambda^k/k! = \lambda e^{-\lambda}\sum_{k \ge 1}\lambda^{k-1}/(k-1)! = \lambda\)</span>. It is the limit of the binomial for many trials with a small chance each: if <span class="math inline">\(n \to \infty\)</span> with <span class="math inline">\(np = \lambda\)</span> fixed, the Binomial<span class="math inline">\((n, p)\)</span> pmf tends to the Poisson<span class="math inline">\((\lambda)\)</span> pmf at each <span class="math inline">\(k\)</span>. That is why counts of rare independent events are modeled as Poisson. Examples are decays among a huge number of nuclei, photons from a faint star, and spikes from a neuron modeled as firing at a constant rate. Its standard deviation is <span class="math inline">\(\sqrt\lambda\)</span>, so a count of about <span class="math inline">\(\lambda\)</span> has a relative uncertainty of about <span class="math inline">\(1/\sqrt\lambda\)</span>. For large <span class="math inline">\(\lambda\)</span>, a Poisson count is approximately normal with mean <span class="math inline">\(\lambda\)</span> and variance <span class="math inline">\(\lambda\)</span>. The reason is the central limit theorem: for a whole number <span class="math inline">\(\lambda\)</span>, split the time into <span class="math inline">\(\lambda\)</span> windows, each with mean count <span class="math inline">\(1\)</span>; the count is then a sum of <span class="math inline">\(\lambda\)</span> independent Poisson<span class="math inline">\((1)\)</span> counts, and the number of terms grows with <span class="math inline">\(\lambda\)</span>. Practice 6(c) uses this.</li>
 <li>The <strong>normal</strong> distribution is the limit in the central limit theorem. If <span class="math inline">\(X\)</span> is Normal<span class="math inline">\((\mu, \sigma^2)\)</span>, then <span class="math inline">\(Z = (X - \mu)/\sigma\)</span> is standard normal. About 68% of its probability lies within one standard deviation of the mean, 95% within <span class="math inline">\(1.96\)</span>, and 99.7% within three.</li>
 </ul>
 <p>The box below checks the means and variances in the table by simulation.</p>
@@ -352,7 +352,7 @@ normal(mu, sigma^2)      1.9984   2.0000    8.9857   9.0000
 <p>A continuous waiting time <span class="math inline">\(T \ge 0\)</span> is <strong>exponential</strong> with rate <span class="math inline">\(\lambda &gt; 0\)</span> if</p>
 <p><span id="eq-prob-exponential"></span><span class="math display">\[ f(t) = \lambda e^{-\lambda t}, \qquad \Pr(T &gt; t) = e^{-\lambda t} \qquad (t \ge 0). \tag{A.5.4}
 \]</span></p>
-<p>Its mean is <span class="math inline">\(1/\lambda\)</span>, its variance is <span class="math inline">\(1/\lambda^2\)</span>, and its median is <span class="math inline">\(\ln 2/\lambda\)</span>. The lifetime of a radioactive nucleus is exponential with the decay constant as its rate, and its median is the half-life. If events happen at random at a constant rate <span class="math inline">\(\lambda\)</span> (a <strong>Poisson process</strong>), the waiting times between events are independent and exponential with rate <span class="math inline">\(\lambda\)</span>, and the number of events in a time <span class="math inline">\(t\)</span> is Poisson with mean <span class="math inline">\(\lambda t\)</span>. The geometric distribution is its discrete analog.</p>
+<p>Its mean is <span class="math inline">\(1/\lambda\)</span>, its variance is <span class="math inline">\(1/\lambda^2\)</span>, and its median is <span class="math inline">\(\ln 2/\lambda\)</span>. The lifetime of a radioactive nucleus is exponential with the decay constant as its rate, and its median is the half-life. If events happen at random at a constant rate <span class="math inline">\(\lambda\)</span> (a <strong>Poisson process</strong>), the waiting times between events are independent and exponential with rate <span class="math inline">\(\lambda\)</span>, and the number of events in a time <span class="math inline">\(t\)</span> is Poisson with mean <span class="math inline">\(\lambda t\)</span>. The geometric distribution is the discrete analog of the exponential.</p>
 <div class="callout note"><p class="callout-title">Memorylessness</p><p>If <span class="math inline">\(T\)</span> is exponential with rate <span class="math inline">\(\lambda\)</span>, then for all <span class="math inline">\(s, t \ge 0\)</span>, <span class="math display">\[ \Pr(T &gt; s + t \mid T &gt; s) = \Pr(T &gt; t). \]</span></p>
 </div>
 <details class="proof">
@@ -399,8 +399,10 @@ P(S &gt; 3 | S &gt; 1) = 0.3694,  P(S &gt; 2) = 0.3685,  exact 0.3679
 <p><span id="problem-1"></span><strong>1. (Genetics.)</strong> Two parents are both carriers (<span class="math inline">\(Aa\)</span>) of a recessive allele <span class="math inline">\(a\)</span>. Each child independently receives one allele from each parent, each allele with probability <span class="math inline">\(1/2\)</span>, and is affected if it is <span class="math inline">\(aa\)</span>.</p>
 <ol type="a">
 <li><p>A child is not affected. What is the probability that it is a carrier?</p></li>
-<li><p>The parents have four children. What is the probability that at least one is affected? That exactly one is?</p></li>
-<li><p>What are the mean and variance of the number of affected children among the four?</p></li>
+<li><p>The parents have four children. What is the probability that at least one is affected?</p></li>
+<li><p>What is the probability that exactly one of the four is affected?</p></li>
+<li><p>What is the mean of the number of affected children among the four?</p></li>
+<li><p>What is the variance of the number of affected children among the four?</p></li>
 </ol>
 <details>
 <summary>
@@ -408,30 +410,37 @@ Answer
 </summary>
 <ol type="a">
 <li><p>The genotypes <span class="math inline">\(AA\)</span>, <span class="math inline">\(Aa\)</span>, <span class="math inline">\(aa\)</span> have probabilities <span class="math inline">\(1/4\)</span>, <span class="math inline">\(1/2\)</span>, <span class="math inline">\(1/4\)</span>. By <a href="#eq-prob-conditional">(A.5.1)</a>, <span class="math inline">\(\Pr(Aa \mid \text{not } aa) = (1/2)/(3/4) = 2/3\)</span>.</p></li>
-<li><p>The number affected is Binomial<span class="math inline">\((4, 1/4)\)</span>. <span class="math inline">\(\Pr(\text{none}) = (3/4)^4 = 81/256\)</span>, so <span class="math inline">\(\Pr(\text{at least one}) = 175/256 \approx 0.684\)</span>. <span class="math inline">\(\Pr(\text{exactly one}) = 4\cdot\tfrac14\cdot(3/4)^3 = 108/256 \approx 0.422\)</span>.</p></li>
-<li><p>Mean <span class="math inline">\(np = 1\)</span>, variance <span class="math inline">\(np(1 - p) = 4\cdot\tfrac14\cdot\tfrac34 = 0.75\)</span>.</p></li>
+<li><p>The number affected is Binomial<span class="math inline">\((4, 1/4)\)</span>. <span class="math inline">\(\Pr(\text{none}) = (3/4)^4 = 81/256\)</span>, so <span class="math inline">\(\Pr(\text{at least one}) = 175/256 \approx 0.684\)</span>.</p></li>
+<li><p>With the binomial model of (b), <span class="math inline">\(\Pr(\text{exactly one}) = 4\cdot\tfrac14\cdot(3/4)^3 = 108/256 \approx 0.422\)</span>.</p></li>
+<li><p>Mean <span class="math inline">\(np = 1\)</span>.</p></li>
+<li><p>Variance <span class="math inline">\(np(1 - p) = 4\cdot\tfrac14\cdot\tfrac34 = 0.75\)</span>.</p></li>
 </ol>
 </details>
 <p><span id="problem-2"></span><strong>2. (Physics.)</strong> A Geiger counter near a weak source records decays at an average of <span class="math inline">\(2\)</span> per <span class="math inline">\(10\)</span> seconds. Model the counts as Poisson. (The numbers are hypothetical. Use <span class="math inline">\(e^{-2} \approx 0.135\)</span> and <span class="math inline">\(\sqrt{20} \approx 4.47\)</span>.)</p>
 <ol type="a">
-<li><p>What is the probability of no counts in a 10-second window? Of at least <span class="math inline">\(3\)</span>?</p></li>
-<li><p>In a 100-second window the counter records <span class="math inline">\(30\)</span> decays. How many standard deviations is that above the mean? Is it surprising?</p></li>
+<li><p>What is the probability of no counts in a 10-second window?</p></li>
+<li><p>What is the probability of at least <span class="math inline">\(3\)</span> counts in a 10-second window?</p></li>
+<li><p>In a 100-second window the counter records <span class="math inline">\(30\)</span> decays. How many standard deviations is that above the mean?</p></li>
+<li><p>Is a count of <span class="math inline">\(30\)</span> in 100 seconds surprising?</p></li>
 </ol>
 <details>
 <summary>
 Answer
 </summary>
 <ol type="a">
-<li><p>With <span class="math inline">\(\lambda = 2\)</span>, <span class="math inline">\(\Pr(0) = e^{-2} \approx 0.135\)</span>. <span class="math inline">\(\Pr(\ge 3) = 1 - e^{-2}(1 + 2 + 2^2/2) = 1 - 5e^{-2} \approx 0.32\)</span>.</p></li>
-<li><p>In 100 s the count is Poisson with mean <span class="math inline">\(20\)</span> and standard deviation <span class="math inline">\(\sqrt{20} \approx 4.47\)</span>. The excess <span class="math inline">\(10\)</span> is <span class="math inline">\(10/4.47 \approx 2.2\)</span> standard deviations. The exact Poisson probability of <span class="math inline">\(30\)</span> or more is about <span class="math inline">\(0.022\)</span>, so it is unusual but not impossible: in about 1 window in 46 it happens by chance. Record more windows before concluding that the rate changed.</p></li>
+<li><p>With <span class="math inline">\(\lambda = 2\)</span>, <span class="math inline">\(\Pr(0) = e^{-2} \approx 0.135\)</span>.</p></li>
+<li><p><span class="math inline">\(\Pr(\ge 3) = 1 - e^{-2}(1 + 2 + 2^2/2) = 1 - 5e^{-2} \approx 0.32\)</span>.</p></li>
+<li><p>In 100 s the count is Poisson with mean <span class="math inline">\(20\)</span> and standard deviation <span class="math inline">\(\sqrt{20} \approx 4.47\)</span>. The excess <span class="math inline">\(10\)</span> is <span class="math inline">\(10/4.47 \approx 2.2\)</span> standard deviations.</p></li>
+<li><p>The exact Poisson probability of <span class="math inline">\(30\)</span> or more is about <span class="math inline">\(0.022\)</span>, so it is unusual but not impossible: in about 1 window in 46 it happens by chance. Record more windows before concluding that the rate changed.</p></li>
 </ol>
 </details>
-<p><span id="problem-3"></span><strong>3. (Neuroscience.)</strong> A neuron is modeled as firing at random at a constant rate of <span class="math inline">\(20\)</span> spikes per second, so that its spikes form a Poisson process (a common simplification; the rate is hypothetical).</p>
-<p>(Use <span class="math inline">\(e^{-1} \approx 0.368\)</span> and <span class="math inline">\(\sqrt{0.8} \approx 0.894\)</span>.)</p>
+<p><span id="problem-3"></span><strong>3. (Neuroscience.)</strong> A neuron is modeled as firing at random at a constant rate of <span class="math inline">\(20\)</span> spikes per second, so that its spikes form a Poisson process (a common simplification; the rate is hypothetical). Use <span class="math inline">\(e^{-1} \approx 0.368\)</span> and <span class="math inline">\(\sqrt{0.8} \approx 0.894\)</span>.</p>
 <ol type="a">
 <li><p>What is the probability that there is no spike in a 50 ms window?</p></li>
 <li><p>There has been no spike for 50 ms. What is the probability that there is none in the next 50 ms either?</p></li>
-<li><p>The spike count in 1 s is recorded on <span class="math inline">\(25\)</span> independent trials. What are the mean and variance of one trial’s count? What is the standard error of the average count over the 25 trials?</p></li>
+<li><p>The spike count in 1 s is recorded on <span class="math inline">\(25\)</span> independent trials. What is the mean of one trial’s count?</p></li>
+<li><p>What is the variance of one trial’s count?</p></li>
+<li><p>What is the standard error of the average count over the 25 trials?</p></li>
 </ol>
 <details>
 <summary>
@@ -440,46 +449,55 @@ Answer
 <ol type="a">
 <li><p>The wait for the first spike is exponential with rate <span class="math inline">\(20\)</span>/s, so <span class="math inline">\(\Pr(T &gt; 0.05) = e^{-20\cdot 0.05} = e^{-1} \approx 0.368\)</span>.</p></li>
 <li><p>The same, <span class="math inline">\(e^{-1} \approx 0.368\)</span>, by memorylessness. The neuron in this model does not “build up” to a spike.</p></li>
-<li><p>The count is Poisson with mean <span class="math inline">\(20\)</span> and variance <span class="math inline">\(20\)</span>. The average of 25 independent counts has standard error <span class="math inline">\(\sqrt{20/25} \approx 0.894\)</span> spikes. (A real neuron’s count variance often differs from its mean, which is one way to test the Poisson model.)</p></li>
+<li><p>The count is Poisson with mean <span class="math inline">\(20\)</span>.</p></li>
+<li><p>A Poisson count has variance equal to its mean, so the variance is <span class="math inline">\(20\)</span>.</p></li>
+<li><p>The average of 25 independent counts has standard error <span class="math inline">\(\sqrt{20/25} \approx 0.894\)</span> spikes. (A real neuron’s count variance often differs from its mean, which is one way to test the Poisson model.)</p></li>
 </ol>
 </details>
-<p><span id="problem-4"></span><strong>4. (Chemistry.)</strong> A molecule A can react by two independent first-order channels, <span class="math inline">\(\mathrm A \to \mathrm B\)</span> with rate constant <span class="math inline">\(k_1 = 0.3\)</span> s⁻¹ and <span class="math inline">\(\mathrm A \to \mathrm C\)</span> with <span class="math inline">\(k_2 = 0.1\)</span> s⁻¹. Treat the time to each reaction as exponential. (The rate constants are hypothetical.)</p>
+<p><span id="problem-4"></span><strong>4. (Chemistry.)</strong> A molecule A can react by two independent first-order channels, <span class="math inline">\(\mathrm A \to \mathrm B\)</span> with rate constant <span class="math inline">\(k_1 = 0.3\)</span> s⁻¹ and <span class="math inline">\(\mathrm A \to \mathrm C\)</span> with <span class="math inline">\(k_2 = 0.1\)</span> s⁻¹. Treat the time to each reaction as exponential. (The rate constants are hypothetical. Use <span class="math inline">\(\ln 2 \approx 0.693\)</span>.)</p>
 <ol type="a">
-<li><p>What is the distribution of the lifetime of one molecule of A? Find its mean and its half-life.</p></li>
+<li><p>What is the distribution of the lifetime of one molecule of A?</p></li>
+<li><p>Find the mean lifetime.</p></li>
+<li><p>Find the half-life.</p></li>
 <li><p>What fraction of the molecules become B?</p></li>
 <li><p>Does a molecule that has lasted 5 s have a different chance of becoming B than a new one?</p></li>
 </ol>
-<p>(Use <span class="math inline">\(\ln 2 \approx 0.693\)</span>.)</p>
 <details>
 <summary>
 Answer
 </summary>
 <ol type="a">
-<li><p>The lifetime is the minimum of the two channel times, so it is exponential with rate <span class="math inline">\(k_1 + k_2 = 0.4\)</span> s⁻¹. The mean is <span class="math inline">\(1/0.4 = 2.5\)</span> s and the half-life is <span class="math inline">\(\ln 2/0.4 \approx 1.73\)</span> s.</p></li>
+<li><p>The lifetime is the minimum of the two channel times, so it is exponential with rate <span class="math inline">\(k_1 + k_2 = 0.4\)</span> s⁻¹.</p></li>
+<li><p>The mean is <span class="math inline">\(1/0.4 = 2.5\)</span> s.</p></li>
+<li><p>The half-life is <span class="math inline">\(\ln 2/0.4 \approx 1.73\)</span> s.</p></li>
 <li><p><span class="math inline">\(k_1/(k_1 + k_2) = 0.3/0.4 = 0.75\)</span>.</p></li>
 <li><p>No. By part 3 of the theorem on the first of several exponential events, which channel fires is independent of when it fires, so the probability is <span class="math inline">\(0.75\)</span> at every age.</p></li>
 </ol>
 </details>
-<p><span id="problem-5"></span><strong>5. (Engineering reliability.)</strong> Two identical pumps fail independently, each after an exponential time with rate <span class="math inline">\(\lambda = 10^{-3}\)</span> per hour.</p>
+<p><span id="problem-5"></span><strong>5. (Engineering reliability.)</strong> Two identical pumps fail independently, each after an exponential time with rate <span class="math inline">\(\lambda = 10^{-3}\)</span> per hour. (Use <span class="math inline">\(e^{-1/2} \approx 0.607\)</span> and <span class="math inline">\(e^{-1} \approx 0.368\)</span>.)</p>
 <ol type="a">
-<li><p>A system that needs <strong>both</strong> pumps (in series) fails at the first failure. What is the distribution of its lifetime? What is its mean, and its probability of running 500 hours?</p></li>
-<li><p>A system that needs <strong>either</strong> pump (in parallel) fails at the second failure. What is its probability of running 500 hours?</p></li>
+<li><p>A system that needs <strong>both</strong> pumps (in series) fails at the first failure. What is the distribution of its lifetime?</p></li>
+<li><p>What is the mean lifetime of the series system?</p></li>
+<li><p>What is the probability that the series system runs for more than 500 hours?</p></li>
+<li><p>A system that needs <strong>either</strong> pump (in parallel) fails at the second failure. What is the probability that it runs for more than 500 hours?</p></li>
 <li><p>Use memorylessness to find the mean lifetime of the parallel system.</p></li>
 </ol>
-<p>(Use <span class="math inline">\(e^{-1/2} \approx 0.607\)</span> and <span class="math inline">\(e^{-1} \approx 0.368\)</span>.)</p>
 <details>
 <summary>
 Answer
 </summary>
 <ol type="a">
-<li><p>Exponential with rate <span class="math inline">\(2\lambda = 2\times10^{-3}\)</span> per hour, so the mean is <span class="math inline">\(500\)</span> hours. <span class="math inline">\(\Pr(T &gt; 500) = e^{-1} \approx 0.368\)</span>.</p></li>
+<li><p>Exponential with rate <span class="math inline">\(2\lambda = 2\times10^{-3}\)</span> per hour.</p></li>
+<li><p>With the rate from (a), the mean is <span class="math inline">\(500\)</span> hours.</p></li>
+<li><p><span class="math inline">\(\Pr(T &gt; 500) = e^{-1} \approx 0.368\)</span>.</p></li>
 <li><p>One pump survives 500 h with probability <span class="math inline">\(R = e^{-0.5} \approx 0.607\)</span>. Both fail with probability <span class="math inline">\((1 - R)^2\)</span>, by independence, so the system survives with probability <span class="math inline">\(1 - (1 - R)^2 \approx 0.845\)</span>.</p></li>
 <li><p>The first failure comes after a mean of <span class="math inline">\(1/(2\lambda) = 500\)</span> h. At that moment the other pump is, by memorylessness, as good as new, so it lasts a further <span class="math inline">\(1/\lambda = 1000\)</span> h on average. By linearity the mean lifetime is <span class="math inline">\(1500\)</span> h.</p></li>
 </ol>
 </details>
 <p><span id="problem-6"></span><strong>6. (Astronomy.)</strong> A camera collects photons from a faint star. In one exposure the count is Poisson with mean <span class="math inline">\(400\)</span>.</p>
 <ol type="a">
-<li><p>What is the standard deviation of one count, and its relative uncertainty?</p></li>
+<li><p>What is the standard deviation of one count?</p></li>
+<li><p>What is the relative uncertainty of one count?</p></li>
 <li><p>Give an approximate 95% range for one count.</p></li>
 <li><p>How many independent exposures must be averaged for a relative standard error of 1%?</p></li>
 </ol>
@@ -488,14 +506,16 @@ Answer
 Answer
 </summary>
 <ol type="a">
-<li><p><span class="math inline">\(\sqrt{400} = 20\)</span> photons, or <span class="math inline">\(20/400 = 5\%\)</span>.</p></li>
+<li><p><span class="math inline">\(\sqrt{400} = 20\)</span> photons.</p></li>
+<li><p><span class="math inline">\(20/400 = 5\%\)</span>.</p></li>
 <li><p>A Poisson count with a large mean is close to normal (it is a sum of many independent counts, so the central limit theorem applies). So <span class="math inline">\(400 \pm 1.96\cdot 20\)</span>, about <span class="math inline">\(361\)</span> to <span class="math inline">\(439\)</span>; with “two standard errors”, <span class="math inline">\(360\)</span> to <span class="math inline">\(440\)</span>. The exact Poisson probability of <span class="math inline">\(360\)</span> to <span class="math inline">\(440\)</span> is about <span class="math inline">\(0.957\)</span>.</p></li>
 <li><p>The average of <span class="math inline">\(N\)</span> exposures has standard error <span class="math inline">\(20/\sqrt N\)</span>, so the relative standard error is <span class="math inline">\(0.05/\sqrt N = 0.01\)</span> when <span class="math inline">\(\sqrt N = 5\)</span>, that is, <span class="math inline">\(N = 25\)</span>. This is the same as one exposure 25 times as long, with mean <span class="math inline">\(10^4\)</span> and relative uncertainty <span class="math inline">\(1/\sqrt{10^4} = 1\%\)</span>.</p></li>
 </ol>
 </details>
 <p><span id="problem-7"></span><strong>7. (Monte Carlo.)</strong> Estimate <span class="math inline">\(I = \int_0^1 x^2\,dx\)</span> by Monte Carlo with <span class="math inline">\(N = 1125\)</span> uniform points, as in <a href="04-calculus.html#thm-quad-mc">Theorem 4.5</a>.</p>
 <ol type="a">
-<li><p>Find <span class="math inline">\(\sigma_f^2\)</span> for <span class="math inline">\(f(x) = x^2\)</span> on <span class="math inline">\([0, 1]\)</span>, and the standard error of the estimate.</p></li>
+<li><p>Find <span class="math inline">\(\sigma_f^2\)</span> for <span class="math inline">\(f(x) = x^2\)</span> on <span class="math inline">\([0, 1]\)</span>.</p></li>
+<li><p>Find the standard error of the estimate.</p></li>
 <li><p>Use Chebyshev’s inequality to bound the probability that the estimate is off by <span class="math inline">\(0.05\)</span> or more.</p></li>
 <li><p>How many points give a standard error of <span class="math inline">\(0.001\)</span>?</p></li>
 </ol>
@@ -504,12 +524,13 @@ Answer
 Answer
 </summary>
 <ol type="a">
-<li><p><span class="math inline">\(V = 1\)</span> and <span class="math inline">\(\mu_f = 1/3\)</span>. By <a href="#eq-prob-variance">(A.5.2)</a>, <span class="math inline">\(\sigma_f^2 = \int_0^1 x^4\,dx - (1/3)^2 = 1/5 - 1/9 = 4/45 \approx 0.0889\)</span>. The standard error is <span class="math inline">\(\sqrt{4/(45\cdot 1125)} = 2/225 \approx 0.0089\)</span>, since <span class="math inline">\(45\cdot 1125 = 225^2\)</span>.</p></li>
+<li><p><span class="math inline">\(V = 1\)</span> and <span class="math inline">\(\mu_f = 1/3\)</span>. By <a href="#eq-prob-variance">(A.5.2)</a>, <span class="math inline">\(\sigma_f^2 = \int_0^1 x^4\,dx - (1/3)^2 = 1/5 - 1/9 = 4/45 \approx 0.0889\)</span>.</p></li>
+<li><p>With <span class="math inline">\(\sigma_f^2\)</span> from (a), the standard error is <span class="math inline">\(\sqrt{4/(45\cdot 1125)} = 2/225 \approx 0.0089\)</span>, since <span class="math inline">\(45\cdot 1125 = 225^2\)</span>.</p></li>
 <li><p><span class="math inline">\(\Pr(\lvert\hat I - I\rvert \ge 0.05) \le \sigma_f^2/(N\cdot 0.05^2) = \dfrac{4/45}{1125/400} = \dfrac{1600}{50625} \approx 0.032\)</span>. That is a guarantee. The central limit theorem suggests far less: <span class="math inline">\(0.05\)</span> is <span class="math inline">\(5.6\)</span> standard errors, and a normal variable is that far out with probability about <span class="math inline">\(2\times10^{-8}\)</span>.</p></li>
 <li><p><span class="math inline">\(\sigma_f/\sqrt N = 0.001\)</span> gives <span class="math inline">\(N = \sigma_f^2/10^{-6} \approx 8.9\times10^4\)</span>.</p></li>
 </ol>
 </details>
-<p><span id="problem-8"></span><strong>8. (Ecology.)</strong> In a study area, <span class="math inline">\(60\%\)</span> of a bird species’ nests are in forest and <span class="math inline">\(40\%\)</span> in grassland. A forest nest succeeds (fledges at least one chick) with probability <span class="math inline">\(0.5\)</span>, a grassland nest with probability <span class="math inline">\(0.3\)</span>. (The numbers are hypothetical.)</p>
+<p><span id="problem-8"></span><strong>8. (Ecology.)</strong> In a study area, <span class="math inline">\(60\%\)</span> of a bird species’ nests are in forest and <span class="math inline">\(40\%\)</span> in grassland. A nest succeeds if it fledges at least one chick. A forest nest succeeds with probability <span class="math inline">\(0.5\)</span>, and a grassland nest with probability <span class="math inline">\(0.3\)</span>. (The numbers are hypothetical.)</p>
 <ol type="a">
 <li><p>What fraction of nests succeed?</p></li>
 <li><p>A nest succeeded. What is the probability that it was in forest?</p></li>

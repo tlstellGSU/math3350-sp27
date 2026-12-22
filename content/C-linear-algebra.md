@@ -232,7 +232,7 @@ A number $\lambda$ and a vector $\mathbf v \ne \mathbf 0$ with $A\mathbf v = \la
 
 $$ \det\begin{pmatrix} 2 - \lambda & 1\\ 1 & 2 - \lambda\end{pmatrix} = (2 - \lambda)^2 - 1 = \lambda^2 - 4\lambda + 3 = (\lambda - 3)(\lambda - 1), $$
 
-so the eigenvalues are $3$ and $1$. For each one, solve $(A - \lambda I)\mathbf v = \mathbf 0$. For $\lambda = 3$, $A - 3I = \begin{pmatrix} -1 & 1\\ 1 & -1\end{pmatrix}$, and both rows say $v_1 = v_2$, so $\mathbf v = (1, 1)$. For $\lambda = 1$, $A - I = \begin{pmatrix} 1 & 1\\ 1 & 1\end{pmatrix}$ says $v_1 = -v_2$, so $\mathbf v = (1, -1)$. Check: $A(1, 1) = (3, 3)$ and $A(1, -1) = (1, -1)$. Any nonzero multiple of an eigenvector is also an eigenvector. Because $\lambda$ was chosen to make $A - \lambda I$ singular, its rows always repeat one condition like this.
+so the eigenvalues are $3$ and $1$. For each one, solve $(A - \lambda I)\mathbf v = \mathbf 0$. For $\lambda = 3$, $A - 3I = \begin{pmatrix} -1 & 1\\ 1 & -1\end{pmatrix}$, and both rows say $v_1 = v_2$, so $\mathbf v = (1, 1)$. For $\lambda = 1$, $A - I = \begin{pmatrix} 1 & 1\\ 1 & 1\end{pmatrix}$ says $v_1 = -v_2$, so $\mathbf v = (1, -1)$. Check: $A(1, 1) = (3, 3)$ and $A(1, -1) = (1, -1)$. Any nonzero multiple of an eigenvector is also an eigenvector. Because $\lambda$ was chosen to make $A - \lambda I$ singular, the two rows of a $2 \times 2$ matrix $A - \lambda I$ always give the same condition, as here.
 
 **Triangular matrices.** If $A$ is triangular (all zeros below the diagonal, or all zeros above it), then so is $A - \lambda I$, and its determinant is the product of its diagonal entries: $\det(A - \lambda I) = (a_{11} - \lambda)(a_{22} - \lambda)\cdots(a_{nn} - \lambda)$. So **the eigenvalues of a triangular matrix are its diagonal entries**. For example, $\begin{pmatrix} 2 & 5\\ 0 & 3\end{pmatrix}$ has $\det(A - \lambda I) = (2 - \lambda)(3 - \lambda) - 5\cdot0$, so its eigenvalues are $2$ and $3$.
 
@@ -293,7 +293,7 @@ Positive definite matrices are everywhere in this course. $A^{\mathsf T}A$ is po
 Every real $m \times n$ matrix $A$ can be written $A = U\Sigma V^{\mathsf T}$, with $U$ ($m \times m$) and $V$ ($n \times n$) orthogonal, and $\Sigma$ ($m \times n$) zero except for the **singular values** $\sigma_1 \ge \sigma_2 \ge \cdots \ge 0$ on its diagonal.
 :::
 
-**Where it comes from.** $A^{\mathsf T}A$ is symmetric and positive semidefinite, so by the spectral theorem it has orthonormal eigenvectors $\mathbf v_i$ with eigenvalues $\sigma_i^2 \ge 0$. For $\sigma_i > 0$, the vectors $\mathbf u_i = A\mathbf v_i/\sigma_i$ turn out to be orthonormal too, and $A\mathbf v_i = \sigma_i\mathbf u_i$. (Forming $A^{\mathsf T}A$ is how to understand the SVD, not how to compute it, for the reason in [the least squares section](#orthogonal).)
+**Where it comes from.** $A^{\mathsf T}A$ is symmetric and positive semidefinite, so by the spectral theorem it has orthonormal eigenvectors $\mathbf v_i$ with eigenvalues $\sigma_i^2 \ge 0$. For $\sigma_i > 0$, the vectors $\mathbf u_i = A\mathbf v_i/\sigma_i$ turn out to be orthonormal too, and $A\mathbf v_i = \sigma_i\mathbf u_i$. (Forming $A^{\mathsf T}A$ helps to understand the SVD, but it is not how to compute it. [The least squares section](#orthogonal) explains why.)
 
 Geometrically, $A$ maps the unit sphere onto an ellipsoid whose semi-axes are $\sigma_i\mathbf u_i$:
 
@@ -391,7 +391,7 @@ The first has the eigenvalue $2$ twice, and $A - 2I = \begin{pmatrix} 0 & 1\\ 0 
 It is symmetric, so its eigenvalues are real. Its Gershgorin disks are $[3, 5]$, $[2, 8]$ and $[4, 8]$, all to the right of $0$. So every eigenvalue is positive. (A Cholesky factorization succeeding is another proof.)
 </details>
 
-**4.** A matrix has singular values $10$, $1$ and $10^{-9}$. What is its 2-norm, its condition number, and its numerical rank with tolerance $10^{-8}$? What is the error of the best rank-2 approximation?
+**4.** A matrix has singular values $10$, $1$ and $10^{-9}$. What are its 2-norm, its condition number, and its numerical rank with tolerance $10^{-8}$? What is the error of the best rank-2 approximation?
 
 <details><summary>Answer</summary>
 
@@ -402,18 +402,26 @@ $\|A\|_2 = 10$, $\kappa_2 = 10^{10}$, the numerical rank is $2$, and $\|A - A_2\
 
 (a) Write the conservation of carbon, hydrogen and oxygen as $A\mathbf x = \mathbf 0$ with a $3 \times 4$ matrix $A$.
 
-(b) Find the rank of $A$ and the dimension of its null space. What does the dimension mean chemically?
+(b) Find the rank of $A$.
 
-(c) Find the smallest balanced equation in whole numbers.
+(c) Using (b), find the dimension of the null space of $A$.
+
+(d) What does the dimension from (c) mean chemically?
+
+(e) Find the smallest balanced equation in whole numbers.
 
 <details><summary>Answer</summary>
 
 (a) Count atoms, moving the products to the left side with a minus sign. Carbon: $3x_1 - x_3 = 0$. Hydrogen: $8x_1 - 2x_4 = 0$. Oxygen: $2x_2 - 2x_3 - x_4 = 0$. So
 $$ A = \begin{pmatrix} 3 & 0 & -1 & 0\\ 8 & 0 & 0 & -2\\ 0 & 2 & -2 & -1\end{pmatrix}. $$
 
-(b) The last three columns form the $3 \times 3$ matrix $\begin{pmatrix} 0 & -1 & 0\\ 0 & 0 & -2\\ 2 & -2 & -1\end{pmatrix}$. Expanding along its first column, its determinant is $2\big((-1)(-2) - 0\cdot 0\big) = 4 \ne 0$, so these columns are independent. A $3 \times 4$ matrix has rank at most $3$, so the rank is $3$, and by rank–nullity the null space has dimension $4 - 3 = 1$. Every balanced equation is a multiple of one: the reaction is balanced up to a common factor.
+(b) The last three columns form the $3 \times 3$ matrix $\begin{pmatrix} 0 & -1 & 0\\ 0 & 0 & -2\\ 2 & -2 & -1\end{pmatrix}$. Expanding along its first column, its determinant is $2\big((-1)(-2) - 0\cdot 0\big) = 4 \ne 0$, so these columns are independent. A $3 \times 4$ matrix has rank at most $3$, so the rank is $3$.
 
-(c) Set $x_1 = 1$: then $x_3 = 3$, $x_4 = 4$, and $2x_2 = 6 + 4$, so $x_2 = 5$. The equation is $\mathrm{C_3H_8} + 5\,\mathrm{O_2} \to 3\,\mathrm{CO_2} + 4\,\mathrm{H_2O}$.
+(c) By rank–nullity, the null space has dimension $4 - 3 = 1$.
+
+(d) Every balanced equation is a multiple of one: the reaction is balanced up to a common factor.
+
+(e) Set $x_1 = 1$: then $x_3 = 3$, $x_4 = 4$, and $2x_2 = 6 + 4$, so $x_2 = 5$. The equation is $\mathrm{C_3H_8} + 5\,\mathrm{O_2} \to 3\,\mathrm{CO_2} + 4\,\mathrm{H_2O}$.
 </details>
 
 **6. (Engineering.)** Three equal masses hang in a vertical line between a fixed ceiling and a fixed floor, joined by four springs of stiffness $k = 100$ N/m. A load $\mathbf f$ (in N) moves the masses by $\mathbf u$ (in m), where $K\mathbf u = \mathbf f$ and
@@ -421,58 +429,82 @@ $$ K = k\begin{pmatrix} 2 & -1 & 0\\ -1 & 2 & -1\\ 0 & -1 & 2\end{pmatrix}. $$
 
 (a) Show that $K$ is positive definite without computing its eigenvalues. (Hint: verify the identity $\mathbf u^{\mathsf T}K\mathbf u = k\big(u_1^2 + (u_2 - u_1)^2 + (u_3 - u_2)^2 + u_3^2\big)$ by expanding both sides, then explain why the right side is positive for every $\mathbf u \ne \mathbf 0$.)
 
-(b) Check that $K^{-1} = \dfrac{1}{4k}\begin{pmatrix} 3 & 2 & 1\\ 2 & 4 & 2\\ 1 & 2 & 3\end{pmatrix}$, and find $\mathbf u$ for $\mathbf f = (1, 1, 1)$.
+(b) Check that $K^{-1} = \dfrac{1}{4k}\begin{pmatrix} 3 & 2 & 1\\ 2 & 4 & 2\\ 1 & 2 & 3\end{pmatrix}$.
 
-(c) Compute $\kappa_\infty(K)$. The eigenvalues of $K/k$ are $2 - \sqrt2$, $2$ and $2 + \sqrt2$. Compute $\kappa_2(K)$.
+(c) Using $K^{-1}$ from (b), find $\mathbf u$ for $\mathbf f = (1, 1, 1)$.
+
+(d) Compute $\kappa_\infty(K)$.
+
+(e) The eigenvalues of $K/k$ are $2 - \sqrt2$, $2$ and $2 + \sqrt2$. Compute $\kappa_2(K)$.
 
 <details><summary>Answer</summary>
 
 (a) $K$ is symmetric, so its eigenvalues are real. Its Gershgorin intervals are $[100, 300]$, $[0, 400]$ and $[100, 300]$, which allow $0$, so Gershgorin alone is not enough. Use the quadratic form instead. Both sides of the identity expand to $k(2u_1^2 + 2u_2^2 + 2u_3^2 - 2u_1u_2 - 2u_2u_3)$, so $\mathbf u^{\mathsf T}K\mathbf u = k\big(u_1^2 + (u_2 - u_1)^2 + (u_3 - u_2)^2 + u_3^2\big)$, one term per spring. It is $\ge 0$, and it is $0$ only if $u_1 = 0$, $u_2 = u_1$, $u_3 = u_2$, that is, $\mathbf u = \mathbf 0$. So $K$ is positive definite. (A Cholesky factorization succeeding also proves it.)
 
-(b) Multiply: for example, row 1 of $K/k$ times column 1 of $4kK^{-1}$ is $2\cdot 3 - 2 = 4$, and row 1 times column 2 is $2\cdot 2 - 4 = 0$. All nine entries of the product are $4$ on the diagonal and $0$ off it. Then $\mathbf u = \frac{1}{400}(6, 8, 6) = (0.015, 0.02, 0.015)$ m.
+(b) Multiply: for example, row 1 of $K/k$ times column 1 of $4kK^{-1}$ is $2\cdot 3 - 2 = 4$, and row 1 times column 2 is $2\cdot 2 - 4 = 0$. All nine entries of the product are $4$ on the diagonal and $0$ off it.
 
-(c) $\lVert K\rVert_\infty = 4k = 400$, and $\lVert K^{-1}\rVert_\infty = 8/(4k) = 0.02$, so $\kappa_\infty = 8$. $K$ is symmetric positive definite, so its singular values are its eigenvalues and $\kappa_2 = \dfrac{2 + \sqrt2}{2 - \sqrt2} = 3 + 2\sqrt2 \approx 5.83$.
+(c) $\mathbf u = \frac{1}{400}(6, 8, 6) = (0.015, 0.02, 0.015)$ m.
+
+(d) $\lVert K\rVert_\infty = 4k = 400$, and $\lVert K^{-1}\rVert_\infty = 8/(4k) = 0.02$, so $\kappa_\infty = 8$.
+
+(e) $K$ is symmetric positive definite, so its singular values are its eigenvalues and $\kappa_2 = \dfrac{2 + \sqrt2}{2 - \sqrt2} = 3 + 2\sqrt2 \approx 5.83$.
 </details>
 
-**7. (Geology.)** Rubidium-87 decays to strontium-87 with decay constant $\lambda_{\mathrm{Rb}} = 1.42\times10^{-11}$ per year (the conventional value, adopted in 1977 by Steiger and Jäger). Minerals that formed together at time $t$ ago satisfy the **isochron** relation
+**7. (Geology.)** Rubidium-87 decays to strontium-87 with decay constant $\lambda_{\mathrm{Rb}} = 1.42\times10^{-11}$ per year (the conventional value, adopted in 1977 by Steiger and Jäger). Minerals that formed together a time $t$ ago satisfy the **isochron** relation
 $$ \frac{^{87}\mathrm{Sr}}{^{86}\mathrm{Sr}} = \Big(\frac{^{87}\mathrm{Sr}}{^{86}\mathrm{Sr}}\Big)_0 + \big(e^{\lambda_{\mathrm{Rb}} t} - 1\big)\,\frac{^{87}\mathrm{Rb}}{^{86}\mathrm{Sr}}, $$
 a straight line in the measured ratios. Three minerals from one rock give the hypothetical data $^{87}\mathrm{Rb}/^{86}\mathrm{Sr} = 1, 2, 3$ and $^{87}\mathrm{Sr}/^{86}\mathrm{Sr} = 0.710, 0.721, 0.730$.
 
-(a) Write the least-squares problem for the intercept $c_0$ and slope $c_1$ as $A\mathbf c \approx \mathbf b$, and solve the normal equations.
+(a) Write the least-squares problem for the intercept $c_0$ and slope $c_1$ as $A\mathbf c \approx \mathbf b$.
 
-(b) Compute the residual and check that it is orthogonal to the columns of $A$.
+(b) Solve the normal equations for the problem in (a).
 
-(c) Find the age of the rock. (Use $\ln 1.01 \approx 0.00995$.)
+(c) Using the fit from (b), compute the residual.
+
+(d) Check that the residual from (c) is orthogonal to the columns of $A$.
+
+(e) Using the slope from (b), find the age of the rock. (Use $\ln 1.01 \approx 0.00995$.)
 
 <details><summary>Answer</summary>
 
-(a) $A = \begin{pmatrix} 1 & 1\\ 1 & 2\\ 1 & 3\end{pmatrix}$ and $\mathbf b = (0.710, 0.721, 0.730)$. The normal equations $A^{\mathsf T}A\mathbf c = A^{\mathsf T}\mathbf b$ are $3c_0 + 6c_1 = 2.161$ and $6c_0 + 14c_1 = 4.342$. Subtracting twice the first from the second gives $2c_1 = 0.020$, so $c_1 = 0.010$ and $c_0 = (2.161 - 0.060)/3 \approx 0.70033$.
+(a) $A = \begin{pmatrix} 1 & 1\\ 1 & 2\\ 1 & 3\end{pmatrix}$ and $\mathbf b = (0.710, 0.721, 0.730)$.
 
-(b) $A\mathbf c = (0.71033, 0.72033, 0.73033)$, so $\mathbf r = \mathbf b - A\mathbf c \approx (-0.00033, 0.00067, -0.00033)$, exactly $\tfrac{1}{3000}(-1, 2, -1)$. Then $\mathbf a_1^{\mathsf T}\mathbf r = (-1 + 2 - 1)/3000 = 0$ and $\mathbf a_2^{\mathsf T}\mathbf r = (-1 + 4 - 3)/3000 = 0$.
+(b) The normal equations $A^{\mathsf T}A\mathbf c = A^{\mathsf T}\mathbf b$ are $3c_0 + 6c_1 = 2.161$ and $6c_0 + 14c_1 = 4.342$. Subtracting twice the first from the second gives $2c_1 = 0.020$, so $c_1 = 0.010$ and $c_0 = (2.161 - 0.060)/3 \approx 0.70033$.
 
-(c) $e^{\lambda_{\mathrm{Rb}} t} - 1 = c_1 = 0.010$, so $t = \ln(1.010)/(1.42\times10^{-11}) \approx 7.0\times10^8$ years, about $700$ million years. (The value recommended in 2015 by IUPAC and IUGS (Villa et al.), $1.3972\times10^{-11}$ per year, makes it about $1.6\%$ older.)
+(c) $A\mathbf c = (0.71033, 0.72033, 0.73033)$, so $\mathbf r = \mathbf b - A\mathbf c \approx (-0.00033, 0.00067, -0.00033)$, exactly $\tfrac{1}{3000}(-1, 2, -1)$.
+
+(d) $\mathbf a_1^{\mathsf T}\mathbf r = (-1 + 2 - 1)/3000 = 0$ and $\mathbf a_2^{\mathsf T}\mathbf r = (-1 + 4 - 3)/3000 = 0$.
+
+(e) $e^{\lambda_{\mathrm{Rb}} t} - 1 = c_1 = 0.010$, so $t = \ln(1.010)/(1.42\times10^{-11}) \approx 7.0\times10^8$ years, about $700$ million years. (The value recommended in 2015 by IUPAC and IUGS (Villa et al.), $1.3972\times10^{-11}$ per year, makes it about $1.6\%$ older.)
 </details>
 
-**8. (Neuroscience.)** A discrete-time linear model tracks the firing rates of an excitatory and an inhibitory population, $\mathbf x = (x_E, x_I)$, through $\mathbf x_{k+1} = W\mathbf x_k + \mathbf c$, with the hypothetical values
+**8. (Neuroscience.)** A discrete-time linear model tracks the firing rates $\mathbf x = (x_E, x_I)$ of an excitatory and an inhibitory population. It updates them by $\mathbf x_{k+1} = W\mathbf x_k + \mathbf c$, with the hypothetical values
 $$ W = \begin{pmatrix} 0.5 & -0.4\\ 0.6 & 0.1\end{pmatrix}, \qquad \mathbf c = \begin{pmatrix} 1\\ 0.5\end{pmatrix}. $$
+
+(Use $\sqrt{0.29} \approx 0.539$ and $\log_{10}0.539 \approx -0.269$.)
 
 (a) Use a matrix norm to show that the iteration converges from every start.
 
-(b) Find the eigenvalues of $W$ from its trace and determinant, and the spectral radius. (The eigenvalues are complex; see [complex numbers](#complex-pair) for $\lvert\lambda\rvert^2 = \lambda\bar\lambda$.) Will the rates approach their limit monotonically or with oscillations?
+(b) Find the eigenvalues of $W$ from its trace and determinant. (The eigenvalues are complex.)
 
-(c) Find the limit $\mathbf x^*$.
+(c) Find the spectral radius of $W$. (For $\lvert\lambda\rvert^2 = \lambda\bar\lambda$, see [complex numbers](#complex-pair).)
 
-(d) About how many steps reduce the error by a factor of $10$?
+(d) Using (b), will the rates approach their limit monotonically or with oscillations?
 
-(Use $\sqrt{0.29} \approx 0.539$ and $\log_{10}0.539 \approx -0.269$.)
+(e) Find the limit $\mathbf x^*$.
+
+(f) About how many steps reduce the error by a factor of $10$?
 
 <details><summary>Answer</summary>
 
 (a) $\lVert W\rVert_\infty = \max(0.5 + 0.4,\ 0.6 + 0.1) = 0.9 < 1$, so $\rho(W) < 1$, and the iteration converges from every start.
 
-(b) $\tau = 0.6$ and $\delta = 0.05 + 0.24 = 0.29$. Since $\tau^2 - 4\delta = 0.36 - 1.16 = -0.8 < 0$, the eigenvalues are complex: $\lambda = 0.3 \pm i\sqrt{0.2} \approx 0.3 \pm 0.447i$. For a complex pair, $\lvert\lambda\rvert^2 = \lambda\bar\lambda = \delta$, so $\rho(W) = \sqrt{0.29} \approx 0.539$. A complex pair rotates the error a bit each step, so the rates overshoot and approach the limit with damped oscillations.
+(b) $\tau = 0.6$ and $\delta = 0.05 + 0.24 = 0.29$. Since $\tau^2 - 4\delta = 0.36 - 1.16 = -0.8 < 0$, the eigenvalues are complex: $\lambda = 0.3 \pm i\sqrt{0.2} \approx 0.3 \pm 0.447i$.
 
-(c) $\mathbf x^* = W\mathbf x^* + \mathbf c$, so $(I - W)\mathbf x^* = \mathbf c$ with $I - W = \begin{pmatrix} 0.5 & 0.4\\ -0.6 & 0.9\end{pmatrix}$ and $\det(I - W) = 0.45 + 0.24 = 0.69$. Then $\mathbf x^* = \dfrac{1}{0.69}\begin{pmatrix} 0.9 & -0.4\\ 0.6 & 0.5\end{pmatrix}\begin{pmatrix} 1\\ 0.5\end{pmatrix} = \dfrac{1}{0.69}\begin{pmatrix} 0.7\\ 0.85\end{pmatrix} \approx \begin{pmatrix} 1.014\\ 1.232\end{pmatrix}$.
+(c) For a complex pair, $\lvert\lambda\rvert^2 = \lambda\bar\lambda = \delta$, so $\rho(W) = \sqrt{0.29} \approx 0.539$.
 
-(d) $1/0.269 \approx 3.7$, so about $4$ steps per factor of $10$.
+(d) A complex pair rotates the error a bit each step, so the rates overshoot and approach the limit with damped oscillations.
+
+(e) $\mathbf x^* = W\mathbf x^* + \mathbf c$, so $(I - W)\mathbf x^* = \mathbf c$ with $I - W = \begin{pmatrix} 0.5 & 0.4\\ -0.6 & 0.9\end{pmatrix}$ and $\det(I - W) = 0.45 + 0.24 = 0.69$. Then $\mathbf x^* = \dfrac{1}{0.69}\begin{pmatrix} 0.9 & -0.4\\ 0.6 & 0.5\end{pmatrix}\begin{pmatrix} 1\\ 0.5\end{pmatrix} = \dfrac{1}{0.69}\begin{pmatrix} 0.7\\ 0.85\end{pmatrix} \approx \begin{pmatrix} 1.014\\ 1.232\end{pmatrix}$.
+
+(f) $1/0.269 \approx 3.7$, so about $4$ steps per factor of $10$.
 </details>

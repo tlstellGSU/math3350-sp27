@@ -79,7 +79,7 @@
 
 
 <p>This is an ungraded self-check for the first week. Nothing is submitted, and it counts toward nothing. Students arrive with different courses behind them, so most will find a topic or two to review. That is expected. Each answer links to the appendix section that covers the topic, and says which chapters use it, so you know what to read and by when.</p>
-<p>The check covers what the prerequisites (Calculus I and II, plus multivariable calculus or a first course in linear algebra) should have given you. Since most students have one of the last two and not both, expect one of those two sections to be largely new. Some topics are new for most students and are <strong>not</strong> expected as prior knowledge: differential equations, probability and complex numbers. The appendices teach them from the start (<a href="D-odes.html">A.4</a>, <a href="Q-probability.html">A.5</a> and <a href="C-linear-algebra.html#complex">A.3, Complex numbers</a>). The differential equations questions below are there to check your reading of Appendix A.4, not what you knew before the course.</p>
+<p>The check covers what the prerequisites (Calculus I and II, plus multivariable calculus or a first course in linear algebra) should have given you. Most students have taken multivariable calculus or linear algebra, but not both, so expect one of those two sections to be largely new. Some topics are new for most students and are <strong>not</strong> expected as prior knowledge: differential equations, probability and complex numbers. The appendices teach them from the start (<a href="D-odes.html">A.4</a>, <a href="Q-probability.html">A.5</a> and <a href="C-linear-algebra.html#complex">A.3, Complex numbers</a>). The differential equations questions below are there to check your reading of Appendix A.4, not what you knew before the course.</p>
 <h2 id="how">How to use this</h2>
 <ul>
 <li>Set aside about an hour, or two sittings of 30–45 minutes. Use pencil and paper, and no computer or calculator: the exams are taken the same way.</li>
@@ -184,7 +184,9 @@ If you missed this: read <a href="B-multivariable.html#taylor">Appendix A.2, The
 <summary>
 Answer
 </summary>
-<p>Chain rule: <span class="math inline">\(\frac{d}{dt}f = f_x x&#39; + f_y y&#39; = 2\cos t\,(-\sin t) + 4\sin t\,(2\cos t) = 6\sin t\cos t = 3\sin 2t\)</span>. Check: <span class="math inline">\(f = \cos^2 t + 4\sin^2 t = 1 + 3\sin^2 t\)</span>, whose derivative is <span class="math inline">\(6\sin t\cos t\)</span>.</p>
+<p>Chain rule: <span class="math display">\[
+\frac{d}{dt}f = f_x x&#39; + f_y y&#39; = 2\cos t\,(-\sin t) + 4\sin t\,(2\cos t) = 6\sin t\cos t = 3\sin 2t.
+\]</span> Check: <span class="math inline">\(f = \cos^2 t + 4\sin^2 t = 1 + 3\sin^2 t\)</span>, whose derivative is <span class="math inline">\(6\sin t\cos t\)</span>.</p>
 If you missed this: read <a href="B-multivariable.html#jacobian">Appendix A.2, The Jacobian and the chain rule</a>. Used in Chapter 7 (the gradient of a least-squares objective) and Chapter 8 (why Heun’s method is second order).
 </details>
 <p><strong>5.</strong> Find the Jacobian of <span class="math inline">\(\mathbf F(x, y) = (x^2 - y,\ xy)\)</span> at <span class="math inline">\((1, 2)\)</span>.</p>
@@ -233,7 +235,7 @@ If you missed this: read <a href="05-linear.html#lu">Chapter 5, Gaussian elimina
 <summary>
 Answer
 </summary>
-<p>Row 3 minus row 2 equals row 2 minus row 1, so the rows are dependent, while the first two rows are independent: the rank is <span class="math inline">\(2\)</span>. So <span class="math inline">\(A\)</span> is not invertible. The vector <span class="math inline">\(\mathbf x = (1, -2, 1)\)</span> gives <span class="math inline">\(A\mathbf x = \mathbf 0\)</span> (the first column minus twice the second plus the third).</p>
+<p>Row 3 minus row 2 equals row 2 minus row 1, so the rows are dependent. The first two rows are independent, so the rank is <span class="math inline">\(2\)</span>. So <span class="math inline">\(A\)</span> is not invertible. The vector <span class="math inline">\(\mathbf x = (1, -2, 1)\)</span> gives <span class="math inline">\(A\mathbf x = \mathbf 0\)</span> (the first column minus twice the second plus the third).</p>
 If you missed this: read <a href="C-linear-algebra.html#maps">Appendix A.3, Matrices as maps</a>. Used in Chapters 5 and 6.
 </details>
 <p><strong>5.</strong> Compute <span class="math inline">\(\det\begin{pmatrix} 2 &amp; 1 &amp; 0\\ 1 &amp; 3 &amp; 1\\ 0 &amp; 1 &amp; 2\end{pmatrix}\)</span>.</p>
@@ -311,7 +313,7 @@ Answer
 If you missed this: read <a href="D-odes.html#existence">Appendix A.4, Existence and uniqueness</a>. Used in Chapter 8.
 </details>
 <h2 id="code">Reading code</h2>
-<p>Predict what each snippet prints, then check.</p>
+<p>Predict what each snippet prints, then check your prediction against the answer.</p>
 <p><strong>1.</strong></p>
 <pre class="python"><code>x = [10, 20, 30, 40]
 print(x[1], x[-1], len(x))
@@ -370,7 +372,7 @@ Answer
 If you missed this: read <a href="01-foundations.html#loops">Chapter 1, Making decisions and repeating work</a> and <a href="G-coding.html#python">Appendix B.5, Python that reads well</a>. Used in every chapter, starting with Chapter 1.
 </details>
 <h2 id="where-used">Where each topic is used</h2>
-<p>This list is built from the “What you need” box at the start of each chapter. The check above has no question on the last few rows of each appendix; those sections are short, so read them when the chapter that needs them comes up.</p>
+<p>This list is built from the “What you need” box at the start of each chapter. The check above has no questions on the topics in the last group of rows, under <em>No question above</em>. Those sections are short, so read them when the chapter that needs them comes up.</p>
 <div class="table"><table>
 <thead>
 <tr class="header">

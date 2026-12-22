@@ -4,7 +4,7 @@ title: "Readiness Check"
 
 This is an ungraded self-check for the first week. Nothing is submitted, and it counts toward nothing. Students arrive with different courses behind them, so most will find a topic or two to review. That is expected. Each answer links to the appendix section that covers the topic, and says which chapters use it, so you know what to read and by when.
 
-The check covers what the prerequisites (Calculus I and II, plus multivariable calculus or a first course in linear algebra) should have given you. Since most students have one of the last two and not both, expect one of those two sections to be largely new. Some topics are new for most students and are **not** expected as prior knowledge: differential equations, probability and complex numbers. The appendices teach them from the start ([A.4](D-odes.html), [A.5](Q-probability.html) and [A.3, Complex numbers](C-linear-algebra.html#complex)). The differential equations questions below are there to check your reading of Appendix A.4, not what you knew before the course.
+The check covers what the prerequisites (Calculus I and II, plus multivariable calculus or a first course in linear algebra) should have given you. Most students have taken multivariable calculus or linear algebra, but not both, so expect one of those two sections to be largely new. Some topics are new for most students and are **not** expected as prior knowledge: differential equations, probability and complex numbers. The appendices teach them from the start ([A.4](D-odes.html), [A.5](Q-probability.html) and [A.3, Complex numbers](C-linear-algebra.html#complex)). The differential equations questions below are there to check your reading of Appendix A.4, not what you knew before the course.
 
 ## How to use this {#how}
 
@@ -120,7 +120,11 @@ If you missed this: read [Appendix A.2, The Hessian and Taylor's theorem](B-mult
 
 <details><summary>Answer</summary>
 
-Chain rule: $\frac{d}{dt}f = f_x x' + f_y y' = 2\cos t\,(-\sin t) + 4\sin t\,(2\cos t) = 6\sin t\cos t = 3\sin 2t$. Check: $f = \cos^2 t + 4\sin^2 t = 1 + 3\sin^2 t$, whose derivative is $6\sin t\cos t$.
+Chain rule:
+$$
+\frac{d}{dt}f = f_x x' + f_y y' = 2\cos t\,(-\sin t) + 4\sin t\,(2\cos t) = 6\sin t\cos t = 3\sin 2t.
+$$
+Check: $f = \cos^2 t + 4\sin^2 t = 1 + 3\sin^2 t$, whose derivative is $6\sin t\cos t$.
 
 If you missed this: read [Appendix A.2, The Jacobian and the chain rule](B-multivariable.html#jacobian). Used in Chapter 7 (the gradient of a least-squares objective) and Chapter 8 (why Heun's method is second order).
 </details>
@@ -176,7 +180,7 @@ If you missed this: read [Chapter 5, Gaussian elimination and LU](05-linear.html
 
 <details><summary>Answer</summary>
 
-Row 3 minus row 2 equals row 2 minus row 1, so the rows are dependent, while the first two rows are independent: the rank is $2$. So $A$ is not invertible. The vector $\mathbf x = (1, -2, 1)$ gives $A\mathbf x = \mathbf 0$ (the first column minus twice the second plus the third).
+Row 3 minus row 2 equals row 2 minus row 1, so the rows are dependent. The first two rows are independent, so the rank is $2$. So $A$ is not invertible. The vector $\mathbf x = (1, -2, 1)$ gives $A\mathbf x = \mathbf 0$ (the first column minus twice the second plus the third).
 
 If you missed this: read [Appendix A.3, Matrices as maps](C-linear-algebra.html#maps). Used in Chapters 5 and 6.
 </details>
@@ -268,7 +272,7 @@ If you missed this: read [Appendix A.4, Existence and uniqueness](D-odes.html#ex
 
 ## Reading code {#code}
 
-Predict what each snippet prints, then check.
+Predict what each snippet prints, then check your prediction against the answer.
 
 **1.**
 
@@ -357,7 +361,7 @@ If you missed this: read [Chapter 1, Making decisions and repeating work](01-fou
 
 ## Where each topic is used {#where-used}
 
-This list is built from the "What you need" box at the start of each chapter. The check above has no question on the last few rows of each appendix; those sections are short, so read them when the chapter that needs them comes up.
+This list is built from the "What you need" box at the start of each chapter. The check above has no questions on the topics in the last group of rows, under *No question above*. Those sections are short, so read them when the chapter that needs them comes up.
 
 | Topic | Appendix section | Chapters |
 |:---|:---|:---|

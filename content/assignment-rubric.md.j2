@@ -12,6 +12,27 @@ Every assignment page is divided into numbered **Parts**, ending with the AI Ack
 - A Part is complete when **every question in it**, including each lettered question (a), (b), (c), shows a good-faith attempt, as described below.
 - Your score is the percentage of Parts that are complete. For example, 6 of 7 complete Parts is 86%.
 - Late penalties, if any, are then subtracted, as in the [syllabus late policy](syllabus.html#assignments).
+- If you think a Part was graded wrongly, tell me. A grading mistake that cost you points is corrected; one in your favor is never taken back ([syllabus](syllabus.html#grading-mistakes)).
+
+## How the questions are written {#format}
+
+Every assignment uses the same layout, so you always know what is being asked.
+
+- Each Part starts with a bold title, such as **Part 4. Model-driven: Kepler's equation.** Most assignments have a model-driven Part, a data-driven Part and a theory Part, and the title says which. The AI Acknowledgement is always the last Part.
+- A short paragraph then gives the setting: the situation, the data and what the start cell provides. It does not ask anything.
+- The questions follow as lettered items (a), (b), (c). **Each lettered item asks for exactly one thing**, and it starts with a tag that says what kind of answer is wanted:
+
+| Tag | What to hand in |
+|:--|:--------|
+| *Code.* | Code that you wrote or completed, run, with its output showing |
+| *Run.* | The output of code that is given or already finished, and the number or result it asks you to report |
+| *Plot.* | A figure with labeled axes |
+| *Explain.* | A few sentences in a text cell, referring to your own output |
+| *By hand.* | A computation with its steps shown, in a text cell |
+| *Fill in the missing step.* | The missing step of a numbered argument, with its reason |
+| *Proof.* | A short argument in your own words |
+
+Put each answer under a heading or comment with its label, for example `# Part 4(a): your code` in a code cell, or **Part 4(b)** at the top of a text cell.
 
 ## What a good-faith attempt looks like
 
@@ -19,10 +40,11 @@ A good-faith attempt **shows your own code or reasoning**. It may be wrong. It m
 
 | Kind of question | Complete | Not complete |
 |:--|:--------|:--------|
-| **Code with `# TODO` lines** | Every `TODO` is replaced with your own code, and the cell has been run. If it stops with an error or a failed check, a sentence says what you think is wrong and what you tried. | A `TODO` is still `None` or `...`; the cell was never run; or there is output with no code that produced it. |
-| **Check cells** | Copied and run, with its output kept, whether it passes or not. | Missing, or not run. |
+| **Code with `# TODO` lines** | Every `TODO` is replaced with your own code, and the cell has been run. If it stops with an error or a failed check, a sentence says what you think is wrong and what you tried. | A `TODO` is still a placeholder (`None`, `...`, `pass` or `raise NotImplementedError`); the cell was never run; or there is output with no code that produced it. |
+| ***Run.* and *Plot.* questions** | The output or figure is showing in the saved notebook, a figure has labeled axes, and any number the question asks for is written down. | No output or figure; a figure with no axis labels. |
+| **Check cells** | Each one copied and run, with its output kept, whether it passes or not. | Missing, or not run. |
 | **Written questions** ("Explain", "Why", "What does this show?") | A few sentences in your own words that refer to your own output or numbers. | Blank; one word or a bare number; a restatement of the question. |
-| **Theory part** (Markdown cell) | Every step written out: the computation with its work, or the missing step of the argument, in your own words and math. A wrong step that shows your reasoning still counts. | Only a final answer; an argument copied from somewhere without being worked through. |
+| **Theory part** (Markdown cell) | Every step written out in your own words and math: the computation with its work, or the missing step of the argument. A wrong step that shows your reasoning still counts. | Only a final answer; an argument copied from somewhere without being worked through. |
 | **AI Acknowledgement** | The three things the [syllabus](syllabus.html#ai) asks for: which AI tools you used, what they helped with, and how you checked the result. Or "AI Acknowledgement: none." | Missing. |
 
 ## What every notebook needs

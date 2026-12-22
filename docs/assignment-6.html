@@ -83,7 +83,7 @@
 <span id="py-status" role="status">Python starts when you run a box.</span></div>
 
 <p><strong>Due</strong> Tue, Mar 23, at the start of class. <strong>Covers</strong> <a href="05-linear.html">Chapter 5</a>, <a href="06-eigen.html">Chapter 6</a>. Submit your <code>.ipynb</code> file in iCollege. Graded with the <a href="assignment-rubric.html">assignment rubric</a>.</p>
-<p>This assignment goes with Chapters 5 and 6, and it returns to the least-squares fits of <a href="03-fitting.html#least-squares">Chapter 3</a>. Chapter 3 solved them with the normal equations <a href="03-fitting.html#eq-normal">(3.9)</a>. Chapter 6 claimed that QR does better when the columns of <span class="math inline">\(A\)</span> are nearly dependent (<a href="06-eigen.html#qr-ls">Least squares with QR</a>), because <span class="math inline">\(\kappa(A^{\mathsf T}A) = \kappa(A)^2\)</span>. Here you test that claim on a physics model, where the true answer is known, and on real data, where it is not. You will also meet a second, often simpler, cure: changing the variable so that the matrix is well conditioned to begin with.</p>
+<p>This assignment goes with Chapters 5 and 6, and it returns to the least-squares fits of <a href="03-fitting.html#least-squares">Chapter 3</a>. Chapter 3 solved them with the normal equations <a href="03-fitting.html#eq-normal">(3.9)</a>. Chapter 6 (<a href="06-eigen.html#qr-ls">Least squares with QR</a>) claimed that QR does better when the columns of <span class="math inline">\(A\)</span> are nearly dependent, because <span class="math inline">\(\kappa(A^{\mathsf T}A) = \kappa(A)^2\)</span>. Here you test that claim on a physics model, where the true answer is known, and on real data, where it is not. You will also meet a second, often simpler, cure: changing the variable so that the matrix is well conditioned to begin with.</p>
 <p>Do it in a <strong>new notebook of your own</strong>, not in the chapter notebook. <a href="I-colab.html#own-notebook">Appendix B.3</a> shows how to set it up and name it. Start your notebook with the cell below. It loads the libraries and the census data of <a href="03-fitting.html#census">Chapter 3</a>, so your notebook runs on its own.</p>
 <pre class="python live start"><code># Start of the notebook: libraries and data used in this assignment
 import numpy as np
@@ -95,8 +95,13 @@ year = np.arange(1910, 2021, 10)
 pop = np.array([92.228531, 106.021568, 123.202660, 132.165129, 151.325798, 179.323175,
                 203.211926, 226.545805, 248.709873, 281.421906, 308.745538, 331.449281])</code></pre>
 <p>For each part, add a heading, copy any starter code and check cell shown with it, and write your answer. Submit your <code>.ipynb</code> file in iCollege.</p>
-<p><strong>Part 1. Two ways to solve least squares.</strong> Complete the two functions. <code>ls_normal</code> forms and solves the normal equations <a href="03-fitting.html#eq-normal">(3.9)</a>. <code>ls_qr</code> follows <a href="06-eigen.html#alg-qr-ls">Algorithm 6.4</a>: factor <span class="math inline">\(A = QR\)</span> with <code>np.linalg.qr</code>, which returns the reduced factorization (<span class="math inline">\(Q\)</span> is <span class="math inline">\(m \times n\)</span> and <span class="math inline">\(R\)</span> is <span class="math inline">\(n \times n\)</span>), then solve <span class="math inline">\(R\mathbf c = Q^{\mathsf T}\mathbf y\)</span> with <code>solve_triangular</code>. The check compares both with NumPy’s own <code>np.linalg.lstsq</code> on a small, well-conditioned problem, where all three must agree.</p>
-<pre class="python live exercise"><code>def ls_normal(A, y):
+<p><strong>Part 1. Two ways to solve least squares.</strong></p>
+<p>The cell below holds two functions. <code>ls_normal</code> forms and solves the normal equations <a href="03-fitting.html#eq-normal">(3.9)</a>. <code>ls_qr</code> follows <a href="06-eigen.html#alg-qr-ls">Algorithm 6.4</a>: it factors <span class="math inline">\(A = QR\)</span> with <code>np.linalg.qr</code>, which returns the reduced factorization (<span class="math inline">\(Q\)</span> is <span class="math inline">\(m \times n\)</span> and <span class="math inline">\(R\)</span> is <span class="math inline">\(n \times n\)</span>), and then solves <span class="math inline">\(R\mathbf c = Q^{\mathsf T}\mathbf y\)</span> with <code>solve_triangular</code>. The check compares both with NumPy’s own <code>np.linalg.lstsq</code> on a small, well-conditioned problem, where all three must agree.</p>
+<ol type="a">
+<li><em>Code.</em> Complete the two functions.</li>
+</ol>
+<pre class="python live exercise"><code># Part 1(a): your code
+def ls_normal(A, y):
     &quot;&quot;&quot;Least squares by the normal equations A^T A c = A^T y.&quot;&quot;&quot;
     M = None          # TODO: the matrix A^T A
     b = None          # TODO: the vector A^T y
@@ -112,13 +117,14 @@ best = np.linalg.lstsq(A, y, rcond=None)[0]
 assert np.allclose(ls_normal(A, y), best), &quot;ls_normal does not match lstsq&quot;
 assert np.allclose(ls_qr(A, y), best), &quot;ls_qr does not match lstsq&quot;
 print(&quot;All checks passed. Both give&quot;, np.round(best, 4))</code></pre>
-<p><strong>Part 2. Model-driven: a mixture of decaying isotopes.</strong> Just after a burst of neutrons, a sample contains several short-lived radioactive isotopes. Its activity is a sum of decaying exponentials, one for each isotope, <span class="math display">\[ y(t) = c_1e^{-\lambda_1t} + c_2e^{-\lambda_2t} + \cdots + c_ne^{-\lambda_nt}. \]</span> The decay constants <span class="math inline">\(\lambda_j\)</span> are known from tables, and the amounts <span class="math inline">\(c_j\)</span> are unknown. The model is linear in the <span class="math inline">\(c_j\)</span>, so fitting it is a least-squares problem with columns <span class="math inline">\(e^{-\lambda_jt}\)</span>. The columns look more and more alike as <span class="math inline">\(n\)</span> grows, so <span class="math inline">\(A\)</span> becomes ill conditioned.</p>
-<p>Take the hypothetical decay constants <span class="math inline">\(\lambda_j = 0.5j\)</span> per hour, <span class="math inline">\(j = 1, \ldots, n\)</span>, and 61 measurement times from 0 to 6 hours. To know the right answer, make the data from the model itself, with every <span class="math inline">\(c_j = 1\)</span>. Then the only errors in the fit are rounding errors. The code below does this for <span class="math inline">\(n = 2, \ldots, 10\)</span>. Fill in the <code># TODO</code> lines.</p>
+<p><strong>Part 2. Model-driven: a mixture of decaying isotopes.</strong></p>
+<p>Just after a burst of neutrons, a sample contains several short-lived radioactive isotopes. Its activity is a sum of decaying exponentials, one for each isotope, <span class="math display">\[ y(t) = c_1e^{-\lambda_1t} + c_2e^{-\lambda_2t} + \cdots + c_ne^{-\lambda_nt}. \]</span> The decay constants <span class="math inline">\(\lambda_j\)</span> are known from tables, and the amounts <span class="math inline">\(c_j\)</span> are unknown. The model is linear in the <span class="math inline">\(c_j\)</span>, so fitting it is a least-squares problem with columns <span class="math inline">\(e^{-\lambda_jt}\)</span>. The columns look more and more alike as <span class="math inline">\(n\)</span> grows, so <span class="math inline">\(A\)</span> becomes ill conditioned.</p>
+<p>Take the hypothetical decay constants <span class="math inline">\(\lambda_j = 0.5j\)</span> per hour, <span class="math inline">\(j = 1, \ldots, n\)</span>, and 61 measurement times from 0 to 6 hours. So that you know the right answer, the data come from the model itself, with every <span class="math inline">\(c_j = 1\)</span>. Then the only errors in the fit are rounding errors. The code below does this for <span class="math inline">\(n = 2, \ldots, 10\)</span>.</p>
 <ol type="a">
-<li><p>Complete the loop. It prints <span class="math inline">\(\kappa(A)\)</span> and the relative error <span class="math inline">\(\|\hat{\mathbf c} - \mathbf c\|/\|\mathbf c\|\)</span> of each method.</p></li>
-<li><p>The last lines fit a straight line to <span class="math inline">\(\log_{10}(\text{error})\)</span> against <span class="math inline">\(\log_{10}\kappa(A)\)</span>, for <span class="math inline">\(n \ge 4\)</span>. You should find a slope of about 2 for the normal equations and about 1 for QR. Explain these slopes using <span class="math inline">\(\kappa(A^{\mathsf T}A) = \kappa(A)^2\)</span> and the rule of thumb of <a href="05-linear.html#conditioning">Chapter 5</a>: a computed answer loses about <span class="math inline">\(\log_{10}\kappa\)</span> of its 16 digits. At <span class="math inline">\(n = 10\)</span>, about how many correct digits does each method give?</p></li>
+<li><em>Code.</em> Fill in the <code># TODO</code> lines. The loop prints <span class="math inline">\(\kappa(A)\)</span> and the relative error <span class="math inline">\(\|\hat{\mathbf c} - \mathbf c\|/\|\mathbf c\|\)</span> of each method. The last lines fit a straight line to <span class="math inline">\(\log_{10}(\text{error})\)</span> against <span class="math inline">\(\log_{10}\kappa(A)\)</span>, for <span class="math inline">\(n \ge 4\)</span>. You should find a slope of about 2 for the normal equations and about 1 for QR.</li>
 </ol>
-<pre class="python live exercise"><code>t = np.linspace(0, 6, 61)                       # hours
+<pre class="python live exercise"><code># Part 2(a): your code
+t = np.linspace(0, 6, 61)                       # hours
 ns = range(2, 11)
 kappas, err_normal, err_qr = [], [], []
 for n in ns:
@@ -142,8 +148,10 @@ plt.xlabel(&quot;condition number of A&quot;); plt.ylabel(&quot;relative error i
 assert err_normal[-1] &gt; 1e3 * err_qr[-1], &quot;at n = 10 the normal equations should be far worse than QR&quot;
 assert 1.5 &lt; slope_normal &lt; 2.6 and 0.5 &lt; slope_qr &lt; 1.5, &quot;the slopes should be near 2 and near 1&quot;
 print(&quot;All checks passed.&quot;)</code></pre>
-<ol start="3" type="a">
-<li>Real measurements have noise. The cell below adds random noise of relative size <span class="math inline">\(10^{-4}\)</span> to the data for <span class="math inline">\(n = 6\)</span> and fits again. Run it. Both methods now give about the same, much larger, error. Explain why a better algorithm does not help here. (<em>Hint:</em> QR removes the damage done by rounding inside the algorithm. Does it change how sensitive the problem itself is to errors in <span class="math inline">\(\mathbf y\)</span>?)</li>
+<ol start="2" type="a">
+<li><p><em>Explain.</em> Why are the slopes in (a) about 2 and about 1? Use <span class="math inline">\(\kappa(A^{\mathsf T}A) = \kappa(A)^2\)</span> and the rule of thumb of <a href="05-linear.html#conditioning">Chapter 5</a>: a computed answer loses about <span class="math inline">\(\log_{10}\kappa\)</span> of its 16 digits.</p></li>
+<li><p><em>Explain.</em> At <span class="math inline">\(n = 10\)</span>, about how many correct digits does each method give?</p></li>
+<li><p><em>Explain.</em> Real measurements have noise. The cell below adds random noise of relative size <span class="math inline">\(10^{-4}\)</span> to the data for <span class="math inline">\(n = 6\)</span> and fits again. When you run it, both methods give about the same, much larger, error. Explain why a better algorithm does not help here. (<em>Hint:</em> QR removes the damage done by rounding inside the algorithm. Does it change how sensitive the problem itself is to errors in <span class="math inline">\(\mathbf y\)</span>?)</p></li>
 </ol>
 <pre class="python live"><code>rng = np.random.default_rng(1)
 t = np.linspace(0, 6, 61)
@@ -158,12 +166,14 @@ print(f&quot;cond(A) = {np.linalg.cond(A):.1e}&quot;)</code></pre><div class="sa
 QR                relative error 2.5e-02
 cond(A) = 8.2e+03
 </pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
-<p><strong>Part 3. Data-driven: a census polynomial in raw years.</strong> Fit a polynomial of degree 4 to the census data of <a href="03-fitting.html#census">Chapter 3</a> by least squares, written in the obvious way, <span class="math display">\[ p(t) = c_0 + c_1t + c_2t^2 + c_3t^3 + c_4t^4, \qquad t = \text{the year}. \]</span> The columns <span class="math inline">\(1, t, t^2, t^3, t^4\)</span> are nearly parallel: over 1910–2020, <span class="math inline">\(t\)</span> changes by only about 3% from its middle value, so each column is almost a multiple of the one before.</p>
+<p><strong>Part 3. Data-driven: a census polynomial in raw years.</strong></p>
+<p>This part fits a polynomial of degree 4 to the census data of <a href="03-fitting.html#census">Chapter 3</a> by least squares. The polynomial is written in the obvious way, in powers of the year: <span class="math display">\[ p(t) = c_0 + c_1t + c_2t^2 + c_3t^3 + c_4t^4, \qquad t = \text{the year}. \]</span> The columns <span class="math inline">\(1, t, t^2, t^3, t^4\)</span> are nearly parallel: over 1910–2020, <span class="math inline">\(t\)</span> changes by only about 3% from its middle value, so each column is almost a multiple of the one before.</p>
+<p>One cure is to change the variable: fit the same degree-4 polynomial in <span class="math inline">\(s = (t - 1965)/55\)</span>, which runs from <span class="math inline">\(-1\)</span> to <span class="math inline">\(1\)</span>. A polynomial of degree 4 in <span class="math inline">\(t\)</span> is also a polynomial of degree 4 in <span class="math inline">\(s\)</span>, so in exact arithmetic the best-fitting curve is the same. Any difference between the fitted values is therefore rounding error. The QR fit in <span class="math inline">\(s\)</span> is the reference. The code fits the raw years with both methods, and prints <span class="math inline">\(\kappa(A)\)</span>, <span class="math inline">\(\kappa(B)\)</span> and the size of each residual <span class="math inline">\(\|\mathbf y - A\hat{\mathbf c}\|\)</span>.</p>
 <ol type="a">
-<li><p>Build the matrix <code>A</code> for the raw years and fit with both methods. The code prints <span class="math inline">\(\kappa(A)\)</span> and the size of each residual <span class="math inline">\(\|\mathbf y - A\hat{\mathbf c}\|\)</span>.</p></li>
-<li><p>The cure is to change the variable. Fit the same degree-4 polynomial in <span class="math inline">\(s = (t - 1965)/55\)</span>, which runs from <span class="math inline">\(-1\)</span> to <span class="math inline">\(1\)</span>. A polynomial of degree 4 in <span class="math inline">\(t\)</span> is also a polynomial of degree 4 in <span class="math inline">\(s\)</span>, so in exact arithmetic the best-fitting curve is the same. Any difference between the fitted values is therefore rounding error. Build <code>B</code> for <span class="math inline">\(s\)</span> and fit with QR; this is the reference.</p></li>
+<li><em>Code.</em> Fill in the three <code># TODO</code> lines: the matrix <code>A</code> for the raw years, the matrix <code>B</code> for <span class="math inline">\(s\)</span>, and the reference fit <code>fit_ref</code> from <code>ls_qr</code>.</li>
 </ol>
-<pre class="python live exercise"><code>t_raw = year.astype(float)
+<pre class="python live exercise"><code># Part 3(a): your code
+t_raw = year.astype(float)
 A = None                         # TODO: columns 1, t, t^2, t^3, t^4 (np.vander with increasing=True)
 fit_normal = A @ ls_normal(A, pop)
 fit_qr = A @ ls_qr(A, pop)
@@ -180,13 +190,23 @@ for name, fit in [(&quot;normal, raw years&quot;, fit_normal), (&quot;QR, raw ye
 assert np.max(np.abs(fit_qr - fit_ref)) &lt; 1e-3, &quot;QR on raw years should reproduce the reference fit&quot;
 assert np.linalg.norm(pop - fit_ref) &lt;= np.linalg.norm(pop - fit_normal) + 1e-9, &quot;no fit can have a smaller residual than the reference&quot;
 print(&quot;All checks passed.&quot;)</code></pre>
-<ol start="3" type="a">
-<li>Answer in a few sentences. Which fit has the largest residual, and why can that not be the true least-squares answer? Why is <span class="math inline">\(\kappa(B)\)</span> so much smaller than <span class="math inline">\(\kappa(A)\)</span>? (When <span class="math inline">\(\kappa(A)\)</span> is beyond <span class="math inline">\(1/u \approx 10^{16}\)</span>, the printed value is itself only rough: only its size matters.) Of the two cures, QR and changing the variable, which would you use first for a polynomial fit, and why?</li>
+<ol start="2" type="a">
+<li><p><em>Run.</em> Which fit has the largest residual?</p></li>
+<li><p><em>Explain.</em> Why can the fit of (b) not be the true least-squares answer?</p></li>
+<li><p><em>Explain.</em> Why is <span class="math inline">\(\kappa(B)\)</span> so much smaller than <span class="math inline">\(\kappa(A)\)</span>? (When <span class="math inline">\(\kappa(A)\)</span> is beyond <span class="math inline">\(1/u \approx 10^{16}\)</span>, the printed value is itself rough; only its size matters.)</p></li>
+<li><p><em>Explain.</em> Of the two cures, QR and changing the variable, which would you use first for a polynomial fit, and why?</p></li>
 </ol>
-<p><strong>Part 4. Theory: how the normal equations can lose everything.</strong> A matrix usually credited to <a href="L-references.html#lauchli">Läuchli (1961)</a> shows the trouble in its simplest form. For a small number <span class="math inline">\(\varepsilon &gt; 0\)</span>, let <span class="math display">\[ A = \begin{pmatrix} 1 &amp; 1\\ \varepsilon &amp; 0\\ 0 &amp; \varepsilon \end{pmatrix}. \]</span></p>
+<p><strong>Part 4. Theory: how the normal equations can lose everything.</strong></p>
+<p>A matrix usually credited to <a href="L-references.html#lauchli">Läuchli (1961)</a> shows the trouble in its simplest form. For a small number <span class="math inline">\(\varepsilon &gt; 0\)</span>, let <span class="math display">\[ A = \begin{pmatrix} 1 &amp; 1\\ \varepsilon &amp; 0\\ 0 &amp; \varepsilon \end{pmatrix}. \]</span></p>
+<p>Write your answers in a Markdown cell of your notebook; math works between <code>$</code> signs.</p>
 <ol type="a">
-<li><p><em>Computation.</em> Compute <span class="math inline">\(A^{\mathsf T}A\)</span> by hand. Find its eigenvalues with the trace and determinant (<a href="C-linear-algebra.html#eigen">Appendix A.3</a>), and show that they are <span class="math inline">\(2 + \varepsilon^2\)</span> and <span class="math inline">\(\varepsilon^2\)</span>. The singular values of <span class="math inline">\(A\)</span> are the square roots of these (<a href="06-eigen.html#svd">Chapter 6</a>). Deduce that <span class="math inline">\(\kappa_2(A) = \sqrt{2 + \varepsilon^2}/\varepsilon\)</span> and <span class="math inline">\(\kappa_2(A^{\mathsf T}A) = \kappa_2(A)^2\)</span>.</p></li>
-<li><p><em>Computation.</em> Take <span class="math inline">\(\varepsilon = 10^{-9}\)</span>. Evaluate <span class="math inline">\(\kappa_2(A)\)</span> and <span class="math inline">\(\kappa_2(A^{\mathsf T}A)\)</span> approximately, and compare each with <span class="math inline">\(1/u \approx 9 \times 10^{15}\)</span> (<a href="01-foundations.html#floating-point">Chapter 1</a>). Explain why the computer stores <span class="math inline">\(1 + \varepsilon^2\)</span> as exactly <span class="math inline">\(1\)</span>, so that the computed <span class="math inline">\(A^{\mathsf T}A\)</span> is singular, although the columns of <span class="math inline">\(A\)</span> are not parallel. Then run the cell below, which tries both methods on data with the exact answer <span class="math inline">\(\mathbf c = (1, 1)\)</span>, and say what it shows.</p></li>
+<li><p><em>By hand.</em> Compute <span class="math inline">\(A^{\mathsf T}A\)</span>.</p></li>
+<li><p><em>By hand.</em> Find the eigenvalues of <span class="math inline">\(A^{\mathsf T}A\)</span> with the trace and determinant (<a href="C-linear-algebra.html#eigen">Appendix A.3</a>), and show that they are <span class="math inline">\(2 + \varepsilon^2\)</span> and <span class="math inline">\(\varepsilon^2\)</span>.</p></li>
+<li><p><em>By hand.</em> The singular values of <span class="math inline">\(A\)</span> are the square roots of the eigenvalues in (b) (<a href="06-eigen.html#svd">Chapter 6</a>). Deduce that <span class="math inline">\(\kappa_2(A) = \sqrt{2 + \varepsilon^2}/\varepsilon\)</span>.</p></li>
+<li><p><em>By hand.</em> Deduce that <span class="math inline">\(\kappa_2(A^{\mathsf T}A) = \kappa_2(A)^2\)</span>.</p></li>
+<li><p><em>By hand.</em> Take <span class="math inline">\(\varepsilon = 10^{-9}\)</span>. Evaluate <span class="math inline">\(\kappa_2(A)\)</span> and <span class="math inline">\(\kappa_2(A^{\mathsf T}A)\)</span> approximately, and compare each with <span class="math inline">\(1/u \approx 9 \times 10^{15}\)</span> (<a href="01-foundations.html#floating-point">Chapter 1</a>).</p></li>
+<li><p><em>Explain.</em> With <span class="math inline">\(\varepsilon = 10^{-9}\)</span>, explain why the computer stores <span class="math inline">\(1 + \varepsilon^2\)</span> as exactly <span class="math inline">\(1\)</span>, so that the computed <span class="math inline">\(A^{\mathsf T}A\)</span> is singular, although the columns of <span class="math inline">\(A\)</span> are not parallel.</p></li>
+<li><p><em>Run.</em> Run the cell below, which tries both methods on data with the exact answer <span class="math inline">\(\mathbf c = (1, 1)\)</span>, and say what it shows.</p></li>
 </ol>
 <pre class="python live"><code>eps = 1e-9
 A = np.array([[1.0, 1.0], [eps, 0.0], [0.0, eps]])
@@ -203,7 +223,7 @@ print(&quot;QR:&quot;, solve_triangular(R, Q.T @ y))</code></pre><div class="sav
 normal equations fail: Singular matrix
 QR: [1. 1.]
 </pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
-<ol start="3" type="a">
+<ol start="8" type="a">
 <li><em>Fill in the missing step.</em> Let <span class="math inline">\(A\)</span> (<span class="math inline">\(m \times n\)</span>) have independent columns, and let <span class="math inline">\(A = QR\)</span> be its reduced QR factorization, so <span class="math inline">\(Q^{\mathsf T}Q = I\)</span> and <span class="math inline">\(R\)</span> is upper triangular with nonzero diagonal entries. The argument that QR solves the normal equations without ever forming <span class="math inline">\(A^{\mathsf T}A\)</span> reads:</li>
 </ol>
 <ol type="1">
@@ -212,9 +232,12 @@ QR: [1. 1.]
 <li>So the normal equations say <span class="math inline">\(R^{\mathsf T}(R\mathbf c - Q^{\mathsf T}\mathbf y) = \mathbf 0\)</span>.</li>
 <li><span class="math inline">\(R^{\mathsf T}\)</span> is invertible, so <span class="math inline">\(R\mathbf c = Q^{\mathsf T}\mathbf y\)</span>, which is <a href="06-eigen.html#alg-qr-ls">Algorithm 6.4</a>.</li>
 </ol>
-<p>Write step 2: substitute <span class="math inline">\(A = QR\)</span> into both sides and simplify, using <span class="math inline">\(Q^{\mathsf T}Q = I\)</span> and <span class="math inline">\((QR)^{\mathsf T} = R^{\mathsf T}Q^{\mathsf T}\)</span> (<a href="C-linear-algebra.html#maps">Appendix A.3</a>). Then say in one sentence why <span class="math inline">\(R^{\mathsf T}\)</span> is invertible.</p>
-<p>Write your answer in a Markdown cell of your notebook; math works between <code>$</code> signs.</p>
-<p><strong>Part 5. AI Acknowledgement.</strong> State which AI tools you used, what they assisted with, and how you verified the result. If you used none, write “AI Acknowledgement: none.”</p>
+<p>Write step 2: substitute <span class="math inline">\(A = QR\)</span> into both sides and simplify, using <span class="math inline">\(Q^{\mathsf T}Q = I\)</span> and <span class="math inline">\((QR)^{\mathsf T} = R^{\mathsf T}Q^{\mathsf T}\)</span> (<a href="C-linear-algebra.html#maps">Appendix A.3</a>).</p>
+<ol type="i">
+<li><em>Explain.</em> In one sentence, why is <span class="math inline">\(R^{\mathsf T}\)</span> in step 4 of (h) invertible?</li>
+</ol>
+<p><strong>Part 5. AI Acknowledgement.</strong></p>
+<p>State which AI tools you used, what they assisted with, and how you verified the result. If you used none, write “AI Acknowledgement: none.”</p>
 <nav class="pager" aria-label="Previous and next page">
 <a href="assignment-5.html">← Assignment 5: Linear Systems; Eigenvalues, QR and the SVD</a>
 <a href="07-optimization.html">Optimization →</a>

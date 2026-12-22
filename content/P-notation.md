@@ -18,7 +18,7 @@ Scientific computing borrows its symbols from linear algebra, calculus, statisti
 | $u$ | unit roundoff, $u = \varepsilon/2 \approx 1.1\times10^{-16}$: $\operatorname{fl}(x) = x(1 + \delta)$ with $\lvert\delta\rvert \le u$ ([[eq:rounding]]) |
 | $\operatorname{fl}(x)$ | the floating-point number nearest to $x$ |
 | $\kappa$ | a condition number: $\kappa_f(x)$ for a function, $\kappa(A) = \|A\|\,\|A^{-1}\|$ for a matrix |
-| $\delta$ | a tolerance in an algorithm box; in Chapter 1, a relative rounding error |
+| $\delta$ | a tolerance in an algorithm box; in Chapter 1 and [A.6](N-error-analysis.html), a relative rounding error |
 | $k_{\max}$ | the most iterations an algorithm may take before it reports failure ($n_{\max}$ in Chapter 2, whose loops count with $n$) |
 | $h$ | a step size: the spacing in a difference formula, a quadrature rule, an ODE method or a grid |
 | $O(h^p)$ | bounded by a constant times $h^p$ as $h \to 0$; $O(n^3)$ for cost, as $n \to \infty$ ([Appendix A.1](A-calculus.html#big-o)) |
@@ -68,13 +68,14 @@ The word "error" is used with two sign conventions. Where the sign matters, the 
 | | a tolerance on $\lvert f(x)\rvert$ | 2 |
 | $L$ | a Lipschitz constant, or a contraction constant $\lvert g'\rvert \le L < 1$ | 2, 8, [A.1](A-calculus.html) |
 | | a length: of a sequence or a pendulum; the scale of $x$ in the step $h = u^{1/5}L$ | 1, 4, [A.6](N-error-analysis.html) |
-| $\ell$ | a length: of a pendulum, a fin, a cable or a layer of crust | 8, 9 |
-| | the number of transient states of an absorbing chain | 10 |
-| $u_a, u_b$ | the boundary values $u(a) = u_a$, $u(b) = u_b$ | 8 |
-| $W$ | the fundamental matrix $(I - Q)^{-1}$ of an absorbing chain; $W_{ij}$ is the expected number of visits to $i$ from $j$ | 10 |
 | | the largest eigenvalue of a Hessian | 7 |
 | | the lower triangular factor in $A = LU$ | 5 |
 | | a Leslie matrix | 6 |
+| $\ell$ | a length: of a pendulum, a fin, a cable or a layer of crust | 8, 9 |
+| | the number of transient states of an absorbing chain | 10 |
+| | the loss on one data point, $\ell_i(\mathbf c)$ | 7 |
+| $u_a, u_b$ | the boundary values $u(a) = u_a$, $u(b) = u_b$ | 8 |
+| $W$ | the fundamental matrix $(I - Q)^{-1}$ of an absorbing chain; $W_{ij}$ is the expected number of visits to $i$ from $j$ | 10 |
 | $K$ | the second-difference matrix, with 2 on the diagonal and $-1$ beside it | 5, 6 |
 | | Holling's half-saturation constant, $v = VS/(K + S)$ | 7 |
 | | a carrying capacity in the logistic equation | 8 |
@@ -89,6 +90,7 @@ The word "error" is used with two sign conventions. Where the sign matters, the 
 | | the number of recovered people; $R_0$ the basic reproduction number | 8 |
 | | a resistance, and the gas constant | 5, 9 |
 | | the block of moves from transient to absorbing states in an absorbing chain | 10 |
+| $R^2$ | the coefficient of determination of a fit, [[eq:r-squared]] | 3 |
 | $R(z)$ | the amplification factor of an ODE method | 8 |
 | $I$ | the identity matrix | all |
 | | the number of infected people | 8 |
@@ -112,6 +114,7 @@ The word "error" is used with two sign conventions. Where the sign matters, the 
 | | Faraday's constant, in $RT/F$ | 2 |
 | | a bound $\max\|f\|$ in the existence theorem | 8 |
 | | the forcing amplitude of the pendulum | 9 |
+| | the average loss over the data, $F(\mathbf c) = \tfrac1m\sum_i\ell_i(\mathbf c)$ | 7 |
 | $\mathcal F$ | Faraday's constant (written $\mathcal F$ where $F$ is already the forcing) | 9 |
 | $g$ | the function in a fixed-point iteration $x = g(x)$ | 2, [A.1](A-calculus.html) |
 | | the gradient vector in an algorithm box, $\mathbf g = \nabla f$, and a constraint $g(\mathbf x) = 0$ | 7 |
@@ -125,6 +128,7 @@ The word "error" is used with two sign conventions. Where the sign matters, the 
 | | a residual vector, $\mathbf r = \mathbf b - A\hat{\mathbf x}$ | 3, 5, 7 |
 | | a rank | 6 |
 | | the coefficient in $-u'' + r(x)u = f$ | 8 |
+| | the correlation coefficient of $x$ and $y$ | 3 |
 | $q$ | the friction coefficient of the pendulum | 9 |
 | | the share of starting points that find the global minimum | 7 |
 | $\theta$ | an angle | 2, 9 |
@@ -142,6 +146,10 @@ The word "error" is used with two sign conventions. Where the sign matters, the 
 | | the end time of a solution, or a period | 8, 9, 10, [A.4](D-odes.html) |
 | | the trapezoid sum | 4, [B.6](O-numpy.html) |
 | | a tension | 8 |
+| $t$ | time | 1, 4, 8, 9, 10 |
+| | the $t$ statistic $c_1/\mathrm{se}_1$, and $t^*$, the 97.5th percentile of the $t$ distribution | 3 |
+| $b$ | the right-hand side $\mathbf b$ of $A\mathbf x = \mathbf b$ | 5, 6 |
+| | the batch size in stochastic gradient descent | 7 |
 | $V$ | a volume | 4, 7 |
 | | a membrane voltage | 2, 8, 9 |
 | | Holling's maximum feeding rate | 7 |

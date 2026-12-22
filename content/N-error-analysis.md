@@ -91,7 +91,7 @@ $\kappa_f(x)$ is the **relative condition number**. Some values:
 
 The last row matters below: $\ln(1+x)$ is a well-conditioned problem for small $x$, even though the obvious way of computing it is not accurate.
 
-**Roots.** If $f(r) = 0$ and $f$ is computed with an error of size $\eta$, the root moves by about $\eta/\lvert f'(r)\rvert$, which is [[eq:root-conditioning]]. The absolute condition number of a simple root is $1/\lvert f'(r)\rvert$. At a multiple root $f'(r) = 0$, the first-order formula breaks down, and the error grows like a root of $\eta$: for a double root, $f(x) \approx \tfrac12 f''(r)(x-r)^2$ gives $\lvert x - r\rvert \approx \sqrt{2\eta/\lvert f''(r)\rvert}$. Practice problem 5 shows the transition.
+**Roots.** If $f(r) = 0$ and $f$ is computed with an error of size $\eta$, the root moves by about $\eta/\lvert f'(r)\rvert$, which is [[eq:root-conditioning]]. The absolute condition number of a simple root is $1/\lvert f'(r)\rvert$. At a multiple root, $f'(r) = 0$, so the first-order formula breaks down, and the error grows like a root of $\eta$: for a double root, $f(x) \approx \tfrac12 f''(r)(x-r)^2$ gives $\lvert x - r\rvert \approx \sqrt{2\eta/\lvert f''(r)\rvert}$. Practice problem 5 shows the transition.
 
 **Linear systems.** The condition number $\kappa(A) = \lVert A\rVert\,\lVert A^{-1}\rVert$ was introduced in [[eq:condition]] for errors in $\mathbf b$. Errors in $A$ matter too, because the backward error of a solver is an error in $A$ ([[eq:err-backward-linear]]). The same $\kappa(A)$ controls both:
 
@@ -208,7 +208,7 @@ where $\rho_n$ is the growth factor [[eq:err-growth]]. In exact arithmetic parti
 
 </details>
 
-**What this does and does not say.** The bound is a backward error of size $\rho_n u$ times a polynomial in $n$. Partial pivoting is therefore backward stable *for matrices whose growth factor is modest*, and it is not backward stable unconditionally: for the matrix in the proof, $\rho_n = 2^{n-1}$, and the backward error becomes large while $\kappa(A)$ stays small. Such matrices are very rare in practice, and experiments with random matrices give small growth factors (Trefethen and Bau, Lecture 22), which is why every library uses partial pivoting. The bound is a worst case, and observed backward errors are usually much smaller. Cholesky factorization of a symmetric positive definite matrix has no growth problem at all, and is backward stable without pivoting.
+**What this does and does not say.** The bound is a backward error of size $\rho_n u$ times a polynomial in $n$. Partial pivoting is therefore backward stable *for matrices whose growth factor is modest*, and it is not backward stable unconditionally: for the matrix in the proof, $\rho_n = 2^{n-1}$, and the backward error becomes large while $\kappa(A)$ stays small. Such matrices are very rare in practice, and experiments with random matrices give small growth factors (Trefethen and Bau, Lecture 22). That is why every library uses partial pivoting. The bound is a worst case, and observed backward errors are usually much smaller. Cholesky factorization of a symmetric positive definite matrix has no growth problem at all, and is backward stable without pivoting.
 
 The next box measures the backward error [[eq:err-backward-linear]], the forward error and $\kappa_2$ for `np.linalg.solve`, which calls LAPACK's partial-pivoting routine. First the Hilbert matrix of [Chapter 5](05-linear.html#conditioning), which is ill-conditioned but causes no growth; then the matrix from the proof of [[thm:err-gepp]], which is well conditioned but has growth $2^{n-1}$:
 
@@ -265,7 +265,7 @@ $$ h^* = \left(\frac{qBu}{pA}\right)^{1/(p+q)} \propto u^{1/(p+q)}, \qquad E(h^*
 | second difference, $p = 2$, $q = 2$ | $\tfrac1{12}\lvert f^{(4)}\rvert$ | $4u\lvert f\rvert$ | $(48u)^{1/4} \approx 3\times10^{-4}$ | $\approx 1\times10^{-8}$ | 1/2 |
 | centered + Richardson, $p = 4$, $q = 1$ | | | $\propto u^{1/5} \approx 6\times10^{-4}$ | $\propto u^{4/5}$ | 4/5 |
 
-The first two rows are [[eq:total-error]] and [[eq:best-step]] and the sentence after them. The last row is why [[alg:differentiate]] chooses $h = u^{1/5}L$. For $\sin$, the observed V-curves of [Chapter 4](04-calculus.html#vcurve), taken as the worst case over 1001 points $x$ in $[0.5, 1.5]$ with steps $h = 10^{-12}, 10^{-11.95}, \ldots, 10^{-3}$, have their minimum near $h = 1.4\times10^{-8}$ with error $1.4\times10^{-8}$ (forward) and near $h = 6\times10^{-6}$ with error $1\times10^{-11}$ (centered), in line with the table. The model is an estimate, not a bound: it leaves out the rounding of the argument $x \pm h$ itself and the last-bit error of `sin`. Over these points the observed error is at most 1.4 times the model for the forward difference and 1.8 times for the centered one, and at most steps it is far below the model, because rounding errors partly cancel.
+The first two rows are [[eq:total-error]] and [[eq:best-step]] and the sentence after them. The last row is why [[alg:differentiate]] chooses $h = u^{1/5}L$. For $\sin$, take the worst case of the observed V-curves of [Chapter 4](04-calculus.html#vcurve) over 1001 points $x$ in $[0.5, 1.5]$, with steps $h = 10^{-12}, 10^{-11.95}, \ldots, 10^{-3}$. The forward difference has its minimum near $h = 1.4\times10^{-8}$, with error $1.4\times10^{-8}$. The centered difference has its minimum near $h = 6\times10^{-6}$, with error $1\times10^{-11}$. Both are in line with the table. The model is an estimate, not a bound: it leaves out the rounding of the argument $x \pm h$ itself and the last-bit error of `sin`. Over these points the observed error is at most 1.4 times the model for the forward difference and 1.8 times for the centered one, and for most steps it is far below the model, because rounding errors partly cancel.
 
 **For differential equations,** a method of order $p$ has global truncation error $O(h^p)$ and takes $T/h$ steps, each with a rounding error of order $u$. With $p = 4$ and $q = 1$, [[eq:err-best-step]] puts the balance for RK4 at an error of order $u^{4/5} \approx 10^{-13}$, more accuracy than most applications ask for. In double precision, rounding is therefore rarely what limits an ODE solver; cost and stability ([Chapter 8](08-odes.html#stiff)) are. In single precision ($u = 2^{-24} \approx 6\times10^{-8}$) the balance moves to much larger $h$, as practice problem 6 shows for difference quotients.
 
@@ -296,11 +296,15 @@ These are written at the scope of an exam question, to be done by hand. The numb
 **1. (Chemistry: an acid that is almost fully dissociated.)** An acid HA with dissociation constant $K_a = 1.0\times10^{-2}$ (about that of the hydrogen sulfate ion, HSO$_4^-$) is dissolved at $C = 1.0\times10^{-5}$ mol/L. Ignoring the ions from water itself, $x = [\mathrm H^+]$ satisfies $x^2/(C - x) = K_a$, that is,
 $$ x^2 + K_a x - K_aC = 0, \qquad x = \frac{-K_a + \sqrt{K_a^2 + 4K_aC}}{2}. $$
 
-(a) Here $\sqrt{K_a^2 + 4K_aC} \approx K_a + 2C$. Use [[eq:cancellation]] to estimate how much the subtraction in the formula can amplify rounding errors, and the relative error to expect in single precision ($u = 2^{-24} \approx 6.0\times10^{-8}$).
+(a) Here $\sqrt{K_a^2 + 4K_aC} \approx K_a + 2C$. Use [[eq:cancellation]] to estimate how much the subtraction in the formula can amplify rounding errors.
 
-(b) Show that the same root is $x = \dfrac{2K_aC}{K_a + \sqrt{K_a^2 + 4K_aC}}$, and explain why this form has no cancellation.
+(b) Using the factor from (a), estimate the relative error to expect in single precision ($u = 2^{-24} \approx 6.0\times10^{-8}$).
 
-(c) This code computes $x$ both ways in single precision, and prints the lines below it. Which line do you trust, and how many digits of the other are correct? Then decide whether the trouble is in the problem or in the method: using $x \approx C(1 - C/K_a)$, estimate the relative condition number of $x$ as a function of $C$.
+(c) Show that the same root is $x = \dfrac{2K_aC}{K_a + \sqrt{K_a^2 + 4K_aC}}$.
+
+(d) Explain why the form in (c) has no cancellation.
+
+(e) The code below computes $x$ both ways in single precision. Read it; its output is printed under it.
 
 ```python
 Ka, C = np.float32(1.0e-2), np.float32(1.0e-5)
@@ -312,13 +316,31 @@ standard formula: 9.9900682e-06
 rewritten:        9.9900196e-06
 ```
 
+Which line do you trust?
+
+(f) How many digits of the line you did not trust in (e) are correct?
+
+(g) Use $x \approx C(1 - C/K_a)$ to estimate the relative condition number of $x$ as a function of $C$.
+
+(h) Using (g), decide whether the trouble is in the problem or in the method.
+
 <details><summary>Solution</summary>
 
-(a) The subtraction is $a - b$ with $a = \sqrt{K_a^2 + 4K_aC} \approx K_a + 2C$ and $b = K_a$. By [[eq:cancellation]] it amplifies relative errors by $(|a| + |b|)/|a - b| \approx 2K_a/(2C) = K_a/C = 1000$. The square root carries a rounding error of order $u$, so expect a relative error up to about $1000u \approx 6\times10^{-5}$: of the 7 or so digits single precision holds, only about 4 are guaranteed.
+(a) The subtraction is $a - b$ with $a = \sqrt{K_a^2 + 4K_aC} \approx K_a + 2C$ and $b = K_a$. By [[eq:cancellation]] it amplifies relative errors by $(|a| + |b|)/|a - b| \approx 2K_a/(2C) = K_a/C = 1000$.
 
-(b) Multiply top and bottom by $K_a + \sqrt{K_a^2 + 4K_aC}$: the numerator becomes $(K_a^2 + 4K_aC) - K_a^2 = 4K_aC$, and dividing by 2 gives the formula. (Equivalently, the product of the two roots is $-K_aC$, and the other root is $(-K_a - \sqrt{\cdots})/2$, which has no cancellation.) Every operation now adds or multiplies positive numbers, so each contributes a relative error of at most about $u$.
+(b) The square root carries a rounding error of order $u$, so expect a relative error up to about $1000u \approx 6\times10^{-5}$: of the 7 or so digits single precision holds, only about 4 are guaranteed.
 
-(c) Trust the rewritten line. The exact root is $9.99002\times10^{-6}$, so the standard formula has relative error $4.8\times10^{-6}$: 5 correct digits, within the estimate of (a). The problem is well conditioned: $x \approx C(1 - C/K_a)$ gives $\kappa = |C\,x'(C)/x| \approx 1$, so a small change in $C$ makes the same small relative change in $x$. The digits were lost by the method, not the problem. (The acid is $99.9\%$ dissociated, and the pH is $5.00$.)
+(c) Multiply top and bottom by $K_a + \sqrt{K_a^2 + 4K_aC}$: the numerator becomes $(K_a^2 + 4K_aC) - K_a^2 = 4K_aC$, and dividing by 2 gives the formula. (Equivalently, the product of the two roots is $-K_aC$, and the other root is $(-K_a - \sqrt{\cdots})/2$, which has no cancellation.)
+
+(d) Every operation now adds or multiplies positive numbers, so each contributes a relative error of at most about $u$.
+
+(e) Trust the rewritten line.
+
+(f) The exact root is $9.99002\times10^{-6}$, so the standard formula has relative error $4.8\times10^{-6}$: 5 correct digits, within the estimate of (b).
+
+(g) $x \approx C(1 - C/K_a)$ gives $\kappa = |C\,x'(C)/x| \approx 1$, so a small change in $C$ makes the same small relative change in $x$.
+
+(h) By (g), the problem is well conditioned. The digits were lost by the method, not the problem. (The acid is $99.9\%$ dissociated, and the pH is $5.00$.)
 
 </details>
 
@@ -341,16 +363,30 @@ and gets
 ```
 
 (a) Show that $\gamma - 1 = \beta^2\gamma^2/(1 + \gamma)$ in exact arithmetic.
-(b) Use [[eq:cancellation]] to estimate the relative error of the first line, and say how many of its digits you can trust.
-(c) Which line is more accurate, and why? Check the answer against $\gamma - 1 \approx \beta^2/2$.
+
+(b) Use [[eq:cancellation]] to estimate the relative error of the first line.
+
+(c) Using (b), say how many digits of the first line you can trust.
+
+(d) Which line is more accurate?
+
+(e) Explain why that line is more accurate.
+
+(f) Check the answer against $\gamma - 1 \approx \beta^2/2$.
 
 <details><summary>Solution</summary>
 
 (a) $(\gamma - 1)(\gamma + 1) = \gamma^2 - 1 = \dfrac{1 - (1 - \beta^2)}{1 - \beta^2} = \beta^2\gamma^2$. Divide by $\gamma + 1$.
 
-(b) $\gamma \approx 1$ carries a relative error of order $u$. With $a = \gamma$, $b = 1$, the factor in [[eq:cancellation]] is $(\lvert\gamma\rvert + 1)/(\gamma - 1) \approx 2/(5\times10^{-9}) = 4\times10^8$, so the relative error can be about $4\times10^8\times1.1\times10^{-16} \approx 4\times10^{-8}$. Only the first 7 or so digits can be trusted. The two printed lines indeed agree only to 7 digits.
+(b) $\gamma \approx 1$ carries a relative error of order $u$. With $a = \gamma$, $b = 1$, the factor in [[eq:cancellation]] is $(\lvert\gamma\rvert + 1)/(\gamma - 1) \approx 2/(5\times10^{-9}) = 4\times10^8$, so the relative error can be about $4\times10^8\times1.1\times10^{-16} \approx 4\times10^{-8}$.
 
-(c) The second line has no subtraction of nearly equal numbers. Every step is a product, a quotient or a sum of positive numbers, so its relative error is a few $u$. $\beta = 1.0007\times10^{-4}$, $\beta^2/2 = 5.0069\times10^{-9}$, which matches both lines to the digits that first-order theory can check; the next term, $\tfrac38\beta^4 \approx 3.8\times10^{-17}$, is a relative change of about $7.5\times10^{-9}$, so $\beta^2/2$ confirms only the first 7 or 8 digits. Confirming every printed digit of the second line needs $\gamma - 1$ to 12 digits, $5.00692528985\times10^{-9}$ (computed in extended precision), which is not expected by hand.
+(c) Only the first 7 or so digits can be trusted. The two printed lines indeed agree only to 7 digits.
+
+(d) The second line.
+
+(e) The second line has no subtraction of nearly equal numbers. Every step is a product, a quotient or a sum of positive numbers, so its relative error is a few $u$.
+
+(f) $\beta = 1.0007\times10^{-4}$ and $\beta^2/2 = 5.0069\times10^{-9}$, which matches both lines to the digits that first-order theory can check. The next term, $\tfrac38\beta^4 \approx 3.8\times10^{-17}$, is a relative change of about $7.5\times10^{-9}$, so $\beta^2/2$ confirms only the first 7 or 8 digits. Confirming every printed digit of the second line needs $\gamma - 1$ to 12 digits, $5.00692528985\times10^{-9}$ (computed in extended precision), which is not expected by hand.
 
 </details>
 
@@ -358,64 +394,120 @@ and gets
 
 $$ \begin{pmatrix} 1 & 1\\ 10 & 11\end{pmatrix}\begin{pmatrix} f_1\\ f_2\end{pmatrix} = \begin{pmatrix} 1\\ 10.4\end{pmatrix}. $$
 
-(a) Solve the system, and compute $\kappa_\infty(A)$.
-(b) The sample concentration is uncertain by $\pm0.1$ ppm. Use [[eq:condition]] to bound the relative change in $\mathbf f$, then find the actual change when the concentration is 10.5 ppm.
-(c) Show that $f_2 = (c - 10)/(11 - 10)$, and explain in one sentence what makes this problem ill-conditioned.
+(a) Solve the system.
+
+(b) Compute $\kappa_\infty(A)$.
+
+(c) The sample concentration is uncertain by $\pm0.1$ ppm. Use [[eq:condition]] to bound the relative change in $\mathbf f$.
+
+(d) Find the actual change in $\mathbf f$ when the concentration is 10.5 ppm.
+
+(e) Write $c$ for the sample concentration. Show that $f_2 = (c - 10)/(11 - 10)$.
+
+(f) Using (e), explain in one sentence what makes this problem ill-conditioned.
 
 <details><summary>Solution</summary>
 
-(a) $\det A = 11 - 10 = 1$, so $A^{-1} = \begin{pmatrix} 11 & -1\\ -10 & 1\end{pmatrix}$ and $\mathbf f = A^{-1}(1, 10.4)^{\mathsf T} = (0.6, 0.4)$. $\lVert A\rVert_\infty = 21$ (row 2), $\lVert A^{-1}\rVert_\infty = 12$ (row 1), so $\kappa_\infty = 252$.
+(a) $\det A = 11 - 10 = 1$, so $A^{-1} = \begin{pmatrix} 11 & -1\\ -10 & 1\end{pmatrix}$ and $\mathbf f = A^{-1}(1, 10.4)^{\mathsf T} = (0.6, 0.4)$.
 
-(b) $\lVert\Delta\mathbf b\rVert_\infty/\lVert\mathbf b\rVert_\infty = 0.1/10.4 \approx 0.0096$, so the bound is $252\times0.0096 \approx 2.4$: the fractions could be entirely wrong. With $c = 10.5$, $\mathbf f = (0.5, 0.5)$, a change of $0.1/0.6 \approx 17\%$ in the $\infty$-norm. The bound is not attained, but a 1% error in the data has become a 17% error in the answer.
+(b) With $A^{-1}$ from (a), $\lVert A\rVert_\infty = 21$ (row 2), $\lVert A^{-1}\rVert_\infty = 12$ (row 1), so $\kappa_\infty = 252$.
 
-(c) Subtract 10 times the first equation from the second: $(11 - 10)f_2 = c - 10$. The error in $c$ is divided by the difference of the two source concentrations, which is small; the two columns of $A$ are nearly parallel.
+(c) $\lVert\Delta\mathbf b\rVert_\infty/\lVert\mathbf b\rVert_\infty = 0.1/10.4 \approx 0.0096$, so the bound is $252\times0.0096 \approx 2.4$: the fractions could be entirely wrong.
+
+(d) With $c = 10.5$, $\mathbf f = (0.5, 0.5)$, a change of $0.1/0.6 \approx 17\%$ in the $\infty$-norm. The bound is not attained, but a 1% error in the data has become a 17% error in the answer.
+
+(e) Subtract 10 times the first equation from the second: $(11 - 10)f_2 = c - 10$.
+
+(f) The error in $c$ is divided by the difference of the two source concentrations, which is small; the two columns of $A$ are nearly parallel.
 
 </details>
 
-**4. (Neuroscience: a two-compartment neuron.)** The steady-state voltages (in mV, relative to rest) of a soma and a dendrite with injected current $\mathbf I = (5, 0)$ pA satisfy $G\mathbf V = \mathbf I$ with conductance matrix $G = \begin{pmatrix} 3 & -1\\ -1 & 2\end{pmatrix}$ nS. A program returns $\hat{\mathbf V} = (2.01, 0.99)$.
+**4. (Neuroscience: a two-compartment neuron.)** A current $\mathbf I = (5, 0)$ pA is injected into a neuron with two compartments, a soma and a dendrite. Their steady-state voltages $\mathbf V$ (in mV, relative to rest) satisfy $G\mathbf V = \mathbf I$ with conductance matrix $G = \begin{pmatrix} 3 & -1\\ -1 & 2\end{pmatrix}$ nS. A program returns $\hat{\mathbf V} = (2.01, 0.99)$.
 
-(a) Compute the residual $\mathbf r = \mathbf I - G\hat{\mathbf V}$ and the backward error $\eta = \lVert\mathbf r\rVert_\infty/(\lVert G\rVert_\infty\lVert\hat{\mathbf V}\rVert_\infty)$.
-(b) Compute $\kappa_\infty(G)$, and use [[thm:err-perturbation]] to bound the relative forward error.
-(c) Solve the system exactly and compare the actual forward error with the bound.
+(a) Compute the residual $\mathbf r = \mathbf I - G\hat{\mathbf V}$.
+
+(b) Compute the backward error $\eta = \lVert\mathbf r\rVert_\infty/(\lVert G\rVert_\infty\lVert\hat{\mathbf V}\rVert_\infty)$.
+
+(c) Compute $\kappa_\infty(G)$.
+
+(d) Use [[thm:err-perturbation]] to bound the relative forward error.
+
+(e) Solve the system exactly.
+
+(f) Using (e), compare the actual forward error with the bound from (d).
 
 <details><summary>Solution</summary>
 
-(a) $G\hat{\mathbf V} = (6.03 - 0.99,\ -2.01 + 1.98) = (5.04, -0.03)$, so $\mathbf r = (-0.04, 0.03)$. $\lVert G\rVert_\infty = 4$, $\lVert\hat{\mathbf V}\rVert_\infty = 2.01$, so $\eta = 0.04/(4\times2.01) \approx 0.0050$.
+(a) $G\hat{\mathbf V} = (6.03 - 0.99,\ -2.01 + 1.98) = (5.04, -0.03)$, so $\mathbf r = (-0.04, 0.03)$.
 
-(b) $\det G = 5$, $G^{-1} = \tfrac15\begin{pmatrix} 2 & 1\\ 1 & 3\end{pmatrix}$, $\lVert G^{-1}\rVert_\infty = 4/5$, $\kappa_\infty = 3.2$. With $\alpha = \eta$ and $\beta = 0$: relative error $\le 3.2\times0.0050/(1 - 3.2\times0.0050) \approx 0.016$.
+(b) $\lVert G\rVert_\infty = 4$, $\lVert\hat{\mathbf V}\rVert_\infty = 2.01$, so $\eta = 0.04/(4\times2.01) \approx 0.0050$.
 
-(c) $\mathbf V = G^{-1}\mathbf I = (2, 1)$ mV. $\lVert\hat{\mathbf V} - \mathbf V\rVert_\infty/\lVert\mathbf V\rVert_\infty = 0.01/2 = 0.005$, below the bound of 0.016. The matrix is well conditioned, so a small backward error means a small forward error.
+(c) $\det G = 5$, $G^{-1} = \tfrac15\begin{pmatrix} 2 & 1\\ 1 & 3\end{pmatrix}$, $\lVert G^{-1}\rVert_\infty = 4/5$, $\kappa_\infty = 3.2$.
+
+(d) With $\alpha = \eta$ and $\beta = 0$: relative error $\le 3.2\times0.0050/(1 - 3.2\times0.0050) \approx 0.016$.
+
+(e) $\mathbf V = G^{-1}\mathbf I = (2, 1)$ mV.
+
+(f) $\lVert\hat{\mathbf V} - \mathbf V\rVert_\infty/\lVert\mathbf V\rVert_\infty = 0.01/2 = 0.005$, below the bound of 0.016. The matrix is well conditioned, so a small backward error means a small forward error.
 
 </details>
 
 **5. (Biology: harvesting a population.)** A fish population with logistic growth (rate 1 per year, carrying capacity 100 thousand tonnes) is harvested at a constant $H$ thousand tonnes per year. Equilibria solve $f(x) = x(1 - x/100) - H = 0$.
 
-(a) For $H = 24$, find both equilibria and $f'$ at the larger one.
-(b) $H$ is uncertain by $\pm0.5$. Use [[eq:root-conditioning]] to estimate how far the larger equilibrium can move, and compare with the exact root for $H = 24.5$.
-(c) Show that the equilibria are $50 \pm 10\sqrt{25 - H}$. What is the condition number of the root at $H = 25$, and how far does the root move when $H$ changes from 25 to $24.99$?
+(a) For $H = 24$, find both equilibria.
+
+(b) Find $f'$ at the larger equilibrium from (a).
+
+(c) $H$ is uncertain by $\pm0.5$. Use [[eq:root-conditioning]] to estimate how far the larger equilibrium can move.
+
+(d) Compare the estimate from (c) with the exact root for $H = 24.5$.
+
+(e) Show that the equilibria are $50 \pm 10\sqrt{25 - H}$.
+
+(f) What is the condition number of the root at $H = 25$?
+
+(g) Using (e), how far does the root move when $H$ changes from 25 to $24.99$?
 
 <details><summary>Solution</summary>
 
-(a) $x^2 - 100x + 2400 = 0$ gives $x = 40$ and $x = 60$. $f'(x) = 1 - x/50$, so $f'(60) = -0.2$.
+(a) $x^2 - 100x + 2400 = 0$ gives $x = 40$ and $x = 60$.
 
-(b) A change $\eta = 0.5$ in $H$ changes $f$ by 0.5, so the root moves by about $0.5/0.2 = 2.5$. Exactly, $H = 24.5$ gives $x = 50 + \sqrt{50} = 57.07$, a move of 2.93. The estimate is first order and is accurate when the change is small compared with the distance to the other root.
+(b) $f'(x) = 1 - x/50$, so $f'(60) = -0.2$.
 
-(c) $x^2 - 100x + 100H = 0$ gives $x = 50 \pm\sqrt{2500 - 100H} = 50 \pm 10\sqrt{25 - H}$. At $H = 25$ the root is double, $f'(50) = 0$, and the condition number $1/\lvert f'\rvert$ is infinite. A change of 0.01 in $H$ moves the roots to $50 \pm 1$: a hundred times the change in the data, and the error behaves like $10\sqrt{\eta}$, not like a multiple of $\eta$.
+(c) A change $\eta = 0.5$ in $H$ changes $f$ by 0.5, so the root moves by about $0.5/0.2 = 2.5$.
+
+(d) Exactly, $H = 24.5$ gives $x = 50 + \sqrt{50} = 57.07$, a move of 2.93. The estimate is first order and is accurate when the change is small compared with the distance to the other root.
+
+(e) $x^2 - 100x + 100H = 0$ gives $x = 50 \pm\sqrt{2500 - 100H} = 50 \pm 10\sqrt{25 - H}$.
+
+(f) At $H = 25$ the root is double, $f'(50) = 0$, and the condition number $1/\lvert f'\rvert$ is infinite.
+
+(g) A change of 0.01 in $H$ moves the roots to $50 \pm 1$: a hundred times the change in the data, and the error behaves like $10\sqrt{\eta}$, not like a multiple of $\eta$.
 
 </details>
 
 **6. (Engineering: single precision.)** A data logger stores the voltage on a discharging capacitor, $V(t) = 2e^{-t/2}$ V, in single precision, with $u = 2^{-24}$. It estimates $V'(0) = -1$ V/s by a difference quotient.
 
-(a) Use [[eq:best-step]] to find the best step $h^*$ for the forward difference, and the error at that step. Give both as powers of 2.
-(b) Do the same for the centered difference, using $E(h) = \tfrac{h^2}{6}\lvert V'''\rvert + u\lvert V\rvert/h$.
-(c) What would the same forward difference give in double precision?
+(a) Use [[eq:best-step]] to find the best step $h^*$ for the forward difference. Give it as a power of 2.
+
+(b) Find the error of the forward difference at the step $h^*$ from (a). Give it as a power of 2.
+
+(c) For the centered difference, use $E(h) = \tfrac{h^2}{6}\lvert V'''\rvert + u\lvert V\rvert/h$ to find the best step $h^*$.
+
+(d) Find the error of the centered difference at the step $h^*$ from (c).
+
+(e) What would the same forward difference give in double precision?
 
 <details><summary>Solution</summary>
 
-(a) $\lvert V\rvert = 2$, $\lvert V''\rvert = \tfrac12$ at $t = 0$. $h^* = 2\sqrt{u\cdot2/(1/2)} = 4\sqrt u = 4\cdot2^{-12} = 2^{-10} \approx 9.8\times10^{-4}$ s. $E(h^*) = 2\sqrt{u\,\lvert VV''\rvert} = 2\sqrt u = 2^{-11} \approx 4.9\times10^{-4}$ V/s: only about 3 correct digits.
+(a) $\lvert V\rvert = 2$, $\lvert V''\rvert = \tfrac12$ at $t = 0$. $h^* = 2\sqrt{u\cdot2/(1/2)} = 4\sqrt u = 4\cdot2^{-12} = 2^{-10} \approx 9.8\times10^{-4}$ s.
 
-(b) $\lvert V'''\rvert = \tfrac14$. Setting $E'(h) = \tfrac h3\lvert V'''\rvert - u\lvert V\rvert/h^2 = 0$ gives $h^* = (3u\lvert V\rvert/\lvert V'''\rvert)^{1/3} = (24u)^{1/3} = 3^{1/3}\cdot2^{-7} \approx 0.011$ s, and $E(h^*) \approx 1.6\times10^{-5}$ V/s, about 5 digits. (A float32 computation over 200 values of $t$ between 0.05 and 0.5 has its smallest worst-case error, $1.6\times10^{-5}$, at $h \approx 0.011$, and for the forward difference $5.0\times10^{-4}$ at $h = 2^{-10}$.)
+(b) $E(h^*) = 2\sqrt{u\,\lvert VV''\rvert} = 2\sqrt u = 2^{-11} \approx 4.9\times10^{-4}$ V/s: only about 3 correct digits.
 
-(c) With $u = 2^{-53}$, $E(h^*) = 2\sqrt u = 2^{-25.5} \approx 2.1\times10^{-8}$ V/s at $h^* = 4\sqrt u \approx 4.2\times10^{-8}$ s.
+(c) $\lvert V'''\rvert = \tfrac14$. Setting $E'(h) = \tfrac h3\lvert V'''\rvert - u\lvert V\rvert/h^2 = 0$ gives $h^* = (3u\lvert V\rvert/\lvert V'''\rvert)^{1/3} = (24u)^{1/3} = 3^{1/3}\cdot2^{-7} \approx 0.011$ s.
+
+(d) $E(h^*) \approx 1.6\times10^{-5}$ V/s, about 5 digits. (A float32 computation over 200 values of $t$ between 0.05 and 0.5 has its smallest worst-case error, $1.6\times10^{-5}$, at $h \approx 0.011$, and for the forward difference $5.0\times10^{-4}$ at $h = 2^{-10}$.)
+
+(e) With $u = 2^{-53}$, $E(h^*) = 2\sqrt u = 2^{-25.5} \approx 2.1\times10^{-8}$ V/s at $h^* = 4\sqrt u \approx 4.2\times10^{-8}$ s.
 
 </details>

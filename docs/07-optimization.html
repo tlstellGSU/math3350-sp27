@@ -86,6 +86,7 @@
 <li>State a scientific question as “minimize this function”, with or without constraints.</li>
 <li>Use golden-section search, gradient descent and Newton’s method, and compare their costs.</li>
 <li>Fit nonlinear models to data, and report the uncertainty of the parameters.</li>
+<li>Explain why stochastic gradient descent uses small random batches of data, and check it against an exact answer.</li>
 <li>Recognize local minima, and use several starting points.</li>
 </ul>
 </div>
@@ -117,7 +118,7 @@
 </table></div>
 </div>
 <div class="callout plan"><p class="callout-title">One week</p><ol type="1">
-<li>One variable, gradients and Newton’s method</li>
+<li>One variable, gradients (including stochastic gradient descent) and Newton’s method</li>
 <li>Nonlinear fitting, local minima and constraints</li>
 </ol>
 </div>
@@ -154,10 +155,10 @@ import matplotlib.pyplot as plt
 from scipy.optimize import minimize, minimize_scalar, least_squares</code></pre>
 <h2 id="golden">One variable: golden-section search</h2>
 <p>Suppose that <span class="math inline">\(f\)</span> has a single minimum in <span class="math inline">\([a, b]\)</span>. Compare <span class="math inline">\(f\)</span> at two inside points <span class="math inline">\(c &lt; d\)</span>. If <span class="math inline">\(f(c) &lt; f(d)\)</span>, the minimum is in <span class="math inline">\([a, d]\)</span>. Otherwise it is in <span class="math inline">\([c, b]\)</span>.</p>
-<p><strong>Where to put the points.</strong> Let each step keep a fraction <span class="math inline">\(w\)</span> of the interval, so on <span class="math inline">\([0, 1]\)</span> the points are <span class="math inline">\(c = 1 - w\)</span> and <span class="math inline">\(d = w\)</span>. If we keep <span class="math inline">\([0, w]\)</span>, its own right-hand point is at <span class="math inline">\(w\cdot w\)</span>. We want that to be the old point <span class="math inline">\(c\)</span>, so that its value can be reused:</p>
+<p><strong>Where to put the points.</strong> Let each step keep a fraction <span class="math inline">\(w\)</span> of the interval, so on <span class="math inline">\([0, 1]\)</span> the points are <span class="math inline">\(c = 1 - w\)</span> and <span class="math inline">\(d = w\)</span>. If we keep <span class="math inline">\([0, w]\)</span>, its own right-hand inside point is at <span class="math inline">\(w\cdot w\)</span>. We want that to be the old point <span class="math inline">\(c\)</span>, so that its value can be reused:</p>
 <p><span id="eq-golden"></span><span class="math display">\[ w^2 = 1 - w \quad\Longrightarrow\quad w = \frac{\sqrt5 - 1}{2} \approx 0.618. \tag{7.2}
 \]</span></p>
-<p>Each step then costs one new evaluation and shrinks the interval by the factor <span class="math inline">\(0.618 = 1/\varphi\)</span>. Reaching a width <span class="math inline">\(\delta\)</span> takes about <span class="math inline">\(\ln\big((b-a)/\delta\big)/0.481\)</span> steps.</p>
+<p>Each step then costs one new evaluation and shrinks the interval by the factor <span class="math inline">\(0.618 = 1/\varphi\)</span>, where <span class="math inline">\(\varphi\)</span> is the golden ratio. Reaching a width <span class="math inline">\(\delta\)</span> takes about <span class="math inline">\(\ln\big((b-a)/\delta\big)/0.481\)</span> steps.</p>
 <div id="fig-golden" class="figure">
 <div class="player" data-src="figures/golden.anim.svg" data-caps="[&quot;Step 1: the bracket is \\([0.000, 5.000]\\). Two interior points are evaluated: \\(f(1.910) = 0.008\\) and \\(f(3.090) = 1.188\\), so the minimum is left of 3.090: drop \\((3.090, 5.000]\\).&quot;, &quot;Step 2: the bracket is \\([0.000, 3.090]\\). One new point is evaluated (orange). \\(f(1.180) = 0.672\\) and \\(f(1.910) = 0.008\\), so the minimum is right of 1.180: drop \\([0.000, 1.180)\\).&quot;, &quot;Step 3: the bracket is \\([1.180, 3.090]\\). One new point is evaluated (orange). \\(f(1.910) = 0.008\\) and \\(f(2.361) = 0.130\\), so the minimum is left of 2.361: drop \\((2.361, 3.090]\\).&quot;, &quot;Step 4: the bracket is \\([1.180, 2.361]\\). One new point is evaluated (orange). \\(f(1.631) = 0.136\\) and \\(f(1.910) = 0.008\\), so the minimum is right of 1.631: drop \\([1.180, 1.631)\\).&quot;, &quot;Step 5: the bracket is \\([1.631, 2.361]\\). One new point is evaluated (orange). \\(f(1.910) = 0.008\\) and \\(f(2.082) = 0.007\\), so the minimum is right of 1.910: drop \\([1.631, 1.910)\\).&quot;, &quot;Step 6: the bracket is \\([1.910, 2.361]\\). One new point is evaluated (orange). \\(f(2.082) = 0.007\\) and \\(f(2.188) = 0.036\\), so the minimum is left of 2.188: drop \\((2.188, 2.361]\\).&quot;, &quot;After six steps the bracket is \\([1.910, 2.188]\\), of width 0.279 = \\(5 \\times 0.618^6\\), and it still contains the minimum at 2. Seven function evaluations were used.&quot;]"><div class="stage"><img src="figures/golden.svg" alt="Golden-section search on f(x) = (x - 2)^2 over [0, 5]. Step through it. Each row is one step, and the shaded band on the curve is the current bracket. The orange point is the only new evaluation, because the other one is reused." loading="lazy"></div><div class="controls" role="group" aria-label="Animation controls"><button type="button" data-act="first" aria-label="First step">&#x23EE;</button><button type="button" data-act="prev" aria-label="Previous step">&#x25C0;</button><button type="button" data-act="play" class="primary">Play</button><button type="button" data-act="next" aria-label="Next step">&#x25B6;</button><input type="range" min="1" max="7" value="7" aria-label="Step"><span class="count">7 / 7</span></div><p class="cap" aria-live="polite">After six steps the bracket is \([1.910, 2.188]\), of width 0.279 = \(5 \times 0.618^6\), and it still contains the minimum at 2. Seven function evaluations were used.</p><template class="anim-svg"><svg xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 460.8 331.2" xmlns="http://www.w3.org/2000/svg" version="1.1">
  <metadata>
@@ -1611,7 +1612,7 @@ Proof
 <p><em>Case <span class="math inline">\(f(c) \ge f(d)\)</span>.</em> If <span class="math inline">\(x^* \le c\)</span>, then <span class="math inline">\(x^* \le c &lt; d\)</span> both lie where <span class="math inline">\(f\)</span> is strictly increasing, so <span class="math inline">\(f(c) &lt; f(d)\)</span>, a contradiction. So <span class="math inline">\(x^* &gt; c\)</span>, and the new bracket <span class="math inline">\([c, b]\)</span> contains <span class="math inline">\(x^*\)</span>. Its width is <span class="math inline">\(b - c = w(b - a)\)</span>. Its left inside point should be <span class="math inline">\(b - w(b - c) = b - w^2(b - a)\)</span>, which is the old <span class="math inline">\(d\)</span>, because <span class="math inline">\(d = b - (1 - w)(b - a)\)</span>.</p>
 <p>In both cases the algorithm computes the one missing point from the same formula, so the assumption holds again at the next pass. The count follows: two evaluations before the loop, and one in each pass.</p>
 </details>
-<p>So the loop stops after the smallest <span class="math inline">\(k\)</span> with <span class="math inline">\(w^k(b_0 - a_0) \le \delta\)</span>, that is, <span class="math inline">\(k = \big\lceil \ln\big((b_0 - a_0)/\delta\big)/\ln(1/w)\big\rceil\)</span> with <span class="math inline">\(\ln(1/w) \approx 0.481\)</span>, and the midpoint it returns is within <span class="math inline">\(\delta/2\)</span> of <span class="math inline">\(x^*\)</span>. If <span class="math inline">\(f\)</span> is not unimodal, the comparison can throw away the part of the interval that contains the lowest value, and the search finds some other local minimum.</p>
+<p>So the loop stops after the smallest <span class="math inline">\(k\)</span> with <span class="math inline">\(w^k(b_0 - a_0) \le \delta\)</span>, that is, <span class="math inline">\(k = \big\lceil \ln\big((b_0 - a_0)/\delta\big)/\ln(1/w)\big\rceil\)</span> with <span class="math inline">\(\ln(1/w) \approx 0.481\)</span>. The midpoint it returns is within <span class="math inline">\(\delta/2\)</span> of <span class="math inline">\(x^*\)</span>. If <span class="math inline">\(f\)</span> is not unimodal, the comparison can throw away the part of the interval that contains the lowest value, and the search finds some other local minimum.</p>
 <pre class="python live setup"><code>def golden(f, a, b, tol=1e-8):
     &quot;&quot;&quot;Minimize a function with a single minimum in [a, b]. Returns (x, number of evaluations).&quot;&quot;&quot;
     w = (np.sqrt(5) - 1) / 2
@@ -1639,12 +1640,12 @@ exact:          r = 3.8372152480 cm,  height / radius = 2.000000
 error: 2.9e-08
 </pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
 <p>Real cans are taller than this, so the model leaves something out, such as the thicker metal in the ends, the waste from cutting circles, or the shape of a hand. The optimum of a model is only as good as the model.</p>
-<div class="callout note"><p class="callout-title">Why not ask for 15 digits?</p><p>Near a minimum, <span class="math inline">\(f(x) \approx f(x^*) + \tfrac12 f&#39;&#39;(x^*)(x-x^*)^2\)</span>. A change of <span class="math inline">\(\delta\)</span> in <span class="math inline">\(x\)</span> changes <span class="math inline">\(f\)</span> by about <span class="math inline">\(\tfrac12 f&#39;&#39;(x^*)\,\delta^2\)</span>, which disappears into the rounding of <span class="math inline">\(f\)</span>, about <span class="math inline">\(\varepsilon|f(x^*)|\)</span>, once <span class="math inline">\(\delta\)</span> is near <span class="math inline">\(\sqrt{2\varepsilon|f(x^*)|/f&#39;&#39;(x^*)}\)</span>: roughly <span class="math inline">\(\sqrt\varepsilon \approx 10^{-8}\)</span> times the scale of the problem. (For the can, <span class="math inline">\(f \approx 277\)</span> and <span class="math inline">\(f&#39;&#39; \approx 38\)</span> give about <span class="math inline">\(6\times10^{-8}\)</span>, the same size as the error the box above reports, and larger than the <span class="math inline">\(\delta/2\)</span> that the algorithm promises in exact arithmetic.) Comparing values of <span class="math inline">\(f\)</span> cannot locate a minimum much better than that. Solving <span class="math inline">\(f&#39;(x) = 0\)</span> can.</p>
+<div class="callout note"><p class="callout-title">Why not ask for 15 digits?</p><p>Near a minimum, <span class="math inline">\(f(x) \approx f(x^*) + \tfrac12 f&#39;&#39;(x^*)(x-x^*)^2\)</span>. A change of <span class="math inline">\(\delta\)</span> in <span class="math inline">\(x\)</span> changes <span class="math inline">\(f\)</span> by about <span class="math inline">\(\tfrac12 f&#39;&#39;(x^*)\,\delta^2\)</span>. The rounding error in <span class="math inline">\(f\)</span> is about <span class="math inline">\(\varepsilon|f(x^*)|\)</span>, and the change disappears into it once <span class="math inline">\(\delta\)</span> is near <span class="math inline">\(\sqrt{2\varepsilon|f(x^*)|/f&#39;&#39;(x^*)}\)</span>: roughly <span class="math inline">\(\sqrt\varepsilon \approx 10^{-8}\)</span> times the scale of the problem. (For the can, <span class="math inline">\(f \approx 277\)</span> and <span class="math inline">\(f&#39;&#39; \approx 38\)</span> give about <span class="math inline">\(6\times10^{-8}\)</span>, the same order as the error of about <span class="math inline">\(3\times10^{-8}\)</span> that the code above prints, and larger than the <span class="math inline">\(\delta/2\)</span> that the algorithm promises in exact arithmetic.) Comparing values of <span class="math inline">\(f\)</span> cannot locate a minimum much better than that. Solving <span class="math inline">\(f&#39;(x) = 0\)</span> can.</p>
 </div>
 <div class="callout quiz"><p class="callout-title">Check yourself</p><ol type="1">
 <li>Bisection keeps half of the interval at each step. Why does golden-section search not simply put <span class="math inline">\(c\)</span> and <span class="math inline">\(d\)</span> very close to the middle, so that it also keeps about half?</li>
 <li>A function has two local minima in <span class="math inline">\([a, b]\)</span>. What can golden-section search return?</li>
-<li>Golden-section search on the can problem stops with an error of about <span class="math inline">\(3\times10^{-8}\)</span>, larger than the <span class="math inline">\(\delta/2 = 5\times10^{-9}\)</span> that <a href="#thm-opt-golden">Theorem 7.2</a> promises, even with <code>tol=1e-8</code>. Which assumption of <a href="#thm-opt-golden">Theorem 7.2</a> fails in the computer?</li>
+<li>On the can problem, golden-section search with <code>tol=1e-8</code> stops with an error of about <span class="math inline">\(3\times10^{-8}\)</span>. That is larger than the <span class="math inline">\(\delta/2 = 5\times10^{-9}\)</span> that <a href="#thm-opt-golden">Theorem 7.2</a> promises. Which assumption of <a href="#thm-opt-golden">Theorem 7.2</a> fails in the computer?</li>
 </ol>
 <details>
 <summary>
@@ -8706,7 +8707,7 @@ L 622.26 144.7
 </template></div>
 <p><strong>Figure 7.3 (animation).</strong> Gradient descent on <span class="math inline">\(f = \tfrac12(x_1^2 + 10x_2^2)\)</span> from <span class="math inline">\((8, 1.5)\)</span> with three step sizes, side by side. Step through it to 25 steps. A small step is slow. The best fixed step zigzags but converges. A step above <span class="math inline">\(2/L = 0.2\)</span> diverges.</p>
 </div>
-<p><strong>By hand.</strong> From <span class="math inline">\(\mathbf x = (8, 1.5)\)</span> with <span class="math inline">\(\alpha = 0.1\)</span>: <span class="math inline">\(\nabla f = (8, 15)\)</span>, so the next point is <span class="math inline">\((7.2, 0)\)</span>. The second coordinate is solved in one step because <span class="math inline">\(\alpha = 1/10\)</span> matches its eigenvalue. The first still has to shrink by <span class="math inline">\(0.9\)</span> per step.</p>
+<p><strong>By hand.</strong> From <span class="math inline">\(\mathbf x = (8, 1.5)\)</span> with <span class="math inline">\(\alpha = 0.1\)</span>: <span class="math inline">\(\nabla f = (8, 15)\)</span>, so the next point is <span class="math inline">\((7.2, 0)\)</span>. The second coordinate is solved in one step because <span class="math inline">\(\alpha = 1/10\)</span> is the reciprocal of its eigenvalue. The first still has to shrink by <span class="math inline">\(0.9\)</span> per step.</p>
 <pre class="python live"><code>alpha = 0.18    #@ slider 0.02 0.22 0.01
 kappa = 10      # the Hessian is diag(1, 10), so alpha must be below 0.2
 f = lambda x: 0.5 * (x[0]**2 + kappa * x[1]**2)
@@ -8726,7 +8727,7 @@ print(f&quot;distance from the minimum after 40 steps: {np.linalg.norm(x):.2e}&q
 </pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
 <p>In a long narrow valley, gradient descent zigzags. A small step is slow along the valley, and a large one bounces off the sides.</p>
 <h3 id="line-search">Choosing the step as you go</h3>
-<p>For most functions <span class="math inline">\(L\)</span> is not known, and it changes from place to place. A <strong>backtracking line search</strong> tries a long step and shortens it until <span class="math inline">\(f\)</span> goes down enough. “Enough” means at least a fixed share <span class="math inline">\(c\)</span> of what the slope promises. Along the line, the slope at <span class="math inline">\(\alpha = 0\)</span> is <span class="math inline">\(-\|\nabla f\|^2\)</span>, so the test is</p>
+<p>For most functions <span class="math inline">\(L\)</span> is not known, and it changes from place to place. A <strong>backtracking line search</strong> tries a long step and shortens it until <span class="math inline">\(f\)</span> goes down enough. “Enough” means at least a fixed share <span class="math inline">\(c\)</span> of the decrease that the slope predicts. Along the line, the slope at <span class="math inline">\(\alpha = 0\)</span> is <span class="math inline">\(-\|\nabla f\|^2\)</span>, so the test is</p>
 <p><span id="eq-armijo"></span><span class="math display">\[ f(\mathbf x - \alpha\nabla f) \le f(\mathbf x) - c\,\alpha\,\|\nabla f\|^2, \qquad 0 &lt; c &lt; 1. \tag{7.6}
 \]</span></p>
 <div id="fig-backtracking" class="figure">
@@ -8748,7 +8749,7 @@ print(f&quot;distance from the minimum after 40 steps: {np.linalg.norm(x):.2e}&q
 </ol>
 </div>
 <p><strong>Does the inner loop end?</strong> If the Hessian eigenvalues are at most <span class="math inline">\(L\)</span>, then <span class="math inline">\(f(\mathbf x - \alpha\mathbf g) \le f(\mathbf x) - \alpha\|\mathbf g\|^2 + \tfrac L2\alpha^2\|\mathbf g\|^2\)</span>. With <span class="math inline">\(c = \tfrac12\)</span>, the test passes as soon as <span class="math inline">\(\alpha \le 1/L\)</span>. So the search finds a safe step without knowing <span class="math inline">\(L\)</span>.</p>
-<p><strong>Exact line search.</strong> At the other extreme, choose <span class="math inline">\(\alpha_k\)</span> to minimize <span class="math inline">\(f(\mathbf x_k - \alpha\,\nabla f(\mathbf x_k))\)</span> exactly. For a quadratic this has a formula. Any quadratic with a symmetric positive definite Hessian <span class="math inline">\(H\)</span> can be written <span class="math inline">\(f(\mathbf x) = f^* + \tfrac12(\mathbf x - \mathbf x^*)^{\mathsf T}H(\mathbf x - \mathbf x^*)\)</span>, and with <span class="math inline">\(\mathbf g_k = \nabla f(\mathbf x_k)\)</span>, setting the derivative in <span class="math inline">\(\alpha\)</span> to zero gives <span class="math inline">\(\alpha_k = \mathbf g_k^{\mathsf T}\mathbf g_k/\mathbf g_k^{\mathsf T}H\mathbf g_k\)</span>. The natural way to measure the error is the <strong>energy norm</strong> <span class="math inline">\(\|\mathbf e\|_H = \sqrt{\mathbf e^{\mathsf T}H\mathbf e}\)</span>, because <span class="math inline">\(f(\mathbf x) - f^* = \tfrac12\|\mathbf x - \mathbf x^*\|_H^2\)</span>.</p>
+<p><strong>Exact line search.</strong> At the other extreme, choose <span class="math inline">\(\alpha_k\)</span> to minimize <span class="math inline">\(f(\mathbf x_k - \alpha\,\nabla f(\mathbf x_k))\)</span> exactly. For a quadratic this has a formula. Any quadratic with a symmetric positive definite Hessian <span class="math inline">\(H\)</span> can be written <span class="math inline">\(f(\mathbf x) = f^* + \tfrac12(\mathbf x - \mathbf x^*)^{\mathsf T}H(\mathbf x - \mathbf x^*)\)</span>. With <span class="math inline">\(\mathbf g_k = \nabla f(\mathbf x_k)\)</span>, setting the derivative with respect to <span class="math inline">\(\alpha\)</span> to zero gives <span class="math inline">\(\alpha_k = \mathbf g_k^{\mathsf T}\mathbf g_k/\mathbf g_k^{\mathsf T}H\mathbf g_k\)</span>. The natural way to measure the error is the <strong>energy norm</strong> <span class="math inline">\(\|\mathbf e\|_H = \sqrt{\mathbf e^{\mathsf T}H\mathbf e}\)</span>, because <span class="math inline">\(f(\mathbf x) - f^* = \tfrac12\|\mathbf x - \mathbf x^*\|_H^2\)</span>.</p>
 <div id="thm-opt-steepest" class="theorem">
 <p><span class="thm-title"><strong>Theorem 7.3</strong> (Steepest descent with exact line search on a quadratic).</span> Let <span class="math inline">\(f(\mathbf x) = f^* + \tfrac12(\mathbf x - \mathbf x^*)^{\mathsf T}H(\mathbf x - \mathbf x^*)\)</span>, where <span class="math inline">\(H\)</span> is symmetric positive definite with eigenvalues in <span class="math inline">\([\mu, L]\)</span>, <span class="math inline">\(\mu &gt; 0\)</span>, and let <span class="math inline">\(\kappa = L/\mu\)</span>. Let <span class="math inline">\(\mathbf x_{k+1} = \mathbf x_k - \alpha_k\nabla f(\mathbf x_k)\)</span> with the exact line search step <span class="math inline">\(\alpha_k\)</span>. Then the errors <span class="math inline">\(\mathbf e_k = \mathbf x_k - \mathbf x^*\)</span> satisfy <span class="math display">\[ \|\mathbf e_{k+1}\|_H \le \frac{\kappa - 1}{\kappa + 1}\,\|\mathbf e_k\|_H, \qquad\text{equivalently}\qquad f(\mathbf x_{k+1}) - f^* \le \left(\frac{\kappa - 1}{\kappa + 1}\right)^2\big(f(\mathbf x_k) - f^*\big). \]</span></p>
 </div>
@@ -8762,11 +8763,60 @@ Proof
 <p>For <span class="math inline">\(\lambda \in [\mu, L]\)</span>, <span class="math inline">\(|1 - \alpha^*\lambda|\)</span> is largest at the ends, where it equals <span class="math inline">\((L - \mu)/(L + \mu) = (\kappa - 1)/(\kappa + 1)\)</span>.</p>
 </details>
 <p>The line search does not need to know <span class="math inline">\(\mu\)</span> or <span class="math inline">\(L\)</span>, yet it does as well as the best fixed step. It does not do better in the worst case: for <span class="math inline">\(H = \operatorname{diag}(1, \kappa)\)</span> and <span class="math inline">\(\mathbf x_0 - \mathbf x^* = (\kappa, 1)\)</span>, one step gives <span class="math inline">\(\mathbf x_1 - \mathbf x^* = \tfrac{\kappa - 1}{\kappa + 1}(\kappa, -1)\)</span>, and every later step reduces the energy norm by exactly <span class="math inline">\((\kappa - 1)/(\kappa + 1)\)</span>. That is the zigzag in the valley.</p>
+<h3 id="sgd">Data-driven: a few data points at a time</h3>
+<p>When a model is fitted to data, the function to minimize is usually an average over the data points. For a model with coefficients <span class="math inline">\(\mathbf c\)</span> and <span class="math inline">\(m\)</span> points, the mean squared residual is</p>
+<p><span id="eq-average-loss"></span><span class="math display">\[ F(\mathbf c) = \frac1m\sum_{i=1}^m \ell_i(\mathbf c), \qquad \ell_i(\mathbf c) = \big(y_i - \text{model}(x_i; \mathbf c)\big)^2, \tag{7.7}
+\]</span></p>
+<p>and its gradient is the average of the <span class="math inline">\(m\)</span> gradients <span class="math inline">\(\nabla\ell_i\)</span>. One step of gradient descent therefore touches every data point. With millions of points, each step is expensive, and most of that work is spent making a step direction more precise than it needs to be.</p>
+<p><strong>Stochastic gradient descent</strong> replaces the full average by the average over a small random <strong>batch</strong> <span class="math inline">\(B\)</span> of <span class="math inline">\(b\)</span> points, drawn anew at every step:</p>
+<p><span id="eq-sgd"></span><span class="math display">\[ \mathbf c_{k+1} = \mathbf c_k - \alpha_k\,\frac1b\sum_{i\in B_k}\nabla\ell_i(\mathbf c_k). \tag{7.8}
+\]</span></p>
+<p>If the batch is drawn uniformly at random, the batch gradient is an unbiased estimate of <span class="math inline">\(\nabla F\)</span>: its expected value is the true gradient (<a href="Q-probability.html#expectation">Appendix A.5</a>). Each step is cheap, but noisy. With a fixed step size the iterates do not settle at the minimum; they keep moving around it, in a region whose size grows with <span class="math inline">\(\alpha\)</span>. So the step size is reduced as the iteration goes on. Robbins and Monro (<a href="L-references.html#robbins-monro">1951</a>) showed that steps with <span class="math inline">\(\sum_k\alpha_k = \infty\)</span> and <span class="math inline">\(\sum_k\alpha_k^2 &lt; \infty\)</span>, such as <span class="math inline">\(\alpha_k = \alpha_0/k\)</span>, are enough for convergence under suitable conditions. The first condition lets the iterates travel any distance, and the second makes the noise die out.</p>
+<p>The box fits a straight line to <span class="math inline">\(m = 100{,}000\)</span> simulated points with both methods, and checks both against the exact least-squares answer from <code>np.linalg.lstsq</code>. The work is counted in passes through the data. One pass is one step of gradient descent, which uses the best fixed step of <a href="#eq-gd-rate">(7.5)</a> (the Hessian of <span class="math inline">\(F\)</span> is <span class="math inline">\(\tfrac2m A^{\mathsf T}A\)</span>, which is close to <span class="math inline">\(2\operatorname{diag}(1, \tfrac13)\)</span> for these data, so <span class="math inline">\(\mu \approx \tfrac23\)</span>, <span class="math inline">\(L \approx 2\)</span> and <span class="math inline">\(\alpha^* \approx 0.75\)</span>). For stochastic gradient descent, one pass is <span class="math inline">\(m/b\)</span> steps, and the step size is <span class="math inline">\(0.1/(1 + k)\)</span> in pass <span class="math inline">\(k = 0, 1, \ldots\)</span></p>
+<pre class="python live"><code>p = 5   #@ slider 3 10 1
+batch = 2**p
+rng = np.random.default_rng(3)
+m = 100_000
+x = rng.uniform(-1, 1, m)
+y = 2.0 - 3.0 * x + rng.normal(0, 0.5, m)        # simulated: truth c0 = 2, c1 = -3
+A = np.column_stack([np.ones(m), x])
+best = np.linalg.lstsq(A, y, rcond=None)[0]      # the exact least-squares answer, to check against
+
+def gradient(c, rows):
+    &quot;&quot;&quot;Gradient of the mean squared residual over the given rows.&quot;&quot;&quot;
+    r = y[rows] - A[rows] @ c
+    return -2 * A[rows].T @ r / len(r)
+
+passes = 5
+c_full = np.zeros(2); c_sgd = np.zeros(2)
+err_full = [np.linalg.norm(c_full - best)]; err_sgd = [np.linalg.norm(c_sgd - best)]
+steps_per_pass = m // batch
+for k in range(passes):
+    c_full = c_full - 0.75 * gradient(c_full, np.arange(m))         # one step uses every point
+    alpha = 0.1 / (1 + k)                                           # the step shrinks after each pass
+    for _ in range(steps_per_pass):
+        c_sgd = c_sgd - alpha * gradient(c_sgd, rng.integers(0, m, batch))
+    err_full.append(np.linalg.norm(c_full - best)); err_sgd.append(np.linalg.norm(c_sgd - best))
+
+print(f&quot;least squares:       {best.round(4)}&quot;)
+print(f&quot;gradient descent:    {c_full.round(4)}   ({passes} steps)&quot;)
+print(f&quot;stochastic, b = {batch:&lt;4} {c_sgd.round(4)}   ({passes * steps_per_pass} steps)&quot;)
+plt.figure()
+plt.semilogy(err_full, &quot;o-&quot;, label=&quot;gradient descent, all points&quot;)
+plt.semilogy(err_sgd, &quot;s-&quot;, label=f&quot;stochastic, batches of {batch}&quot;)
+plt.xlabel(&quot;passes through the data&quot;); plt.ylabel(&quot;distance from the least-squares answer&quot;)
+plt.legend(); plt.tight_layout(); plt.show()</code></pre><div class="saved"><pre>least squares:       [ 2.0003 -2.9982]
+gradient descent:    [ 2.0631 -2.9071]   (5 steps)
+stochastic, b = 32   [ 1.9991 -3.0047]   (15625 steps)
+</pre><img src="outputs/07-optimization-4-1.png" alt="Plot produced by the code above" loading="lazy"><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<p>After five passes, gradient descent has taken five steps and is still <span class="math inline">\(0.11\)</span> from the least-squares answer, since each step halves the error (<span class="math inline">\((\kappa - 1)/(\kappa + 1) = \tfrac12\)</span> with <span class="math inline">\(\kappa = 3\)</span>). With batches of 32, stochastic gradient descent has taken 15,625 steps and is within <span class="math inline">\(0.007\)</span> of it. It is within <span class="math inline">\(0.04\)</span> after the first pass already. Its error does not fall smoothly: each pass ends at a slightly different place, because of the noise in the steps. Move the slider to change the batch size. Larger batches give fewer, steadier steps.</p>
+<p>Is <span class="math inline">\(0.007\)</span> good enough? The data are noisy, and the standard errors of the fitted coefficients (<a href="03-fitting.html#eq-covariance">(3.11)</a>) are about <span class="math inline">\(0.002\)</span> for the intercept and <span class="math inline">\(0.003\)</span> for the slope. Precision much beyond the uncertainty that the data themselves carry is not worth paying for. That is the reason stochastic methods stop early.</p>
+<p>For this linear problem, <code>lstsq</code> is still the right tool: it finds the exact answer in one pass. Stochastic gradient descent matters when the model is nonlinear in many parameters and the data are too large to use at once. It is the method, in many variants, by which the models of machine learning, including neural networks, are fitted to data. This course stops at the method itself.</p>
 <h2 id="newtons-method-and-quasi-newton-methods">Newton’s method and quasi-Newton methods</h2>
 <p>Gradient descent uses only the slope. Newton’s method uses the curvature as well: it jumps to the minimum of the quadratic model <a href="#eq-quadratic-model">(7.1)</a>. Setting the gradient of the model with respect to <span class="math inline">\(\mathbf s\)</span> to zero gives <span class="math inline">\(\nabla f + H\mathbf s = \mathbf 0\)</span>. This is the same as solving <span class="math inline">\(\nabla f = \mathbf 0\)</span> with the method of <a href="02-roots.html">Chapter 2</a>, with <span class="math inline">\(H\)</span> as the Jacobian:</p>
-<p><span id="eq-newton-opt"></span><span class="math display">\[ H(\mathbf x_k)\,\mathbf s = -\nabla f(\mathbf x_k), \qquad \mathbf x_{k+1} = \mathbf x_k + \mathbf s. \tag{7.7}
+<p><span id="eq-newton-opt"></span><span class="math display">\[ H(\mathbf x_k)\,\mathbf s = -\nabla f(\mathbf x_k), \qquad \mathbf x_{k+1} = \mathbf x_k + \mathbf s. \tag{7.9}
 \]</span></p>
-<p>It reaches the minimum of a quadratic in one step, whatever the condition number. Near a minimum where <span class="math inline">\(H\)</span> is positive definite, and <span class="math inline">\(H\)</span> changes smoothly (is Lipschitz continuous), it converges quadratically. Far away it can head for a saddle point or a maximum, so practical codes add safeguards.</p>
+<p>It reaches the minimum of a quadratic in one step, whatever the condition number. Near a minimum where <span class="math inline">\(H\)</span> is positive definite and changes smoothly (is Lipschitz continuous), it converges quadratically. Far away it can head for a saddle point or a maximum, so practical codes add safeguards.</p>
 <div id="alg-newton-opt" class="algorithm">
 <p><span class="alg-title"><strong>Algorithm 7.3</strong> Newton’s method with safeguards</span></p>
 <p><strong>Input:</strong> <span class="math inline">\(f\)</span>, <span class="math inline">\(\nabla f\)</span>, the Hessian <span class="math inline">\(H\)</span>, a starting point <span class="math inline">\(\mathbf x\)</span>, a tolerance <span class="math inline">\(\delta\)</span>, and a limit <span class="math inline">\(k_{\max}\)</span><br />
@@ -8795,10 +8845,10 @@ Proof
 </summary>
 <p>The minimum is strict by part 2 of <a href="#thm-opt-conditions">Theorem 7.1</a>. The iteration is Newton’s method for the root <span class="math inline">\(x^*\)</span> of <span class="math inline">\(g = f&#39;\)</span>. Here <span class="math inline">\(g\)</span> has two continuous derivatives near <span class="math inline">\(x^*\)</span> and <span class="math inline">\(g&#39;(x^*) = f&#39;&#39;(x^*) \ne 0\)</span>, so <a href="02-roots.html#thm-newton">Theorem 2.3</a> applies to <span class="math inline">\(g\)</span>. Its limit <span class="math inline">\(g&#39;&#39;(x^*)/(2g&#39;(x^*))\)</span> is <span class="math inline">\(f&#39;&#39;&#39;(x^*)/(2f&#39;&#39;(x^*))\)</span>.</p>
 </details>
-<p>For <span class="math inline">\(x - \ln x\)</span>, <span class="math inline">\(f&#39;&#39;&#39;(1)/(2f&#39;&#39;(1)) = -2/2 = -1\)</span>, and indeed <span class="math inline">\(x_{\text{new}} - 1 = -(x - 1)^2\)</span>. The theorem is local, like <a href="02-roots.html#thm-newton">Theorem 2.3</a>, and it says nothing about <span class="math inline">\(x_0\)</span> far from <span class="math inline">\(x^*\)</span>, where <span class="math inline">\(f&#39;&#39;\)</span> may be negative and the step goes uphill. In several variables, Newton’s method <a href="#eq-newton-opt">(7.7)</a> converges quadratically from every start close enough to <span class="math inline">\(\mathbf x^*\)</span> if <span class="math inline">\(\nabla f(\mathbf x^*) = \mathbf 0\)</span>, <span class="math inline">\(H(\mathbf x^*)\)</span> is positive definite, and <span class="math inline">\(H\)</span> is Lipschitz continuous near <span class="math inline">\(\mathbf x^*\)</span> (Nocedal and Wright, <em>Numerical Optimization</em>, 2nd ed., Section 3.3).</p>
+<p>For <span class="math inline">\(x - \ln x\)</span>, <span class="math inline">\(f&#39;&#39;&#39;(1)/(2f&#39;&#39;(1)) = -2/2 = -1\)</span>, and indeed <span class="math inline">\(x_{\text{new}} - 1 = -(x - 1)^2\)</span>. The theorem is local, like <a href="02-roots.html#thm-newton">Theorem 2.3</a>, and it says nothing about <span class="math inline">\(x_0\)</span> far from <span class="math inline">\(x^*\)</span>, where <span class="math inline">\(f&#39;&#39;\)</span> may be negative and the step goes uphill. In several variables, Newton’s method <a href="#eq-newton-opt">(7.9)</a> converges quadratically from every start close enough to <span class="math inline">\(\mathbf x^*\)</span> if <span class="math inline">\(\nabla f(\mathbf x^*) = \mathbf 0\)</span>, <span class="math inline">\(H(\mathbf x^*)\)</span> is positive definite, and <span class="math inline">\(H\)</span> is Lipschitz continuous near <span class="math inline">\(\mathbf x^*\)</span> (Nocedal and Wright, <em>Numerical Optimization</em>, 2nd ed., Section 3.3).</p>
 <p>Each step needs the Hessian and a linear solve, which costs <span class="math inline">\(O(n^3)\)</span> for <span class="math inline">\(n\)</span> variables. Gradient descent costs <span class="math inline">\(O(n)\)</span> per step beyond the gradient itself.</p>
 <p><strong>Quasi-Newton</strong> methods avoid the Hessian. They build an estimate of it from the gradients they have already computed, as the secant method does in one variable. If <span class="math inline">\(\mathbf s\)</span> is the last step and <span class="math inline">\(\mathbf y\)</span> is the change in the gradient, then <span class="math inline">\(H\mathbf s \approx \mathbf y\)</span>. <strong>BFGS</strong> keeps a matrix <span class="math inline">\(B \approx H^{-1}\)</span> and updates it so that</p>
-<p><span id="eq-secant-condition"></span><span class="math display">\[ B_{\text{new}}\,\mathbf y = \mathbf s. \tag{7.8}
+<p><span id="eq-secant-condition"></span><span class="math display">\[ B_{\text{new}}\,\mathbf y = \mathbf s. \tag{7.10}
 \]</span></p>
 <div id="alg-bfgs" class="algorithm">
 <p><span class="alg-title"><strong>Algorithm 7.4</strong> BFGS</span></p>
@@ -8818,7 +8868,7 @@ Proof
 <li><span class="lv0"><strong>fail</strong>: no convergence after <span class="math inline">\(k_{\max}\)</span> steps</span></li>
 </ol>
 </div>
-<p>To check <a href="#eq-secant-condition">(7.8)</a>, multiply the update by <span class="math inline">\(\mathbf y\)</span>. Since <span class="math inline">\(\rho\,\mathbf s^{\mathsf T}\mathbf y = 1\)</span>, the factor <span class="math inline">\((I - \rho\,\mathbf y\mathbf s^{\mathsf T})\mathbf y\)</span> is zero, and the last term gives <span class="math inline">\(\mathbf s\)</span>.</p>
+<p>To check <a href="#eq-secant-condition">(7.10)</a>, multiply the update by <span class="math inline">\(\mathbf y\)</span>. Since <span class="math inline">\(\rho\,\mathbf s^{\mathsf T}\mathbf y = 1\)</span>, the factor <span class="math inline">\((I - \rho\,\mathbf y\mathbf s^{\mathsf T})\mathbf y\)</span> is zero, and the last term gives <span class="math inline">\(\mathbf s\)</span>.</p>
 <p><code>scipy.optimize.minimize</code> uses BFGS by default when there are no constraints. Rosenbrock’s curved valley is the classic test, with its minimum at <span class="math inline">\((1, 1)\)</span>:</p>
 <pre class="python live setup"><code>rosen = lambda x: (1 - x[0])**2 + 100 * (x[1] - x[0]**2)**2
 rosen_grad = lambda x: np.array([-2 * (1 - x[0]) - 400 * x[0] * (x[1] - x[0]**2), 200 * (x[1] - x[0]**2)])</code></pre>
@@ -8883,6 +8933,7 @@ step 22: length factor 1.0    error 0.0e+00
 <li>The Hessian of a quadratic has eigenvalues 1 and 100. Gradient descent with the best fixed step reduces the error by what factor per step, and about how many steps does each correct digit cost?</li>
 <li>Newton’s method minimizes a quadratic in one step, whatever its condition number. Why is it not always the method of choice?</li>
 <li>In BFGS, why is the update skipped when <span class="math inline">\(\mathbf y^{\mathsf T}\mathbf s \le 0\)</span>?</li>
+<li>Stochastic gradient descent with batches of 100 is run on <span class="math inline">\(m = 10^6\)</span> data points. How many steps make one pass through the data, and why is the step size reduced as the passes go on?</li>
 </ol>
 <details>
 <summary>
@@ -8892,12 +8943,13 @@ Answers
 <li><span class="math inline">\(\kappa = 100\)</span>, so the factor is <span class="math inline">\(99/101 \approx 0.980\)</span>, and one digit costs <span class="math inline">\(\ln 10/\ln(101/99) \approx 115\)</span> steps.</li>
 <li>Each step needs the Hessian and a linear solve, <span class="math inline">\(O(n^3)\)</span> work for <span class="math inline">\(n\)</span> variables. Far from a minimum the Hessian may not be positive definite, and then the step can head for a saddle point or a maximum; <a href="#thm-opt-newton-1d">Theorem 7.4</a> is only local.</li>
 <li>The update keeps <span class="math inline">\(B\)</span> positive definite only when <span class="math inline">\(\mathbf y^{\mathsf T}\mathbf s &gt; 0\)</span>. A positive definite <span class="math inline">\(B\)</span> makes <span class="math inline">\(\mathbf p = -B\mathbf g\)</span> a downhill direction, since <span class="math inline">\(\mathbf g^{\mathsf T}\mathbf p = -\mathbf g^{\mathsf T}B\mathbf g &lt; 0\)</span>.</li>
+<li>One pass is <span class="math inline">\(10^6/100 = 10^4\)</span> steps. Each batch gradient is a noisy estimate of the true gradient, so with a fixed step the iterates keep moving around the minimum. Shrinking the step makes the noise die out, as in the Robbins–Monro conditions.</li>
 </ol>
 </details>
 </div>
 <h2 id="nonlinear-fit">Data-driven: fitting a nonlinear model</h2>
 <p>In <a href="03-fitting.html">Chapter 3</a> the model was linear in its coefficients. Often it is not. A predator eats more when prey are common, but only up to a limit, because handling each prey takes time. Holling’s model for the feeding rate at prey density <span class="math inline">\(S\)</span> is <span class="math inline">\(v = V S/(K + S)\)</span>, where <span class="math inline">\(V\)</span> is the maximum rate and <span class="math inline">\(K\)</span> is the density that gives half of it. We want <span class="math inline">\(V\)</span> and <span class="math inline">\(K\)</span> from noisy measurements (simulated here, with known values), so we minimize the sum of squared residuals:</p>
-<p><span id="eq-nonlinear-ls"></span><span class="math display">\[ \Phi(\mathbf p) = \tfrac12\|\mathbf r(\mathbf p)\|^2 = \tfrac12\sum_i r_i(\mathbf p)^2, \qquad r_i = \frac{V S_i}{K + S_i} - v_i, \qquad \mathbf p = (V, K). \tag{7.9}
+<p><span id="eq-nonlinear-ls"></span><span class="math display">\[ \Phi(\mathbf p) = \tfrac12\|\mathbf r(\mathbf p)\|^2 = \tfrac12\sum_i r_i(\mathbf p)^2, \qquad r_i = \frac{V S_i}{K + S_i} - v_i, \qquad \mathbf p = (V, K). \tag{7.11}
 \]</span></p>
 <pre class="python live setup"><code>rng = np.random.default_rng(7)
 S = np.array([0.5, 1, 2, 4, 8, 16, 32, 64.0])     # prey per square meter
@@ -8921,16 +8973,16 @@ ax[1].contourf(VV, KK, np.log10(sse), 20); ax[1].plot(*fit.x, &quot;r*&quot;, ms
 ax[1].set_xlabel(&quot;V&quot;); ax[1].set_ylabel(&quot;K&quot;); ax[1].set_title(&quot;log10 of the sum of squares&quot;)
 plt.tight_layout(); plt.show()</code></pre><div class="saved"><pre>V      10.30 ± 0.18   (truth 10.0)
 K       5.72 ± 0.34   (truth 5.0)
-</pre><img src="outputs/07-optimization-8-1.png" alt="Plot produced by the code above" loading="lazy"><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+</pre><img src="outputs/07-optimization-9-1.png" alt="Plot produced by the code above" loading="lazy"><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
 <p>The valley in the right-hand plot is tilted and stretched: raising both parameters together barely changes the fit. The parameters are <strong>correlated</strong>, and the data constrain a combination of them better than either one alone. If you keep only the measurements with <span class="math inline">\(S \le 2\)</span>, the valley becomes very long, and the data barely determine the parameters separately. The optimizer still returns a precise-looking answer. Look at the uncertainty, not only at the best values.</p>
 <h3 id="lm">Inside the solver: Gauss–Newton and Levenberg–Marquardt</h3>
-<p><code>least_squares</code> uses the structure of the problem. Let <span class="math inline">\(J\)</span> be the Jacobian of the residuals, <span class="math inline">\(J_{ij} = \partial r_i/\partial p_j\)</span>. Differentiating <a href="#eq-nonlinear-ls">(7.9)</a> twice gives</p>
-<p><span id="eq-ls-hessian"></span><span class="math display">\[ \nabla \Phi = J^{\mathsf T}\mathbf r, \qquad \nabla^2 \Phi = J^{\mathsf T}J + \sum_i r_i\,\nabla^2 r_i. \tag{7.10}
+<p><code>least_squares</code> uses the structure of the problem. Let <span class="math inline">\(J\)</span> be the Jacobian of the residuals, <span class="math inline">\(J_{ij} = \partial r_i/\partial p_j\)</span>. Differentiating <a href="#eq-nonlinear-ls">(7.11)</a> twice gives</p>
+<p><span id="eq-ls-hessian"></span><span class="math display">\[ \nabla \Phi = J^{\mathsf T}\mathbf r, \qquad \nabla^2 \Phi = J^{\mathsf T}J + \sum_i r_i\,\nabla^2 r_i. \tag{7.12}
 \]</span></p>
 <p>When the residuals are small, the last sum is small. Dropping it turns Newton’s method into the <strong>Gauss–Newton</strong> method, which needs no second derivatives:</p>
-<p><span id="eq-gauss-newton"></span><span class="math display">\[ J^{\mathsf T}J\,\mathbf s = -J^{\mathsf T}\mathbf r. \tag{7.11}
+<p><span id="eq-gauss-newton"></span><span class="math display">\[ J^{\mathsf T}J\,\mathbf s = -J^{\mathsf T}\mathbf r. \tag{7.13}
 \]</span></p>
-<p>These are the normal equations <a href="03-fitting.html#eq-normal">(3.9)</a> for the linearized problem, so each step is an ordinary linear fit. Far from the solution the step can be much too long. The <strong>Levenberg–Marquardt</strong> method adds <span class="math inline">\(\lambda I\)</span>, which is the regularization of <a href="05-linear.html#inverse">Chapter 5</a> again. A small <span class="math inline">\(\lambda\)</span> gives Gauss–Newton. A large <span class="math inline">\(\lambda\)</span> gives a short step downhill, <span class="math inline">\(\mathbf s \approx -\nabla \Phi/\lambda\)</span>.</p>
+<p>These are the normal equations <a href="03-fitting.html#eq-normal">(3.9)</a> for the linearized problem, so each step is an ordinary linear fit. Far from the solution the step can be much too long. The <strong>Levenberg–Marquardt</strong> method adds <span class="math inline">\(\lambda I\)</span> to <span class="math inline">\(J^{\mathsf T}J\)</span>, which is the regularization of <a href="05-linear.html#inverse">Chapter 5</a> again. A small <span class="math inline">\(\lambda\)</span> gives Gauss–Newton. A large <span class="math inline">\(\lambda\)</span> gives a short step downhill, <span class="math inline">\(\mathbf s \approx -\nabla \Phi/\lambda\)</span>.</p>
 <div id="alg-lm" class="algorithm">
 <p><span class="alg-title"><strong>Algorithm 7.5</strong> Levenberg–Marquardt</span></p>
 <p><strong>Input:</strong> residuals <span class="math inline">\(\mathbf r(\mathbf p)\)</span>, their Jacobian <span class="math inline">\(J(\mathbf p)\)</span>, a starting guess <span class="math inline">\(\mathbf p\)</span>, a tolerance <span class="math inline">\(\delta\)</span>, and a limit <span class="math inline">\(k_{\max}\)</span><br />
@@ -8980,9 +9032,9 @@ step 14: V = 10.30022, K =  5.72341, sum of squares 0.197159
 least_squares: [10.30021787  5.72341445]
 </pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
 <p><strong>Uncertainty.</strong> Near the best fit the model is almost linear in the parameters, so the formula of Chapter 3, <a href="03-fitting.html#eq-covariance">(3.11)</a>, applies with <span class="math inline">\(J\)</span> in place of <span class="math inline">\(A\)</span>:</p>
-<p><span id="eq-nonlinear-cov"></span><span class="math display">\[ \operatorname{Cov}(\hat{\mathbf p}) \approx \hat\sigma^2(J^{\mathsf T}J)^{-1}, \qquad \hat\sigma^2 = \frac{\|\mathbf r\|^2}{m - n}. \tag{7.12}
+<p><span id="eq-nonlinear-cov"></span><span class="math display">\[ \operatorname{Cov}(\hat{\mathbf p}) \approx \hat\sigma^2(J^{\mathsf T}J)^{-1}, \qquad \hat\sigma^2 = \frac{\|\mathbf r\|^2}{m - n}. \tag{7.14}
 \]</span></p>
-<p>Here <span class="math inline">\(m\)</span> is the number of measurements and <span class="math inline">\(n\)</span> the number of parameters. It is an approximation, so it deserves a test. A 95% interval is the estimate <span class="math inline">\(\pm\)</span> about 2 standard errors (<a href="Q-probability.html#mean">Appendix A.5</a>). With few measurements, <span class="math inline">\(\hat\sigma\)</span> is itself uncertain, and statisticians widen the interval by using a slightly larger multiplier, the <span class="math inline">\(t\)</span> value for <span class="math inline">\(m - n\)</span> degrees of freedom, read from a table: for example 2.447 for 6 and 2.571 for 5.</p>
+<p>Here <span class="math inline">\(m\)</span> is the number of measurements and <span class="math inline">\(n\)</span> the number of parameters. It is an approximation, so it deserves a test. A 95% interval is the estimate <span class="math inline">\(\pm\)</span> about 2 standard errors (<a href="Q-probability.html#mean">Appendix A.5</a>). With few measurements, <span class="math inline">\(\hat\sigma\)</span> is itself uncertain, so statisticians widen the interval with a slightly larger multiplier. This is the <span class="math inline">\(t\)</span> value for <span class="math inline">\(m - n\)</span> degrees of freedom, read from a table: for example, 2.447 for 6 degrees of freedom and 2.571 for 5.</p>
 <h3 id="recovery">Test the method before trusting it</h3>
 <p>Simulate data with known parameters, fit them, and see whether you get the parameters back. Doing this many times also tests the error bars:</p>
 <pre class="python live"><code>hits, trials = 0, 500
@@ -9007,7 +9059,7 @@ plt.figure()
 plt.plot(ww, [cost(w) for w in ww])
 plt.plot(guess, cost(guess), &quot;ks&quot;, label=&quot;start&quot;); plt.plot(sol.x[0], cost(sol.x[0]), &quot;r*&quot;, ms=13, label=&quot;finish&quot;)
 plt.xlabel(&quot;frequency&quot;); plt.ylabel(&quot;sum of squares&quot;); plt.legend(); plt.tight_layout(); plt.show()
-print(f&quot;found {sol.x[0]:.3f}; the truth is 3&quot;)</code></pre><div class="saved"><img src="outputs/07-optimization-11-0.png" alt="Plot produced by the code above" loading="lazy"><pre>found 1.018; the truth is 3
+print(f&quot;found {sol.x[0]:.3f}; the truth is 3&quot;)</code></pre><div class="saved"><img src="outputs/07-optimization-12-0.png" alt="Plot produced by the code above" loading="lazy"><pre>found 1.018; the truth is 3
 </pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
 <p>Whichever minimum it finds, the solver reports success. Protect yourself by plotting the function if you can, starting from many points, and using what you know to choose the starting guess.</p>
 <p><strong>When local is global.</strong> Some problems cannot have this difficulty. A set <span class="math inline">\(D\)</span> is <strong>convex</strong> if it contains the segment between any two of its points. A function <span class="math inline">\(f\)</span> is <strong>convex</strong> on <span class="math inline">\(D\)</span> if <span class="math display">\[ f\big(\theta\mathbf x + (1 - \theta)\mathbf y\big) \le \theta f(\mathbf x) + (1 - \theta)f(\mathbf y) \quad\text{for all } \mathbf x, \mathbf y \in D \text{ and } 0 \le \theta \le 1, \]</span> so the graph lies below every chord. It is <strong>strictly convex</strong> if the inequality is strict whenever <span class="math inline">\(\mathbf x \ne \mathbf y\)</span> and <span class="math inline">\(0 &lt; \theta &lt; 1\)</span>. If <span class="math inline">\(f\)</span> has continuous second derivatives on an open convex set, it is convex there exactly when its Hessian is positive semidefinite at every point (Boyd and Vandenberghe, <em>Convex Optimization</em>, Section 3.1.4). The linear least-squares objective of Chapter 3 is convex. The sum of squares in the box above is not.</p>
@@ -9044,7 +9096,7 @@ Proof
 <p>If a share <span class="math inline">\(q\)</span> of the box leads to the global minimum, then <span class="math inline">\(N\)</span> starts all miss it with probability <span class="math inline">\((1 - q)^N\)</span>. With <span class="math inline">\(q = 0.1\)</span>, 44 starts find it with probability 99%. We rarely know <span class="math inline">\(q\)</span>, so report how many starts agreed. For a global search, <code>scipy.optimize.differential_evolution</code> searches a whole region, at a much higher cost.</p>
 <h2 id="constraints">Constraints</h2>
 <p>Many problems limit the choices: amounts are not negative, budgets are finite. With a constraint <span class="math inline">\(g(\mathbf x) = 0\)</span>, we may move only along the curve <span class="math inline">\(g = 0\)</span>. If <span class="math inline">\(\nabla f\)</span> had a part along that curve, we could move and improve <span class="math inline">\(f\)</span>. So at the solution <span class="math inline">\(\nabla f\)</span> is perpendicular to the curve, as <span class="math inline">\(\nabla g\)</span> is:</p>
-<p><span id="eq-lagrange-multiplier"></span><span class="math display">\[ \nabla f = \lambda\,\nabla g, \qquad g(\mathbf x) = 0. \tag{7.13}
+<p><span id="eq-lagrange-multiplier"></span><span class="math display">\[ \nabla f = \lambda\,\nabla g, \qquad g(\mathbf x) = 0. \tag{7.15}
 \]</span></p>
 <p>(This needs <span class="math inline">\(\nabla g \neq \mathbf 0\)</span> there.) The number <span class="math inline">\(\lambda\)</span> is the <strong>Lagrange multiplier</strong>.</p>
 <div id="fig-lagrange-multiplier" class="figure">
@@ -9058,7 +9110,7 @@ print(&quot;sides:&quot;, sol.x, &quot; area:&quot;, -sol.fun, &quot; fence used
 </pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
 <p><strong>By hand.</strong> Let <span class="math inline">\(f = xy\)</span> and <span class="math inline">\(g = 2x + y - 100\)</span>. The equation <span class="math inline">\(\nabla f = \lambda\nabla g\)</span> says <span class="math inline">\(y = 2\lambda\)</span> and <span class="math inline">\(x = \lambda\)</span>, so <span class="math inline">\(y = 2x\)</span>. The constraint gives <span class="math inline">\(4x = 100\)</span>, so <span class="math inline">\(x = 25\)</span>, <span class="math inline">\(y = 50\)</span>, the area is 1250 m², and <span class="math inline">\(\lambda = 25\)</span>.</p>
 <p>The multiplier has a meaning: it is the rate at which the best value grows when the constraint is relaxed. With <span class="math inline">\(F\)</span> meters of fence the best area is <span class="math inline">\(F^2/8\)</span>, and its derivative at <span class="math inline">\(F = 100\)</span> is <span class="math inline">\(25\)</span>. One more meter of fence is worth about 25 m².</p>
-<p>An inequality such as <span class="math inline">\(x \ge 0\)</span> is either <strong>active</strong> (the solution sits on the boundary, and it acts like an equality) or it is not, and then it can be ignored. <code>minimize</code> sorts this out for you. If the objective and all constraints are linear, the problem is a <strong>linear program</strong>. Use <code>scipy.optimize.linprog</code>, which finds the global optimum.</p>
+<p>An inequality such as <span class="math inline">\(x \ge 0\)</span> is either <strong>active</strong>, when the solution sits on the boundary and the inequality acts like an equality, or inactive, when it can be ignored. <code>minimize</code> sorts this out for you. If the objective and all constraints are linear, the problem is a <strong>linear program</strong>. Use <code>scipy.optimize.linprog</code>, which finds the global optimum.</p>
 <div class="callout quiz"><p class="callout-title">Check yourself</p><ol type="1">
 <li>A fit reports <code>success: True</code>. Name two checks that would show whether it found the best fit.</li>
 <li>Is <span class="math inline">\(f(x, y) = x^2 + xy + y^2\)</span> convex? Is its critical point a global minimum?</li>
@@ -9075,7 +9127,7 @@ Answers
 </ol>
 </details>
 </div>
-<div class="callout next"><p class="callout-title">Where this leads</p><p>With inequality constraints, the Lagrange condition becomes the Karush–Kuhn–Tucker (KKT) conditions, which add a sign condition on each multiplier, and require it to be zero unless its constraint is active. Nocedal and Wright, <em>Numerical Optimization</em> (2nd ed., Springer, 2006), proves the convergence of line-search, trust-region, quasi-Newton and constrained methods. Boyd and Vandenberghe, <em>Convex Optimization</em> (Cambridge University Press, 2004), develops the convex problems, including linear programs, where every local minimum is global. The conjugate gradient method of Chapter 5 is itself a minimizer of <span class="math inline">\(\tfrac12\mathbf x^{\mathsf T}A\mathbf x - \mathbf b^{\mathsf T}\mathbf x\)</span>, with energy-norm error at most <span class="math inline">\(2\big((\sqrt\kappa - 1)/(\sqrt\kappa + 1)\big)^k\)</span> times the initial one, much better than the <span class="math inline">\(\big((\kappa - 1)/(\kappa + 1)\big)^k\)</span> of <a href="#thm-opt-steepest">Theorem 7.3</a>. In Chapter 8, the least-squares methods of this chapter fit a differential equation to data.</p>
+<div class="callout next"><p class="callout-title">Where this leads</p><p>With inequality constraints, the Lagrange condition becomes the Karush–Kuhn–Tucker (KKT) conditions, which add a sign condition on each multiplier, and require it to be zero unless its constraint is active. Nocedal and Wright, <em>Numerical Optimization</em> (2nd ed., Springer, 2006), proves the convergence of line-search, trust-region, quasi-Newton and constrained methods. Boyd and Vandenberghe, <em>Convex Optimization</em> (Cambridge University Press, 2004), develops the convex problems, including linear programs, where every local minimum is global. The conjugate gradient method of Chapter 5 itself minimizes <span class="math inline">\(\tfrac12\mathbf x^{\mathsf T}A\mathbf x - \mathbf b^{\mathsf T}\mathbf x\)</span>. Its energy-norm error after <span class="math inline">\(k\)</span> steps is at most <span class="math inline">\(2\big((\sqrt\kappa - 1)/(\sqrt\kappa + 1)\big)^k\)</span> times the initial one, much better than the <span class="math inline">\(\big((\kappa - 1)/(\kappa + 1)\big)^k\)</span> of <a href="#thm-opt-steepest">Theorem 7.3</a>. In Chapter 8, the least-squares methods of this chapter fit a differential equation to data.</p>
 </div>
 <h2 id="summary">Summary</h2>
 <div class="table"><table>
@@ -9099,10 +9151,14 @@ Answers
 <td style="text-align: left;"><code>least_squares</code></td>
 </tr>
 <tr class="even">
+<td style="text-align: left;">Average over too many data points to use at once</td>
+<td style="text-align: left;">stochastic gradient descent, checked on a problem with a known answer</td>
+</tr>
+<tr class="odd">
 <td style="text-align: left;">Several local minima</td>
 <td style="text-align: left;">many starting points, or a global search</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">Linear objective and constraints</td>
 <td style="text-align: left;"><code>linprog</code></td>
 </tr>
@@ -9110,46 +9166,63 @@ Answers
 </table></div>
 <p><strong>References and further reading</strong> (optional; full details in <a href="L-references.html">Appendix C.5</a>): <a href="L-references.html#stanescu">Stanescu and Lee</a>, Ch. 8; <a href="L-references.html#mitsotakis">Mitsotakis</a>, 11.1–11.3; <a href="L-references.html#kutz">Kutz</a>, 5.1–5.3. Linear programming (<a href="L-references.html#stanescu">Stanescu and Lee</a>, 8.5) is optional.</p>
 <h2 id="practice">Practice problems</h2>
-<p>These problems are similar in scope to exam questions: about 10–15 minutes each, by hand with a calculator, without a computer. A solution is hidden under each one.</p>
+<p>These problems are similar in scope to exam questions: about 10–15 minutes each, by hand with a calculator, without a computer. When a problem shows code and its output, read them; you do not need to run anything. A solution is hidden under each one.</p>
 <p><span id="problem-1"></span><strong>Problem 1 (Engineering: an open water tank).</strong> An open-top cylindrical tank must hold <span class="math inline">\(V = \pi\)</span> m³ of water. The metal for the bottom and the side costs the same per square meter.</p>
 <ol type="a">
-<li><p>Show that the area of metal is <span class="math inline">\(A(r) = \pi r^2 + 2V/r\)</span>, and find the radius and height that minimize it.</p></li>
-<li><p>Show that <span class="math inline">\(A\)</span> is convex on <span class="math inline">\((0, \infty)\)</span>, and explain why your answer to (a) is the global minimum.</p></li>
-<li><p>Do one pass of golden-section search (<a href="#alg-golden">Algorithm 7.1</a>) on <span class="math inline">\([0.5, 2]\)</span>, with <span class="math inline">\(w \approx 0.618\)</span>. Find <span class="math inline">\(c\)</span> and <span class="math inline">\(d\)</span>, decide which bracket is kept (you may use <span class="math inline">\(A(c) \approx 9.47\)</span> and <span class="math inline">\(A(d) \approx 10.80\)</span>), and give the one new point to be evaluated.</p></li>
-<li><p>How many passes are needed to shrink the bracket to a width of <span class="math inline">\(10^{-3}\)</span> m?</p></li>
+<li><p>Show that the area of metal is <span class="math inline">\(A(r) = \pi r^2 + 2V/r\)</span>.</p></li>
+<li><p>Find the radius and height that minimize <span class="math inline">\(A\)</span>.</p></li>
+<li><p>Show that <span class="math inline">\(A\)</span> is convex on <span class="math inline">\((0, \infty)\)</span>.</p></li>
+<li><p>Explain why your answer to (b) is the global minimum.</p></li>
+<li><p>Do one pass of golden-section search (<a href="#alg-golden">Algorithm 7.1</a>) on <span class="math inline">\([0.5, 2]\)</span>, with <span class="math inline">\(w \approx 0.618\)</span>. Find <span class="math inline">\(c\)</span> and <span class="math inline">\(d\)</span>.</p></li>
+<li><p>Use <span class="math inline">\(A(c) \approx 9.47\)</span> and <span class="math inline">\(A(d) \approx 10.80\)</span> to decide which bracket is kept.</p></li>
+<li><p>Give the one new point to be evaluated in the next pass.</p></li>
+<li><p>Starting from <span class="math inline">\([0.5, 2]\)</span>, how many passes are needed to shrink the bracket to a width of <span class="math inline">\(10^{-3}\)</span> m?</p></li>
 </ol>
 <details>
 <summary>
 Solution
 </summary>
 <ol type="a">
-<li><p>The height is <span class="math inline">\(h = V/(\pi r^2)\)</span>. The bottom has area <span class="math inline">\(\pi r^2\)</span> and the side <span class="math inline">\(2\pi rh = 2V/r\)</span>. Then <span class="math inline">\(A&#39;(r) = 2\pi r - 2V/r^2 = 0\)</span> gives <span class="math inline">\(r^3 = V/\pi = 1\)</span>, so <span class="math inline">\(r = 1\)</span> m and <span class="math inline">\(h = V/\pi = 1\)</span> m. The best open tank is as tall as its radius, and <span class="math inline">\(A = 3\pi \approx 9.42\)</span> m².</p></li>
-<li><p><span class="math inline">\(A&#39;&#39;(r) = 2\pi + 4V/r^3 &gt; 0\)</span> for every <span class="math inline">\(r &gt; 0\)</span>, so <span class="math inline">\(A\)</span> is convex on the convex set <span class="math inline">\((0, \infty)\)</span>. Then <span class="math inline">\(r = 1\)</span> is a strict local minimum by <a href="#thm-opt-conditions">Theorem 7.1</a>, and a global one by <a href="#thm-opt-convex">Theorem 7.5</a>.</p></li>
-<li><p><span class="math inline">\(b - a = 1.5\)</span>, so <span class="math inline">\(c = 2 - 0.618(1.5) = 1.073\)</span> and <span class="math inline">\(d = 0.5 + 0.618(1.5) = 1.427\)</span>. Since <span class="math inline">\(A(c) &lt; A(d)\)</span>, keep <span class="math inline">\([a, d] = [0.5, 1.427]\)</span>. The old <span class="math inline">\(c = 1.073\)</span> becomes the new <span class="math inline">\(d\)</span>, and the new point is <span class="math inline">\(c = 1.427 - 0.618(0.927) = 0.854\)</span>.</p></li>
+<li><p>The height is <span class="math inline">\(h = V/(\pi r^2)\)</span>. The bottom has area <span class="math inline">\(\pi r^2\)</span> and the side <span class="math inline">\(2\pi rh = 2V/r\)</span>.</p></li>
+<li><p><span class="math inline">\(A&#39;(r) = 2\pi r - 2V/r^2 = 0\)</span> gives <span class="math inline">\(r^3 = V/\pi = 1\)</span>, so <span class="math inline">\(r = 1\)</span> m and <span class="math inline">\(h = V/\pi = 1\)</span> m. The best open tank is as tall as its radius, and <span class="math inline">\(A = 3\pi \approx 9.42\)</span> m².</p></li>
+<li><p><span class="math inline">\(A&#39;&#39;(r) = 2\pi + 4V/r^3 &gt; 0\)</span> for every <span class="math inline">\(r &gt; 0\)</span>, so <span class="math inline">\(A\)</span> is convex on the convex set <span class="math inline">\((0, \infty)\)</span>.</p></li>
+<li><p>Since <span class="math inline">\(A\)</span> is convex by (c), <span class="math inline">\(r = 1\)</span> is a strict local minimum by <a href="#thm-opt-conditions">Theorem 7.1</a>, and a global one by <a href="#thm-opt-convex">Theorem 7.5</a>.</p></li>
+<li><p><span class="math inline">\(b - a = 1.5\)</span>, so <span class="math inline">\(c = 2 - 0.618(1.5) = 1.073\)</span> and <span class="math inline">\(d = 0.5 + 0.618(1.5) = 1.427\)</span>.</p></li>
+<li><p>Since <span class="math inline">\(A(c) &lt; A(d)\)</span>, keep <span class="math inline">\([a, d] = [0.5, 1.427]\)</span>.</p></li>
+<li><p>The old <span class="math inline">\(c = 1.073\)</span> becomes the new <span class="math inline">\(d\)</span>, and the new point is <span class="math inline">\(c = 1.427 - 0.618(0.927) = 0.854\)</span>.</p></li>
 <li><p>By <a href="#thm-opt-golden">Theorem 7.2</a> the width after <span class="math inline">\(k\)</span> passes is <span class="math inline">\(1.5\,w^k\)</span>. We need <span class="math inline">\(k \ge \ln(1500)/\ln(1/w) = 7.31/0.481 \approx 15.2\)</span>, so 16 passes (18 evaluations of <span class="math inline">\(A\)</span>).</p></li>
 </ol>
 </details>
 <p><span id="problem-2"></span><strong>Problem 2 (Physics: equilibrium of two springs).</strong> Two identical springs of stiffness <span class="math inline">\(k = 10\)</span> N/m hang in series from a ceiling, and a force <span class="math inline">\(F = 2\)</span> N pulls down on the lower end. Let <span class="math inline">\(x_1\)</span> and <span class="math inline">\(x_2\)</span> be the downward displacements of the joint and of the lower end. Ignoring the springs’ weight, the potential energy is <span class="math display">\[ U(x_1, x_2) = \tfrac12 k x_1^2 + \tfrac12 k (x_2 - x_1)^2 - F x_2. \]</span></p>
 <ol type="a">
-<li><p>Find the equilibrium from <span class="math inline">\(\nabla U = \mathbf 0\)</span>, and explain the answer physically.</p></li>
-<li><p>Find the Hessian <span class="math inline">\(H\)</span>. Show that it is positive definite, and explain why the equilibrium is the global minimum of <span class="math inline">\(U\)</span>.</p></li>
+<li><p>Find the equilibrium from <span class="math inline">\(\nabla U = \mathbf 0\)</span>.</p></li>
+<li><p>Explain the answer to (a) physically.</p></li>
+<li><p>Find the Hessian <span class="math inline">\(H\)</span>.</p></li>
+<li><p>Show that <span class="math inline">\(H\)</span> is positive definite.</p></li>
+<li><p>Explain why the equilibrium is the global minimum of <span class="math inline">\(U\)</span>.</p></li>
 <li><p>Do one step of steepest descent with exact line search from <span class="math inline">\(\mathbf x_0 = (0, 0)\)</span>, using <span class="math inline">\(\alpha = \mathbf g^{\mathsf T}\mathbf g/\mathbf g^{\mathsf T}H\mathbf g\)</span>.</p></li>
-<li><p>The eigenvalues of <span class="math inline">\(H\)</span> are <span class="math inline">\(k(3 \pm \sqrt5)/2\)</span>. Show that <a href="#thm-opt-steepest">Theorem 7.3</a> gives the factor <span class="math inline">\(\sqrt5/3 \approx 0.745\)</span>, and find how many steps guarantee that <span class="math inline">\(U - U^*\)</span> has dropped by a factor <span class="math inline">\(10^{10}\)</span>.</p></li>
+<li><p>The eigenvalues of <span class="math inline">\(H\)</span> are <span class="math inline">\(k(3 \pm \sqrt5)/2\)</span>. Show that <a href="#thm-opt-steepest">Theorem 7.3</a> gives the factor <span class="math inline">\(\sqrt5/3 \approx 0.745\)</span>.</p></li>
+<li><p>Using the factor from (g), find how many steps guarantee that <span class="math inline">\(U - U^*\)</span> has dropped by a factor <span class="math inline">\(10^{10}\)</span>.</p></li>
 </ol>
 <details>
 <summary>
 Solution
 </summary>
 <ol type="a">
-<li><p><span class="math inline">\(\partial U/\partial x_1 = kx_1 - k(x_2 - x_1) = 0\)</span> and <span class="math inline">\(\partial U/\partial x_2 = k(x_2 - x_1) - F = 0\)</span>. So <span class="math inline">\(x_2 - x_1 = F/k = 0.2\)</span> m and <span class="math inline">\(x_1 = x_2 - x_1 = 0.2\)</span> m, so <span class="math inline">\(\mathbf x^* = (0.2, 0.4)\)</span> m. Each spring carries the full force <span class="math inline">\(F\)</span> and stretches by <span class="math inline">\(F/k\)</span>.</p></li>
-<li><p><span class="math inline">\(H = k\begin{pmatrix} 2 &amp; -1\\ -1 &amp; 1\end{pmatrix} = \begin{pmatrix} 20 &amp; -10\\ -10 &amp; 10\end{pmatrix}\)</span>. Its trace, <span class="math inline">\(30\)</span>, and determinant, <span class="math inline">\(100\)</span>, are positive, so both eigenvalues are positive. <span class="math inline">\(H\)</span> is the same at every point, so <span class="math inline">\(U\)</span> is convex, and the equilibrium is a strict local minimum (<a href="#thm-opt-conditions">Theorem 7.1</a>) and the global minimum (<a href="#thm-opt-convex">Theorem 7.5</a>).</p></li>
+<li><p><span class="math inline">\(\partial U/\partial x_1 = kx_1 - k(x_2 - x_1) = 0\)</span> and <span class="math inline">\(\partial U/\partial x_2 = k(x_2 - x_1) - F = 0\)</span>. Then <span class="math inline">\(x_2 - x_1 = F/k = 0.2\)</span> m and <span class="math inline">\(x_1 = x_2 - x_1 = 0.2\)</span> m, so <span class="math inline">\(\mathbf x^* = (0.2, 0.4)\)</span> m.</p></li>
+<li><p>Each spring carries the full force <span class="math inline">\(F\)</span> and stretches by <span class="math inline">\(F/k\)</span>.</p></li>
+<li><p><span class="math inline">\(H = k\begin{pmatrix} 2 &amp; -1\\ -1 &amp; 1\end{pmatrix} = \begin{pmatrix} 20 &amp; -10\\ -10 &amp; 10\end{pmatrix}\)</span>.</p></li>
+<li><p>The trace of <span class="math inline">\(H\)</span>, <span class="math inline">\(30\)</span>, and its determinant, <span class="math inline">\(100\)</span>, are positive, so both eigenvalues are positive.</p></li>
+<li><p><span class="math inline">\(H\)</span> is the same at every point, so <span class="math inline">\(U\)</span> is convex, and the equilibrium is a strict local minimum (<a href="#thm-opt-conditions">Theorem 7.1</a>) and the global minimum (<a href="#thm-opt-convex">Theorem 7.5</a>).</p></li>
 <li><p><span class="math inline">\(\mathbf g = \nabla U(\mathbf 0) = (0, -2)\)</span>, <span class="math inline">\(H\mathbf g = (20, -20)\)</span>, so <span class="math inline">\(\mathbf g^{\mathsf T}\mathbf g = 4\)</span>, <span class="math inline">\(\mathbf g^{\mathsf T}H\mathbf g = 40\)</span> and <span class="math inline">\(\alpha = 0.1\)</span>. Then <span class="math inline">\(\mathbf x_1 = \mathbf 0 - 0.1\,\mathbf g = (0, 0.2)\)</span>.</p></li>
-<li><p><span class="math inline">\((\kappa - 1)/(\kappa + 1) = (\lambda_{\max} - \lambda_{\min})/(\lambda_{\max} + \lambda_{\min}) = k\sqrt5/(3k) = \sqrt5/3\)</span>. Since <span class="math inline">\(U - U^* = \tfrac12\|\mathbf e\|_H^2\)</span>, a factor <span class="math inline">\(10^{10}\)</span> in <span class="math inline">\(U - U^*\)</span> is a factor <span class="math inline">\(10^5\)</span> in the energy norm. The number of steps must be at least <span class="math inline">\(\ln(10^5)/\ln(3/\sqrt5) \approx 11.51/0.294 \approx 39.2\)</span>, so 40 steps. This is a guarantee; a particular start can do better.</p></li>
+<li><p><span class="math inline">\((\kappa - 1)/(\kappa + 1) = (\lambda_{\max} - \lambda_{\min})/(\lambda_{\max} + \lambda_{\min}) = k\sqrt5/(3k) = \sqrt5/3\)</span>.</p></li>
+<li><p>Since <span class="math inline">\(U - U^* = \tfrac12\|\mathbf e\|_H^2\)</span>, a factor <span class="math inline">\(10^{10}\)</span> in <span class="math inline">\(U - U^*\)</span> is a factor <span class="math inline">\(10^5\)</span> in the energy norm. The number of steps must be at least <span class="math inline">\(\ln(10^5)/\ln(3/\sqrt5) \approx 11.51/0.294 \approx 39.2\)</span>, so 40 steps. This is a guarantee; a particular start can do better.</p></li>
 </ol>
 </details>
-<p><span id="problem-3"></span><strong>Problem 3 (Chemistry: a first-order rate constant).</strong> A reactant decays as <span class="math inline">\(c(t) = e^{-kt}\)</span> mol/L, with the starting concentration 1 mol/L known. Two hypothetical measurements are <span class="math inline">\(c(1\text{ min}) = 0.61\)</span> and <span class="math inline">\(c(2\text{ min}) = 0.36\)</span> mol/L.</p>
+<p><span id="problem-3"></span><strong>Problem 3 (Chemistry: a first-order rate constant).</strong> A reactant with a known starting concentration of 1 mol/L decays as <span class="math inline">\(c(t) = e^{-kt}\)</span> mol/L. Two hypothetical measurements are <span class="math inline">\(c(1\text{ min}) = 0.61\)</span> and <span class="math inline">\(c(2\text{ min}) = 0.36\)</span> mol/L.</p>
 <ol type="a">
-<li><p>Write the residuals <span class="math inline">\(r_i(k)\)</span> and the Jacobian entries <span class="math inline">\(J_i = dr_i/dk\)</span>. Show that for one parameter the Gauss–Newton step <a href="#eq-gauss-newton">(7.11)</a> is <span class="math inline">\(s = -\sum_i J_ir_i/\sum_i J_i^2\)</span>.</p></li>
+<li><p>Write the residuals <span class="math inline">\(r_i(k)\)</span> and the Jacobian entries <span class="math inline">\(J_i = dr_i/dk\)</span>.</p></li>
+<li><p>Show that for one parameter the Gauss–Newton step <a href="#eq-gauss-newton">(7.13)</a> is <span class="math inline">\(s = -\sum_i J_ir_i/\sum_i J_i^2\)</span>.</p></li>
 <li><p>Take one Gauss–Newton step from <span class="math inline">\(k_0 = 0.4\)</span> per minute. Use <span class="math inline">\(e^{-0.4} \approx 0.6703\)</span> and <span class="math inline">\(e^{-0.8} \approx 0.4493\)</span>.</p></li>
 <li><p>With six measurements, this code</p></li>
 </ol>
@@ -9164,18 +9237,27 @@ print(&quot;residuals:&quot;, np.round(fit.fun, 3))</code></pre>
 <p>prints</p>
 <pre><code>k = 0.4987 per minute, standard error 0.0046
 residuals: [-0.011  0.007 -0.001  0.004 -0.004  0.   ]</code></pre>
-<p>Why does the code divide by <code>t.size - 1</code>? Give a 95% interval for <span class="math inline">\(k\)</span> (the <span class="math inline">\(t\)</span> value for 5 degrees of freedom is 2.571), and estimate the half-life. Do the residuals suggest that the first-order model is wrong?</p>
+<p>Why does the code divide by <code>t.size - 1</code>?</p>
+<ol start="5" type="a">
+<li><p>The <span class="math inline">\(t\)</span> value for 5 degrees of freedom is 2.571. Use it to give a 95% interval for <span class="math inline">\(k\)</span>.</p></li>
+<li><p>Using the fitted <span class="math inline">\(k\)</span>, estimate the half-life.</p></li>
+<li><p>Do the residuals suggest that the first-order model is wrong?</p></li>
+</ol>
 <details>
 <summary>
 Solution
 </summary>
 <ol type="a">
-<li><p><span class="math inline">\(r_i = e^{-kt_i} - c_i\)</span> and <span class="math inline">\(J_i = -t_ie^{-kt_i}\)</span>. With one parameter, <span class="math inline">\(J^{\mathsf T}J = \sum J_i^2\)</span> and <span class="math inline">\(J^{\mathsf T}\mathbf r = \sum J_ir_i\)</span> are numbers, so <span class="math inline">\(J^{\mathsf T}J\,s = -J^{\mathsf T}\mathbf r\)</span> gives the formula.</p></li>
+<li><p><span class="math inline">\(r_i = e^{-kt_i} - c_i\)</span> and <span class="math inline">\(J_i = -t_ie^{-kt_i}\)</span>.</p></li>
+<li><p>With one parameter, <span class="math inline">\(J^{\mathsf T}J = \sum J_i^2\)</span> and <span class="math inline">\(J^{\mathsf T}\mathbf r = \sum J_ir_i\)</span> are numbers, so <span class="math inline">\(J^{\mathsf T}J\,s = -J^{\mathsf T}\mathbf r\)</span> gives the formula.</p></li>
 <li><p><span class="math inline">\(\mathbf r = (0.6703 - 0.61,\ 0.4493 - 0.36) = (0.0603,\ 0.0893)\)</span> and <span class="math inline">\(J = (-0.6703,\ -0.8987)\)</span>. Then <span class="math inline">\(\sum J_ir_i = -0.0404 - 0.0803 = -0.1207\)</span> and <span class="math inline">\(\sum J_i^2 = 0.4493 + 0.8076 = 1.2569\)</span>, so <span class="math inline">\(s = 0.0960\)</span> and <span class="math inline">\(k_1 = 0.496\)</span> per minute. (The least-squares value for these two points is <span class="math inline">\(0.504\)</span>; a second step reaches it to three digits.)</p></li>
-<li><p><span class="math inline">\(\hat\sigma^2 = \|\mathbf r\|^2/(m - n)\)</span> by <a href="#eq-nonlinear-cov">(7.12)</a>, with <span class="math inline">\(m = 6\)</span> measurements and <span class="math inline">\(n = 1\)</span> parameter. The interval is <span class="math inline">\(0.4987 \pm 2.571(0.0046) = 0.4987 \pm 0.0118\)</span>, about <span class="math inline">\([0.487, 0.511]\)</span> per minute. The half-life is <span class="math inline">\(\ln 2/k \approx 1.39\)</span> min. The residuals are small (at most 0.011) and change sign with no pattern, so they give no evidence against the model.</p></li>
+<li><p><span class="math inline">\(\hat\sigma^2 = \|\mathbf r\|^2/(m - n)\)</span> by <a href="#eq-nonlinear-cov">(7.14)</a>, with <span class="math inline">\(m = 6\)</span> measurements and <span class="math inline">\(n = 1\)</span> parameter.</p></li>
+<li><p>The interval is <span class="math inline">\(0.4987 \pm 2.571(0.0046) = 0.4987 \pm 0.0118\)</span>, about <span class="math inline">\([0.487, 0.511]\)</span> per minute.</p></li>
+<li><p>The half-life is <span class="math inline">\(\ln 2/k \approx 1.39\)</span> min.</p></li>
+<li><p>The residuals are small (at most 0.011) and change sign with no pattern, so they give no evidence against the model.</p></li>
 </ol>
 </details>
-<p><span id="problem-4"></span><strong>Problem 4 (Biology: the period of a daily rhythm).</strong> An animal’s activity is recorded every 2 hours for 3 days (simulated, hypothetical data), and the model <span class="math inline">\(\cos(2\pi t/P)\)</span> is fitted for the period <span class="math inline">\(P\)</span> from six starting guesses:</p>
+<p><span id="problem-4"></span><strong>Problem 4 (Biology: the period of a daily rhythm).</strong> An animal’s activity is recorded every 2 hours for 3 days (the data here are simulated). The model <span class="math inline">\(\cos(2\pi t/P)\)</span> is fitted for the period <span class="math inline">\(P\)</span>, starting from six different guesses:</p>
 <pre class="python"><code>rng = np.random.default_rng(3)
 t = np.arange(0, 72, 2.0)                                # hours
 y = np.cos(2 * np.pi * t / 24) + rng.normal(0, 0.3, t.size)
@@ -9190,7 +9272,8 @@ start 26 h: period  23.86 h, sum of squares   3.63, success True
 start 30 h: period  23.86 h, sum of squares   3.63, success True
 start 40 h: period  40.12 h, sum of squares  37.04, success True</code></pre>
 <ol type="a">
-<li><p>Which period would you report, and what does <code>success True</code> mean for the other three?</p></li>
+<li><p>Which period would you report?</p></li>
+<li><p>What does <code>success True</code> mean for the other three periods?</p></li>
 <li><p>Explain why the sum of squares, as a function of <span class="math inline">\(P\)</span>, has many local minima over three days of data.</p></li>
 <li><p>Suppose a third of the starting values in <span class="math inline">\([10, 40]\)</span> lead to the best fit. How many random starts are needed to find it with probability at least 99%?</p></li>
 </ol>
@@ -9199,8 +9282,9 @@ start 40 h: period  40.12 h, sum of squares  37.04, success True</code></pre>
 Solution
 </summary>
 <ol type="a">
-<li><p><span class="math inline">\(P = 23.86\)</span> h, which has by far the smallest sum of squares and was reached from three starts. <code>success True</code> only means that the solver stopped at a point where it could not go further downhill: a local minimum. It does not mean the global one.</p></li>
-<li><p>Near <span class="math inline">\(t = 70\)</span> h, changing <span class="math inline">\(P\)</span> from 24 to 20 h changes the number of cycles from about 2.9 to 3.5, half a cycle. So as <span class="math inline">\(P\)</span> varies, the model moves in and out of phase with the late data, and the sum of squares rises and falls repeatedly.</p></li>
+<li><p><span class="math inline">\(P = 23.86\)</span> h, which has by far the smallest sum of squares and was reached from three starts.</p></li>
+<li><p><code>success True</code> only means that the solver stopped at a point where it could not go further downhill: a local minimum. It does not mean the global one.</p></li>
+<li><p>Near <span class="math inline">\(t = 70\)</span> h, changing <span class="math inline">\(P\)</span> from 24 to 20 h changes the number of cycles from about 2.9 to 3.5, a shift of about half a cycle. So as <span class="math inline">\(P\)</span> varies, the model moves in and out of phase with the late data, and the sum of squares rises and falls repeatedly.</p></li>
 <li><p>All <span class="math inline">\(N\)</span> starts miss with probability <span class="math inline">\((2/3)^N \le 0.01\)</span>, so <span class="math inline">\(N \ge \ln 0.01/\ln(2/3) \approx 11.4\)</span>: 12 starts. A better first guess is also available: the biology says a daily rhythm is near 24 h.</p></li>
 </ol>
 </details>
@@ -9208,7 +9292,8 @@ Solution
 <ol type="a">
 <li><p>Show that <span class="math inline">\(f&#39;(x) = 0\)</span> exactly when <span class="math inline">\(x = 5(1 - e^{-x})\)</span>.</p></li>
 <li><p>Take one step of Newton’s method for a minimum, <span class="math inline">\(x_1 = x_0 - f&#39;(x_0)/f&#39;&#39;(x_0)\)</span>, from <span class="math inline">\(x_0 = 5\)</span>. Use <span class="math inline">\(e^{-5} \approx 0.006738\)</span>.</p></li>
-<li><p>The minimizer is <span class="math inline">\(x^* = 4.96511\)</span>. Which theorem predicts how fast the iteration converges, and roughly how large will the error be after the next step?</p></li>
+<li><p>The minimizer is <span class="math inline">\(x^* = 4.96511\)</span>. Which theorem predicts how fast the iteration converges?</p></li>
+<li><p>Using that theorem, roughly how large will the error be after the next step?</p></li>
 <li><p>With <span class="math inline">\(hc/k_B = 1.4388\times10^{-2}\)</span> m·K, find the brightest wavelength for the Sun, whose effective temperature is 5772 K.</p></li>
 </ol>
 <details>
@@ -9218,7 +9303,8 @@ Solution
 <ol type="a">
 <li><p><span class="math inline">\(\dfrac{d}{dx}\ln(e^x - 1) = \dfrac{e^x}{e^x - 1} = \dfrac{1}{1 - e^{-x}}\)</span>, so <span class="math inline">\(f&#39;(x) = -\dfrac5x + \dfrac{1}{1 - e^{-x}}\)</span>, which is zero when <span class="math inline">\(x = 5(1 - e^{-x})\)</span>.</p></li>
 <li><p><span class="math inline">\(f&#39;(5) = -1 + 1/0.993262 = 0.006784\)</span>. Differentiating again, <span class="math inline">\(f&#39;&#39;(x) = 5/x^2 - e^{-x}/(1 - e^{-x})^2\)</span>, so <span class="math inline">\(f&#39;&#39;(5) = 0.2 - 0.006830 = 0.19317\)</span>. Then <span class="math inline">\(x_1 = 5 - 0.006784/0.19317 = 5 - 0.0351 = 4.9649\)</span>.</p></li>
-<li><p><span class="math inline">\(f\)</span> is smooth near <span class="math inline">\(x^*\)</span> and <span class="math inline">\(f&#39;&#39;(x^*) &gt; 0\)</span>, so <a href="#thm-opt-newton-1d">Theorem 7.4</a> applies: the error is roughly squared at each step. The error of <span class="math inline">\(x_1\)</span> is about <span class="math inline">\(2.3\times10^{-4}\)</span>, so the next is of order <span class="math inline">\(10^{-8}\)</span> (in fact <span class="math inline">\(1.0\times10^{-8}\)</span>).</p></li>
+<li><p><span class="math inline">\(f\)</span> is smooth near <span class="math inline">\(x^*\)</span> and <span class="math inline">\(f&#39;&#39;(x^*) &gt; 0\)</span>, so <a href="#thm-opt-newton-1d">Theorem 7.4</a> applies: the error is roughly squared at each step.</p></li>
+<li><p>The error of <span class="math inline">\(x_1\)</span> is about <span class="math inline">\(2.3\times10^{-4}\)</span>, so the next is of order <span class="math inline">\(10^{-8}\)</span> (in fact <span class="math inline">\(1.0\times10^{-8}\)</span>).</p></li>
 <li><p><span class="math inline">\(\lambda_{\max}T = hc/(k_Bx^*) = 1.4388\times10^{-2}/4.9651 = 2.898\times10^{-3}\)</span> m·K, which is Wien’s displacement law. For the Sun, <span class="math inline">\(\lambda_{\max} = 2.898\times10^{-3}/5772\)</span> m <span class="math inline">\(\approx 502\)</span> nm, in the green part of the spectrum.</p></li>
 </ol>
 </details>
@@ -9240,22 +9326,29 @@ print(f&quot;steps {k}, r = {r:.6f}, |V&#39;(r)| = {abs(dV(r)):.1e}, alpha = {al
 <ol type="a">
 <li><p>Find the line that differs from <a href="#alg-descent">Algorithm 7.2</a>, and write the correction.</p></li>
 <li><p>The start <span class="math inline">\(r = 0.4\)</span> Å is on the steep repulsive wall of the potential. Explain why this start makes the bug costly.</p></li>
-<li><p>Show that <span class="math inline">\(V&#39;&#39;(r_e) = 2Da^2 \approx 33.9\)</span> eV/Å². Near <span class="math inline">\(r_e\)</span>, <span class="math inline">\(V \approx \tfrac12V&#39;&#39;(r_e)(r - r_e)^2\)</span>. Show that for this quadratic the test in the <code>while</code> loop passes exactly when <span class="math inline">\(\alpha \le 1/V&#39;&#39;(r_e) \approx 0.0295\)</span>. Which <span class="math inline">\(\alpha\)</span> does the corrected code use near the minimum, and by what factor does each step shrink the error?</p></li>
+<li><p>Show that <span class="math inline">\(V&#39;&#39;(r_e) = 2Da^2 \approx 33.9\)</span> eV/Å².</p></li>
+<li><p>Near <span class="math inline">\(r_e\)</span>, <span class="math inline">\(V \approx \tfrac12V&#39;&#39;(r_e)(r - r_e)^2\)</span>. Show that for this quadratic the test in the <code>while</code> loop passes exactly when <span class="math inline">\(\alpha \le 1/V&#39;&#39;(r_e) \approx 0.0295\)</span>.</p></li>
+<li><p>Using (d), which <span class="math inline">\(\alpha\)</span> does the corrected code use near the minimum?</p></li>
+<li><p>By what factor does each step with that <span class="math inline">\(\alpha\)</span> shrink the error?</p></li>
 </ol>
 <details>
 <summary>
 Solution
 </summary>
 <ol type="a">
-<li><p><span class="math inline">\(\alpha\)</span> is never reset to 1, so it can only shrink. Put <code>alpha = 1.0</code> as the first line inside the <code>for</code> loop (before or after <code>g = dV(r)</code>), as in <a href="#alg-descent">Algorithm 7.2</a>.</p></li>
+<li><p><span class="math inline">\(\alpha\)</span> is never reset to 1, so it can only shrink. Put <code>alpha = 1.0</code> inside the <code>for</code> loop, anywhere before the <code>while</code> loop, as in <a href="#alg-descent">Algorithm 7.2</a>.</p></li>
 <li><p>On the steep wall <span class="math inline">\(|V&#39;|\)</span> is large, so the first steps need a very small <span class="math inline">\(\alpha\)</span> to pass the test. Without the reset, that small <span class="math inline">\(\alpha\)</span> (here <span class="math inline">\(1/256\)</span>) is kept for the rest of the run, also in the gentle region near the minimum where a step 4 times longer would be accepted.</p></li>
-<li><p>With <span class="math inline">\(E = e^{-a(r - r_e)}\)</span>, <span class="math inline">\(V&#39; = 2DaE(1 - E)\)</span> and <span class="math inline">\(V&#39;&#39; = 2Da^2E(2E - 1)\)</span>, which is <span class="math inline">\(2Da^2 = 2(4.7)(1.9)^2 \approx 33.9\)</span> at <span class="math inline">\(r_e\)</span>, where <span class="math inline">\(E = 1\)</span>. For <span class="math inline">\(V = \tfrac12Le^2\)</span> with <span class="math inline">\(e = r - r_e\)</span> and <span class="math inline">\(L = V&#39;&#39;(r_e)\)</span>, <span class="math inline">\(g = Le\)</span> and the test is <span class="math inline">\(\tfrac12L(1 - \alpha L)^2e^2 \le \tfrac12Le^2 - \tfrac12\alpha L^2e^2\)</span>, that is, <span class="math inline">\((1 - \alpha L)^2 \le 1 - \alpha L\)</span>, which holds exactly when <span class="math inline">\(0 \le \alpha L \le 1\)</span>. Halving from 1, the first value below <span class="math inline">\(0.0295\)</span> is <span class="math inline">\(1/64 \approx 0.0156\)</span>. Each step multiplies the error by <span class="math inline">\(1 - L/64 \approx 0.47\)</span>. With <span class="math inline">\(1/256\)</span> the factor is <span class="math inline">\(1 - L/256 \approx 0.87\)</span>, which explains the many extra steps.</p></li>
+<li><p>With <span class="math inline">\(E = e^{-a(r - r_e)}\)</span>, <span class="math inline">\(V&#39; = 2DaE(1 - E)\)</span> and <span class="math inline">\(V&#39;&#39; = 2Da^2E(2E - 1)\)</span>, which is <span class="math inline">\(2Da^2 = 2(4.7)(1.9)^2 \approx 33.9\)</span> at <span class="math inline">\(r_e\)</span>, where <span class="math inline">\(E = 1\)</span>.</p></li>
+<li><p>For <span class="math inline">\(V = \tfrac12Le^2\)</span> with <span class="math inline">\(e = r - r_e\)</span> and <span class="math inline">\(L = V&#39;&#39;(r_e)\)</span>, <span class="math inline">\(g = Le\)</span> and the test is <span class="math inline">\(\tfrac12L(1 - \alpha L)^2e^2 \le \tfrac12Le^2 - \tfrac12\alpha L^2e^2\)</span>, that is, <span class="math inline">\((1 - \alpha L)^2 \le 1 - \alpha L\)</span>, which holds exactly when <span class="math inline">\(0 \le \alpha L \le 1\)</span>.</p></li>
+<li><p>Halving from 1, the first value below <span class="math inline">\(0.0295\)</span> is <span class="math inline">\(1/64 \approx 0.0156\)</span>.</p></li>
+<li><p>Each step multiplies the error by <span class="math inline">\(1 - L/64 \approx 0.47\)</span>. With <span class="math inline">\(1/256\)</span> the factor is <span class="math inline">\(1 - L/256 \approx 0.87\)</span>, which explains the many extra steps.</p></li>
 </ol>
 </details>
 <p><span id="problem-7"></span><strong>Problem 7 (Engineering: the strongest beam from a log).</strong> The bending strength of a rectangular beam of width <span class="math inline">\(w\)</span> and height <span class="math inline">\(h\)</span> is proportional to <span class="math inline">\(wh^2\)</span>. The beam is cut from a round log of diameter <span class="math inline">\(d\)</span>, so <span class="math inline">\(w^2 + h^2 = d^2\)</span>.</p>
 <ol type="a">
-<li><p>Use a Lagrange multiplier (<a href="#eq-lagrange-multiplier">(7.13)</a>) to find the best <span class="math inline">\(w\)</span> and <span class="math inline">\(h\)</span>, and the multiplier <span class="math inline">\(\lambda\)</span>. Check the hypothesis on <span class="math inline">\(\nabla g\)</span>.</p></li>
-<li><p>Evaluate the answer for <span class="math inline">\(d = 30\)</span> cm.</p></li>
+<li><p>Check the hypothesis that <span class="math inline">\(\nabla g \ne \mathbf 0\)</span>, where <span class="math inline">\(g = w^2 + h^2 - d^2\)</span>.</p></li>
+<li><p>Use a Lagrange multiplier (<a href="#eq-lagrange-multiplier">(7.15)</a>) to find the best <span class="math inline">\(w\)</span> and <span class="math inline">\(h\)</span>, and the multiplier <span class="math inline">\(\lambda\)</span>.</p></li>
+<li><p>Evaluate the answer to (b) for <span class="math inline">\(d = 30\)</span> cm.</p></li>
 <li><p>The constraint level is <span class="math inline">\(d^2\)</span>. Use <span class="math inline">\(\lambda\)</span> to estimate how much <span class="math inline">\(wh^2\)</span> grows if the log is 31 cm instead of 30 cm.</p></li>
 </ol>
 <details>
@@ -9263,9 +9356,51 @@ Solution
 Solution
 </summary>
 <ol type="a">
-<li><p>Let <span class="math inline">\(f = wh^2\)</span> and <span class="math inline">\(g = w^2 + h^2 - d^2\)</span>. Then <span class="math inline">\(\nabla f = (h^2,\ 2wh)\)</span> and <span class="math inline">\(\nabla g = (2w,\ 2h)\)</span>, which is never zero on the circle. From <span class="math inline">\(2wh = 2\lambda h\)</span> with <span class="math inline">\(h &gt; 0\)</span>, <span class="math inline">\(\lambda = w\)</span>. Then <span class="math inline">\(h^2 = 2\lambda w = 2w^2\)</span>, and the constraint gives <span class="math inline">\(3w^2 = d^2\)</span>. So <span class="math inline">\(w = d/\sqrt3\)</span>, <span class="math inline">\(h = \sqrt2\,w = d\sqrt{2/3}\)</span>, and <span class="math inline">\(\lambda = d/\sqrt3\)</span>.</p></li>
+<li><p><span class="math inline">\(\nabla g = (2w,\ 2h)\)</span>, which is never zero on the circle.</p></li>
+<li><p>Let <span class="math inline">\(f = wh^2\)</span>. Then <span class="math inline">\(\nabla f = (h^2,\ 2wh)\)</span> and, from (a), <span class="math inline">\(\nabla g = (2w,\ 2h)\)</span>. From <span class="math inline">\(2wh = 2\lambda h\)</span> with <span class="math inline">\(h &gt; 0\)</span>, <span class="math inline">\(\lambda = w\)</span>. Then <span class="math inline">\(h^2 = 2\lambda w = 2w^2\)</span>, and the constraint gives <span class="math inline">\(3w^2 = d^2\)</span>. So <span class="math inline">\(w = d/\sqrt3\)</span>, <span class="math inline">\(h = \sqrt2\,w = d\sqrt{2/3}\)</span>, and <span class="math inline">\(\lambda = d/\sqrt3\)</span>.</p></li>
 <li><p><span class="math inline">\(w = 17.3\)</span> cm, <span class="math inline">\(h = 24.5\)</span> cm, with <span class="math inline">\(h/w = \sqrt2\)</span>.</p></li>
 <li><p>The best value grows at the rate <span class="math inline">\(\lambda\)</span> per unit of <span class="math inline">\(d^2\)</span>. From 30 to 31 cm, <span class="math inline">\(d^2\)</span> grows by 61 cm², so <span class="math inline">\(wh^2\)</span> grows by about <span class="math inline">\(17.32 \times 61 \approx 1057\)</span> cm³. (The exact best value is <span class="math inline">\(2d^3/(3\sqrt3)\)</span>, which grows by 1074 cm³.)</p></li>
+</ol>
+</details>
+<p><span id="problem-8"></span><strong>Problem 8 (Electrical engineering: a resistance from a data logger).</strong> A data logger records the current <span class="math inline">\(I\)</span> through a resistor and the voltage <span class="math inline">\(V\)</span> across it (hypothetical data). Ohm’s law says <span class="math inline">\(V = cI\)</span>, where <span class="math inline">\(c\)</span> is the resistance in kΩ.</p>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">current <span class="math inline">\(I\)</span> (mA)</th>
+<th style="text-align: left;">1</th>
+<th style="text-align: left;">2</th>
+<th style="text-align: left;">3</th>
+<th style="text-align: left;">4</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">voltage <span class="math inline">\(V\)</span> (V)</td>
+<td style="text-align: left;">2.1</td>
+<td style="text-align: left;">3.9</td>
+<td style="text-align: left;">6.2</td>
+<td style="text-align: left;">7.8</td>
+</tr>
+</tbody>
+</table></div>
+<p>The average loss <a href="#eq-average-loss">(7.7)</a> is <span class="math inline">\(F(c) = \tfrac14\sum_{i=1}^4\ell_i(c)\)</span> with <span class="math inline">\(\ell_i(c) = (V_i - cI_i)^2\)</span>.</p>
+<ol type="a">
+<li><p>Find the exact least-squares value of <span class="math inline">\(c\)</span> by setting <span class="math inline">\(F&#39;(c) = 0\)</span>.</p></li>
+<li><p>Find the derivative <span class="math inline">\(\ell_i&#39;(c)\)</span>.</p></li>
+<li><p>Do two steps of stochastic gradient descent <a href="#eq-sgd">(7.8)</a> with batches of one point, from <span class="math inline">\(c_0 = 0\)</span> with <span class="math inline">\(\alpha = 0.05\)</span>, using point 3 for the first step and point 1 for the second.</p></li>
+<li><p>Do one step of gradient descent with the full average <span class="math inline">\(F&#39;(c)\)</span>, from <span class="math inline">\(c_0 = 0\)</span> with <span class="math inline">\(\alpha = 0.05\)</span>.</p></li>
+<li><p>Explain why, with a fixed <span class="math inline">\(\alpha\)</span> and batches of one point, the stochastic iterates never settle exactly at the answer of (a).</p></li>
+</ol>
+<details>
+<summary>
+Solution
+</summary>
+<ol type="a">
+<li><p><span class="math inline">\(F&#39;(c) = -\tfrac12\sum_i I_i(V_i - cI_i) = 0\)</span> gives <span class="math inline">\(c = \sum_i I_iV_i/\sum_i I_i^2 = (2.1 + 7.8 + 18.6 + 31.2)/30 = 59.7/30 = 1.99\)</span> kΩ.</p></li>
+<li><p><span class="math inline">\(\ell_i&#39;(c) = -2I_i(V_i - cI_i)\)</span>.</p></li>
+<li><p>Step 1, point 3: <span class="math inline">\(\ell_3&#39;(0) = -2 \cdot 3 \cdot 6.2 = -37.2\)</span>, so <span class="math inline">\(c_1 = 0 + 0.05 \cdot 37.2 = 1.86\)</span>. Step 2, point 1: <span class="math inline">\(\ell_1&#39;(1.86) = -2 \cdot 1 \cdot (2.1 - 1.86) = -0.48\)</span>, so <span class="math inline">\(c_2 = 1.86 + 0.05 \cdot 0.48 = 1.884\)</span>.</p></li>
+<li><p><span class="math inline">\(F&#39;(0) = -\tfrac12 \cdot 59.7 = -29.85\)</span>, so <span class="math inline">\(c_1 = 0.05 \cdot 29.85 \approx 1.49\)</span>. This one step used all four points; the two stochastic steps in (c) used two points and came closer to <span class="math inline">\(1.99\)</span>.</p></li>
+<li><p>Each point has its own best value <span class="math inline">\(V_i/I_i\)</span>: <span class="math inline">\(2.1\)</span>, <span class="math inline">\(1.95\)</span>, <span class="math inline">\(2.07\)</span> and <span class="math inline">\(1.95\)</span>. At <span class="math inline">\(c = 1.99\)</span> the full gradient is zero, but the gradient of a single point is not, so a step with a fixed <span class="math inline">\(\alpha\)</span> moves <span class="math inline">\(c\)</span> away again. The iterates keep moving near <span class="math inline">\(1.99\)</span>; only a step size that shrinks to zero lets them settle.</p></li>
 </ol>
 </details>
 <h2 id="assignment">Assignment 7</h2>
@@ -9285,6 +9420,7 @@ Solution
 <li><a href="#gradient" id="toc-gradient">Several variables: gradient descent</a>
 <ul>
 <li><a href="#line-search" id="toc-line-search">Choosing the step as you go</a></li>
+<li><a href="#sgd" id="toc-sgd">Data-driven: a few data points at a time</a></li>
 </ul></li>
 <li><a href="#newtons-method-and-quasi-newton-methods" id="toc-newtons-method-and-quasi-newton-methods">Newton’s method and quasi-Newton methods</a></li>
 <li><a href="#nonlinear-fit" id="toc-nonlinear-fit">Data-driven: fitting a nonlinear model</a>

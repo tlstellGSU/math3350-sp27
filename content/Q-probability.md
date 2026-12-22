@@ -147,9 +147,9 @@ print("Var(A + B) =", (A + B).var(), "  sum of variances:", 1 + 1/12)
 print("Var(A + A) =", (A + A).var(), "  four times Var(A), not twice")
 ```
 
-**A random number of terms.** Let $T_1, T_2, \ldots$ be independent, each with the same distribution as $T$ and a finite mean, and let $N$ be a random count in $\{0, 1, 2, \ldots\}$ with a finite mean that is independent of all the $T_i$. Then the total $S = T_1 + \cdots + T_N$ has
+**A random number of terms.** Let $T_1, T_2, \ldots$ be independent, each with the same distribution as $T$ and a finite mean, and let $N$ be a random count in $\{0, 1, 2, \ldots\}$ that has a finite mean and is independent of all the $T_i$. Then the total $S = T_1 + \cdots + T_N$ has
 $$ \operatorname{E}[S] = \operatorname{E}[N]\,\operatorname{E}[T]. $$
-The reason: given $N = n$, linearity gives the total the mean $n\operatorname{E}[T]$, and averaging over $n$ with the weights $\Pr(N = n)$ (the law of total probability, applied to means) gives $\sum_n n\operatorname{E}[T]\Pr(N = n) = \operatorname{E}[N]\operatorname{E}[T]$. For example, roll a fair die and then toss that many fair coins. The expected number of heads is $3.5 \times \tfrac12 = 1.75$. [Chapter 10](10-markov.html), Problem 3, uses this rule for the total time a channel spends open over a random number of openings. There the hypothesis holds: by part 3 of the theorem on [the first of several exponential events](#exponential), how long an opening lasts is independent of how it ends, so the number of openings is independent of their lengths. The independence of $N$ from the terms matters: if you stop as soon as a term is large, the stopping rule depends on the terms and the formula can fail.
+The reason: given $N = n$, linearity gives the total the mean $n\operatorname{E}[T]$. Averaging over $n$ with the weights $\Pr(N = n)$ (the law of total probability, applied to means) gives $\sum_n n\operatorname{E}[T]\Pr(N = n) = \operatorname{E}[N]\operatorname{E}[T]$. For example, roll a fair die and then toss that many fair coins. The expected number of heads is $3.5 \times \tfrac12 = 1.75$. [Chapter 10](10-markov.html), Problem 3, uses this rule for the total time a channel spends open over a random number of openings. There the hypothesis holds: by part 3 of the theorem on [the first of several exponential events](#exponential), how long an opening lasts is independent of how it ends, so the number of openings is independent of their lengths. The independence of $N$ from the terms matters: if you stop as soon as a term is large, the stopping rule depends on the terms and the formula can fail.
 
 ### Covariance {#covariance}
 
@@ -249,7 +249,7 @@ The interval $\bar X_N \pm 1.96\,\operatorname{se}$ is an approximate **95% inte
 - The central limit theorem gives the statement that $\hat I$ is within two standard errors of $I$ about 95% of the time, for large $N$.
 - Chebyshev's inequality gives a guarantee for every $N$, with no limit: if $\sigma_f > 0$, then $\Pr(\lvert\hat I - I\rvert \ge 2\,V\sigma_f/\sqrt N) \le 1/4$. It is weaker, but it is not an approximation.
 
-Run the box below. It repeats a sample mean of $N$ exponential values (a skewed distribution with $\mu = \sigma = 1$) many times. The spread matches $\sigma/\sqrt N$ for every $N$. The 95% intervals built from $s$ cover the true mean noticeably less often than 95% for small $N$ (about 87% of the time at $N = 10$), and close to 95% by $N = 200$. The central limit theorem is a statement about large $N$.
+Run the box below. It computes the sample mean of $N$ exponential values (a skewed distribution with $\mu = \sigma = 1$), and repeats this many times. The spread matches $\sigma/\sqrt N$ for every $N$. The 95% intervals built from $s$ cover the true mean noticeably less often than 95% for small $N$ (about 87% of the time at $N = 10$), and close to 95% by $N = 200$. The central limit theorem is a statement about large $N$.
 
 ```{.python .live}
 N = 10   #@ slider 2 200 2
@@ -284,9 +284,9 @@ Some notes on the table:
 - A **Bernoulli** variable is the indicator of one event that has probability $p$. Its mean is $p$, and since $X^2 = X$, its variance is $p - p^2$.
 - A **binomial** variable counts the successes in $n$ independent Bernoulli$(p)$ trials. Any one order of $k$ successes and $n - k$ failures has probability $p^k(1 - p)^{n-k}$, by independence. The number of different orders is the **binomial coefficient**
   $$ \binom nk = \frac{n!}{k!\,(n - k)!}, $$
-  read "$n$ choose $k$", the number of ways to choose which $k$ of the $n$ trials are the successes. For example, exactly one affected child among four can happen in $\binom41 = \tfrac{4!}{1!\,3!} = 4$ orders (the affected child is the first, second, third or fourth), so its probability is $4\cdot\tfrac14\cdot\big(\tfrac34\big)^3 = \tfrac{27}{64}$. Similarly $\binom42 = 6$. The binomial variable is a sum $X_1 + \cdots + X_n$ of independent Bernoulli variables, so it is a sum $X_1 + \cdots + X_n$ of independent Bernoulli variables. Linearity gives the mean $np$, and the variance of a sum of independent variables gives $np(1 - p)$, with no algebra on the pmf.
+  read "$n$ choose $k$", the number of ways to choose which $k$ of the $n$ trials are the successes. For example, exactly one affected child among four can happen in $\binom41 = \tfrac{4!}{1!\,3!} = 4$ orders (the affected child is the first, second, third or fourth), so its probability is $4\cdot\tfrac14\cdot\big(\tfrac34\big)^3 = \tfrac{27}{64}$. Similarly $\binom42 = 6$. The binomial variable is a sum $X_1 + \cdots + X_n$ of independent Bernoulli variables. Linearity gives the mean $np$, and the variance of a sum of independent variables gives $np(1 - p)$, with no algebra on the pmf.
 - A **geometric** variable counts the trials up to and including the first success: $k - 1$ failures and then a success. Some books count only the failures, $0, 1, 2, \ldots$, which lowers the mean by $1$ to $(1 - p)/p$ and leaves the variance unchanged. The mean follows from the series $\sum_{k \ge 1} k q^{k-1} = 1/(1 - q)^2$ for $\lvert q\rvert < 1$ ([Appendix A.1](A-calculus.html#series)), with $q = 1 - p$.
-- A **Poisson** variable has mean $\sum_{k \ge 1} k e^{-\lambda}\lambda^k/k! = \lambda e^{-\lambda}\sum_{k \ge 1}\lambda^{k-1}/(k-1)! = \lambda$. It is the limit of the binomial for many trials with a small chance each: if $n \to \infty$ with $np = \lambda$ fixed, the Binomial$(n, p)$ pmf tends to the Poisson$(\lambda)$ pmf at each $k$. That is why counts of rare independent events, such as decays among a huge number of nuclei, photons from a faint star, or spikes from a neuron modeled as firing at a constant rate, are modeled as Poisson. Its standard deviation is $\sqrt\lambda$, so a count of about $\lambda$ has a relative uncertainty of about $1/\sqrt\lambda$. For large $\lambda$, a Poisson count is approximately normal with mean $\lambda$ and variance $\lambda$. The reason is the central limit theorem: for a whole number $\lambda$, split the time into $\lambda$ windows, each with mean count $1$; the count is then a sum of $\lambda$ independent Poisson$(1)$ counts, and the number of terms grows with $\lambda$. Practice 6(b) uses this.
+- A **Poisson** variable has mean $\sum_{k \ge 1} k e^{-\lambda}\lambda^k/k! = \lambda e^{-\lambda}\sum_{k \ge 1}\lambda^{k-1}/(k-1)! = \lambda$. It is the limit of the binomial for many trials with a small chance each: if $n \to \infty$ with $np = \lambda$ fixed, the Binomial$(n, p)$ pmf tends to the Poisson$(\lambda)$ pmf at each $k$. That is why counts of rare independent events are modeled as Poisson. Examples are decays among a huge number of nuclei, photons from a faint star, and spikes from a neuron modeled as firing at a constant rate. Its standard deviation is $\sqrt\lambda$, so a count of about $\lambda$ has a relative uncertainty of about $1/\sqrt\lambda$. For large $\lambda$, a Poisson count is approximately normal with mean $\lambda$ and variance $\lambda$. The reason is the central limit theorem: for a whole number $\lambda$, split the time into $\lambda$ windows, each with mean count $1$; the count is then a sum of $\lambda$ independent Poisson$(1)$ counts, and the number of terms grows with $\lambda$. Practice 6(c) uses this.
 - The **normal** distribution is the limit in the central limit theorem. If $X$ is Normal$(\mu, \sigma^2)$, then $Z = (X - \mu)/\sigma$ is standard normal. About 68% of its probability lies within one standard deviation of the mean, 95% within $1.96$, and 99.7% within three.
 
 The box below checks the means and variances in the table by simulation.
@@ -313,7 +313,7 @@ A continuous waiting time $T \ge 0$ is **exponential** with rate $\lambda > 0$ i
 
 $$ f(t) = \lambda e^{-\lambda t}, \qquad \Pr(T > t) = e^{-\lambda t} \qquad (t \ge 0). $$ {#eq:prob-exponential}
 
-Its mean is $1/\lambda$, its variance is $1/\lambda^2$, and its median is $\ln 2/\lambda$. The lifetime of a radioactive nucleus is exponential with the decay constant as its rate, and its median is the half-life. If events happen at random at a constant rate $\lambda$ (a **Poisson process**), the waiting times between events are independent and exponential with rate $\lambda$, and the number of events in a time $t$ is Poisson with mean $\lambda t$. The geometric distribution is its discrete analog.
+Its mean is $1/\lambda$, its variance is $1/\lambda^2$, and its median is $\ln 2/\lambda$. The lifetime of a radioactive nucleus is exponential with the decay constant as its rate, and its median is the half-life. If events happen at random at a constant rate $\lambda$ (a **Poisson process**), the waiting times between events are independent and exponential with rate $\lambda$, and the number of events in a time $t$ is Poisson with mean $\lambda t$. The geometric distribution is the discrete analog of the exponential.
 
 ::: {.callout .note title="Memorylessness"}
 If $T$ is exponential with rate $\lambda$, then for all $s, t \ge 0$,
@@ -373,41 +373,59 @@ print(f"P(S > 3 | S > 1) = {np.mean(S[S > 1] > 3):.4f},  P(S > 2) = {np.mean(S >
 
 (a) A child is not affected. What is the probability that it is a carrier?
 
-(b) The parents have four children. What is the probability that at least one is affected? That exactly one is?
+(b) The parents have four children. What is the probability that at least one is affected?
 
-(c) What are the mean and variance of the number of affected children among the four?
+(c) What is the probability that exactly one of the four is affected?
+
+(d) What is the mean of the number of affected children among the four?
+
+(e) What is the variance of the number of affected children among the four?
 
 <details><summary>Answer</summary>
 
 (a) The genotypes $AA$, $Aa$, $aa$ have probabilities $1/4$, $1/2$, $1/4$. By [[eq:prob-conditional]], $\Pr(Aa \mid \text{not } aa) = (1/2)/(3/4) = 2/3$.
 
-(b) The number affected is Binomial$(4, 1/4)$. $\Pr(\text{none}) = (3/4)^4 = 81/256$, so $\Pr(\text{at least one}) = 175/256 \approx 0.684$. $\Pr(\text{exactly one}) = 4\cdot\tfrac14\cdot(3/4)^3 = 108/256 \approx 0.422$.
+(b) The number affected is Binomial$(4, 1/4)$. $\Pr(\text{none}) = (3/4)^4 = 81/256$, so $\Pr(\text{at least one}) = 175/256 \approx 0.684$.
 
-(c) Mean $np = 1$, variance $np(1 - p) = 4\cdot\tfrac14\cdot\tfrac34 = 0.75$.
+(c) With the binomial model of (b), $\Pr(\text{exactly one}) = 4\cdot\tfrac14\cdot(3/4)^3 = 108/256 \approx 0.422$.
+
+(d) Mean $np = 1$.
+
+(e) Variance $np(1 - p) = 4\cdot\tfrac14\cdot\tfrac34 = 0.75$.
 </details>
 
 **2. (Physics.)** A Geiger counter near a weak source records decays at an average of $2$ per $10$ seconds. Model the counts as Poisson. (The numbers are hypothetical. Use $e^{-2} \approx 0.135$ and $\sqrt{20} \approx 4.47$.)
 
-(a) What is the probability of no counts in a 10-second window? Of at least $3$?
+(a) What is the probability of no counts in a 10-second window?
 
-(b) In a 100-second window the counter records $30$ decays. How many standard deviations is that above the mean? Is it surprising?
+(b) What is the probability of at least $3$ counts in a 10-second window?
+
+(c) In a 100-second window the counter records $30$ decays. How many standard deviations is that above the mean?
+
+(d) Is a count of $30$ in 100 seconds surprising?
 
 <details><summary>Answer</summary>
 
-(a) With $\lambda = 2$, $\Pr(0) = e^{-2} \approx 0.135$. $\Pr(\ge 3) = 1 - e^{-2}(1 + 2 + 2^2/2) = 1 - 5e^{-2} \approx 0.32$.
+(a) With $\lambda = 2$, $\Pr(0) = e^{-2} \approx 0.135$.
 
-(b) In 100 s the count is Poisson with mean $20$ and standard deviation $\sqrt{20} \approx 4.47$. The excess $10$ is $10/4.47 \approx 2.2$ standard deviations. The exact Poisson probability of $30$ or more is about $0.022$, so it is unusual but not impossible: in about 1 window in 46 it happens by chance. Record more windows before concluding that the rate changed.
+(b) $\Pr(\ge 3) = 1 - e^{-2}(1 + 2 + 2^2/2) = 1 - 5e^{-2} \approx 0.32$.
+
+(c) In 100 s the count is Poisson with mean $20$ and standard deviation $\sqrt{20} \approx 4.47$. The excess $10$ is $10/4.47 \approx 2.2$ standard deviations.
+
+(d) The exact Poisson probability of $30$ or more is about $0.022$, so it is unusual but not impossible: in about 1 window in 46 it happens by chance. Record more windows before concluding that the rate changed.
 </details>
 
-**3. (Neuroscience.)** A neuron is modeled as firing at random at a constant rate of $20$ spikes per second, so that its spikes form a Poisson process (a common simplification; the rate is hypothetical).
-
-(Use $e^{-1} \approx 0.368$ and $\sqrt{0.8} \approx 0.894$.)
+**3. (Neuroscience.)** A neuron is modeled as firing at random at a constant rate of $20$ spikes per second, so that its spikes form a Poisson process (a common simplification; the rate is hypothetical). Use $e^{-1} \approx 0.368$ and $\sqrt{0.8} \approx 0.894$.
 
 (a) What is the probability that there is no spike in a 50 ms window?
 
 (b) There has been no spike for 50 ms. What is the probability that there is none in the next 50 ms either?
 
-(c) The spike count in 1 s is recorded on $25$ independent trials. What are the mean and variance of one trial's count? What is the standard error of the average count over the 25 trials?
+(c) The spike count in 1 s is recorded on $25$ independent trials. What is the mean of one trial's count?
+
+(d) What is the variance of one trial's count?
+
+(e) What is the standard error of the average count over the 25 trials?
 
 <details><summary>Answer</summary>
 
@@ -415,82 +433,106 @@ print(f"P(S > 3 | S > 1) = {np.mean(S[S > 1] > 3):.4f},  P(S > 2) = {np.mean(S >
 
 (b) The same, $e^{-1} \approx 0.368$, by memorylessness. The neuron in this model does not "build up" to a spike.
 
-(c) The count is Poisson with mean $20$ and variance $20$. The average of 25 independent counts has standard error $\sqrt{20/25} \approx 0.894$ spikes. (A real neuron's count variance often differs from its mean, which is one way to test the Poisson model.)
+(c) The count is Poisson with mean $20$.
+
+(d) A Poisson count has variance equal to its mean, so the variance is $20$.
+
+(e) The average of 25 independent counts has standard error $\sqrt{20/25} \approx 0.894$ spikes. (A real neuron's count variance often differs from its mean, which is one way to test the Poisson model.)
 </details>
 
-**4. (Chemistry.)** A molecule A can react by two independent first-order channels, $\mathrm A \to \mathrm B$ with rate constant $k_1 = 0.3$ s⁻¹ and $\mathrm A \to \mathrm C$ with $k_2 = 0.1$ s⁻¹. Treat the time to each reaction as exponential. (The rate constants are hypothetical.)
+**4. (Chemistry.)** A molecule A can react by two independent first-order channels, $\mathrm A \to \mathrm B$ with rate constant $k_1 = 0.3$ s⁻¹ and $\mathrm A \to \mathrm C$ with $k_2 = 0.1$ s⁻¹. Treat the time to each reaction as exponential. (The rate constants are hypothetical. Use $\ln 2 \approx 0.693$.)
 
-(a) What is the distribution of the lifetime of one molecule of A? Find its mean and its half-life.
+(a) What is the distribution of the lifetime of one molecule of A?
 
-(b) What fraction of the molecules become B?
+(b) Find the mean lifetime.
 
-(c) Does a molecule that has lasted 5 s have a different chance of becoming B than a new one?
+(c) Find the half-life.
 
-(Use $\ln 2 \approx 0.693$.)
+(d) What fraction of the molecules become B?
+
+(e) Does a molecule that has lasted 5 s have a different chance of becoming B than a new one?
 
 <details><summary>Answer</summary>
 
-(a) The lifetime is the minimum of the two channel times, so it is exponential with rate $k_1 + k_2 = 0.4$ s⁻¹. The mean is $1/0.4 = 2.5$ s and the half-life is $\ln 2/0.4 \approx 1.73$ s.
+(a) The lifetime is the minimum of the two channel times, so it is exponential with rate $k_1 + k_2 = 0.4$ s⁻¹.
 
-(b) $k_1/(k_1 + k_2) = 0.3/0.4 = 0.75$.
+(b) The mean is $1/0.4 = 2.5$ s.
 
-(c) No. By part 3 of the theorem on the first of several exponential events, which channel fires is independent of when it fires, so the probability is $0.75$ at every age.
+(c) The half-life is $\ln 2/0.4 \approx 1.73$ s.
+
+(d) $k_1/(k_1 + k_2) = 0.3/0.4 = 0.75$.
+
+(e) No. By part 3 of the theorem on the first of several exponential events, which channel fires is independent of when it fires, so the probability is $0.75$ at every age.
 </details>
 
-**5. (Engineering reliability.)** Two identical pumps fail independently, each after an exponential time with rate $\lambda = 10^{-3}$ per hour.
+**5. (Engineering reliability.)** Two identical pumps fail independently, each after an exponential time with rate $\lambda = 10^{-3}$ per hour. (Use $e^{-1/2} \approx 0.607$ and $e^{-1} \approx 0.368$.)
 
-(a) A system that needs **both** pumps (in series) fails at the first failure. What is the distribution of its lifetime? What is its mean, and its probability of running 500 hours?
+(a) A system that needs **both** pumps (in series) fails at the first failure. What is the distribution of its lifetime?
 
-(b) A system that needs **either** pump (in parallel) fails at the second failure. What is its probability of running 500 hours?
+(b) What is the mean lifetime of the series system?
 
-(c) Use memorylessness to find the mean lifetime of the parallel system.
+(c) What is the probability that the series system runs for more than 500 hours?
 
-(Use $e^{-1/2} \approx 0.607$ and $e^{-1} \approx 0.368$.)
+(d) A system that needs **either** pump (in parallel) fails at the second failure. What is the probability that it runs for more than 500 hours?
+
+(e) Use memorylessness to find the mean lifetime of the parallel system.
 
 <details><summary>Answer</summary>
 
-(a) Exponential with rate $2\lambda = 2\times10^{-3}$ per hour, so the mean is $500$ hours. $\Pr(T > 500) = e^{-1} \approx 0.368$.
+(a) Exponential with rate $2\lambda = 2\times10^{-3}$ per hour.
 
-(b) One pump survives 500 h with probability $R = e^{-0.5} \approx 0.607$. Both fail with probability $(1 - R)^2$, by independence, so the system survives with probability $1 - (1 - R)^2 \approx 0.845$.
+(b) With the rate from (a), the mean is $500$ hours.
 
-(c) The first failure comes after a mean of $1/(2\lambda) = 500$ h. At that moment the other pump is, by memorylessness, as good as new, so it lasts a further $1/\lambda = 1000$ h on average. By linearity the mean lifetime is $1500$ h.
+(c) $\Pr(T > 500) = e^{-1} \approx 0.368$.
+
+(d) One pump survives 500 h with probability $R = e^{-0.5} \approx 0.607$. Both fail with probability $(1 - R)^2$, by independence, so the system survives with probability $1 - (1 - R)^2 \approx 0.845$.
+
+(e) The first failure comes after a mean of $1/(2\lambda) = 500$ h. At that moment the other pump is, by memorylessness, as good as new, so it lasts a further $1/\lambda = 1000$ h on average. By linearity the mean lifetime is $1500$ h.
 </details>
 
 **6. (Astronomy.)** A camera collects photons from a faint star. In one exposure the count is Poisson with mean $400$.
 
-(a) What is the standard deviation of one count, and its relative uncertainty?
+(a) What is the standard deviation of one count?
 
-(b) Give an approximate 95% range for one count.
+(b) What is the relative uncertainty of one count?
 
-(c) How many independent exposures must be averaged for a relative standard error of 1%?
+(c) Give an approximate 95% range for one count.
+
+(d) How many independent exposures must be averaged for a relative standard error of 1%?
 
 <details><summary>Answer</summary>
 
-(a) $\sqrt{400} = 20$ photons, or $20/400 = 5\%$.
+(a) $\sqrt{400} = 20$ photons.
 
-(b) A Poisson count with a large mean is close to normal (it is a sum of many independent counts, so the central limit theorem applies). So $400 \pm 1.96\cdot 20$, about $361$ to $439$; with "two standard errors", $360$ to $440$. The exact Poisson probability of $360$ to $440$ is about $0.957$.
+(b) $20/400 = 5\%$.
 
-(c) The average of $N$ exposures has standard error $20/\sqrt N$, so the relative standard error is $0.05/\sqrt N = 0.01$ when $\sqrt N = 5$, that is, $N = 25$. This is the same as one exposure 25 times as long, with mean $10^4$ and relative uncertainty $1/\sqrt{10^4} = 1\%$.
+(c) A Poisson count with a large mean is close to normal (it is a sum of many independent counts, so the central limit theorem applies). So $400 \pm 1.96\cdot 20$, about $361$ to $439$; with "two standard errors", $360$ to $440$. The exact Poisson probability of $360$ to $440$ is about $0.957$.
+
+(d) The average of $N$ exposures has standard error $20/\sqrt N$, so the relative standard error is $0.05/\sqrt N = 0.01$ when $\sqrt N = 5$, that is, $N = 25$. This is the same as one exposure 25 times as long, with mean $10^4$ and relative uncertainty $1/\sqrt{10^4} = 1\%$.
 </details>
 
 **7. (Monte Carlo.)** Estimate $I = \int_0^1 x^2\,dx$ by Monte Carlo with $N = 1125$ uniform points, as in [[thm:quad-mc]].
 
-(a) Find $\sigma_f^2$ for $f(x) = x^2$ on $[0, 1]$, and the standard error of the estimate.
+(a) Find $\sigma_f^2$ for $f(x) = x^2$ on $[0, 1]$.
 
-(b) Use Chebyshev's inequality to bound the probability that the estimate is off by $0.05$ or more.
+(b) Find the standard error of the estimate.
 
-(c) How many points give a standard error of $0.001$?
+(c) Use Chebyshev's inequality to bound the probability that the estimate is off by $0.05$ or more.
+
+(d) How many points give a standard error of $0.001$?
 
 <details><summary>Answer</summary>
 
-(a) $V = 1$ and $\mu_f = 1/3$. By [[eq:prob-variance]], $\sigma_f^2 = \int_0^1 x^4\,dx - (1/3)^2 = 1/5 - 1/9 = 4/45 \approx 0.0889$. The standard error is $\sqrt{4/(45\cdot 1125)} = 2/225 \approx 0.0089$, since $45\cdot 1125 = 225^2$.
+(a) $V = 1$ and $\mu_f = 1/3$. By [[eq:prob-variance]], $\sigma_f^2 = \int_0^1 x^4\,dx - (1/3)^2 = 1/5 - 1/9 = 4/45 \approx 0.0889$.
 
-(b) $\Pr(\lvert\hat I - I\rvert \ge 0.05) \le \sigma_f^2/(N\cdot 0.05^2) = \dfrac{4/45}{1125/400} = \dfrac{1600}{50625} \approx 0.032$. That is a guarantee. The central limit theorem suggests far less: $0.05$ is $5.6$ standard errors, and a normal variable is that far out with probability about $2\times10^{-8}$.
+(b) With $\sigma_f^2$ from (a), the standard error is $\sqrt{4/(45\cdot 1125)} = 2/225 \approx 0.0089$, since $45\cdot 1125 = 225^2$.
 
-(c) $\sigma_f/\sqrt N = 0.001$ gives $N = \sigma_f^2/10^{-6} \approx 8.9\times10^4$.
+(c) $\Pr(\lvert\hat I - I\rvert \ge 0.05) \le \sigma_f^2/(N\cdot 0.05^2) = \dfrac{4/45}{1125/400} = \dfrac{1600}{50625} \approx 0.032$. That is a guarantee. The central limit theorem suggests far less: $0.05$ is $5.6$ standard errors, and a normal variable is that far out with probability about $2\times10^{-8}$.
+
+(d) $\sigma_f/\sqrt N = 0.001$ gives $N = \sigma_f^2/10^{-6} \approx 8.9\times10^4$.
 </details>
 
-**8. (Ecology.)** In a study area, $60\%$ of a bird species' nests are in forest and $40\%$ in grassland. A forest nest succeeds (fledges at least one chick) with probability $0.5$, a grassland nest with probability $0.3$. (The numbers are hypothetical.)
+**8. (Ecology.)** In a study area, $60\%$ of a bird species' nests are in forest and $40\%$ in grassland. A nest succeeds if it fledges at least one chick. A forest nest succeeds with probability $0.5$, and a grassland nest with probability $0.3$. (The numbers are hypothetical.)
 
 (a) What fraction of nests succeed?
 

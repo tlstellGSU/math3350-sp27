@@ -7,6 +7,7 @@ title: "Interpolation and Least Squares"
 - Build polynomial and spline interpolants, and explain why high-degree polynomials can fail.
 - Derive and solve a linear least-squares problem, and read its residuals.
 - Test a fit on data it has not seen.
+- Give a 95% interval and a p-value for a fitted slope, and check the p-value by simulation.
 :::
 
 ::: {.callout .prereq title="What you need"}
@@ -16,7 +17,7 @@ title: "Interpolation and Least Squares"
 - A minimum of a smooth function of several variables has a zero gradient ([Appendix A.2](B-multivariable.html#critical)).
 - Matrix products, the transpose and the $2 \times 2$ inverse ([Appendix A.3](C-linear-algebra.html#maps)); orthogonality and the projection picture of least squares ([Appendix A.3](C-linear-algebra.html#orthogonal)); positive definite matrices ([Appendix A.3](C-linear-algebra.html#definite)). Rank–nullity is used only in an optional proof.
 - The gradient of $\mathbf b^{\mathsf T}\mathbf c$ and of $\mathbf c^{\mathsf T}M\mathbf c$ ([Appendix A.2](B-multivariable.html#gradient)).
-- Variance and covariance, for the standard errors of a fit ([Appendix A.5](Q-probability.html#expectation)).
+- Variance and covariance, for the standard errors of a fit, and the 95% interval for a mean ([Appendix A.5](Q-probability.html#expectation)).
 
 If any of these is unfamiliar, read that section first. [Appendix C.1](M-readiness.html) has a short self-check.
 :::
@@ -31,7 +32,7 @@ If any of these is unfamiliar, read that section first. [Appendix C.1](M-readine
 
 ::: {.callout .plan title="One week"}
 1. Interpolation: polynomials and splines
-2. Least squares, residuals and held-out data
+2. Least squares, residuals, held-out data, and whether a trend is real
 :::
 
 ## Two different jobs
@@ -74,7 +75,7 @@ Let $x_0, \ldots, x_n$ be distinct real numbers, and let $y_0, \ldots, y_n$ be a
 
 </details>
 
-In the language of linear algebra, the theorem says that the $(n+1) \times (n+1)$ system for the coefficients of $p$ in the basis $1, x, \ldots, x^n$ always has exactly one solution, so its matrix (the Vandermonde matrix) is invertible when the nodes are distinct.
+In the language of linear algebra, write $p$ in the basis $1, x, \ldots, x^n$. The theorem says that the $(n+1) \times (n+1)$ system for its coefficients always has exactly one solution. So the matrix of that system, the Vandermonde matrix, is invertible when the nodes are distinct.
 
 ![Left: the four basis polynomials for the points 0, 1, 2 and 3. Each is 1 at its own point and 0 at the others. Right: scaled by the data and added, they give the interpolant.](fig:lagrange)
 
@@ -174,7 +175,7 @@ Since $p$ has degree at most $n$, $p^{(n+1)} = 0$. Since $\omega$ is a polynomia
 
 </details>
 
-The point $\xi$ depends on $x$ and is unknown. If $x$ lies outside the nodes, $I$ is larger than the interval of the nodes, and $|\omega(x)|$ grows quickly: that is why extrapolation with a polynomial is risky.
+The point $\xi$ depends on $x$ and is unknown. If $x$ lies outside the nodes, $I$ is larger than the interval of the nodes, and the product $|\omega(x)|$, where $\omega(x) = \prod_{i=0}^n (x - x_i)$, grows quickly. That is why extrapolation with a polynomial is risky.
 
 Of the two factors in [[eq:interp-error]], we control only the product $\omega(x)$, through the choice of nodes. For equally spaced points it is much larger near the ends than in the middle. The **Chebyshev points**
 
@@ -183,7 +184,8 @@ $$ x_i = \cos\frac{(2i+1)\pi}{2(n+1)}, \qquad i = 0, \ldots, n, $$ {#eq:chebyshe
 make its largest value on $[-1, 1]$ as small as possible, namely $2^{-n}$.
 
 ![The product in the error formula for 11 points. Equal spacing gives large values near the ends. Chebyshev points, which crowd toward the ends, spread the error evenly.](fig:node-polynomial)
- Runge's function shows what that can do:
+
+Runge's function shows what that can do:
 
 ```{.python .live}
 n = 11   #@ slider 3 25 2
@@ -218,7 +220,7 @@ With equal spacing, adding points makes the error *grow*. Chebyshev points crowd
 
 ## Splines {#splines}
 
-The simplest idea is to join the points with straight lines. Its error is at most $\tfrac{h^2}{8}\max|f''|$, but it has corners. A **cubic spline** uses a separate cubic between each pair of neighboring points, joined so that the function and its first two derivatives are continuous. Each piece has low degree, so it cannot oscillate wildly.
+The simplest idea is to join the points with straight lines. The resulting broken line has error at most $\tfrac{h^2}{8}\max|f''|$, but it has corners. A **cubic spline** uses a separate cubic between each pair of neighboring points, joined so that the function and its first two derivatives are continuous. Each piece has low degree, so it cannot oscillate wildly.
 
 Count the conditions. With $n$ intervals there are $4n$ coefficients. Matching the values at both ends of each interval gives $2n$ equations, and matching the first and second derivatives at the $n-1$ inner points gives $2(n-1)$ more. That is $4n - 2$, so two extra conditions are needed. A **natural** spline sets the second derivative to zero at both ends. SciPy's default, **not-a-knot**, makes the third derivative continuous at the first and last inner points.
 
@@ -367,7 +369,7 @@ $$ A^{\mathsf T} A\, \mathbf c = A^{\mathsf T}\mathbf y. $$ {#eq:normal}
 
 They say that the residual vector is perpendicular to every column of $A$. The matrix of second derivatives is $2A^{\mathsf T}A$, which is positive definite when the columns of $A$ are independent, so this is a minimum. The model must be linear in the *coefficients*, but the columns can be any functions of $x$, such as $x^2$, $\sin x$ or $e^{-x}$.
 
-The derivation shows that a minimizer must solve the normal equations. The theorem below gives the converse, and says when the answer is unique, without any calculus.
+The derivation shows that a minimizer must solve the normal equations. The theorem below proves the converse without calculus, and says when the answer is unique.
 
 ::: {.theorem #thm:fit-normal title="Least squares and the normal equations"}
 Let $A$ be an $m \times p$ matrix and $\mathbf y$ a vector in $\mathbb R^m$.
@@ -401,7 +403,7 @@ For a straight line, the two equations can be solved by hand. With means $\bar x
 
 $$ c_1 = \frac{\sum_i (x_i - \bar x)(y_i - \bar y)}{\sum_i (x_i - \bar x)^2}, \qquad c_0 = \bar y - c_1\bar x. $$ {#eq:line-fit}
 
-**By hand.** For $(0, 1)$, $(1, 2)$, $(2, 2)$ and $(3, 4)$: $\bar x = 1.5$ and $\bar y = 2.25$. The sums are $4.5$ and $5$, so $c_1 = 0.9$ and $c_0 = 2.25 - 1.35 = 0.9$. The residuals are $0.1, 0.2, -0.7, 0.4$, and they add to zero.
+**By hand.** For $(0, 1)$, $(1, 2)$, $(2, 2)$ and $(3, 4)$: $\bar x = 1.5$ and $\bar y = 2.25$. The numerator and denominator of [[eq:line-fit]] are $4.5$ and $5$, so $c_1 = 0.9$ and $c_0 = 2.25 - 1.35 = 0.9$. The residuals are $0.1, 0.2, -0.7, 0.4$, and they add to zero.
 
 ::: {.algorithm #alg:least-squares title="Linear least squares"}
 Input: data $(x_1, y_1), \ldots, (x_m, y_m)$ and basis functions $\phi_1, \ldots, \phi_p$ with $p < m$
@@ -460,16 +462,81 @@ print("spread of slopes in 2000 experiments:", np.std(slopes))
 print("formula with the true sigma = 1:     ", np.sqrt(np.linalg.inv(A.T @ A)[1, 1]))
 ```
 
+### Data-driven: is the trend real? {#inference}
+
+A standard error says how much a coefficient would vary from one data set to the next. Two questions follow. What range of values does the true slope probably lie in, and could the true slope be zero, with the trend we see produced by noise alone? This section answers both with the standard tools of statistics, and then checks the answer by simulation.
+
+**A 95% interval.** [Appendix A.5](Q-probability.html#mean) builds the interval $\bar X \pm 1.96\,\mathrm{se}$ for a mean of many values. Two things change for a fitted coefficient $c_j$ with $m$ points and $p$ coefficients. The standard deviation $\sigma$ is estimated from only $m - p$ residuals, and the estimate itself varies from one data set to the next. If the errors are independent and normally distributed, with mean zero and equal variances, then $(c_j - c_j^{\text{true}})/\mathrm{se}_j$ has **Student's $t$ distribution** with $m - p$ degrees of freedom ([Student, 1908](L-references.html#student)). It is shaped like the standard normal but has heavier tails, and it approaches the normal as $m - p$ grows. So the 95% interval is
+
+$$ c_j \pm t^*\,\mathrm{se}_j, \qquad t^* = \text{the 97.5th percentile of the } t \text{ distribution with } m - p \text{ degrees of freedom}. $$ {#eq:t-interval}
+
+The value $t^*$ comes from a table or from `scipy.stats.t.ppf(0.975, m - p)`. It is $4.30$ for 2 degrees of freedom, $2.05$ for 28, and $1.96$ in the limit.
+
+**A test of "no trend".** Suppose that the true slope were zero. Then $t = c_1/\mathrm{se}_1$ would have the $t$ distribution with $m - p$ degrees of freedom. The **p-value** is the probability, under that assumption, of a $|t|$ at least as large as the one observed. A small p-value, conventionally below $0.05$, says that data like ours would be rare if there were no trend. The test and the interval agree: the p-value is below $0.05$ exactly when the 95% interval does not contain zero. A p-value is *not* the probability that the slope is zero, and a large one does not show that the slope is zero. It may only mean that there are too few data to tell.
+
+**How much does the line explain?** The **coefficient of determination**
+
+$$ R^2 = 1 - \frac{\sum_i r_i^2}{\sum_i (y_i - \bar y)^2} $$ {#eq:r-squared}
+
+is the fraction of the variation of $y$ about its mean that the fit accounts for. For a straight line it equals $r^2$, the square of the correlation coefficient of $x$ and $y$. A trend can be real and still explain little of the variation.
+
+The box below asks whether a flowering plant now blooms earlier in spring. The bloom dates are simulated, with a true trend of $-0.15$ days per year and year-to-year noise with a standard deviation of 4 days. The data are kept in a **pandas** `DataFrame`, a table with named columns, and `describe()` prints the basic statistics of each column. Then `scipy.stats.linregress` fits the line and returns the slope, its standard error, $r$ and the p-value. The code also computes the interval [[eq:t-interval]] and the statistic $t$ itself.
+
+```{.python .live}
+import pandas as pd
+from scipy import stats
+
+n_years = 30   #@ slider 10 60 5
+rng = np.random.default_rng(7)
+years = np.arange(1995, 1995 + n_years)
+bloom = np.round(110 - 0.15 * (years - 1995) + rng.normal(0, 4, n_years))   # simulated days of the year
+df = pd.DataFrame({"year": years, "bloom_day": bloom})
+print(df.describe().round(2))
+
+fit = stats.linregress(df["year"], df["bloom_day"])
+dof = n_years - 2
+tstar = stats.t.ppf(0.975, dof)
+print(f"\nslope {fit.slope:.3f} ± {fit.stderr:.3f} days per year (one standard error)")
+print(f"95% interval for the slope: {fit.slope - tstar * fit.stderr:.3f} to {fit.slope + tstar * fit.stderr:.3f}")
+print(f"t = {fit.slope / fit.stderr:.2f} with {dof} degrees of freedom, p-value {fit.pvalue:.4f}")
+print(f"R^2 = {fit.rvalue**2:.2f}")
+```
+
+With 30 years, the slope is $-0.233 \pm 0.070$ days per year, and the 95% interval runs from $-0.376$ to $-0.089$. It does not contain zero, and the p-value is $0.0025$. The interval does contain the true value $-0.15$. Yet $R^2 = 0.28$: the trend accounts for only about a quarter of the year-to-year scatter. Move the slider down to 10 or 15 years. The noise is the same, but the interval widens until it contains zero, and the p-value rises.
+
+**Check it by simulation.** The p-value rests on assumptions about the errors. A **permutation test** needs fewer. If the bloom date did not depend on the year, then every way of matching the dates to the years would be equally likely. So shuffle the dates many times, refit, and count how often a shuffled slope is at least as steep as the real one. The fraction is a p-value computed by simulation instead of from a formula.
+
+```{.python .live}
+shuffled = np.array([np.polyfit(years, rng.permutation(bloom), 1)[0] for _ in range(10_000)])
+print(f"permutation p-value: {np.mean(np.abs(shuffled) >= abs(fit.slope)):.4f}")
+print(f"t-test p-value:      {fit.pvalue:.4f}")
+plt.figure()
+plt.hist(shuffled, bins=50, color="0.7")
+plt.axvline(fit.slope, color="C3", label="observed slope")
+plt.xlabel("slope of shuffled data (days per year)"); plt.ylabel("count")
+plt.legend(); plt.tight_layout(); plt.show()
+```
+
+The permutation test gives a p-value of about $0.002$, close to the $t$ test's $0.0025$. Two methods built on different assumptions agree, which is the same kind of check as comparing a formula with a simulation earlier in this section.
+
+::: {.callout .warning title="What a test cannot tell you"}
+A small p-value says that a trend is unlikely to be noise. It does not say that the trend is large, that a straight line is the right model, or what causes it. Plot the residuals, and ask whether the model makes sense. Running many tests and reporting only the ones with small p-values makes "significant" results appear by chance.
+:::
+
 ::: {.callout .quiz title="Check yourself"}
 1. In the hand example above, the residuals add to zero. Would they for the model $y \approx c_1 x$, with no constant term? What do the normal equations guarantee instead?
 2. You fit $y \approx c_0 + c_1x + c_2(2x + 1)$. What does [[thm:fit-normal]] say about the coefficients, and about the fitted values?
 3. Why can adding a basis function never increase the sum of squared residuals on the data used in the fit?
+4. A straight line fitted to 6 points has slope $2.0$ with standard error $0.5$. The 97.5th percentile of the $t$ distribution with 4 degrees of freedom is $2.776$. Give the 95% interval for the slope. Is the trend significant at the 0.05 level?
+5. A different fit gives a p-value of $0.3$ for its slope. Does that show that the slope is zero?
 
 <details><summary>Answers</summary>
 
 1. Not in general. With one column $\mathbf x$, the normal equation is $\mathbf x^{\mathsf T}\mathbf r = 0$, that is, $\sum_i x_i r_i = 0$. The residuals add to zero when a column of ones is among the columns of $A$.
 2. The third column equals the first plus twice the second, so the columns are dependent. A minimizer exists but is not unique: infinitely many coefficient vectors give the same, smallest, residual. The fitted values $A\hat{\mathbf c}$ are the same for all of them.
-3. The larger model contains the smaller one: set the new coefficient to zero. A minimum over a larger set cannot be larger. This is why the error on the fitted data never rises as the degree rises, in the forecasting example below.
+3. The larger model contains the smaller one: set the new coefficient to zero. A minimum over a larger set cannot be larger. This is why, in the forecasting example below, the error on the fitted data never rises as the degree rises.
+4. There are $6 - 2 = 4$ degrees of freedom, so the interval is $2.0 \pm 2.776 \cdot 0.5 = 2.0 \pm 1.39$, from $0.61$ to $3.39$. It does not contain zero, so the p-value is below $0.05$ and the trend is significant at that level.
+5. No. It says only that data like these would be common if the slope were zero. The slope may be small, or the data too few or too noisy to detect it. The 95% interval, which contains zero here, shows which slopes are still possible.
 
 </details>
 :::
@@ -480,7 +547,7 @@ Now a harder question. Using the censuses from 1910 to 1990 only, predict 2000, 
 
 - **Data-driven, flexible:** a polynomial of high degree
 - **Data-driven, simple:** a parabola
-- **Model-driven:** exponential growth $P = P_0 e^{a s}$, with $s = (t - 1910)/10$ in decades and $a$ the growth rate per decade, which is linear after taking logarithms: $\ln P = \ln P_0 + a s$
+- **Model-driven:** exponential growth $P = P_0 e^{a s}$, with $s = (t - 1910)/10$ in decades and $a$ the growth rate per decade. Taking logarithms makes it linear: $\ln P = \ln P_0 + a s$
 
 ```{.python .live}
 degree = 6   #@ slider 1 8 1
@@ -531,6 +598,7 @@ Interpolation is the first step of approximation theory, which asks how well, an
 | You choose where to sample a smooth function | polynomial at Chebyshev points |
 | Noisy data, model linear in its coefficients | linear least squares |
 | Noisy data, model nonlinear in its parameters | [Chapter 7](07-optimization.html) |
+| Is a fitted trend real? | $t$ interval and p-value; check with a permutation test |
 
 **References and further reading** (optional; full details in [Appendix C.5](L-references.html)): [Brown](L-references.html#brown), Ch. 12; [Stanescu and Lee](L-references.html#stanescu), Ch. 6; [Mitsotakis](L-references.html#mitsotakis), Ch. 6; [Kutz](L-references.html#kutz), 4.1–4.3. Hermite interpolation ([Mitsotakis](L-references.html#mitsotakis), 6.3) and bilinear interpolation ([Brown](L-references.html#brown), 12.8) are optional.
 
@@ -544,23 +612,35 @@ These problems are similar in scope to exam questions: about 10–15 minutes eac
 |:--|:--|:--|:--|:--|
 | temperature $T$ (°C) | 12.1 | 14.8 | 17.9 | 20.6 |
 
-(a) Fit $T \approx c_0 + c_1 z$ by least squares, using [[eq:line-fit]]. What is the geothermal gradient in °C per km?
+(a) Fit $T \approx c_0 + c_1 z$ by least squares, using [[eq:line-fit]].
 
-(b) Compute the residuals and check that they add to zero. Then prove that the residuals of *every* least-squares fit whose basis includes the constant function 1 add to zero.
+(b) Using the fit from (a), what is the geothermal gradient in °C per km?
 
-(c) For a straight line, show that $[(A^{\mathsf T}A)^{-1}]_{22} = 1/\sum_i (z_i - \bar z)^2$. *Hint:* use the $2 \times 2$ inverse formula and the identity $m\sum z_i^2 - (\sum z_i)^2 = m\sum (z_i - \bar z)^2$. Use [[eq:covariance]], with $\sigma^2$ estimated by $S/(m - p)$, to find the standard error of the slope.
+(c) Compute the residuals of the fit from (a), and check that they add to zero.
+
+(d) Prove that the residuals of *every* least-squares fit whose basis includes the constant function 1 add to zero.
+
+(e) For a straight line, show that $[(A^{\mathsf T}A)^{-1}]_{22} = 1/\sum_i (z_i - \bar z)^2$. *Hint:* use the $2 \times 2$ inverse formula and the identity $m\sum z_i^2 - (\sum z_i)^2 = m\sum (z_i - \bar z)^2$.
+
+(f) Using (e) and [[eq:covariance]], with $\sigma^2$ estimated by $S/(m - p)$, find the standard error of the slope.
 
 <details><summary>Solution</summary>
 
-(a) $\bar z = 1.5$ and $\bar T = 65.4/4 = 16.35$. The deviations of $T$ are $-4.25, -1.55, 1.55, 4.25$, so $\sum (z_i - \bar z)(T_i - \bar T) = 6.375 + 0.775 + 0.775 + 6.375 = 14.3$, and $\sum (z_i - \bar z)^2 = 5$. Then $c_1 = 2.86$ °C per 100 m, and $c_0 = 16.35 - 2.86 \cdot 1.5 = 12.06$ °C. The gradient is $28.6$ °C per km.
+(a) $\bar z = 1.5$ and $\bar T = 65.4/4 = 16.35$. The deviations of $T$ are $-4.25, -1.55, 1.55, 4.25$, so $\sum (z_i - \bar z)(T_i - \bar T) = 6.375 + 0.775 + 0.775 + 6.375 = 14.3$, and $\sum (z_i - \bar z)^2 = 5$. Then $c_1 = 2.86$ °C per 100 m, and $c_0 = 16.35 - 2.86 \cdot 1.5 = 12.06$ °C.
 
-(b) The fitted values are $12.06, 14.92, 17.78, 20.64$, so the residuals are $0.04, -0.12, 0.12, -0.04$, which add to 0. In general, if the first column of $A$ is all ones, the first row of the normal equations $A^{\mathsf T}\mathbf r = \mathbf 0$ ([[thm:fit-normal]]) reads $\sum_i r_i = 0$.
+(b) The gradient is $28.6$ °C per km.
 
-(c) $A^{\mathsf T}A = \begin{pmatrix} m & \sum z_i \\ \sum z_i & \sum z_i^2 \end{pmatrix}$, whose determinant is $m\sum z_i^2 - (\sum z_i)^2 = m\sum (z_i - \bar z)^2$. The $(2,2)$ entry of the inverse is $m$ divided by the determinant, which is $1/\sum (z_i - \bar z)^2$. Here $S = 0.0016 + 0.0144 + 0.0144 + 0.0016 = 0.032$, so $\hat\sigma^2 = 0.032/(4 - 2) = 0.016$ and the standard error is $\sqrt{0.016/5} \approx 0.057$ °C per 100 m. The gradient is $28.6 \pm 0.6$ °C per km.
+(c) The fitted values are $12.06, 14.92, 17.78, 20.64$, so the residuals are $0.04, -0.12, 0.12, -0.04$, which add to 0.
+
+(d) In general, if the first column of $A$ is all ones, the first row of the normal equations $A^{\mathsf T}\mathbf r = \mathbf 0$ ([[thm:fit-normal]]) reads $\sum_i r_i = 0$.
+
+(e) $A^{\mathsf T}A = \begin{pmatrix} m & \sum z_i \\ \sum z_i & \sum z_i^2 \end{pmatrix}$, whose determinant is $m\sum z_i^2 - (\sum z_i)^2 = m\sum (z_i - \bar z)^2$. The $(2,2)$ entry of the inverse is $m$ divided by the determinant, which is $1/\sum (z_i - \bar z)^2$.
+
+(f) Here $S = 0.0016 + 0.0144 + 0.0144 + 0.0016 = 0.032$, so $\hat\sigma^2 = 0.032/(4 - 2) = 0.016$ and the standard error is $\sqrt{0.016/5} \approx 0.057$ °C per 100 m. The gradient is $28.6 \pm 0.6$ °C per km (plus or minus one standard error; a 95% interval would use $t^* = 4.30$ for 2 degrees of freedom, [[eq:t-interval]]).
 
 </details>
 
-**Problem 2 (Chemistry: an Arrhenius fit).** Rate constants of a reaction at three temperatures (hypothetical data):
+**Problem 2 (Chemistry: an Arrhenius fit).** The rate constant of a reaction was measured at three temperatures (hypothetical data):
 
 | $T$ (K) | 333.3 | 312.5 | 294.1 |
 |:--|:--|:--|:--|
@@ -569,11 +649,15 @@ These problems are similar in scope to exam questions: about 10–15 minutes eac
 
 The Arrhenius law is $k = A\,e^{-E_a/(RT)}$ with $R = 8.314$ J/(mol K).
 
-(a) Show that taking logarithms gives a model that is linear in its coefficients. Name the basis functions and the coefficients.
+(a) Show that taking logarithms gives a model that is linear in its coefficients.
 
-(b) Fit a line to $\ln k$ against $x$ by hand, and find $E_a$ in kJ/mol.
+(b) Name the basis functions and the coefficients of the model in (a).
 
-(c) A student wrote this code. It runs without an error and prints `Ea = 2315 J/mol`. Find the bug and write the corrected line.
+(c) Fit a line to $\ln k$ against $x$ by hand.
+
+(d) Using the slope from (c), find $E_a$ in kJ/mol.
+
+(e) A student wrote the code below. It runs without an error and prints `Ea = 2315 J/mol`.
 
 ```python
 T = np.array([333.3, 312.5, 294.1])          # K
@@ -582,41 +666,71 @@ slope, intercept = np.polyfit(1 / T, k, 1)
 print(f"Ea = {-slope * 8.314:.0f} J/mol")
 ```
 
+Read the code and find the bug.
+
+(f) Write the corrected line.
+
 <details><summary>Solution</summary>
 
-(a) $\ln k = \ln A - \dfrac{E_a}{R}\cdot\dfrac1T$. The basis functions are $1$ and $1/T$, and the coefficients are $\ln A$ and $-E_a/R$. The model is linear in these, although it is not linear in $A$.
+(a) $\ln k = \ln A - \dfrac{E_a}{R}\cdot\dfrac1T$. The model is linear in $\ln A$ and $-E_a/R$, although it is not linear in $A$.
 
-(b) $\bar x = 3.2$ and $\overline{\ln k} = -9.91/3 = -3.3033$. Then $\sum (x_i - \bar x)(\ln k_i - \overline{\ln k}) = (-0.2)(1.2033) + 0 + (0.2)(-1.1967) = -0.48$ and $\sum (x_i - \bar x)^2 = 0.08$, so the slope is $-6.0$. Since $x = 1000/T$, the slope is $-E_a/(1000R)$, so $E_a = 6000 \cdot 8.314 \approx 49.9$ kJ/mol. (The intercept is $\ln A = -3.3033 + 6.0 \cdot 3.2 = 15.90$, so $A \approx 8\times10^6$ 1/s.)
+(b) The basis functions are $1$ and $1/T$, and the coefficients are $\ln A$ and $-E_a/R$.
 
-(c) The code fits $k$ itself against $1/T$, but only $\ln k$ is linear in $1/T$. The corrected line is
+(c) $\bar x = 3.2$ and $\overline{\ln k} = -9.91/3 = -3.3033$. Then
+$$
+\sum (x_i - \bar x)(\ln k_i - \overline{\ln k}) = (-0.2)(1.2033) + 0 + (0.2)(-1.1967) = -0.48
+$$
+and $\sum (x_i - \bar x)^2 = 0.08$, so the slope is $-6.0$. (The intercept is $\ln A = -3.3033 + 6.0 \cdot 3.2 = 15.90$, so $A \approx 8\times10^6$ 1/s.)
+
+(d) Since $x = 1000/T$, the slope is $-E_a/(1000R)$, so $E_a = 6000 \cdot 8.314 \approx 49.9$ kJ/mol.
+
+(e) The code fits $k$ itself against $1/T$, but only $\ln k$ is linear in $1/T$.
+
+(f) The corrected line is
 
 ```python
 slope, intercept = np.polyfit(1 / T, np.log(k), 1)
 ```
 
-and then the code prints `Ea = 49901 J/mol`, which agrees with (b). (The order of `slope, intercept` is right: `np.polyfit` returns the highest power first.)
+and then the code prints `Ea = 49901 J/mol`, which agrees with (d). (The order of `slope, intercept` is right: `np.polyfit` returns the highest power first.)
 
 </details>
 
-**Problem 3 (Neuroscience: a firing-rate curve).** The firing rate of a neuron for four injected currents (hypothetical data):
+**Problem 3 (Neuroscience: a firing-rate curve).** A neuron's firing rate was measured at four injected currents (hypothetical data):
 
 | current $I$ (nA) | 0.2 | 0.4 | 0.6 | 0.8 |
 |:--|:--|:--|:--|:--|
 | rate $r$ (Hz) | 4 | 18 | 26 | 31 |
 
-(a) Using the first three points, build the divided-difference table, write the interpolating polynomial $p_2$ in Newton's form [[eq:newton-form]], and estimate the rate at 0.5 nA.
+(a) Using the first three points, build the divided-difference table.
 
-(b) Add the fourth point. Compute the one new coefficient, and the new estimate at 0.5 nA, without redoing part (a).
+(b) Using the table from (a), write the interpolating polynomial $p_2$ in Newton's form [[eq:newton-form]].
 
-(c) The cubic $p_3$ from (b) gives $p_3(1.2) = 44$ Hz, while $p_2(1.2) = 14$ Hz. Explain why the two agree well at 0.5 nA and badly at 1.2 nA. Would you trust either at 1.2 nA?
+(c) Use $p_2$ to estimate the rate at 0.5 nA.
+
+(d) Add the fourth point. Compute the one new coefficient without redoing the table of (a).
+
+(e) Use the cubic $p_3$ from (d) to estimate the rate at 0.5 nA.
+
+(f) The cubic $p_3$ gives $p_3(1.2) = 44$ Hz, while $p_2(1.2) = 14$ Hz. Explain why the two agree well at 0.5 nA and badly at 1.2 nA.
+
+(g) Would you trust either value at 1.2 nA?
 
 <details><summary>Solution</summary>
 
-(a) First differences: $(18 - 4)/0.2 = 70$ and $(26 - 18)/0.2 = 40$. Second difference: $(40 - 70)/0.4 = -75$. So $p_2(I) = 4 + 70(I - 0.2) - 75(I - 0.2)(I - 0.4)$, and $p_2(0.5) = 4 + 21 - 75(0.3)(0.1) = 22.75$ Hz.
+(a) First differences: $(18 - 4)/0.2 = 70$ and $(26 - 18)/0.2 = 40$. Second difference: $(40 - 70)/0.4 = -75$.
 
-(b) The new first difference is $(31 - 26)/0.2 = 25$, the new second difference $(25 - 40)/0.4 = -37.5$, and the new third difference $\big(-37.5 - (-75)\big)/0.6 = 62.5$. So $p_3(I) = p_2(I) + 62.5(I - 0.2)(I - 0.4)(I - 0.6)$, and $p_3(0.5) = 22.75 + 62.5(0.3)(0.1)(-0.1) = 22.5625$ Hz.
+(b) $p_2(I) = 4 + 70(I - 0.2) - 75(I - 0.2)(I - 0.4)$.
 
-(c) The two differ by $62.5\,(I - 0.2)(I - 0.4)(I - 0.6)$. At 0.5 nA the product is $-0.003$, so they differ by $0.19$ Hz. At 1.2 nA it is $(1.0)(0.8)(0.6) = 0.48$, so they differ by 30 Hz. Outside the nodes the product in [[eq:interp-error]] grows quickly, and the interval for $\xi$ grows with it. Neither value should be trusted: 1.2 nA is an extrapolation, and nothing in four points says how the curve behaves beyond them.
+(c) $p_2(0.5) = 4 + 21 - 75(0.3)(0.1) = 22.75$ Hz.
+
+(d) The new first difference is $(31 - 26)/0.2 = 25$, the new second difference $(25 - 40)/0.4 = -37.5$, and the new third difference $\big(-37.5 - (-75)\big)/0.6 = 62.5$. So $p_3(I) = p_2(I) + 62.5(I - 0.2)(I - 0.4)(I - 0.6)$.
+
+(e) $p_3(0.5) = 22.75 + 62.5(0.3)(0.1)(-0.1) = 22.5625$ Hz.
+
+(f) The two differ by $62.5\,(I - 0.2)(I - 0.4)(I - 0.6)$. At 0.5 nA the product is $-0.003$, so they differ by $0.19$ Hz. At 1.2 nA it is $(1.0)(0.8)(0.6) = 0.48$, so they differ by 30 Hz. Outside the nodes the product in [[eq:interp-error]] grows quickly, and the interval for $\xi$ grows with it.
+
+(g) Neither value should be trusted: 1.2 nA is an extrapolation, and nothing in four points says how the curve behaves beyond them.
 
 </details>
 
@@ -626,7 +740,11 @@ and then the code prints `Ea = 49901 J/mol`, which agrees with (b). (The order o
 
 (b) Bound the error of linear interpolation in the daily table, in degrees and in arcseconds (1° = 3600″).
 
-(c) A cheaper table lists $\delta$ every 5 days. Bound the error of linear interpolation in it. Then bound the error of quadratic interpolation through three consecutive entries, after showing that $|(t + h)\,t\,(t - h)| \le \tfrac{2h^3}{3\sqrt3}$ for $|t| \le h$.
+(c) A cheaper table lists $\delta$ every 5 days. Bound the error of linear interpolation in it.
+
+(d) Show that $|(t + h)\,t\,(t - h)| \le \tfrac{2h^3}{3\sqrt3}$ for $|t| \le h$.
+
+(e) Use (d) to bound the error of quadratic interpolation through three consecutive entries of the 5-day table.
 
 <details><summary>Solution</summary>
 
@@ -634,11 +752,15 @@ and then the code prints `Ea = 49901 J/mol`, which agrees with (b). (The order o
 
 (b) With $\nu = 2\pi/365.25 = 0.01720$ per day, $|\delta''| \le 23.44\,\nu^2 = 6.94\times10^{-3}$ degrees per day squared. With $h = 1$ day, the bound is $6.94\times10^{-3}/8 = 8.7\times10^{-4}$ degrees, about 3.1″.
 
-(c) Linear, $h = 5$: the bound is 25 times larger, $0.022$ degrees, about 78″. Quadratic: put the middle node at $t = 0$. The function $q(t) = t(t^2 - h^2)$ is zero at $t = 0, \pm h$, and $q'(t) = 3t^2 - h^2 = 0$ at $t = \pm h/\sqrt3$, where $|q| = \tfrac{h}{\sqrt3}\cdot\tfrac{2h^2}{3} = \tfrac{2h^3}{3\sqrt3}$. For $h = 5$ that is $48.1$. With $|\delta'''| \le 23.44\,\nu^3 = 1.19\times10^{-4}$, the bound is $\tfrac{1.19\times10^{-4}}{6}\cdot 48.1 = 9.6\times10^{-4}$ degrees, about 3.4″. Quadratic interpolation in the 5-day table is about as accurate as linear interpolation in the daily one.
+(c) Linear, $h = 5$: the bound is 25 times larger, $0.022$ degrees, about 78″.
+
+(d) Put the middle node at $t = 0$. The function $q(t) = t(t^2 - h^2)$ is zero at $t = 0, \pm h$, and $q'(t) = 3t^2 - h^2 = 0$ at $t = \pm h/\sqrt3$, where $|q| = \tfrac{h}{\sqrt3}\cdot\tfrac{2h^2}{3} = \tfrac{2h^3}{3\sqrt3}$.
+
+(e) For $h = 5$ the bound of (d) is $48.1$. With $|\delta'''| \le 23.44\,\nu^3 = 1.19\times10^{-4}$, the bound is $\tfrac{1.19\times10^{-4}}{6}\cdot 48.1 = 9.6\times10^{-4}$ degrees, about 3.4″. Quadratic interpolation in the 5-day table is about as accurate as linear interpolation in the daily one.
 
 </details>
 
-**Problem 5 (Biology: choosing a model for growth data).** The optical density of a bacterial culture is read every hour (hypothetical data). The code fits polynomials of several degrees and prints two errors.
+**Problem 5 (Biology: choosing a model for growth data).** The optical density of a bacterial culture is read every hour (hypothetical data). The code below fits polynomials of several degrees. For each degree it prints the RMS error on the fitted data and the leave-one-out RMS error; its output follows the code.
 
 ```python
 t = np.arange(0, 12.5, 1.0)                        # hours
@@ -668,19 +790,31 @@ degree   RMS on fitted data   leave-one-out RMS
   10            0.012              3.735
 ```
 
-(a) Why can the middle column never increase as the degree rises? What would it be for degree 12, and why?
+(a) Why can the middle column never increase as the degree rises?
 
-(b) Which degree would you choose? Why does the last column grow so much at degrees 8 and 10?
+(b) What would the middle column be for degree 12, and why?
 
-(c) The first and last points are special in the leave-one-out loop. Why? Cultures like this often follow logistic growth. Name one advantage of fitting a logistic curve over the polynomial you chose.
+(c) Which degree would you choose?
+
+(d) Why does the last column grow so much at degrees 8 and 10?
+
+(e) Why are the first and last points special in the leave-one-out loop?
+
+(f) Cultures like this often follow logistic growth. Name one advantage of fitting a logistic curve over the polynomial you chose in (c).
 
 <details><summary>Solution</summary>
 
-(a) A polynomial of degree $d$ is also a polynomial of degree $d + 1$, with a zero leading coefficient, so the minimum over the larger set cannot be larger. With 13 points at distinct times, degree 12 passes through every point ([[thm:fit-interp-unique]]), so the RMS on the fitted data would be 0, up to rounding.
+(a) A polynomial of degree $d$ is also a polynomial of degree $d + 1$, with a zero leading coefficient, so the minimum over the larger set cannot be larger.
 
-(b) Degree 3, which has the smallest leave-one-out error, 0.051. At high degree the polynomial follows the noise, and between and beyond the remaining points it oscillates, so its predictions at the left-out points are poor. This is overfitting.
+(b) With 13 points at distinct times, degree 12 passes through every point ([[thm:fit-interp-unique]]), so the RMS on the fitted data would be 0, up to rounding.
 
-(c) Leaving out the first or the last point makes its prediction an *extrapolation*, where polynomials are least reliable (the product in [[eq:interp-error]] is largest there). A logistic curve has three parameters with a meaning (initial density, growth rate and carrying capacity), and it levels off beyond the data, while a cubic eventually turns away. It is nonlinear in its parameters, so it needs the methods of [Chapter 7](07-optimization.html).
+(c) Degree 3, which has the smallest leave-one-out error, 0.051.
+
+(d) At high degree the polynomial follows the noise, and between and beyond the remaining points it oscillates, so its predictions at the left-out points are poor. This is overfitting.
+
+(e) Leaving out the first or the last point makes its prediction an *extrapolation*, where polynomials are least reliable (the product in [[eq:interp-error]] is largest there).
+
+(f) A logistic curve has three parameters with a meaning (initial density, growth rate and carrying capacity), and it levels off beyond the data, while a cubic eventually turns away. It is nonlinear in its parameters, so it needs the methods of [Chapter 7](07-optimization.html).
 
 </details>
 
@@ -688,17 +822,29 @@ degree   RMS on fitted data   leave-one-out RMS
 
 (a) Use [[eq:spline-system]] to find $M_1 = S''(1)$.
 
-(b) Use [[eq:spline-piece]] to find $S$ on $[0, 1]$, and evaluate $S(0.5)$.
+(b) Use [[eq:spline-piece]] to find $S$ on $[0, 1]$.
 
-(c) Compute $\int_0^2 S''(x)^2\,dx$. Compare it with the same integral for the parabola through the three points, and explain the result with [[thm:fit-spline-min]].
+(c) Evaluate $S(0.5)$.
+
+(d) Compute $\int_0^2 S''(x)^2\,dx$.
+
+(e) Compute the same integral for the parabola through the three points, and compare it with (d).
+
+(f) Explain the comparison in (e) with [[thm:fit-spline-min]].
 
 <details><summary>Solution</summary>
 
 (a) Here $h_0 = h_1 = 1$ and $M_0 = M_2 = 0$, so $4M_1 = 6\big((0 - 0.1) - (0.1 - 0)\big) = -1.2$, and $M_1 = -0.3$ per meter.
 
-(b) On $[0, 1]$, $S(x) = \dfrac{-0.3\,x^3}{6} + 0\cdot(1 - x) + \Big(0.1 + \dfrac{0.3}{6}\Big)x = -0.05x^3 + 0.15x$. Then $S(0.5) = -0.00625 + 0.075 = 0.06875$ m. (Check: $S(1) = 0.1$, and $S'(1) = 0$, as symmetry requires.)
+(b) On $[0, 1]$, $S(x) = \dfrac{-0.3\,x^3}{6} + 0\cdot(1 - x) + \Big(0.1 + \dfrac{0.3}{6}\Big)x = -0.05x^3 + 0.15x$. (Check: $S(1) = 0.1$, and $S'(1) = 0$, as symmetry requires.)
 
-(c) $S''(x) = -0.3x$ on $[0, 1]$, and the right half is the mirror image, so $\int_0^2 (S'')^2\,dx = 2\int_0^1 0.09x^2\,dx = 0.06$. The parabola is $y = 0.2x - 0.1x^2$, with $y'' = -0.2$, so its integral is $0.04 \cdot 2 = 0.08$. The parabola is twice continuously differentiable and passes through the three points, so the theorem says its integral is at least that of the spline, and here it is strictly larger.
+(c) $S(0.5) = -0.00625 + 0.075 = 0.06875$ m.
+
+(d) $S''(x) = -0.3x$ on $[0, 1]$, and the right half is the mirror image, so $\int_0^2 (S'')^2\,dx = 2\int_0^1 0.09x^2\,dx = 0.06$.
+
+(e) The parabola is $y = 0.2x - 0.1x^2$, with $y'' = -0.2$, so its integral is $0.04 \cdot 2 = 0.08$, larger than the spline's $0.06$.
+
+(f) The parabola is twice continuously differentiable and passes through the three points, so the theorem says its integral is at least that of the spline, and here it is strictly larger.
 
 </details>
 
@@ -710,19 +856,75 @@ degree   RMS on fitted data   leave-one-out RMS
 
 Hooke's law, $F = kx$, has no constant term.
 
-(a) Show that the least-squares estimate is $\hat k = \sum_i x_iF_i \big/ \sum_i x_i^2$, both by minimizing $S(k)$ and from the normal equations.
+(a) Show that the least-squares estimate is $\hat k = \sum_i x_iF_i \big/ \sum_i x_i^2$ by minimizing $S(k)$.
 
-(b) Compute $\hat k$ and the residuals. Do the residuals add to zero? What do they satisfy instead?
+(b) Show the same formula from the normal equations.
 
-(c) Find the standard error of $\hat k$ from [[eq:covariance]], with $p = 1$.
+(c) Compute $\hat k$.
+
+(d) Compute the residuals of the fit from (c).
+
+(e) Do the residuals add to zero?
+
+(f) What do the residuals satisfy instead?
+
+(g) Find the standard error of $\hat k$ from [[eq:covariance]], with $p = 1$.
 
 <details><summary>Solution</summary>
 
-(a) $S(k) = \sum_i (F_i - kx_i)^2$ has $S'(k) = -2\sum_i x_i(F_i - kx_i) = 0$ when $k\sum x_i^2 = \sum x_iF_i$. With the single column $A = \mathbf x$, the normal equations $\mathbf x^{\mathsf T}\mathbf x\,k = \mathbf x^{\mathsf T}\mathbf F$ say the same. Since $S'' = 2\sum x_i^2 > 0$, it is a minimum.
+(a) $S(k) = \sum_i (F_i - kx_i)^2$ has $S'(k) = -2\sum_i x_i(F_i - kx_i) = 0$ when $k\sum x_i^2 = \sum x_iF_i$. Since $S'' = 2\sum x_i^2 > 0$, it is a minimum.
 
-(b) $\sum x_iF_i = 0.0052 + 0.0196 + 0.0459 + 0.0804 = 0.1511$ and $\sum x_i^2 = 0.0030$, so $\hat k = 50.37$ N/m. The residuals are $0.0163, -0.0273, 0.0190, -0.0047$ N. They add to $0.0033$, not zero, because there is no constant column. Instead $\sum x_ir_i = 0$.
+(b) With the single column $A = \mathbf x$, the normal equations $\mathbf x^{\mathsf T}\mathbf x\,k = \mathbf x^{\mathsf T}\mathbf F$ say the same.
 
-(c) $S = 0.001397$, so $\hat\sigma^2 = S/(4 - 1) = 4.66\times10^{-4}$ and $\hat\sigma = 0.0216$ N. With one column, $(A^{\mathsf T}A)^{-1} = 1/\sum x_i^2$, so the standard error is $\hat\sigma/\sqrt{0.003} \approx 0.39$ N/m. So $k = 50.4 \pm 0.4$ N/m.
+(c) $\sum x_iF_i = 0.0052 + 0.0196 + 0.0459 + 0.0804 = 0.1511$ and $\sum x_i^2 = 0.0030$, so $\hat k = 50.37$ N/m.
+
+(d) The residuals are $0.0163, -0.0273, 0.0190, -0.0047$ N.
+
+(e) They add to $0.0033$, not zero, because there is no constant column.
+
+(f) Instead $\sum x_ir_i = 0$.
+
+(g) $S = 0.001397$, so $\hat\sigma^2 = S/(4 - 1) = 4.66\times10^{-4}$ and $\hat\sigma = 0.0216$ N. With one column, $(A^{\mathsf T}A)^{-1} = 1/\sum x_i^2$, so the standard error is $\hat\sigma/\sqrt{0.003} \approx 0.39$ N/m. So $k = 50.4 \pm 0.4$ N/m.
+
+</details>
+
+**Problem 8 (Ecology: is a lake warming?).** The mean July surface temperature of a lake was recorded in five consecutive years (hypothetical data). The years are coded $x = -2, -1, 0, 1, 2$, so that $\bar x = 0$ and $\sum_i x_i^2 = 10$.
+
+| year $x$ | $-2$ | $-1$ | $0$ | $1$ | $2$ |
+|:--|:--|:--|:--|:--|:--|
+| temperature $y$ (°C) | 20.9 | 21.0 | 21.5 | 21.3 | 21.8 |
+
+Fit $y \approx c_0 + c_1x$ by least squares. The 97.5th percentile of the $t$ distribution with 3 degrees of freedom is $3.182$.
+
+(a) Find $c_0$ and $c_1$ with [[eq:line-fit]].
+
+(b) Compute the residuals and their sum of squares $S$.
+
+(c) Find the standard error of the slope. Use $\hat\sigma^2 = S/(m - p)$ and $[(A^{\mathsf T}A)^{-1}]_{22} = 1/\sum_i(x_i - \bar x)^2$ (Problem 1 shows this).
+
+(d) Give the 95% interval [[eq:t-interval]] for the slope.
+
+(e) Is the warming trend significant at the 0.05 level? Answer from your interval.
+
+(f) A permutation test tried all $5! = 120$ orderings of the five temperatures, and 6 of them gave a slope at least $0.21$ in size. What p-value does the test give?
+
+(g) Explain why no permutation test on these five years can give a p-value below $2/120$.
+
+<details><summary>Solution</summary>
+
+(a) $\bar y = 106.5/5 = 21.3$, and $\sum_i x_iy_i = -41.8 - 21.0 + 0 + 21.3 + 43.6 = 2.1$. Since $\bar x = 0$, $c_1 = 2.1/10 = 0.21$ °C per year and $c_0 = \bar y = 21.3$ °C.
+
+(b) The fitted values are $20.88, 21.09, 21.30, 21.51, 21.72$, so the residuals are $0.02, -0.09, 0.20, -0.21, 0.08$ (they add to zero). Then $S = 0.0004 + 0.0081 + 0.0400 + 0.0441 + 0.0064 = 0.099$.
+
+(c) $\hat\sigma^2 = 0.099/(5 - 2) = 0.033$, so $\mathrm{se}_1 = \sqrt{0.033/10} \approx 0.0574$ °C per year.
+
+(d) $0.21 \pm 3.182 \cdot 0.0574 = 0.21 \pm 0.183$, from about $0.027$ to $0.393$ °C per year.
+
+(e) Yes. The interval does not contain zero, so the p-value is below $0.05$. (In fact $t = 0.21/0.0574 \approx 3.66$, and $p \approx 0.035$.) The interval is wide, though: five years say only that the warming is somewhere between about $0.03$ and $0.4$ °C per year.
+
+(f) $p = 6/120 = 0.05$. It is a little larger than the $t$ test's $0.035$; with so few points, the two methods can differ, and the evidence is best called borderline.
+
+(g) The observed ordering gives slope $0.21$, and the reversed ordering gives $-0.21$. Both are at least $0.21$ in size, so at least 2 of the 120 orderings always count.
 
 </details>
 

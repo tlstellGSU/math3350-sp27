@@ -98,7 +98,7 @@ A function $\mathbf f(t, \mathbf y)$ is **Lipschitz in $\mathbf y$** on a region
 
 The error bound for Euler's method ([Chapter 8](08-odes.html#euler)) also needs $M$, a bound on $|x''|$ along the solution. You can get it without solving the equation: differentiate $x' = f(x)$ with the chain rule, to get $x'' = f'(x)\,x' = f'(x)\,f(x)$. For the logistic equation,
 $$ x'' = \alpha^2 x\Big(1 - \frac xK\Big)\Big(1 - \frac{2x}K\Big). $$
-With Chapter 8's values $\alpha = 1$, $K = 10$, $x_0 = 1$, the solution rises from $1$ toward $10$, and this expression is largest in size at $x = K(3 \mp \sqrt3)/6 \approx 2.11$ and $7.89$ (set its derivative in $x$ to zero). There $|x''| = \alpha^2K\sqrt3/18 \approx 0.962$, the value of $M$ that Chapter 8 uses.
+With Chapter 8's values $\alpha = 1$, $K = 10$, $x_0 = 1$, the solution rises from $1$ toward $10$. Setting the derivative of this expression in $x$ to zero shows that it is largest in size at $x = K(3 \mp \sqrt3)/6 \approx 2.11$ and $7.89$. There $|x''| = \alpha^2K\sqrt3/18 \approx 0.962$, the value of $M$ that Chapter 8 uses.
 
 ::: {.callout .note title="Picard–Lindelöf theorem"}
 Suppose $\mathbf f$ is continuous in $t$ and $\mathbf y$, and Lipschitz in $\mathbf y$, on a region around $(t_0, \mathbf y_0)$. Then the IVP [[eq:ivp-general]] has exactly one solution on some interval $t_0 - a < t < t_0 + a$ with $a > 0$.
@@ -156,7 +156,7 @@ Let $\mathbf F$ have continuous first derivatives.
 4. If some eigenvalue has real part zero and none has positive real part, the linearization is **inconclusive**: the neglected terms decide.
 :::
 
-Case 4 is not rare. $x' = -x^3$ and $x' = x^3$ both have $J = 0$ at the origin. In the first, solutions approach $0$; in the second, they leave. A **Hopf bifurcation** ([Chapter 9](09-dynamics.html)) requires a complex pair of eigenvalues to cross the imaginary axis. At the crossing itself the linearization says nothing. On the stable side it predicts a decaying oscillation; on the unstable side, a growing one, but not whether a limit cycle forms or how large it is.
+Case 4 is not rare. $x' = -x^3$ and $x' = x^3$ both have $J = 0$ at the origin. In the first, solutions approach $0$; in the second, they leave. A **Hopf bifurcation** ([Chapter 9](09-dynamics.html)) requires a complex pair of eigenvalues to cross the imaginary axis. At the crossing itself the linearization says nothing. On the stable side it predicts a decaying oscillation, and on the unstable side a growing one. It does not say whether a limit cycle forms or how large it is.
 
 ### Two dimensions: trace and determinant
 
@@ -210,7 +210,7 @@ Every solution of the equation with $y(0) = 0$ is $y = c\sin t$. The second cond
 - If $b = \pi$ and $B \ne 0$, there is **no** solution.
 - If $b = \pi$ and $B = 0$, **every** $c$ works: infinitely many solutions.
 
-This is the same alternative as for a square linear system, and for the same reason: after discretization by finite differences ([Chapter 8](08-odes.html#bvp) does this; the heated rod of [Chapter 5](05-linear.html#sparse) is an example), the BVP becomes a linear system whose matrix is nearly singular in the bad cases, and more nearly so as $h \to 0$. The values of $\lambda$ for which $y'' + \lambda y = 0$, $y(0) = y(1) = 0$ has a nonzero solution are the **eigenvalues** $\lambda_k = (k\pi)^2$. Their discrete versions are the eigenvalues [[eq:rod-eigenvalues]] of the rod matrix: with spacing $h = 1/(n+1)$, the smallest is $\mu_1 = 2 - 2\cos\pi h$, and $\mu_1/h^2 \to \pi^2 = \lambda_1$.
+This is the same alternative as for a square linear system, and for the same reason. Discretizing by finite differences turns the BVP into a linear system ([Chapter 8](08-odes.html#bvp) does this, and the heated rod of [Chapter 5](05-linear.html#sparse) is an example). In the bad cases the matrix of that system is nearly singular, and more nearly so as $h \to 0$. The values of $\lambda$ for which $y'' + \lambda y = 0$, $y(0) = y(1) = 0$ has a nonzero solution are the **eigenvalues** $\lambda_k = (k\pi)^2$. Their discrete versions are the eigenvalues [[eq:rod-eigenvalues]] of the rod matrix: with spacing $h = 1/(n+1)$, the smallest is $\mu_1 = 2 - 2\cos\pi h$, and $\mu_1/h^2 \to \pi^2 = \lambda_1$.
 
 **Shooting** turns a BVP into a root-finding problem ([Chapter 2](02-roots.html)) for the missing initial value: guess it, solve the initial value problem, and adjust the guess until the far condition holds. It inherits all of this. When no solution exists, the root finder cannot converge. When infinitely many exist, the root is not isolated, and the answer depends on the initial guess.
 
@@ -244,77 +244,117 @@ $J = \begin{pmatrix} 3 - 2x - 2y & -2x\\ -y & 2 - x - 2y\end{pmatrix}$. At $(0, 
 $J = \begin{pmatrix} -1 & 0\\ 0 & -1\end{pmatrix}$ at the origin, both eigenvalues $-1$: asymptotically stable. Exactly, $y = y_0e^{-t}$, then $x' + x = y_0^2e^{-2t}$ gives $x = (x_0 + y_0^2)e^{-t} - y_0^2e^{-2t}$. Both tend to $0$.
 </details>
 
-**5. (Engineering.)** The charge $q(t)$ on the capacitor of a series circuit with inductance $L$, resistance $R$ and capacitance $C$, and no source, obeys $Lq'' + Rq' + q/C = 0$. Take $L = 0.5$ H and $C = 0.02$ F.
+**5. (Engineering.)** A series circuit with inductance $L$, resistance $R$ and capacitance $C$ has no source. The charge $q(t)$ on its capacitor obeys $Lq'' + Rq' + q/C = 0$. Take $L = 0.5$ H and $C = 0.02$ F.
 
-(a) Write the equation as a first-order system for $(q, i)$ with $i = q'$, and find its matrix $J$.
+(a) Write the equation as a first-order system for $(q, i)$ with $i = q'$.
 
-(b) For $R = 4\ \Omega$, find $\tau$, $\delta$ and the eigenvalues, and classify the equilibrium $(0, 0)$.
+(b) Find the matrix $J$ of the system from (a).
 
-(c) For which $R$ is the circuit critically damped? What happens above that value?
+(c) For $R = 4\ \Omega$, find $\tau$, $\delta$ and the eigenvalues.
 
-(d) For $R = 4\ \Omega$, by what factor does the amplitude of the oscillation shrink in one period? A complex pair $\alpha \pm i\beta$ gives oscillations of period $2\pi/\beta$ ([complex numbers](C-linear-algebra.html#complex), and [Equations you can solve by hand](#exact)). (Use $\sqrt{84} \approx 9.17$ and $e^{-2.744} \approx 0.064$.)
+(d) Using (c), classify the equilibrium $(0, 0)$ for $R = 4\ \Omega$.
+
+(e) For which $R$ is the circuit critically damped?
+
+(f) What happens for $R$ above the value from (e)?
+
+(g) A complex pair $\alpha \pm i\beta$ gives oscillations of period $2\pi/\beta$ ([complex numbers](C-linear-algebra.html#complex), and [Equations you can solve by hand](#exact)). For $R = 4\ \Omega$, by what factor does the amplitude of the oscillation shrink in one period? (Use $\sqrt{84} \approx 9.17$ and $e^{-2.744} \approx 0.064$.)
 
 <details><summary>Answer</summary>
 
-(a) $q' = i$ and $i' = -\dfrac{q}{LC} - \dfrac RL\,i$, so $J = \begin{pmatrix} 0 & 1\\ -1/(LC) & -R/L\end{pmatrix} = \begin{pmatrix} 0 & 1\\ -100 & -2R\end{pmatrix}$.
+(a) $q' = i$ and $i' = -\dfrac{q}{LC} - \dfrac RL\,i$.
 
-(b) $\tau = -8$, $\delta = 100$, and $\tau^2 - 4\delta = 64 - 400 < 0$. The eigenvalues are $-4 \pm i\sqrt{84} \approx -4 \pm 9.17i$: a stable spiral. The charge oscillates and decays.
+(b) $J = \begin{pmatrix} 0 & 1\\ -1/(LC) & -R/L\end{pmatrix} = \begin{pmatrix} 0 & 1\\ -100 & -2R\end{pmatrix}$.
 
-(c) Critical damping is $\tau^2 = 4\delta$, that is, $4R^2 = 400$, so $R = 10\ \Omega$ (in general $R = 2\sqrt{L/C}$). For $R > 10\ \Omega$ both eigenvalues are real and negative: a stable node, and the charge decays without oscillating (overdamped).
+(c) $\tau = -8$, $\delta = 100$, and $\tau^2 - 4\delta = 64 - 400 < 0$. The eigenvalues are $-4 \pm i\sqrt{84} \approx -4 \pm 9.17i$.
 
-(d) The solutions combine $e^{-4t}\cos\beta t$ and $e^{-4t}\sin\beta t$ with $\beta = \sqrt{84}$. One period is $2\pi/\beta \approx 0.686$ s, and the envelope shrinks by $e^{-4\cdot 0.686} \approx 0.064$ in that time.
+(d) A complex pair with negative real part: a stable spiral. The charge oscillates and decays.
+
+(e) Critical damping is $\tau^2 = 4\delta$, that is, $4R^2 = 400$, so $R = 10\ \Omega$ (in general $R = 2\sqrt{L/C}$).
+
+(f) For $R > 10\ \Omega$ both eigenvalues are real and negative: a stable node, and the charge decays without oscillating (overdamped).
+
+(g) The solutions combine $e^{-4t}\cos\beta t$ and $e^{-4t}\sin\beta t$ with $\beta = \sqrt{84}$. One period is $2\pi/\beta \approx 0.686$ s, and the envelope shrinks by $e^{-4\cdot 0.686} \approx 0.064$ in that time.
 </details>
 
 **6. (Chemistry.)** In the consecutive first-order reactions $\mathrm A \to \mathrm B \to \mathrm C$, with rate constants $k_1$ and $k_2$, the concentrations obey $a' = -k_1a$ and $b' = k_1a - k_2b$, with $a(0) = a_0$ and $b(0) = 0$.
 
-(a) Solve for $a$, then solve for $b$ with an integrating factor, assuming $k_1 \ne k_2$.
+(a) Solve for $a$.
 
-(b) Find the time at which the intermediate $\mathrm B$ peaks.
+(b) Using $a$ from (a), solve for $b$ with an integrating factor, assuming $k_1 \ne k_2$.
 
-(c) For $k_1 = 0.3$ per minute, $k_2 = 0.1$ per minute and $a_0 = 1$ mol/L, find the peak time and the peak concentration of $\mathrm B$. (Use $\ln 3 \approx 1.099$.)
+(c) Find the time at which the intermediate $\mathrm B$ peaks.
+
+(d) For $k_1 = 0.3$ per minute, $k_2 = 0.1$ per minute and $a_0 = 1$ mol/L, find the peak time. (Use $\ln 3 \approx 1.099$.)
+
+(e) For the same values, find the peak concentration of $\mathrm B$.
 
 <details><summary>Answer</summary>
 
-(a) $a = a_0e^{-k_1t}$. Then $b' + k_2b = k_1a_0e^{-k_1t}$ is linear, with $\mu = e^{k_2t}$: $(e^{k_2t}b)' = k_1a_0e^{(k_2 - k_1)t}$, so $e^{k_2t}b = \dfrac{k_1a_0}{k_2 - k_1}e^{(k_2 - k_1)t} + C$. The condition $b(0) = 0$ gives $C = -\dfrac{k_1a_0}{k_2 - k_1}$, and
+(a) $a = a_0e^{-k_1t}$.
+
+(b) $b' + k_2b = k_1a_0e^{-k_1t}$ is linear, with $\mu = e^{k_2t}$: $(e^{k_2t}b)' = k_1a_0e^{(k_2 - k_1)t}$, so $e^{k_2t}b = \dfrac{k_1a_0}{k_2 - k_1}e^{(k_2 - k_1)t} + C$. The condition $b(0) = 0$ gives $C = -\dfrac{k_1a_0}{k_2 - k_1}$, and
 $$ b(t) = \frac{k_1a_0}{k_2 - k_1}\big(e^{-k_1t} - e^{-k_2t}\big). $$
 
-(b) $b'(t) = 0$ gives $k_1e^{-k_1t} = k_2e^{-k_2t}$, so $t^* = \dfrac{\ln(k_1/k_2)}{k_1 - k_2}$.
+(c) $b'(t) = 0$ gives $k_1e^{-k_1t} = k_2e^{-k_2t}$, so $t^* = \dfrac{\ln(k_1/k_2)}{k_1 - k_2}$.
 
-(c) $t^* = \ln 3/0.2 \approx 5.49$ min. There $e^{-k_1t^*} = 3^{-3/2}$ and $e^{-k_2t^*} = 3^{-1/2}$, so $b(t^*) = \dfrac{0.3}{-0.2}\big(3^{-3/2} - 3^{-1/2}\big) = 1.5\cdot 3^{-1/2}\cdot\tfrac23 = 3^{-1/2} \approx 0.577$ mol/L.
+(d) $t^* = \ln 3/0.2 \approx 5.49$ min.
+
+(e) At this $t^*$, $e^{-k_1t^*} = 3^{-3/2}$ and $e^{-k_2t^*} = 3^{-1/2}$, so $b(t^*) = \dfrac{0.3}{-0.2}\big(3^{-3/2} - 3^{-1/2}\big) = 1.5\cdot 3^{-1/2}\cdot\tfrac23 = 3^{-1/2} \approx 0.577$ mol/L.
 </details>
 
 **7. (Biology.)** A fish population $x(t)$ (in tonnes) grows logistically and is harvested at a constant rate $H$: $x' = rx(1 - x/K) - H$. Take $r = 0.5$ per year and $K = 1000$ tonnes.
 
-(a) For $H = 60$ tonnes per year, find the equilibria and decide whether each is stable. (Use $\sqrt{130\,000} \approx 360.6$.)
+(a) For $H = 60$ tonnes per year, find the equilibria. (Use $\sqrt{130\,000} \approx 360.6$.)
 
-(b) Describe what happens to a population that starts below the smaller equilibrium.
+(b) Decide whether each equilibrium from (a) is stable.
 
-(c) What is the largest constant harvest for which an equilibrium exists? What happens if $H$ is larger?
+(c) Describe what happens to a population that starts below the smaller equilibrium.
+
+(d) What is the largest constant harvest for which an equilibrium exists?
+
+(e) What happens if $H$ is larger than the value from (d)?
 
 <details><summary>Answer</summary>
 
-(a) $F(x) = 0.5x - 0.0005x^2 - 60 = 0$ gives $x^2 - 1000x + 120\,000 = 0$, so $x = 500 \pm \sqrt{130\,000} \approx 139.4$ and $860.6$. With $F'(x) = r(1 - 2x/K) = 0.5 - 0.001x$: $F'(139.4) \approx 0.361 > 0$, unstable; $F'(860.6) \approx -0.361 < 0$, asymptotically stable.
+(a) $F(x) = 0.5x - 0.0005x^2 - 60 = 0$ gives $x^2 - 1000x + 120\,000 = 0$, so $x = 500 \pm \sqrt{130\,000} \approx 139.4$ and $860.6$.
 
-(b) Below $139.4$, $F(x) < 0$, so $x$ decreases, and it keeps decreasing because $F$ stays negative. The population reaches $0$ in finite time (the model then stops making sense): harvesting at a fixed rate from a small stock causes collapse.
+(b) With $F'(x) = r(1 - 2x/K) = 0.5 - 0.001x$: $F'(139.4) \approx 0.361 > 0$, unstable; $F'(860.6) \approx -0.361 < 0$, asymptotically stable.
 
-(c) The largest value of $rx(1 - x/K)$ is $rK/4 = 125$ tonnes per year, at $x = K/2$. If $H < 125$ there are two equilibria; at $H = 125$ they merge into one non-hyperbolic equilibrium ($F' = 0$); if $H > 125$, $F(x) < 0$ for every $x$ and the population collapses from any start. This is a saddle-node bifurcation.
+(c) Below $139.4$, $F(x) < 0$, so $x$ decreases, and it keeps decreasing because $F$ stays negative. The population reaches $0$ in finite time (the model then stops making sense): harvesting at a fixed rate from a small stock causes collapse.
+
+(d) The largest value of $rx(1 - x/K)$ is $rK/4 = 125$ tonnes per year, at $x = K/2$. If $H < 125$ there are two equilibria; at $H = 125$ they merge into one non-hyperbolic equilibrium ($F' = 0$).
+
+(e) If $H > 125$, $F(x) < 0$ for every $x$ and the population collapses from any start. This is a saddle-node bifurcation.
 </details>
 
 **8. (Physics.)** An ideal tank with vertical sides and cross-section area $A_t$ drains through a small hole of area $a$ at the bottom. By Torricelli's law, the water depth obeys $h' = -k\sqrt h$ with $k = (a/A_t)\sqrt{2g}$.
 
-(a) Solve with $h(0) = h_0 > 0$. When is the tank empty?
+(a) Solve with $h(0) = h_0 > 0$.
 
-(b) For $A_t = 1$ m², $a = 1$ cm², $g = 9.81$ m/s² and $h_0 = 1$ m, find the emptying time. (Use $\sqrt{19.62} \approx 4.43$.)
+(b) When is the tank empty?
 
-(c) Is $f(h) = -k\sqrt h$ Lipschitz near $h = 0$? Then consider the problem $h' = -k\sqrt h$, $h(T) = 0$ on $t \le T$. For each number $s \le T$, let
+(c) For $A_t = 1$ m², $a = 1$ cm², $g = 9.81$ m/s² and $h_0 = 1$ m, find the emptying time. (Use $\sqrt{19.62} \approx 4.43$.)
+
+(d) Is $f(h) = -k\sqrt h$ Lipschitz near $h = 0$?
+
+(e) Consider the problem $h' = -k\sqrt h$, $h(T) = 0$ on $t \le T$. For each number $s \le T$, let
 $$ h_s(t) = \begin{cases} (k/2)^2(s - t)^2, & t \le s,\\ 0, & s \le t \le T. \end{cases} $$
-Verify that each $h_s$ solves the equation and has $h_s(T) = 0$, so the problem has infinitely many solutions. (Check each piece, and that both pieces have derivative $0$ at $t = s$.) What does this mean for running the solver backward in time?
+Verify that each $h_s$ solves the equation and has $h_s(T) = 0$, so the problem has infinitely many solutions. (Check each piece, and that both pieces have derivative $0$ at $t = s$.)
+
+(f) What does (e) mean for running the solver backward in time?
 
 <details><summary>Answer</summary>
 
 (a) Separable: $dh/\sqrt h = -k\,dt$ gives $2\sqrt h = 2\sqrt{h_0} - kt$, so $h(t) = \big(\sqrt{h_0} - kt/2\big)^2$ for $0 \le t \le T = 2\sqrt{h_0}/k$, and $h = 0$ afterwards.
 
-(b) $k = 10^{-4}\sqrt{19.62} \approx 4.43\times10^{-4}$ m$^{1/2}$/s, so $T = 2/k \approx 4515$ s, about $75$ minutes. (Half the depth drains in only $1 - 1/\sqrt2 \approx 29\%$ of that time.)
+(b) The tank is empty at $T = 2\sqrt{h_0}/k$, where the solution from (a) reaches $0$.
 
-(c) No. $\lvert f(h) - f(0)\rvert/h = k/\sqrt h$ is unbounded as $h \to 0^+$, so Picard–Lindelöf does not apply at $h = 0$. For $t < s$, $\sqrt{h_s} = (k/2)(s - t)$ because $s - t > 0$, so $-k\sqrt{h_s} = -(k^2/2)(s - t)$, and $h_s' = -2(k/2)^2(s - t) = -(k^2/2)(s - t)$: the same. For $t > s$, $h_s = 0$ and both sides are $0$. At $t = s$ both pieces have value $0$ and slope $0$. So each $h_s$ is a solution with $h_s(T) = 0$: a tank that emptied at any time $s$. Run backward from an empty tank, the equation cannot tell when the tank emptied or how full it was, and a solver started from $h(T) = 0$ and run backward simply returns $h = 0$ at every earlier time.
+(c) $k = 10^{-4}\sqrt{19.62} \approx 4.43\times10^{-4}$ m$^{1/2}$/s, so $T = 2/k \approx 4515$ s, about $75$ minutes. (Half the depth drains in only $1 - 1/\sqrt2 \approx 29\%$ of that time.)
+
+(d) No. $\lvert f(h) - f(0)\rvert/h = k/\sqrt h$ is unbounded as $h \to 0^+$, so Picard–Lindelöf does not apply at $h = 0$.
+
+(e) For $t < s$, $\sqrt{h_s} = (k/2)(s - t)$ because $s - t > 0$, so $-k\sqrt{h_s} = -(k^2/2)(s - t)$, and $h_s' = -2(k/2)^2(s - t) = -(k^2/2)(s - t)$: the same. For $t > s$, $h_s = 0$ and both sides are $0$. At $t = s$ both pieces have value $0$ and slope $0$. So each $h_s$ is a solution with $h_s(T) = 0$: a tank that emptied at any time $s$.
+
+(f) Run backward from an empty tank, the equation cannot tell when the tank emptied or how full it was. A solver started from $h(T) = 0$ and run backward simply returns $h = 0$ at every earlier time.
 </details>

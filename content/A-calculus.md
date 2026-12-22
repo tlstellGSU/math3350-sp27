@@ -26,7 +26,7 @@ A function $f$ is **continuous** at $c$ if $f(x) \to f(c)$ as $x \to c$. It is c
 If $f$ is continuous on $[a, b]$ and $y$ lies between $f(a)$ and $f(b)$, then $f(c) = y$ for some $c$ in $[a, b]$. In particular, if $f(a)$ and $f(b)$ have opposite signs, then $f$ has a root in $(a, b)$.
 :::
 
-This theorem is why bisection works ([Algorithm [[alg:bisection]]](02-roots.html#bisection)). It needs **continuity**. The function $f(x) = 1/x$ on $[-1, 2]$ has $f(-1) = -1$ and $f(2) = \tfrac12$, but no root. Bisection on it closes in on the discontinuity at $0$, where $f$ blows up, and reports it as a root (about $-2\times10^{-13}$), so check $|f|$ at the answer.
+This theorem is why bisection works ([Algorithm [[alg:bisection]]](02-roots.html#bisection)). It needs **continuity**. The function $f(x) = 1/x$ on $[-1, 2]$ has $f(-1) = -1$ and $f(2) = \tfrac12$, but no root. Bisection on it closes in on the discontinuity at $0$, where $f$ blows up, and reports it as a root (about $-2\times10^{-13}$). So check $|f|$ at the answer.
 
 The theorem says a root exists, not how many. If $f(a)f(b) > 0$, there may still be an even number of roots between them.
 
@@ -167,7 +167,7 @@ $$ \int_a^b f\,dx - \frac h2\big(f(a) + f(b)\big) = \frac{f''(\eta)}{2}\int_a^b 
 
 ## Sequences and series {#series}
 
-A series $\sum a_k$ **converges** if its partial sums $s_n = \sum_{k=1}^n a_k$ have a limit. In numerical work, the questions are *whether*, and *how fast*, which is the same as asking how many terms you need.
+A series $\sum a_k$ **converges** if its partial sums $s_n = \sum_{k=1}^n a_k$ have a limit. In numerical work, the questions are *whether* it converges and *how fast*. Asking how fast is the same as asking how many terms you need.
 
 | Test | Statement | Error after $n$ terms |
 |:---|:---|:---|
@@ -243,7 +243,7 @@ The remainder is $e^\xi/(n+1)!$ with $0 < \xi < 1$, so it is at most $e/(n+1)!$.
 $g(x) = \tfrac12(x + 2/x)$ has $g'(x) = \tfrac12(1 - 2/x^2)$, which lies in $[-\tfrac12, \tfrac14]$ on $[1, 2]$, so $|g'| \le \tfrac12$. And $g$ maps $[1, 2]$ into $[\sqrt2, 1.5]$, since its minimum on the interval is $g(\sqrt2) = \sqrt2$ and $g(1) = g(2) = 1.5$. The theorem applies. (Convergence is in fact much faster than $L^n$: this is Newton's method for $x^2 - 2$, and $g'(\sqrt2) = 0$.)
 </details>
 
-**4.** Show that the midpoint rule on one interval $[m - h/2, m + h/2]$ is exact for every straight line, and use [[eq:midpoint-error]] to explain why its error is about half that of the trapezoid rule, with the opposite sign.
+**4.** Show that the midpoint rule on one interval $[m - h/2, m + h/2]$ is exact for every straight line. Then use [[eq:midpoint-error]] to explain why its error is about half that of the trapezoid rule, with the opposite sign.
 
 <details><summary>Answer</summary>
 
@@ -277,7 +277,7 @@ For $f(x) = c_0 + c_1(x - m)$, the odd term integrates to zero, so the integral 
 
 (b) Deduce that $\mathrm{KE} = \tfrac12 mv^2\,\big(1 + \tfrac34 x\,(1 - \xi)^{-5/2}\big)$ for some $\xi$ in $(0, x)$.
 
-(c) At $v = 0.1c$, bound from below and above the fraction $(\text{KE} - \tfrac12 mv^2)/\tfrac12 mv^2$ by which the classical formula falls short. (Use $0.99^{-5/2} \approx 1.0254$.)
+(c) The classical formula $\tfrac12 mv^2$ falls short of KE by the fraction $(\text{KE} - \tfrac12 mv^2)/\tfrac12 mv^2$. Find a lower and an upper bound for this fraction at $v = 0.1c$. (Use $0.99^{-5/2} \approx 1.0254$.)
 
 <details><summary>Answer</summary>
 
@@ -298,30 +298,44 @@ For $f(x) = c_0 + c_1(x - m)$, the odd term integrates to zero, so the integral 
 
 <details><summary>Answer</summary>
 
-(a) An antiderivative is $aT + \tfrac b2T^2 - c/T$. So $\Delta H = 30(200) + 0.005(500^2 - 300^2) - c\big(\tfrac1{500} - \tfrac1{300}\big) = 6000 + 800 - 266.\overline{6} \approx 6533.3$ J/mol.
+(a) An antiderivative is $aT + \tfrac b2T^2 - c/T$. So
+$$
+\begin{aligned}
+\Delta H &= 30(200) + 0.005(500^2 - 300^2) - c\big(\tfrac1{500} - \tfrac1{300}\big)\\
+&= 6000 + 800 - 266.\overline{6} \approx 6533.3 \text{ J/mol}.
+\end{aligned}
+$$
 
 (b) $C_p''(T) = 6c/T^4 < 0$, because $c < 0$. So the error, exact minus trapezoid, is $-\tfrac{200}{12}h^2C_p''(\eta) > 0$: the rule underestimates. (A concave integrand lies above its chords.)
 
 (c) $\lvert C_p''\rvert = 6\lvert c\rvert/T^4$ is largest at $T = 300$: $1.2\times10^6/300^4 \approx 1.48\times10^{-4}$. The bound is $\tfrac{200}{12}\big(\tfrac{200}{n}\big)^2(1.48\times10^{-4}) \approx 98.8/n^2$. It is below $5$ when $n^2 > 19.8$, so $n = 5$ (bound $\approx 3.95$). With $n = 4$ the actual error is $2.40$ J/mol: the bound uses the worst value of $C_p''$, and is pessimistic.
 </details>
 
-**8. (Neuroscience.)** A neuron receives one input spike every $\Delta = 10$ ms. Each spike raises the membrane potential by $A = 0.5$ mV, and that bump then decays like $e^{-t/\tau}$ with $\tau = 20$ ms. Assume the bumps add linearly (a simplification; the numbers are hypothetical).
-
-(a) Just after the $n$th spike, the potential above rest is $V_n = \sum_{k=0}^{n-1} A r^k$. What is $r$? Find $V_n$ in closed form and its limit $V_\infty$.
-
-(b) After how many spikes is $V_n$ within $1\%$ of $V_\infty$?
-
-(c) If the spikes came twice as often, would $V_\infty$ double? Explain with the formula.
+**8. (Neuroscience.)** A neuron receives one input spike every $\Delta = 10$ ms. Each spike raises the membrane potential by $A = 0.5$ mV, and that bump then decays like $e^{-t/\tau}$ with $\tau = 20$ ms. Assume the bumps add linearly. (This is a simplification, and the numbers are hypothetical.)
 
 (Use $e^{-1/2} \approx 0.6065$, $e^{-1/4} \approx 0.7788$ and $\ln 10 \approx 2.303$.)
 
+(a) Just after the $n$th spike, the potential above rest is $V_n = \sum_{k=0}^{n-1} A r^k$. What is $r$?
+
+(b) Find $V_n$ in closed form.
+
+(c) Find the limit $V_\infty$ of $V_n$.
+
+(d) After how many spikes is $V_n$ within $1\%$ of $V_\infty$?
+
+(e) If the spikes came twice as often, would $V_\infty$ double? Explain with the formula.
+
 <details><summary>Answer</summary>
 
-(a) A bump from $k$ spikes earlier has decayed for $k\Delta$, by the factor $e^{-k\Delta/\tau} = r^k$ with $r = e^{-\Delta/\tau} = e^{-1/2} \approx 0.6065$. This is a geometric sum, $V_n = A\,\dfrac{1 - r^n}{1 - r}$, and since $0 < r < 1$, $V_\infty = \dfrac{A}{1 - r} \approx \dfrac{0.5}{0.3935} \approx 1.271$ mV.
+(a) A bump from $k$ spikes earlier has decayed for $k\Delta$, by the factor $e^{-k\Delta/\tau} = r^k$ with $r = e^{-\Delta/\tau} = e^{-1/2} \approx 0.6065$.
 
-(b) $V_\infty - V_n = V_\infty r^n$, so the relative gap is $r^n = e^{-n/2}$. It is below $0.01$ when $n > 2\ln 100 \approx 9.21$, so after $10$ spikes ($e^{-5} \approx 0.0067$; after $9$ it is $e^{-4.5} \approx 0.011$).
+(b) This is a geometric sum, $V_n = A\,\dfrac{1 - r^n}{1 - r}$.
 
-(c) No. With $\Delta = 5$ ms, $r = e^{-1/4} \approx 0.779$ and $V_\infty = 0.5/0.221 \approx 2.26$ mV, less than twice $1.27$. For $\Delta \ll \tau$, $1 - r \approx \Delta/\tau$, so $V_\infty \approx A\tau/\Delta$, and then halving $\Delta$ does nearly double it.
+(c) Since $0 < r < 1$, $V_\infty = \dfrac{A}{1 - r} \approx \dfrac{0.5}{0.3935} \approx 1.271$ mV.
+
+(d) $V_\infty - V_n = V_\infty r^n$, so the relative gap is $r^n = e^{-n/2}$. It is below $0.01$ when $n > 2\ln 100 \approx 9.21$, so after $10$ spikes ($e^{-5} \approx 0.0067$; after $9$ it is $e^{-4.5} \approx 0.011$).
+
+(e) No. With $\Delta = 5$ ms, $r = e^{-1/4} \approx 0.779$ and $V_\infty = 0.5/0.221 \approx 2.26$ mV, less than twice $1.27$. For $\Delta \ll \tau$, $1 - r \approx \Delta/\tau$, so $V_\infty \approx A\tau/\Delta$, and then halving $\Delta$ does nearly double it.
 </details>
 
 **9.** True or false? Give a one-line reason for each.
@@ -330,11 +344,13 @@ For $f(x) = c_0 + c_1(x - m)$, the odd term integrates to zero, so the integral 
 
 (b) $h = O(h^2)$ as $h \to 0$.
 
-(c) $1 - \cos h = O(h^2)$ and $1 - \cos h = o(h)$ as $h \to 0$.
+(c) $1 - \cos h = O(h^2)$ as $h \to 0$.
 
-(d) $n\log n = o(n^2)$ as $n \to \infty$.
+(d) $1 - \cos h = o(h)$ as $h \to 0$.
 
-(e) If $E(h) = o(h^2)$, then $E(h)/E(h/2) \to 4$ as $h \to 0$. (Hint: try $E(h) = h^3$ and $E(h) = h^4$.)
+(e) $n\log n = o(n^2)$ as $n \to \infty$.
+
+(f) If $E(h) = o(h^2)$, then $E(h)/E(h/2) \to 4$ as $h \to 0$. (Hint: try $E(h) = h^3$ and $E(h) = h^4$.)
 
 <details><summary>Answer</summary>
 
@@ -342,11 +358,13 @@ For $f(x) = c_0 + c_1(x - m)$, the odd term integrates to zero, so the integral 
 
 (b) False: $h/h^2 = 1/h$ is unbounded as $h \to 0$. (The reverse, $h^2 = O(h)$, is true.)
 
-(c) Both true: $1 - \cos h = h^2/2 + O(h^4)$, so $(1 - \cos h)/h^2 \to \tfrac12$, which is bounded, and $(1 - \cos h)/h \to 0$.
+(c) True: $1 - \cos h = h^2/2 + O(h^4)$, so $(1 - \cos h)/h^2 \to \tfrac12$, which is bounded.
 
-(d) True: $n\log n/n^2 = \log n/n \to 0$.
+(d) True: by the expansion in (c), $(1 - \cos h)/h \to 0$.
 
-(e) False. Little-o says only that $E$ is small compared with $h^2$, not how it behaves. $E(h) = h^3$ is $o(h^2)$ and gives the ratio $8$; $E(h) = h^4$ gives $16$. The ratio test for the order needs $E(h) \approx Ch^p$ with $C \ne 0$, which is a statement about the leading term, not a big-O or little-o bound.
+(e) True: $n\log n/n^2 = \log n/n \to 0$.
+
+(f) False. Little-o says only that $E$ is small compared with $h^2$, not how it behaves. $E(h) = h^3$ is $o(h^2)$ and gives the ratio $8$; $E(h) = h^4$ gives $16$. Measuring the order by this ratio needs $E(h) \approx Ch^p$ with $C \ne 0$, which is a statement about the leading term, not a big-O or little-o bound.
 
 </details>
 

@@ -118,7 +118,7 @@ Every simulated answer in this chapter is an average of independent runs, so [[t
 
 $$ \operatorname{se}(\bar Y) = \frac{s}{\sqrt N}. $$ {#eq:standard-error}
 
-For large $N$, by the central limit theorem, $\bar Y$ is within two standard errors of $\mu$ about 95% of the time. A probability is the mean of an indicator, $Y_i = 1$ if the event happens in run $i$ and $0$ otherwise, so $\sigma = \sqrt{q(1-q)}$ for an event of probability $q$. Rare events are expensive: to estimate $q = 0.001$ to a relative error of 10% needs $\sqrt{q/N} \approx 0.1q$, about $N = 10^5$ runs.
+For large $N$, by the central limit theorem, $\bar Y$ is within two standard errors of $\mu$ about 95% of the time. A probability is the mean of an indicator, $Y_i = 1$ if the event happens in run $i$ and $0$ otherwise, so $\sigma = \sqrt{q(1-q)}$ for an event of probability $q$. Rare events are expensive. To estimate $q = 0.001$ to a relative error of 10%, we need $\sqrt{q/N} \approx 0.1q$, which takes about $N = 10^5$ runs.
 
 **Independence matters.** The successive states of one long run of a chain are *not* independent: each depends on the last. Plugging them into [[eq:standard-error]] usually understates the error, often by a large factor. In this chapter, standard errors always come from independent runs.
 
@@ -245,7 +245,7 @@ print("largest difference, eigenvector and exact:", np.max(np.abs(p_eig - p_exac
 print("eigenvalues:", np.round(np.sort(lam.real)[::-1], 6))
 ```
 
-Both are exact to rounding. The next theorem says when the steady state is unique, when the chain approaches it, and why [[eq:steady-solve]] is nonsingular. A chain is **regular** if some power $P^m$ has all its entries positive: after $m$ steps, every state can be reached from every state. The lazy Ehrenfest chain is regular with $m = N$. The periodic one is not, since $P^m$ always has zeros.
+Both are exact to rounding. The next theorem says when the steady state is unique, when the chain approaches it, and why the matrix in [[eq:steady-solve]] is nonsingular. A chain is **regular** if some power $P^m$ has all its entries positive: after $m$ steps, every state can be reached from every state. The lazy Ehrenfest chain is regular with $m = N$. The periodic one is not, since $P^m$ always has zeros.
 
 ::: {.theorem #thm:markov-regular title="Steady state of a regular chain"}
 Let $P$ be an $n \times n$ column-stochastic matrix, and suppose that every entry of $P^m$ is positive for some $m \ge 1$. Let $\delta > 0$ be the smallest entry of $P^m$. Then:
@@ -317,7 +317,7 @@ A population of $M$ individuals carries two versions of a gene, A and a. In the 
 
 $$ i \to i + 1 \text{ with probability } b_i = \frac{ri}{ri + M - i}\cdot\frac{M - i}{M}, \qquad i \to i - 1 \text{ with probability } d_i = \frac{M - i}{ri + M - i}\cdot\frac iM, $$ {#eq:moran}
 
-and otherwise the count stays the same. States $0$ and $M$ are **absorbing**: once A is lost, or has replaced a everywhere (it is **fixed**), nothing changes. Chance alone, called **genetic drift**, decides which happens, and selection ($r \ne 1$) tilts the odds.
+and otherwise the count stays the same. States $0$ and $M$ are **absorbing**: once A is lost, or has replaced a everywhere (it is **fixed**), nothing changes. Chance, called **genetic drift**, decides which happens, and selection ($r \ne 1$) tilts the odds.
 
 **Absorbing chains.** Order the states with the $\ell$ transient states first and the absorbing ones last. In the column convention,
 
@@ -405,7 +405,7 @@ print(f"simulated from 5: fixation {fixed.mean():.3f} ± {fixed.std(ddof=1) / 40
 
 The simulation agrees with the linear algebra to within its standard error, as it should, and the linear algebra gives all starting states at once with no random error.
 
-![The Moran model with $M = 10$. Left: the probability that A becomes fixed, against the number of copies at the start, for three fitnesses. The dots come from [[thm:markov-absorbing]] and the curves from [[eq:fixation]]. Right: the expected number of steps before one version is lost, from $(I - Q^{\mathsf T})\mathbf t = \mathbf 1$. Without selection it is largest when the two versions start equally common; with $r = 1.5$ the longest wait moves to fewer starting copies ($i = 4$), and beyond that, more copies of A shorten the wait, because A then usually takes over quickly.](fig:fixation)
+![The Moran model with $M = 10$. Left: the probability that A becomes fixed, against the number of copies at the start, for three fitnesses. The dots come from [[thm:markov-absorbing]] and the curves from [[eq:fixation]]. Right: the expected number of steps before one version is lost, from $(I - Q^{\mathsf T})\mathbf t = \mathbf 1$. Without selection it is largest when the two versions start equally common. With $r = 1.5$ the longest wait moves to fewer starting copies ($i = 4$). Beyond that, more copies of A shorten the wait, because A then usually takes over quickly.](fig:fixation)
 
 **Your turn.** Write `absorb(Q, R)`, which returns the absorption probabilities $B$ and the expected steps $\mathbf t$ by solving [[eq:first-step]] with `np.linalg.solve`. Do not form an inverse. The check uses a fair random walk on $0, 1, \ldots, 6$ that stops at both ends, for which $t_i = i(6 - i)$ and the probability of ending at 6 is $i/6$.
 
@@ -432,14 +432,14 @@ print("All checks passed.")
 
 ::: {.callout .quiz title="Check yourself"}
 1. Starting from transient state $j$, what is the meaning of column $j$ of $W = (I - Q)^{-1}$, and of its sum?
-2. In the Moran model, why does every column of $Q$ for a state next to an absorbing one add to less than 1, while the others add to exactly 1? Why can absorption still be certain when $\|Q\|_1 = 1$? (*Hint:* within a few steps, every start has a positive chance of being absorbed.)
+2. In the Moran model, why do the columns of $Q$ for the states next to an absorbing state add to less than 1, while the other columns add to exactly 1? Why can absorption still be certain when $\|Q\|_1 = 1$? (*Hint:* within a few steps, every start has a positive chance of being absorbed.)
 3. A student solves $(I - Q)\mathbf t = \mathbf 1$ instead of $(I - Q^{\mathsf T})\mathbf t = \mathbf 1$. Name a kind of $Q$ for which this gives the right answer.
 
 <details><summary>Answers</summary>
 
 1. $W_{ij}$ is the expected number of steps spent in transient state $i$ before absorption, counting the start. The column sum is the expected number of steps before absorption, $t_j$.
 2. From $i = 1$ the chain can move to $0$, and from $i = M - 1$ to $M$, so part of those columns is in $R$. From the other transient states every move stays transient. $\|Q\|_1 = 1$ only gives $\rho(Q) \le 1$, but within a few steps, say $\ell$, every start has a positive chance of absorption. So every column of $Q^\ell$ adds to less than 1, $\|Q^\ell\|_1 < 1$, and the chance of still being transient shrinks geometrically.
-3. In particular, when $Q$ is symmetric, as for the fair random walk in the exercise. The neutral Moran model is not an example, and the shortcut really fails there: the wrong system gives $t_i = 50$ for every start, while the correct values run from 28.3 to 64.6. There $Q_{i+1,i} = b_i = i(M - i)/M^2$ but $Q_{i,i+1} = d_{i+1} = (i + 1)(M - i - 1)/M^2$.
+3. When $Q$ is symmetric, as for the fair random walk in the exercise. The neutral Moran model is not an example, and the shortcut really fails there: the wrong system gives $t_i = 50$ for every start, while the correct values run from 28.3 to 64.6. There $Q_{i+1,i} = b_i = i(M - i)/M^2$ but $Q_{i,i+1} = d_{i+1} = (i + 1)(M - i - 1)/M^2$.
 
 </details>
 :::
@@ -567,7 +567,7 @@ with $m = \operatorname{E}[X]$. The variance pulls the mean below the rate equat
 
 **An exact counterexample.** Start with $X_0 = 2$ molecules of A and no back reaction ($c_2 = 0$). The only event turns both A's into one D, at rate $c_1$, so $\operatorname{E}[X(t)] = 2e^{-c_1t} \to 0$. The rate equation $x' = -c_1x(x - 1)$ with $x(0) = 2$ has the solution $x(t) = 1/(1 - \tfrac12e^{-c_1t})$, which tends to 1. It predicts half a dimer and one molecule of A left over forever, which is impossible.
 
-With more molecules the gap shrinks but does not vanish. The box below uses $X_0 = 10$, $c_1 = 0.05$ and $c_2 = 0.1$ per second (made-up values). It computes the exact mean from the master equation, the rate equation with `solve_ivp`, and an average of Gillespie paths:
+With more molecules the gap shrinks but does not vanish. The box below uses $X_0 = 10$, $c_1 = 0.05$ and $c_2 = 0.1$ per second (hypothetical values). It computes the exact mean from the master equation, the rate equation with `solve_ivp`, and an average of Gillespie paths:
 
 ```{.python .live}
 X0, c1, c2 = 10, 0.05, 0.1
@@ -622,7 +622,7 @@ The exact mean settles near 3.67, while the rate equation settles at exactly 4, 
 
 Whether it rains tomorrow depends on whether it rained today. A simple model of daily rainfall at one place is a chain with two states, dry (0) and wet (1). The probabilities are not known: they must be estimated from a record. The records below are **simulated**, from a made-up chain, so that we can compare the estimates with the truth. Four years are generated. The first three are used to fit the model, and the fourth is held back to test it.
 
-**The estimate.** Let $x_0, x_1, \ldots, x_K$ be an observed sequence of states $1, \ldots, n$. Let $n_{ij}$ be the number of times $k$ with $x_k = j$ and $x_{k+1} = i$ (moves to $i$ from $j$), and $n_j = \sum_i n_{ij}$ the number of moves out of $j$. Given $x_0$, the probability of the record is a product of one factor $P_{x_{k+1}x_k}$ per move, so the **likelihood** of a transition matrix $P$ is
+**The estimate.** Let $x_0, x_1, \ldots, x_K$ be an observed sequence of states $1, \ldots, n$. Let $n_{ij}$ be the number of moves to $i$ from $j$, that is, the number of steps $k$ with $x_k = j$ and $x_{k+1} = i$. Let $n_j = \sum_i n_{ij}$ be the number of moves out of $j$. Given $x_0$, the probability of the record is a product of one factor $P_{x_{k+1}x_k}$ per move, so the **likelihood** of a transition matrix $P$ is
 
 $$ L(P) = \prod_{k=0}^{K-1}P_{x_{k+1}x_k} = \prod_{i,j}P_{ij}^{\,n_{ij}}. $$ {#eq:chain-likelihood}
 
@@ -767,15 +767,19 @@ Chains with infinitely many states, such as a random walk on the integers, can w
 
 ## Practice problems {#practice}
 
-These problems are similar in scope to exam questions: about 10–15 minutes each, by hand with a calculator, without a computer. A solution is hidden under each one. In the printed code, `np` is NumPy.
+These problems are similar in scope to exam questions: about 10–15 minutes each, by hand with a calculator, without a computer. A solution is hidden under each one. The printed code and its output are for reading, not running; in the code, `np` is NumPy.
 
-**Problem 1 (Astronomy: drawing the masses of stars).** In a common model of a newborn star cluster, the number of stars per unit mass is proportional to $M^{-2.35}$, for masses $M$ from $a = 0.1$ to $b = 100$ solar masses (the Salpeter law). Write $s = 1.35$.
+**Problem 1 (Astronomy: drawing the masses of stars).** In a common model of a newborn star cluster, the Salpeter law, the number of stars per unit mass is proportional to $M^{-2.35}$, for masses $M$ from $a = 0.1$ to $b = 100$ solar masses. Write $s = 1.35$.
 
-(a) Show that the cdf of a star's mass is $F(M) = (a^{-s} - M^{-s})/(a^{-s} - b^{-s})$ for $a \le M \le b$, and find $F^{-1}(u)$.
+(a) Show that the cdf of a star's mass is $F(M) = (a^{-s} - M^{-s})/(a^{-s} - b^{-s})$ for $a \le M \le b$.
 
-(b) Find the median mass. Stars above about 8 solar masses end as supernovae. What fraction $q$ of stars is that? Use $0.1^{-1.35} \approx 22.39$, $100^{-1.35} \approx 0.0020$, $8^{-1.35} \approx 0.0604$ and $11.19^{-1/1.35} \approx 0.167$.
+(b) Find $F^{-1}(u)$.
 
-(c) A student samples $10^4$ masses with the code below, which prints `median mass 5.958, fraction above 8: 0.2563`. Find the bug and write the corrected line. After the correction, the code prints `median mass 0.168, fraction above 8: 0.0024`. About how large is the standard error of the fraction, and is the corrected output consistent with (b)?
+(c) Find the median mass. Use $0.1^{-1.35} \approx 22.39$, $100^{-1.35} \approx 0.0020$ and $11.19^{-1/1.35} \approx 0.167$.
+
+(d) Stars above about 8 solar masses end as supernovae. What fraction $q$ of stars is that? Use $8^{-1.35} \approx 0.0604$.
+
+(e) A student samples $10^4$ masses with the code below, which prints `median mass 5.958, fraction above 8: 0.2563`.
 
 ```python
 rng = np.random.default_rng(1955)
@@ -785,25 +789,48 @@ M = (a**-s - u * (a**-s - b**-s))**(1 / s)
 print(f"median mass {np.median(M):.3f}, fraction above 8: {np.mean(M > 8):.4f}")
 ```
 
+Find the bug and write the corrected line.
+
+(f) After the correction, the code prints `median mass 0.168, fraction above 8: 0.0024`. About how large is the standard error of the fraction above 8?
+
+(g) Is the corrected output consistent with (c) and (d)?
+
 <details><summary>Solution</summary>
 
-(a) The density is $f(M) = CM^{-(s+1)}$, and $\int_a^MCt^{-(s+1)}\,dt = \tfrac Cs(a^{-s} - M^{-s})$. Choosing $C$ so that $F(b) = 1$ gives the formula. $F$ is continuous and strictly increasing on $[a, b]$, so solve $u = F(M)$: $M^{-s} = a^{-s} - u(a^{-s} - b^{-s})$, and
+(a) The density is $f(M) = CM^{-(s+1)}$, and $\int_a^MCt^{-(s+1)}\,dt = \tfrac Cs(a^{-s} - M^{-s})$. Choosing $C$ so that $F(b) = 1$ gives the formula.
+
+(b) $F$ is continuous and strictly increasing on $[a, b]$, so solve $u = F(M)$: $M^{-s} = a^{-s} - u(a^{-s} - b^{-s})$, and
 $$ F^{-1}(u) = \big(a^{-s} - u\,(a^{-s} - b^{-s})\big)^{-1/s}. $$
 By [[thm:markov-inverse-transform]], $F^{-1}(U)$ with $U$ uniform has the right distribution.
 
-(b) The median is $F^{-1}(0.5) = (22.39 - 0.5 \times 22.39)^{-1/1.35} \approx 11.19^{-1/1.35} \approx 0.167$ solar masses: half of all stars are lighter than a sixth of the Sun. And $q = 1 - F(8) = (8^{-s} - b^{-s})/(a^{-s} - b^{-s}) \approx (0.0604 - 0.0020)/22.39 \approx 0.0026$.
+(c) The median is $F^{-1}(0.5) = (22.39 - 0.5 \times 22.39)^{-1/1.35} \approx 11.19^{-1/1.35} \approx 0.167$ solar masses: half of all stars are lighter than a sixth of the Sun.
 
-(c) The exponent should be $-1/s$: the line should be `M = (a**-s - u * (a**-s - b**-s))**(-1 / s)`. With $+1/s$, the median of the sampled distribution is $11.19^{1/1.35} \approx 5.98$, and the buggy code printed a sample median of $5.958$, close to it. After the correction, the fraction above 8 estimates $q$, and its standard error is $\sqrt{q(1-q)/N} \approx \sqrt{0.0026/10^4} \approx 0.0005$. The printed $0.0024$ is within one standard error of $0.0026$: consistent. But the relative error is about 20%, so a rare event needs many more samples than the median does.
+(d) The fraction is
+$$
+q = 1 - F(8) = \frac{8^{-s} - b^{-s}}{a^{-s} - b^{-s}} \approx \frac{0.0604 - 0.0020}{22.39} \approx 0.0026.
+$$
+
+(e) The exponent should be $-1/s$: the line should be `M = (a**-s - u * (a**-s - b**-s))**(-1 / s)`. With $+1/s$, the median of the sampled distribution is $11.19^{1/1.35} \approx 5.98$, and the buggy code printed a sample median of $5.958$, close to it.
+
+(f) After the correction, the fraction above 8 estimates $q$, and its standard error is $\sqrt{q(1-q)/N} \approx \sqrt{0.0026/10^4} \approx 0.0005$.
+
+(g) The printed $0.0024$ is within one standard error of $0.0026$: consistent. But the relative error is about 20%, so a rare event needs many more samples than the median does.
 
 </details>
 
-**Problem 2 (Genetics: substitutions in DNA).** In a simple model of DNA evolution (the Jukes–Cantor model), each site of a sequence holds one of four bases. In each time step, a site changes with probability $a$, to each of the other three bases with probability $a/3$. Take the hypothetical value $a = 0.0075$.
+**Problem 2 (Genetics: substitutions in DNA).** In a simple model of DNA evolution (the Jukes–Cantor model), each site of a sequence holds one of four bases. In each time step, a site changes with probability $a$, to each of the other three bases with probability $a/3$. Take $a = 0.0075$, a made-up value.
 
-(a) Write the $4 \times 4$ transition matrix as $P = (1 - \tfrac43a)I + \tfrac a3\mathbf 1\mathbf 1^{\mathsf T}$, where $\mathbf 1\mathbf 1^{\mathsf T}$ is the matrix of all ones. Use $\mathbf 1\mathbf 1^{\mathsf T}\mathbf 1 = 4\cdot\mathbf 1$ and $\mathbf 1\mathbf 1^{\mathsf T}\mathbf v = \mathbf 0$ when $\mathbf 1^{\mathsf T}\mathbf v = 0$ to find the eigenvalues of $P$. What is the steady state?
+(a) Check that the $4 \times 4$ transition matrix is $P = (1 - \tfrac43a)I + \tfrac a3\mathbf 1\mathbf 1^{\mathsf T}$, where $\mathbf 1\mathbf 1^{\mathsf T}$ is the matrix of all ones.
 
-(b) Show that the probability that a site has its original base after $k$ steps is $\tfrac14 + \tfrac34(1 - \tfrac43a)^k$. *Hint:* write $\mathbf e_1 = \tfrac14\mathbf 1 + (\mathbf e_1 - \tfrac14\mathbf 1)$ and apply (a) to each piece. Evaluate it for $k = 100$, using $0.99^{100} \approx 0.366$.
+(b) Use $\mathbf 1\mathbf 1^{\mathsf T}\mathbf 1 = 4\cdot\mathbf 1$ and $\mathbf 1\mathbf 1^{\mathsf T}\mathbf v = \mathbf 0$ when $\mathbf 1^{\mathsf T}\mathbf v = 0$ to find the eigenvalues of $P$.
 
-(c) The simulation below follows 2000 sites for 100 steps and prints `fraction unchanged: 0.5235, standard error 0.0112`. Is the output consistent with (b)? About how many sites would be needed to bring the standard error down to $0.001$?
+(c) What is the steady state?
+
+(d) Show that the probability that a site has its original base after $k$ steps is $\tfrac14 + \tfrac34(1 - \tfrac43a)^k$. *Hint:* write $\mathbf e_1 = \tfrac14\mathbf 1 + (\mathbf e_1 - \tfrac14\mathbf 1)$ and apply (b) to each piece.
+
+(e) Evaluate the probability of (d) for $k = 100$, using $0.99^{100} \approx 0.366$.
+
+(f) The simulation below follows 2000 sites for 100 steps and prints `fraction unchanged: 0.5235, standard error 0.0112`.
 
 ```python
 rng = np.random.default_rng(7)
@@ -817,31 +844,51 @@ same = base == start
 print(f"fraction unchanged: {same.mean():.4f}, standard error {same.std(ddof=1) / np.sqrt(sites):.4f}")
 ```
 
+Is the output consistent with (e)?
+
+(g) About how many sites would be needed to bring the standard error down to $0.001$?
+
 <details><summary>Solution</summary>
 
-(a) $P_{ii} = 1 - a$, and $P_{ij} = a/3$ for $i \ne j$, which is $(1 - \tfrac43a)I + \tfrac a3\mathbf 1\mathbf 1^{\mathsf T}$ since $\mathbf 1\mathbf 1^{\mathsf T}$ adds $\tfrac a3$ to every entry. Then $P\mathbf 1 = (1 - \tfrac43a + \tfrac43a)\mathbf 1 = \mathbf 1$, and $P\mathbf v = (1 - \tfrac43a)\mathbf v$ for each of the three independent vectors $\mathbf v$ with $\mathbf 1^{\mathsf T}\mathbf v = 0$. So the eigenvalues are $1$ and $1 - \tfrac43a = 0.99$ (three times). The steady state is $\mathbf p = \tfrac14\mathbf 1$: all bases equally likely.
+(a) $P_{ii} = 1 - a$, and $P_{ij} = a/3$ for $i \ne j$, which is $(1 - \tfrac43a)I + \tfrac a3\mathbf 1\mathbf 1^{\mathsf T}$ since $\mathbf 1\mathbf 1^{\mathsf T}$ adds $\tfrac a3$ to every entry.
 
-(b) Start with base 1, $\mathbf p_0 = \mathbf e_1 = \tfrac14\mathbf 1 + (\mathbf e_1 - \tfrac14\mathbf 1)$, where the second vector has entries that add to 0. So $\mathbf p_k = \tfrac14\mathbf 1 + 0.99^k(\mathbf e_1 - \tfrac14\mathbf 1)$, whose first entry is $\tfrac14 + \tfrac34\cdot0.99^k$. For $k = 100$: $0.25 + 0.75 \times 0.366 \approx 0.525$.
+(b) $P\mathbf 1 = (1 - \tfrac43a + \tfrac43a)\mathbf 1 = \mathbf 1$, and $P\mathbf v = (1 - \tfrac43a)\mathbf v$ for each of the three independent vectors $\mathbf v$ with $\mathbf 1^{\mathsf T}\mathbf v = 0$. So the eigenvalues are $1$ and $1 - \tfrac43a = 0.99$ (three times).
 
-(c) The output is $0.5235$, and $|0.5235 - 0.525| \approx 0.0015$ is far less than one standard error, $0.0112$: consistent. The standard error is $\sqrt{q(1-q)/N}$, which falls like $1/\sqrt N$. To bring it from $0.0112$ to $0.001$ needs $(0.0112/0.001)^2 \approx 125$ times as many sites, roughly $250{,}000$. (Equivalently, $N = q(1 - q)/0.001^2 \approx 0.25/10^{-6}$.)
+(c) The steady state is $\mathbf p = \tfrac14\mathbf 1$: all bases equally likely.
+
+(d) Start with base 1, $\mathbf p_0 = \mathbf e_1 = \tfrac14\mathbf 1 + (\mathbf e_1 - \tfrac14\mathbf 1)$, where the second vector has entries that add to 0. So $\mathbf p_k = \tfrac14\mathbf 1 + 0.99^k(\mathbf e_1 - \tfrac14\mathbf 1)$, whose first entry is $\tfrac14 + \tfrac34\cdot0.99^k$.
+
+(e) For $k = 100$: $0.25 + 0.75 \times 0.366 \approx 0.525$.
+
+(f) The output is $0.5235$, and $|0.5235 - 0.525| \approx 0.0015$ is far less than one standard error, $0.0112$: consistent.
+
+(g) The standard error is $\sqrt{q(1-q)/N}$, which falls like $1/\sqrt N$. To bring it from $0.0112$ to $0.001$ needs $(0.0112/0.001)^2 \approx 125$ times as many sites, roughly $250{,}000$. (Equivalently, $N = q(1 - q)/0.001^2 \approx 0.25/10^{-6}$.)
 
 </details>
 
 **Problem 3 (Neuroscience: a channel that inactivates).** A hypothetical sodium channel has three states: closed (C), open (O) and inactivated (I). It moves C → O at rate $k_1 = 2$ per ms, O → C at rate $k_2 = 1$ per ms, and O → I at rate $k_3 = 0.5$ per ms, and it never leaves I.
 
-(a) Once the channel is open, how long does it stay open, on average? With what probability does it inactivate rather than close?
+(a) Once the channel is open, how long does it stay open, on average?
 
-(b) Starting closed, how many times does the channel open, on average, before it inactivates? What is the expected total time spent open? (You may use: expected total time = expected number of openings × mean length of one opening, [Appendix A.5](Q-probability.html#expectation).)
+(b) Once the channel is open, with what probability does it inactivate rather than close?
 
-(c) Gillespie's algorithm is in state O, with the events ordered O → C, O → I. It draws $u_1 = 0.6$ for the waiting time and $u_2 = 0.7$ for the event. Find the waiting time and the event. Use $\ln 0.4 \approx -0.916$.
+(c) Starting closed, how many times does the channel open, on average, before it inactivates?
+
+(d) Starting closed, what is the expected total time spent open? (You may use: expected total time = expected number of openings × mean length of one opening, [Appendix A.5](Q-probability.html#expectation).)
+
+(e) Gillespie's algorithm is in state O, with the events ordered O → C, O → I. It draws $u_1 = 0.6$ for the waiting time and $u_2 = 0.7$ for the event. Find the waiting time and the event. Use $\ln 0.4 \approx -0.916$.
 
 <details><summary>Solution</summary>
 
-(a) Two events can end the open state, with total rate $a_0 = k_2 + k_3 = 1.5$ per ms, so the open time is exponential with mean $1/1.5 \approx 0.67$ ms. The channel inactivates with probability $k_3/a_0 = 1/3$.
+(a) Two events can end the open state, with total rate $a_0 = k_2 + k_3 = 1.5$ per ms, so the open time is exponential with mean $1/1.5 \approx 0.67$ ms.
 
-(b) Each opening ends in inactivation with probability $\tfrac13$, independently of the earlier openings, and otherwise the channel closes and must open again. So the number of openings is geometric with mean $3$. (As an absorbing chain on the moves: from C the next state is O; from O it is C with probability $\tfrac23$ and I with $\tfrac13$.) Each opening lasts $\tfrac23$ ms on average, so the expected total open time is $3 \times \tfrac23 = 2$ ms, which is $1/k_3$.
+(b) The channel inactivates with probability $k_3/a_0 = 1/3$.
 
-(c) $\tau = -\ln(1 - 0.6)/1.5 = 0.916/1.5 \approx 0.61$ ms. The cumulative propensities are $c_1 = 1$ and $c_2 = 1.5$, and $u_2a_0 = 1.05$. The first $c_j$ above $1.05$ is $c_2$, so the channel inactivates.
+(c) Each opening ends in inactivation with probability $\tfrac13$, independently of the earlier openings, and otherwise the channel closes and must open again. So the number of openings is geometric with mean $3$. (As an absorbing chain on the moves: from C the next state is O; from O it is C with probability $\tfrac23$ and I with $\tfrac13$.)
+
+(d) Each opening lasts $\tfrac23$ ms on average, so the expected total open time is $3 \times \tfrac23 = 2$ ms, which is $1/k_3$.
+
+(e) $\tau = -\ln(1 - 0.6)/1.5 = 0.916/1.5 \approx 0.61$ ms. The cumulative propensities are $c_1 = 1$ and $c_2 = 1.5$, and $u_2a_0 = 1.05$. The first $c_j$ above $1.05$ is $c_2$, so the channel inactivates.
 
 </details>
 
@@ -849,14 +896,13 @@ print(f"fraction unchanged: {same.mean():.4f}, standard error {same.std(ddof=1) 
 
 (a) The rate equation for $x = x_{\text{A}}$ is $x' = -cx^2$. Solve it.
 
-(b) Take $n_0 = 1$. Show that $\operatorname{E}[X(t)] = e^{-ct}$. Compare it with (a) at $ct = 1$. Which hypothesis of [[thm:markov-mean-field]] fails?
+(b) Take $n_0 = 1$. Show that $\operatorname{E}[X(t)] = e^{-ct}$.
 
-(c) The code below averages $10^4$ Gillespie paths (simplified, since there is only one event) and prints the fraction of A left at $t = 1$:
-```
-start   1 of each: mean fraction left 0.3677 (se 0.0048)
-start 100 of each: mean fraction left 0.4995 (se 0.0004)
-```
-Interpret both lines. Why does the rate equation do well in the second case?
+(c) Compare $\operatorname{E}[X(t)]$ from (b) with the solution of (a) at $ct = 1$.
+
+(d) Which hypothesis of [[thm:markov-mean-field]] fails?
+
+(e) The code below averages $10^4$ Gillespie paths (simplified, since there is only one event) and prints the fraction of A left at $t = 1$:
 
 ```python
 def mean_A(nA, c, t_end, runs, rng):
@@ -877,36 +923,79 @@ for nA, c in [(1, 1.0), (100, 0.01)]:
     print(f"start {nA:3d} of each: mean fraction left {m / nA:.4f} (se {se / nA:.4f})")
 ```
 
+It prints
+
+```
+start   1 of each: mean fraction left 0.3677 (se 0.0048)
+start 100 of each: mean fraction left 0.4995 (se 0.0004)
+```
+
+Interpret the first line, using your answer to (c).
+
+(f) Interpret the second line, using the rate equation of (a).
+
+(g) Why does the rate equation do well in the second case?
+
 <details><summary>Solution</summary>
 
 (a) $-x'/x^2 = c$ integrates to $1/x = 1/n_0 + ct$, so $x(t) = n_0/(1 + n_0ct)$.
 
-(b) With one A and one B, the single event has propensity $c$, so the waiting time is exponential with rate $c$ and $\Pr(X(t) = 1) = e^{-ct}$. Hence $\operatorname{E}[X(t)] = e^{-ct}$. At $ct = 1$, the truth is $e^{-1} \approx 0.368$, while the rate equation gives $1/(1 + 1) = 0.5$. The propensity $cx^2$ is not affine, so the theorem does not apply. Here $\operatorname{E}[X^2] = \operatorname{E}[X]$ (since $X$ is 0 or 1), not $\operatorname{E}[X]^2$.
+(b) With one A and one B, the single event has propensity $c$, so the waiting time is exponential with rate $c$ and $\Pr(X(t) = 1) = e^{-ct}$. Hence $\operatorname{E}[X(t)] = e^{-ct}$.
 
-(c) The first line agrees with $e^{-1} \approx 0.3679$ to well within one standard error, and is about 28 standard errors away from 0.5. In the second line, the rate equation predicts $100/(1 + 100 \times 0.01) = 50$ molecules, a fraction of 0.5, and the simulation agrees to within about one standard error. With 100 molecules, $\operatorname{Var}X$ is small compared with $\operatorname{E}[X]^2$, so $\operatorname{E}[X^2] \approx \operatorname{E}[X]^2$ and the rate equation is nearly exact.
+(c) At $ct = 1$, the truth is $e^{-1} \approx 0.368$, while the rate equation gives $1/(1 + 1) = 0.5$.
+
+(d) The propensity $cx^2$ is not affine, so the theorem does not apply. Here $\operatorname{E}[X^2] = \operatorname{E}[X]$ (since $X$ is 0 or 1), not $\operatorname{E}[X]^2$.
+
+(e) The first line agrees with $e^{-1} \approx 0.3679$ to well within one standard error, and is about 28 standard errors away from 0.5.
+
+(f) In the second line, the rate equation predicts $100/(1 + 100 \times 0.01) = 50$ molecules, a fraction of 0.5, and the simulation agrees to within about one standard error.
+
+(g) With 100 molecules, $\operatorname{Var}X$ is small compared with $\operatorname{E}[X]^2$, so $\operatorname{E}[X^2] \approx \operatorname{E}[X]^2$ and the rate equation is nearly exact.
 
 </details>
 
-**Problem 5 (Epidemiology: an outbreak in a household).** In the **Reed–Frost model**, infection spreads in generations. Each person infected in one generation is infectious for that generation only, and infects each susceptible member of the household independently with probability $p$. Take a household of three with one infected person, and $p = 0.4$. The transient states are (2 susceptible, 1 infectious) and (1 susceptible, 1 infectious). Once nobody is infectious, or nobody is left to infect, the outcome is settled, so the absorbing states are the **final sizes**, the total number ever infected: 1, 2 or 3. In that order,
+**Problem 5 (Epidemiology: an outbreak in a household).** In the **Reed–Frost model**, infection spreads in generations. Each person infected in one generation is infectious for that generation only, and infects each susceptible member of the household independently with probability $p$. Take a household of three with one infected person, and $p = 0.4$. The transient states are (2 susceptible, 1 infectious) and (1 susceptible, 1 infectious). Once nobody is infectious, or nobody is left to infect, the outcome is settled. So the absorbing states are the **final sizes**, the total number ever infected: 1, 2 or 3. With the states in the order listed,
 $$ Q = \begin{pmatrix} 0 & 0\\ 0.48 & 0\end{pmatrix}, \qquad R = \begin{pmatrix} 0.36 & 0\\ 0 & 0.6\\ 0.16 & 0.4\end{pmatrix}. $$
 
-(a) Explain the entries $0.48$, $0.36$ and $0.16$ of the first column, and check that each column of $\begin{pmatrix} Q\\ R\end{pmatrix}$ adds to 1.
+(a) Explain the entries $0.48$, $0.36$ and $0.16$ of the first column.
 
-(b) Solve $B(I - Q) = R$ by hand for the probabilities of each final size, starting from one infected person. What is the probability that the whole household is infected, and the expected final size?
+(b) Check that each column of $\begin{pmatrix} Q\\ R\end{pmatrix}$ adds to 1.
 
-(c) A student computes the expected number of generations before the outbreak is settled with the line below, and it prints `[1.   1.48]`. Find the bug, and give the correct values. Why would a symmetric example not catch it?
+(c) Solve $B(I - Q) = R$ by hand for the probabilities of each final size, starting from one infected person.
+
+(d) Using (c), what is the probability that the whole household is infected?
+
+(e) Using (c), what is the expected final size?
+
+(f) A student computes the expected number of generations before the outbreak is settled, using the line below. It prints `[1.   1.48]`.
 
 ```python
 tau = np.linalg.solve(np.eye(2) - Q, np.ones(2))
 ```
 
+Find the bug.
+
+(g) Give the correct expected numbers of generations.
+
+(h) Why would a symmetric example not catch the bug?
+
 <details><summary>Solution</summary>
 
-(a) From (2, 1), each susceptible escapes with probability $1 - p = 0.6$, independently. Exactly one is infected with probability $2 \times 0.4 \times 0.6 = 0.48$, which leads to (1, 1). Both escape with probability $0.36$: the outbreak ends with final size 1. Both are infected with probability $0.16$: everyone has been infected, final size 3. Column sums: $0 + 0.48 + 0.36 + 0 + 0.16 = 1$ and $0 + 0 + 0 + 0.6 + 0.4 = 1$.
+(a) From (2, 1), each susceptible escapes with probability $1 - p = 0.6$, independently. Exactly one is infected with probability $2 \times 0.4 \times 0.6 = 0.48$, which leads to (1, 1). Both escape with probability $0.36$: the outbreak ends with final size 1. Both are infected with probability $0.16$: everyone has been infected, final size 3.
 
-(b) $I - Q = \begin{pmatrix} 1 & 0\\ -0.48 & 1\end{pmatrix}$, so $W = (I - Q)^{-1} = \begin{pmatrix} 1 & 0\\ 0.48 & 1\end{pmatrix}$ and $B = RW$. Its first column is $0.36$, $0.6 \times 0.48 = 0.288$ and $0.16 + 0.4 \times 0.48 = 0.352$. So from one case, the final size is 1, 2 or 3 with probabilities $0.36$, $0.288$ and $0.352$, which add to 1. The whole household is infected with probability $0.352$, and the expected final size is $0.36 + 2(0.288) + 3(0.352) = 1.992$.
+(b) Column sums: $0 + 0.48 + 0.36 + 0 + 0.16 = 1$ and $0 + 0 + 0 + 0.6 + 0.4 = 1$.
 
-(c) The line uses $I - Q$ instead of $I - Q^{\mathsf T}$. The expected times look forward from each state, along its column of $Q$, which gives the transpose. The correct line, `tau = np.linalg.solve(np.eye(2) - Q.T, np.ones(2))`, prints `[1.48 1.  ]`. From the start there is always one generation, plus a second one with probability $0.48$; from (1, 1) there is exactly one. The buggy line swaps the two answers. For a symmetric $Q$ the two systems are the same, so a test on a symmetric example, such as a fair random walk, cannot catch this bug.
+(c) $I - Q = \begin{pmatrix} 1 & 0\\ -0.48 & 1\end{pmatrix}$, so $W = (I - Q)^{-1} = \begin{pmatrix} 1 & 0\\ 0.48 & 1\end{pmatrix}$ and $B = RW$. Its first column is $0.36$, $0.6 \times 0.48 = 0.288$ and $0.16 + 0.4 \times 0.48 = 0.352$. So from one case, the final size is 1, 2 or 3 with probabilities $0.36$, $0.288$ and $0.352$, which add to 1.
+
+(d) The whole household is infected with probability $0.352$.
+
+(e) The expected final size is $0.36 + 2(0.288) + 3(0.352) = 1.992$.
+
+(f) The line uses $I - Q$ instead of $I - Q^{\mathsf T}$. The expected times look forward from each state, along its column of $Q$, which gives the transpose.
+
+(g) The correct line, `tau = np.linalg.solve(np.eye(2) - Q.T, np.ones(2))`, prints `[1.48 1.  ]`. From the start there is always one generation, plus a second one with probability $0.48$; from (1, 1) there is exactly one. The buggy line swaps the two answers.
+
+(h) For a symmetric $Q$ the two systems are the same, so a test on a symmetric example, such as a fair random walk, cannot catch this bug.
 
 </details>
 
@@ -915,17 +1004,29 @@ $$ \text{S S H H H L L H H S S H H H L L L H H S} $$
 
 (a) Count the transitions, and find the maximum-likelihood transition matrix, with the states ordered (S, H, L) and columns adding to 1.
 
-(b) Find the steady state of the fitted chain by hand, and compare it with the fractions of the three rocks in the core.
+(b) Find the steady state of the fitted chain by hand.
 
-(c) The fitted chain never goes from sandstone straight to limestone. Does that mean it is impossible? Is the fitted chain regular? Estimate the standard error of the estimated probability that limestone stays limestone.
+(c) Compare the steady state of (b) with the fractions of the three rocks in the core.
+
+(d) The fitted chain never goes from sandstone straight to limestone. Does that mean such a move is impossible?
+
+(e) Is the fitted chain regular?
+
+(f) Estimate the standard error of the estimated probability that limestone stays limestone.
 
 <details><summary>Solution</summary>
 
 (a) There are 19 moves. From S (4 moves): 2 to S, 2 to H. From H (10 moves): 2 to S, 6 to H, 2 to L. From L (5 moves): 2 to H, 3 to L. By [[thm:markov-mle]],
 $$ \hat P = \begin{pmatrix} 0.5 & 0.2 & 0\\ 0.5 & 0.6 & 0.4\\ 0 & 0.2 & 0.6\end{pmatrix}. $$
 
-(b) Row 1 of $\hat P\mathbf p = \mathbf p$: $0.5p_S + 0.2p_H = p_S$, so $p_H = 2.5p_S$. Row 3: $0.2p_H + 0.6p_L = p_L$, so $p_L = 0.5p_H = 1.25p_S$. Then $p_S(1 + 2.5 + 1.25) = 1$ gives $\mathbf p = (4/19, 10/19, 5/19) \approx (0.21, 0.53, 0.26)$. The core has $(5, 10, 5)/20 = (0.25, 0.50, 0.25)$: close, for a record this short.
+(b) Row 1 of $\hat P\mathbf p = \mathbf p$: $0.5p_S + 0.2p_H = p_S$, so $p_H = 2.5p_S$. Row 3: $0.2p_H + 0.6p_L = p_L$, so $p_L = 0.5p_H = 1.25p_S$. Then $p_S(1 + 2.5 + 1.25) = 1$ gives $\mathbf p = (4/19, 10/19, 5/19) \approx (0.21, 0.53, 0.26)$.
 
-(c) No. Only 4 moves out of sandstone were seen. Even if a move to limestone had probability $0.2$, the chance of seeing none in 4 moves would be $0.8^4 \approx 0.41$. The estimate 0 means "not observed". The fitted chain is regular: S reaches L in two steps through H, and L reaches S through H, so every entry of $\hat P^2$ is positive (for example $(\hat P^2)_{LS} = 0.2 \times 0.5 = 0.1$). The moves out of L behave like $n_L = 5$ independent trials, so the standard error of $\hat P_{LL} = 0.6$ is about $\sqrt{0.6 \times 0.4/5} \approx 0.22$: the data barely constrain it.
+(c) The core has $(5, 10, 5)/20 = (0.25, 0.50, 0.25)$: close, for a record this short.
+
+(d) No. Only 4 moves out of sandstone were seen. Even if a move to limestone had probability $0.2$, the chance of seeing none in 4 moves would be $0.8^4 \approx 0.41$. The estimate 0 means "not observed".
+
+(e) The fitted chain is regular: S reaches L in two steps through H, and L reaches S through H, so every entry of $\hat P^2$ is positive (for example $(\hat P^2)_{LS} = 0.2 \times 0.5 = 0.1$).
+
+(f) The moves out of L behave like $n_L = 5$ independent trials, so the standard error of $\hat P_{LL} = 0.6$ is about $\sqrt{0.6 \times 0.4/5} \approx 0.22$: the data barely constrain it.
 
 </details>

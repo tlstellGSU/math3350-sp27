@@ -2,7 +2,7 @@
 title: "Assignment 3: Polynomial Interpolation and Its Uses"
 ---
 
-This assignment goes with Chapter 3, *Interpolation and Least Squares*. It is about interpolation: how to compute it, and two ways it is used in science, replacing an expensive function by a cheap one and reading between measurements. Do it in a **new notebook of your own**, not in the chapter notebook. [Appendix B.3](I-colab.html#own-notebook) shows how to set it up and name it. Start your notebook with the cell below. It loads the libraries the assignment uses, including `brentq` from [Chapter 2](02-roots.html), so your notebook runs on its own.
+This assignment goes with Chapter 3, *Interpolation and Least Squares*. It is about interpolation: how to compute it, and two ways science uses it. One is replacing an expensive function by a cheap one. The other is reading between measurements. Do it in a **new notebook of your own**, not in the chapter notebook. [Appendix B.3](I-colab.html#own-notebook) shows how to set it up and name it. Start your notebook with the cell below. It loads the libraries the assignment uses, including `brentq` from [Chapter 2](02-roots.html), so your notebook runs on its own.
 
 ```{.python .live .start}
 # Start of the notebook: libraries used in this assignment
@@ -14,9 +14,14 @@ from scipy.optimize import brentq
 
 For each part, add a heading, copy any starter code and check cell shown with it, and write your answer. Submit your `.ipynb` file in iCollege.
 
-**Part 1. Newton's form.** Complete the two functions of [[alg:divided-differences]]. `newton_coefficients` turns the data into the divided differences $c_k = f[x_0, \ldots, x_k]$, one column of the table at a time; `newton_evaluate` evaluates [[eq:newton-form]] by Horner's rule. Fill in the two `# TODO` lines. The check uses the chapter's by-hand example, whose coefficients are $1$, $2$ and $-\tfrac32$.
+**Part 1. Newton's form.**
+
+This part builds the two functions of [[alg:divided-differences]]. `newton_coefficients` turns the data into the divided differences $c_k = f[x_0, \ldots, x_k]$, one column of the table at a time. `newton_evaluate` evaluates [[eq:newton-form]] by Horner's rule.
+
+(a) *Code.* Complete the two functions by filling in the two `# TODO` lines. The check uses the chapter's by-hand example, whose coefficients are $1$, $2$ and $-\tfrac32$.
 
 ```{.python .live .exercise}
+# Part 1(a): your code
 def newton_coefficients(x, y):
     """Divided differences c_k = f[x_0, ..., x_k] of the data (x, y)."""
     x = np.asarray(x, dtype=float)
@@ -44,13 +49,18 @@ assert np.allclose(newton_coefficients(more, np.exp(more))[:4], newton_coefficie
 print("All checks passed.")
 ```
 
-Why does the last check pass? Say in one sentence what it means for a scientist who measures one more point.
+(b) *Explain.* Why does the last check pass?
 
-**Part 2. Spline error.** Interpolate $f(x) = \sin x$ on $[0, \pi]$ with a cubic spline on $n + 1$ equally spaced points, for $n = 4, 8, \ldots, 256$, so $h = \pi/n$. Fill in the `# TODO` line, which computes the largest error of the spline on the fine grid `xf`. The code then prints the observed order from each pair of neighboring rows. You should find orders between 4 and 5 for the larger $h$, settling at 4.00 for the smallest ones.
+(c) *Explain.* Say in one sentence what the last check means for a scientist who measures one more point.
 
-Once the order has settled at 4, by about what factor does the error shrink each time $h$ is halved?
+**Part 2. Spline error.**
+
+Interpolate $f(x) = \sin x$ on $[0, \pi]$ with a cubic spline on $n + 1$ equally spaced points, for $n = 4, 8, \ldots, 256$, so $h = \pi/n$. The code below prints the observed order from each pair of neighboring rows.
+
+(a) *Code.* Fill in the `# TODO` line, which computes the largest error of the spline on the fine grid `xf`. You should find orders between 4 and 5 for the larger $h$, settling at 4.00 for the smallest ones.
 
 ```{.python .live .exercise}
+# Part 2(a): your code
 xf = np.linspace(0, np.pi, 100001)                  # fine grid for measuring the error
 ns = [4, 8, 16, 32, 64, 128, 256]
 errors = []
@@ -67,11 +77,16 @@ for i, n in enumerate(ns):
     print(f"pi/{n:<4d} {errors[i]:12.3e}   {order}")
 ```
 
-**Part 3. Model-driven: replace an expensive function.** The position of a planet or comet in its orbit needs the eccentric anomaly $E$, the solution of Kepler's equation $E - e\sin E = M$ (see Problem 1 of [Chapter 2](02-roots.html#practice)). Each value costs a root-finding loop. A program that needs millions of values can instead solve the equation at a few nodes once, and evaluate the interpolating polynomial afterward. The code below does this on $[0, \pi]$ with $e = 0.2$, for degrees $n = 4, 8, \ldots, 40$, with Chebyshev nodes [[eq:chebyshev]] moved from $[-1, 1]$ to $[0, \pi]$ and with equally spaced nodes. Fill in the two `# TODO` lines. You should find that the Chebyshev error falls to about $10^{-15}$ by $n = 32$, while the error with equal spacing is never below about $10^{-10}$ and grows again for the highest degrees.
+(b) *Explain.* Once the order has settled at 4, by about what factor does the error shrink each time $h$ is halved?
 
-What is the smallest degree in the table that gives 9 correct digits with each kind of node? Why do the equally spaced nodes stop improving?
+**Part 3. Model-driven: replacing an expensive function.**
+
+Finding the position of a planet or comet in its orbit requires the eccentric anomaly $E$, the solution of Kepler's equation $E - e\sin E = M$ (see Problem 1 of [Chapter 2](02-roots.html#practice)). Each value costs a root-finding loop. A program that needs millions of values can instead solve the equation at a few nodes once, and evaluate the interpolating polynomial afterward. The code below does this on $[0, \pi]$ with $e = 0.2$, for degrees $n = 4, 8, \ldots, 40$. It compares two kinds of nodes: Chebyshev nodes [[eq:chebyshev]] moved from $[-1, 1]$ to $[0, \pi]$, and equally spaced nodes.
+
+(a) *Code.* Fill in the two `# TODO` lines. You should find that the Chebyshev error falls to about $10^{-15}$ by $n = 32$, while the error with equal spacing is never below about $10^{-10}$ and grows again for the highest degrees.
 
 ```{.python .live .exercise}
+# Part 3(a): your code
 ecc = 0.2                                        # eccentricity of the orbit
 
 def eccentric_anomaly(M):
@@ -96,11 +111,18 @@ for n in [4, 8, 12, 16, 20, 24, 28, 32, 36, 40]:
     print(f"{n:3d}   {row[0]:10.2e}   {row[1]:10.2e}")
 ```
 
-**Part 4. Data-driven: read between measurements.** A chromatograph records a detector signal as a compound passes through it, and the width of the peak at half its height measures how well the instrument separates compounds. The code below simulates readings every minute for 12 minutes, and 12 more readings at the half minutes that are kept back to check the interpolants. (The data are simulated; in practice the true curve is unknown.) Fill in the four `# TODO` lines: the polynomial of degree 12 through all 13 readings, the cubic spline through them, and the two times where the spline crosses half the maximum, $0.5$, found with `brentq` on the brackets given. You should find that the polynomial misses the kept-back readings by up to about 1.9, the spline by only about 0.01, and that the width is about 2.13 minutes. (The simulation's true width is 2.12.)
+(b) *Run.* What is the smallest degree in the table that gives 9 correct digits with each kind of node?
 
-Look at the plot. Where does the polynomial go wrong, and which theorem or figure in Chapter 3 predicts it?
+(c) *Explain.* Why do the equally spaced nodes stop improving?
+
+**Part 4. Data-driven: reading between measurements.**
+
+A chromatograph records a detector signal as a compound passes through it, and the width of the peak at half its height measures how well the instrument separates compounds. The code below simulates readings every minute for 12 minutes. It also simulates 12 readings at the half minutes, which are kept back to check the interpolants. (The data are simulated; in practice the true curve is unknown.)
+
+(a) *Code.* Fill in the four `# TODO` lines. They compute the polynomial of degree 12 through all 13 readings, the cubic spline through them, and the two times where the spline crosses half the maximum, $0.5$. Find the two times with `brentq` on the brackets given. You should find an RMS error on the kept-back readings of about 0.78 for the polynomial (its largest miss is about 1.9) and only about 0.01 for the spline. The width should be about 2.13 minutes; the simulation's true width is 2.12.
 
 ```{.python .live .exercise}
+# Part 4(a): your code
 rng = np.random.default_rng(3)
 peak = lambda t: np.exp(-0.5 * ((t - 6) / 0.9)**2)                  # the true signal (unknown in practice)
 t = np.arange(0, 12.5, 1.0)                                          # readings every minute
@@ -127,9 +149,17 @@ plt.plot(t, s, "ko", label="readings used"); plt.plot(t_check, s_check, "rx", la
 plt.ylim(-0.6, 1.4); plt.xlabel("time (min)"); plt.ylabel("detector signal"); plt.legend(); plt.tight_layout(); plt.show()
 ```
 
-**Part 5. Theory.** This part links divided differences to derivatives. Take the nodes $0$, $0.5$ and $1$, and $f(x) = e^x$, with $e^{0.5} \approx 1.64872$ and $e \approx 2.71828$.
+(b) *Explain.* Look at the plot. Where does the polynomial go wrong?
 
-(a) Compute the divided-difference table [[eq:divided-differences]] by hand: $f[0, 0.5]$, $f[0.5, 1]$ and $f[0, 0.5, 1]$.
+(c) *Explain.* Which theorem or figure in Chapter 3 predicts what you found in (b)?
+
+**Part 5. Theory: divided differences and derivatives.**
+
+This part links divided differences to derivatives. Take the nodes $0$, $0.5$ and $1$, and $f(x) = e^x$, with $e^{0.5} \approx 1.64872$ and $e \approx 2.71828$.
+
+Write your answers in a Markdown cell of your notebook; math works between `$` signs.
+
+(a) *By hand.* Compute the divided-difference table [[eq:divided-differences]]: $f[0, 0.5]$, $f[0.5, 1]$ and $f[0, 0.5, 1]$.
 
 (b) *Fill in the missing step.* Let $x_0 < x_1 < x_2$, let $f$ be twice continuously differentiable on $[x_0, x_2]$, and let $p$ be the polynomial of degree at most 2 that interpolates $f$ at the three nodes. Its Newton form [[eq:newton-form]] is $p(x) = c_0 + c_1(x - x_0) + c_2(x - x_0)(x - x_1)$ with $c_2 = f[x_0, x_1, x_2]$. The argument that $f[x_0, x_1, x_2] = f''(\xi)/2$ for some $\xi$ in $[x_0, x_2]$ reads:
 
@@ -140,8 +170,10 @@ plt.ylim(-0.6, 1.4); plt.xlabel("time (min)"); plt.ylabel("detector signal"); pl
 
 Write step 3: apply Rolle's theorem once more, and say to which function and on which interval.
 
-(c) For the example in (a), solve $f''(\xi)/2 = f[0, 0.5, 1]$ for $\xi$. Is it in the interval that (b) promises?
+(c) *By hand.* For the example in (a), solve $f''(\xi)/2 = f[0, 0.5, 1]$ for $\xi$.
 
-Write your answer in a Markdown cell of your notebook; math works between `$` signs.
+(d) *Explain.* Is the $\xi$ from (c) in the interval that (b) promises?
 
-**Part 6. AI Acknowledgement.** State which AI tools you used, what they assisted with, and how you verified the result. If you used none, write "AI Acknowledgement: none."
+**Part 6. AI Acknowledgement.**
+
+State which AI tools you used, what they assisted with, and how you verified the result. If you used none, write "AI Acknowledgement: none."

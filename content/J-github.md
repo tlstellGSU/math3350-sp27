@@ -42,7 +42,7 @@ The README is the front page of the repository, written in Markdown: `#` for hea
 
 ## Collaborators {#collaborators}
 
-In a private repository, only people you invite can see it:
+Only people you invite can see a private repository. To invite someone:
 
 1. Open the repository, and click **Settings**.
 2. In the sidebar, under **Access**, click **Collaborators**.
@@ -146,7 +146,7 @@ Live Share is for working *at the same time*. GitHub is still where the finished
 4. Shared functions live in `.py` files with tests; notebooks import them.
 5. Pull before you start, and push at the end of every session, so nobody's work exists only on one laptop.
 
-The commit history also shows each person's contribution, which supports the individual project modifier ([project instructions](project.html)).
+The commit history also shows each person's contribution. It is part of the team's record of work for the individual contribution rule ([project instructions](project.html)).
 
 ## Practice {#practice}
 

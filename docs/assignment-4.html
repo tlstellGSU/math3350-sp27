@@ -88,9 +88,6 @@
 import numpy as np
 import matplotlib.pyplot as plt
 from scipy.integrate import quad
-from scipy.special import i0           # the exact integral is 2 pi I_0(1)
-from scipy.integrate import trapezoid, cumulative_trapezoid
-from scipy.special import gamma
 
 def centered(f, x, h):
     return (f(x + h) - f(x - h)) / (2 * h)
@@ -100,8 +97,13 @@ speed = lambda t: 6 + 2 * np.sin(0.6 * t)                              # m/s, th
 position = lambda t: 6 * t + (2 / 0.6) * (1 - np.cos(0.6 * t))         # its integral
 x_obs = position(t) + rng.normal(0, 0.02, t.size)</code></pre>
 <p>For each part, add a heading, copy any starter code and check cell shown with it, and write your answer. Submit your <code>.ipynb</code> file in iCollege.</p>
-<p><strong>Part 1. Two rules.</strong> Complete <code>trapezoid_rule</code> and <code>simpson_rule</code> from <a href="04-calculus.html#eq-trapezoid">(4.6)</a> and <a href="04-calculus.html#eq-simpson">(4.7)</a>. The starter code computes the points and the values of <span class="math inline">\(f\)</span>. Fill in the <code># TODO</code> lines. Simpson’s rule must raise a <code>ValueError</code> if <code>n</code> is odd.</p>
-<pre class="python live exercise"><code>def trapezoid_rule(f, a, b, n):
+<p><strong>Part 1. Two rules.</strong></p>
+<p>The functions <code>trapezoid_rule</code> and <code>simpson_rule</code> below implement <a href="04-calculus.html#eq-trapezoid">(4.6)</a> and <a href="04-calculus.html#eq-simpson">(4.7)</a>. The starter code computes the points and the values of <span class="math inline">\(f\)</span>.</p>
+<ol type="a">
+<li><em>Code.</em> Complete <code>trapezoid_rule</code> and <code>simpson_rule</code> by filling in the <code># TODO</code> lines. Simpson’s rule must raise a <code>ValueError</code> if <code>n</code> is odd.</li>
+</ol>
+<pre class="python live exercise"><code># Part 1(a): your code
+def trapezoid_rule(f, a, b, n):
     &quot;&quot;&quot;Composite trapezoid rule with n intervals.&quot;&quot;&quot;
     h = (b - a) / n
     y = f(np.linspace(a, b, n + 1))             # y[0], ..., y[n]
@@ -127,9 +129,13 @@ except ValueError:
 else:
     raise AssertionError(&quot;expected a ValueError for odd n&quot;)
 print(&quot;All checks passed.&quot;)</code></pre>
-<p><strong>Part 2. A better derivative by Richardson extrapolation.</strong> The centered difference has error <span class="math inline">\(Ch^2 + O(h^4)\)</span>. Applying <a href="04-calculus.html#eq-richardson">(4.8)</a> with <span class="math inline">\(p = 2\)</span> to the steps <span class="math inline">\(2h\)</span> and <span class="math inline">\(h\)</span> gives the better estimate <span class="math display">\[ \frac{4\,C(h) - C(2h)}{3}, \]</span> where <span class="math inline">\(C(h)\)</span> is <code>centered(f, x, h)</code>. Fill in the <code># TODO</code> line, and run the loop for <span class="math inline">\(f = \sin\)</span> at <span class="math inline">\(x = 1\)</span>. You should find observed orders close to 4.00 for every pair of rows, and an error near <span class="math inline">\(1.8\times10^{-6}\)</span> at <span class="math inline">\(h = 0.1\)</span>, against <span class="math inline">\(9.0\times10^{-4}\)</span> for <code>centered</code>.</p>
-<p>Which term of the error of the centered difference does the extrapolation remove?</p>
-<pre class="python live exercise"><code>def richardson_centered(f, x, h):
+<p><strong>Part 2. A better derivative by Richardson extrapolation.</strong></p>
+<p>The centered difference has error <span class="math inline">\(c\,h^2 + O(h^4)\)</span> for some constant <span class="math inline">\(c\)</span>. Applying <a href="04-calculus.html#eq-richardson">(4.8)</a> with <span class="math inline">\(p = 2\)</span> to the steps <span class="math inline">\(2h\)</span> and <span class="math inline">\(h\)</span> gives the better estimate <span class="math display">\[ \frac{4\,C(h) - C(2h)}{3}, \]</span> where <span class="math inline">\(C(h)\)</span> is <code>centered(f, x, h)</code>.</p>
+<ol type="a">
+<li><em>Code.</em> Fill in the <code># TODO</code> line, and run the loop for <span class="math inline">\(f = \sin\)</span> at <span class="math inline">\(x = 1\)</span>. You should find observed orders close to 4.00 for every pair of rows, and an error near <span class="math inline">\(1.8\times10^{-6}\)</span> at <span class="math inline">\(h = 0.1\)</span>, against <span class="math inline">\(9.0\times10^{-4}\)</span> for <code>centered</code>.</li>
+</ol>
+<pre class="python live exercise"><code># Part 2(a): your code
+def richardson_centered(f, x, h):
     &quot;&quot;&quot;Centered difference improved by one step of Richardson extrapolation.&quot;&quot;&quot;
     # TODO: return (4 C(h) - C(2h)) / 3, using centered from the start cell
     raise NotImplementedError
@@ -140,9 +146,16 @@ print(&quot;     h         error    observed order&quot;)
 for i, h in enumerate(hs):
     order = &quot;&quot; if i == 0 else f&quot;{np.log2(errors[i - 1] / errors[i]):8.2f}&quot;
     print(f&quot;{h:9.6f}  {errors[i]:10.3e}   {order}&quot;)</code></pre>
-<p><strong>Part 3. Model-driven: the period of a pendulum.</strong> A pendulum made of a point mass on a light rigid rod of length <span class="math inline">\(L\)</span>, released from rest at angle <span class="math inline">\(\theta_0\)</span>, has period (a full swing out and back) <span class="math display">\[ T = 4\sqrt{\frac Lg} \int_0^{\pi/2} \frac{d\phi}{\sqrt{1 - k^2\sin^2\phi}}, \qquad k = \sin\frac{\theta_0}{2}. \]</span> For small swings, <span class="math inline">\(T \approx T_0 = 2\pi\sqrt{L/g}\)</span>. Take <span class="math inline">\(L = 1\)</span> m and <span class="math inline">\(g = 9.81\)</span> m/s². Fill in the two <code># TODO</code> lines: compute <span class="math inline">\(T\)</span> with your <code>simpson_rule</code> and 200 intervals, and the relative error <span class="math inline">\((T - T_0)/T\)</span> of the small-angle formula. The code also prints the difference from SciPy’s <code>quad</code>, which should be below <span class="math inline">\(10^{-14}\)</span>. That is far better than Simpson’s <span class="math inline">\(O(h^4)\)</span> error estimate suggests: like the periodic functions in <a href="04-calculus.html#integration">Chapter 4</a>, this integrand is smooth and symmetric about both ends of the interval, so the error terms that set the order cancel. You should find <span class="math inline">\(T \approx 2.010\)</span> s at <span class="math inline">\(10^\circ\)</span> and <span class="math inline">\(T \approx 3.535\)</span> s at <span class="math inline">\(150^\circ\)</span>, with small-angle errors of about 0.2%, 3.8%, 15% and 43%.</p>
-<p>Why does the small-angle formula get worse as <span class="math inline">\(\theta_0\)</span> grows? (Look at the integrand when <span class="math inline">\(k\)</span> is small.)</p>
-<pre class="python live exercise"><code>L, g = 1.0, 9.81
+<ol start="2" type="a">
+<li><em>Explain.</em> Which term of the error of the centered difference does the extrapolation remove?</li>
+</ol>
+<p><strong>Part 3. Model-driven: the period of a pendulum.</strong></p>
+<p>A pendulum made of a point mass on a light rigid rod of length <span class="math inline">\(L\)</span>, released from rest at angle <span class="math inline">\(\theta_0\)</span>, has period (a full swing out and back) <span class="math display">\[ T = 4\sqrt{\frac Lg} \int_0^{\pi/2} \frac{d\phi}{\sqrt{1 - k^2\sin^2\phi}}, \qquad k = \sin\frac{\theta_0}{2}. \]</span> For small swings, <span class="math inline">\(T \approx T_0 = 2\pi\sqrt{L/g}\)</span>. Take <span class="math inline">\(L = 1\)</span> m and <span class="math inline">\(g = 9.81\)</span> m/s².</p>
+<ol type="a">
+<li><em>Code.</em> Fill in the two <code># TODO</code> lines: compute <span class="math inline">\(T\)</span> with your <code>simpson_rule</code> and 200 intervals, and the relative error <span class="math inline">\((T - T_0)/T\)</span> of the small-angle formula. The code also prints the difference from SciPy’s <code>quad</code>, which should be below <span class="math inline">\(10^{-14}\)</span>. That is far better than Simpson’s <span class="math inline">\(O(h^4)\)</span> error estimate suggests. Like the periodic functions in <a href="04-calculus.html#integration">Chapter 4</a>, this integrand is smooth and symmetric about both ends of the interval, so the error terms that set the order cancel. You should find <span class="math inline">\(T \approx 2.010\)</span> s at <span class="math inline">\(10^\circ\)</span> and <span class="math inline">\(T \approx 3.535\)</span> s at <span class="math inline">\(150^\circ\)</span>. The small-angle errors at the four angles should be about 0.2%, 3.8%, 15% and 43%.</li>
+</ol>
+<pre class="python live exercise"><code># Part 3(a): your code
+L, g = 1.0, 9.81
 T0 = 2 * np.pi * np.sqrt(L / g)
 print(&quot;angle      T (s)    differs from quad by   small-angle error&quot;)
 for degrees in [10, 45, 90, 150]:
@@ -152,9 +165,16 @@ for degrees in [10, 45, 90, 150]:
     rel_error = None    # TODO: (T - T0) / T
     T_quad = 4 * np.sqrt(L / g) * quad(integrand, 0, np.pi / 2)[0]
     print(f&quot;{degrees:5d}   {T:8.4f}   {abs(T - T_quad):12.1e}   {100 * rel_error:14.1f}%&quot;)</code></pre>
-<p><strong>Part 4. Data-driven: the skier’s speed.</strong> The start cell loads the skier’s simulated noisy positions <code>x_obs</code>, one every 0.1 s, and the true <code>speed</code>. The centered difference with step <span class="math inline">\(h = 0.1k\)</span> s uses the points <span class="math inline">\(k\)</span> places to the left and right. Fill in the two <code># TODO</code> lines for <span class="math inline">\(k = 1, \ldots, 20\)</span>. The code then plots the RMS error against <span class="math inline">\(h\)</span>. You should find an RMS error of about 0.14 m/s at <span class="math inline">\(h = 0.1\)</span> s, falling to a smallest value of about 0.035 m/s at <span class="math inline">\(h = 0.5\)</span> s, and rising again for larger <span class="math inline">\(h\)</span>.</p>
-<p>Why does the RMS error rise both when <span class="math inline">\(h\)</span> is small and when <span class="math inline">\(h\)</span> is large?</p>
-<pre class="python live exercise"><code>ks = np.arange(1, 21)
+<ol start="2" type="a">
+<li><em>Explain.</em> Why does the small-angle formula get worse as <span class="math inline">\(\theta_0\)</span> grows? (Look at the integrand when <span class="math inline">\(k\)</span> is small.)</li>
+</ol>
+<p><strong>Part 4. Data-driven: the skier’s speed.</strong></p>
+<p>The start cell creates the skier’s simulated noisy positions <code>x_obs</code>, one every 0.1 s, and the true <code>speed</code>. The centered difference with step <span class="math inline">\(h = 0.1k\)</span> s uses the points <span class="math inline">\(k\)</span> places to the left and right. The code below plots the RMS error of the estimated speed against <span class="math inline">\(h\)</span>.</p>
+<ol type="a">
+<li><em>Code.</em> Fill in the two <code># TODO</code> lines for <span class="math inline">\(k = 1, \ldots, 20\)</span>. You should find an RMS error of about 0.14 m/s at <span class="math inline">\(h = 0.1\)</span> s, falling to a smallest value of about 0.035 m/s at <span class="math inline">\(h = 0.5\)</span> s, and rising again for larger <span class="math inline">\(h\)</span>.</li>
+</ol>
+<pre class="python live exercise"><code># Part 4(a): your code
+ks = np.arange(1, 21)
 rms_errors = []
 for k in ks:
     v = None            # TODO: (x_obs[2k:] - x_obs[:-2k]) / (t[2k:] - t[:-2k])
@@ -166,9 +186,15 @@ print(f&quot;smallest:  RMS error {min(rms_errors):.3f} m/s at h = {0.1 * ks[np.
 plt.figure()
 plt.plot(0.1 * ks, rms_errors, &quot;o-&quot;); plt.xlabel(&quot;step h (s)&quot;); plt.ylabel(&quot;RMS error in speed (m/s)&quot;)
 plt.tight_layout(); plt.show()</code></pre>
-<p><strong>Part 5. Theory.</strong> In Part 3 the small-angle formula <span class="math inline">\(T_0 = 2\pi\sqrt{L/g}\)</span> was off by 0.2% at <span class="math inline">\(10^\circ\)</span> but 43% at <span class="math inline">\(150^\circ\)</span>. This part finds the correction by hand, with the binomial series of Calculus II: <span class="math display">\[ \frac{1}{\sqrt{1 - u}} = 1 + \frac12u + \frac38u^2 + \cdots, \qquad |u| &lt; 1. \]</span></p>
+<ol start="2" type="a">
+<li><p><em>Explain.</em> Why does the RMS error rise when <span class="math inline">\(h\)</span> is small?</p></li>
+<li><p><em>Explain.</em> Why does the RMS error rise when <span class="math inline">\(h\)</span> is large?</p></li>
+</ol>
+<p><strong>Part 5. Theory: correcting the small-angle period.</strong></p>
+<p>In Part 3 the small-angle formula <span class="math inline">\(T_0 = 2\pi\sqrt{L/g}\)</span> was off by 0.2% at <span class="math inline">\(10^\circ\)</span>, but by 43% at <span class="math inline">\(150^\circ\)</span>. This part finds the correction by hand, with the binomial series of Calculus II: <span class="math display">\[ \frac{1}{\sqrt{1 - u}} = 1 + \frac12u + \frac38u^2 + \cdots, \qquad |u| &lt; 1. \]</span> You may use, without computing it, <span class="math inline">\(\int_0^{\pi/2}\sin^4\phi\,d\phi = \dfrac{3\pi}{16}\)</span>.</p>
+<p>Write your answers in a Markdown cell of your notebook; math works between <code>$</code> signs.</p>
 <ol type="a">
-<li><p><em>Computation.</em> Use the identity <span class="math inline">\(\sin^2\phi = \tfrac12(1 - \cos 2\phi)\)</span> to show that <span class="math inline">\(\int_0^{\pi/2}\sin^2\phi\,d\phi = \dfrac\pi4\)</span>. You may use, without computing it, <span class="math inline">\(\int_0^{\pi/2}\sin^4\phi\,d\phi = \dfrac{3\pi}{16}\)</span>.</p></li>
+<li><p><em>By hand.</em> Use the identity <span class="math inline">\(\sin^2\phi = \tfrac12(1 - \cos 2\phi)\)</span> to show that <span class="math inline">\(\int_0^{\pi/2}\sin^2\phi\,d\phi = \dfrac\pi4\)</span>.</p></li>
 <li><p><em>Fill in the missing step.</em> The argument for the corrected period reads:</p></li>
 </ol>
 <ol type="1">
@@ -176,12 +202,14 @@ plt.tight_layout(); plt.show()</code></pre>
 <li><em>(missing step)</em></li>
 <li>Therefore, since <span class="math inline">\(4\sqrt{L/g}\cdot\frac\pi2 = T_0\)</span>, <span class="math display">\[ T = T_0\Big(1 + \frac14k^2 + \frac{9}{64}k^4 + \cdots\Big). \]</span></li>
 </ol>
-<p>Write step 2: integrate each term from <span class="math inline">\(0\)</span> to <span class="math inline">\(\pi/2\)</span> using (a), and multiply by <span class="math inline">\(4\sqrt{L/g}\)</span>. (Integrating the series term by term is allowed here; you may take that on trust.)</p>
+<p>Write step 2: integrate each term from <span class="math inline">\(0\)</span> to <span class="math inline">\(\pi/2\)</span> using (a) and the integral of <span class="math inline">\(\sin^4\phi\)</span> given above, and multiply by <span class="math inline">\(4\sqrt{L/g}\)</span>. (Integrating the series term by term is allowed here; you may take that on trust.)</p>
 <ol start="3" type="a">
-<li><em>Computation.</em> Using the two correction terms of step 3, compute <span class="math inline">\(T/T_0\)</span> and the relative error <span class="math inline">\((T - T_0)/T\)</span> of the small-angle formula for <span class="math inline">\(\theta_0 = 45^\circ\)</span> and <span class="math inline">\(\theta_0 = 150^\circ\)</span>, with <span class="math inline">\(k = \sin(\theta_0/2)\)</span>. Compare with the errors printed in Part 3, about 3.8% and 43%. Where is the two-term formula good, and why does it fall short at <span class="math inline">\(150^\circ\)</span>? (Look at the size of <span class="math inline">\(k^2\)</span> and of the terms you dropped.)</li>
+<li><p><em>By hand.</em> Using the two correction terms of step 3, compute <span class="math inline">\(T/T_0\)</span> and the relative error <span class="math inline">\((T - T_0)/T\)</span> of the small-angle formula for <span class="math inline">\(\theta_0 = 45^\circ\)</span> and <span class="math inline">\(\theta_0 = 150^\circ\)</span>, with <span class="math inline">\(k = \sin(\theta_0/2)\)</span>.</p></li>
+<li><p><em>Explain.</em> Part 3 printed small-angle errors of about 3.8% at <span class="math inline">\(45^\circ\)</span> and 43% at <span class="math inline">\(150^\circ\)</span>. Where is the two-term formula of (c) good?</p></li>
+<li><p><em>Explain.</em> Why does the two-term formula fall short at <span class="math inline">\(150^\circ\)</span>? (Look at the size of <span class="math inline">\(k^2\)</span> and of the terms you dropped.)</p></li>
 </ol>
-<p>Write your answer in a Markdown cell of your notebook; math works between <code>$</code> signs.</p>
-<p><strong>Part 6. AI Acknowledgement.</strong> State which AI tools you used, what they assisted with, and how you verified the result. If you used none, write “AI Acknowledgement: none.”</p>
+<p><strong>Part 6. AI Acknowledgement.</strong></p>
+<p>State which AI tools you used, what they assisted with, and how you verified the result. If you used none, write “AI Acknowledgement: none.”</p>
 <nav class="pager" aria-label="Previous and next page">
 <a href="04-calculus.html">← Numerical Differentiation and Integration</a>
 <a href="05-linear.html">Linear Systems →</a>

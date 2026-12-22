@@ -84,6 +84,7 @@
 
 <div class="callout objectives"><p class="callout-title">Learning objectives</p><ul>
 <li>Derive finite-difference formulas from Taylor series, and state their order.</li>
+<li>Check a derivation with SymPy, and turn an exact derivative into a NumPy function.</li>
 <li>Explain why a smaller step can make a derivative worse, and choose a good step.</li>
 <li>Use the midpoint, trapezoid and Simpson rules, Gaussian quadrature and Monte Carlo integration.</li>
 <li>Improve and check an answer with Richardson extrapolation.</li>
@@ -118,7 +119,7 @@
 </table></div>
 </div>
 <div class="callout plan"><p class="callout-title">One week</p><ol type="1">
-<li>Derivatives: truncation against rounding, and noisy data</li>
+<li>Derivatives: Taylor series by hand and with SymPy, truncation against rounding, and noisy data</li>
 <li>Integrals: rules, orders, extrapolation, the Debye heat capacity, and Monte Carlo</li>
 </ol>
 </div>
@@ -192,6 +193,49 @@ Proof
 </table></div>
 <p>In this table, the error is the estimate minus the exact derivative.</p>
 <p><strong>By hand.</strong> For <span class="math inline">\(f(x) = x^3\)</span> at <span class="math inline">\(x = 1\)</span> with <span class="math inline">\(h = 0.1\)</span>, the exact slope is 3. The forward difference gives <span class="math inline">\((1.331 - 1)/0.1 = 3.31\)</span>. The centered difference gives <span class="math inline">\((1.331 - 0.729)/0.2 = 3.01\)</span>. The predicted errors are <span class="math inline">\(\tfrac{0.1}{2}\cdot6 = 0.3\)</span> and <span class="math inline">\(\tfrac{0.01}{6}\cdot6 = 0.01\)</span>.</p>
+<h3 id="symbolic">Let the computer do the algebra: SymPy</h3>
+<p>The Taylor-series algebra above is easy to get wrong by hand. <strong>SymPy</strong> (<a href="L-references.html#sympy">Meurer et al.</a>) is a Python library for <strong>symbolic</strong> computation: it works with letters and exact fractions, as you would on paper, instead of with floating-point numbers. It does not replace the derivation, but it can check one.</p>
+<p>First, let SymPy expand the centered difference for a function <span class="math inline">\(f\)</span> that it knows nothing about. <code>sp.symbols</code> creates the letters, <code>sp.Function</code> an unknown function, and <code>sp.series</code> the Taylor series in <span class="math inline">\(h\)</span> up to, but not including, <span class="math inline">\(h^5\)</span>:</p>
+<pre class="python live"><code>import sympy as sp
+
+x, h = sp.symbols(&quot;x h&quot;)
+f = sp.Function(&quot;f&quot;)
+centered_formula = (f(x + h) - f(x - h)) / (2 * h)
+print(sp.series(centered_formula, h, 0, 5).removeO().doit())</code></pre><div class="saved"><pre>h**4*Derivative(f(x), (x, 5))/120 + h**2*Derivative(f(x), (x, 3))/6 + Derivative(f(x), x)
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<p>The output is <span class="math inline">\(f&#39;(x) + \tfrac{h^2}{6}f&#39;&#39;&#39;(x) + \tfrac{h^4}{120}f^{(5)}(x)\)</span>, written in SymPy’s notation, where <code>Derivative(f(x), (x, 3))</code> is <span class="math inline">\(f&#39;&#39;&#39;(x)\)</span>. The second term is the error in the table, and SymPy has also found the next one.</p>
+<p>SymPy can also <em>derive</em> a formula. The left-end formula of the table uses <span class="math inline">\(f(x)\)</span>, <span class="math inline">\(f(x+h)\)</span> and <span class="math inline">\(f(x+2h)\)</span>. Write each as a Taylor series with unknown derivative values <span class="math inline">\(d_0 = f(x)\)</span>, <span class="math inline">\(d_1 = f&#39;(x)\)</span>, and so on. Then choose weights <span class="math inline">\(a, b, c\)</span> so that <span class="math inline">\(\big(af(x) + bf(x+h) + cf(x+2h)\big)/h\)</span> equals <span class="math inline">\(d_1\)</span> plus terms of order <span class="math inline">\(h^2\)</span>: the coefficients of <span class="math inline">\(h^{-1}\)</span> and <span class="math inline">\(h^1\)</span> must vanish, and the coefficient of <span class="math inline">\(h^0\)</span> must be <span class="math inline">\(d_1\)</span>. That is three linear equations for three unknowns, and <code>sp.solve</code> solves them exactly:</p>
+<pre class="python live"><code>a, b, c = sp.symbols(&quot;a b c&quot;)
+d = sp.symbols(&quot;d0:6&quot;)                       # d[k] stands for the k-th derivative of f at x
+
+def taylor(s):
+    &quot;&quot;&quot;Taylor series of f(x + s h) up to h^5.&quot;&quot;&quot;
+    return sum(d[k] * (s * h)**k / sp.factorial(k) for k in range(6))
+
+estimate = sp.expand((a * taylor(0) + b * taylor(1) + c * taylor(2)) / h)
+weights = sp.solve([estimate.coeff(h, -1), estimate.coeff(h, 0) - d[1], estimate.coeff(h, 1)], [a, b, c])
+print(&quot;weights:&quot;, weights)
+print(&quot;estimate:&quot;, sp.expand(estimate.subs(weights)))</code></pre><div class="saved"><pre>weights: {a: -3/2, b: 2, c: -1/2}
+estimate: d1 - d3*h**2/3 - d4*h**3/4 - 7*d5*h**4/60
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<p>It prints the weights <span class="math inline">\(-\tfrac32\)</span>, <span class="math inline">\(2\)</span> and <span class="math inline">\(-\tfrac12\)</span>, which is the table’s <span class="math inline">\(\big(-3f(x) + 4f(x+h) - f(x+2h)\big)/(2h)\)</span>, and the estimate <span class="math inline">\(d_1 - \tfrac{h^2}{3}d_3 + \cdots\)</span>, which is its error <span class="math inline">\(-\tfrac{h^2}{3}f&#39;&#39;&#39;\)</span>.</p>
+<p>Finally, SymPy can supply the exact answer that a numerical method is tested against. <code>sp.diff</code> differentiates exactly, and <code>sp.lambdify</code> turns the result into an ordinary NumPy function. The box below checks the error of the centered difference for <span class="math inline">\(g(x) = e^{-x}\sin 3x\)</span> at <span class="math inline">\(x = 1\)</span> against the prediction <span class="math inline">\(\tfrac{h^2}{6}g&#39;&#39;&#39;(1)\)</span>:</p>
+<pre class="python live"><code>import numpy as np                           # lambdify needs NumPy loaded
+
+g = sp.exp(-x) * sp.sin(3 * x)
+print(&quot;g&#39;(x) =&quot;, sp.diff(g, x))
+g_num = sp.lambdify(x, g, &quot;numpy&quot;)
+dg_num = sp.lambdify(x, sp.diff(g, x), &quot;numpy&quot;)
+d3g_num = sp.lambdify(x, sp.diff(g, x, 3), &quot;numpy&quot;)
+for step in [0.1, 0.05, 0.025]:
+    error = (g_num(1 + step) - g_num(1 - step)) / (2 * step) - dg_num(1.0)
+    print(f&quot;h = {step:&lt;6} error {error:.3e}   predicted {step**2 / 6 * d3g_num(1.0):.3e}&quot;)</code></pre><div class="saved"><pre>g&#x27;(x) = -exp(-x)*sin(3*x) + 3*exp(-x)*cos(3*x)
+h = 0.1    error 1.317e-02   predicted 1.318e-02
+h = 0.05   error 3.293e-03   predicted 3.294e-03
+h = 0.025  error 8.234e-04   predicted 8.235e-04
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<p>The error and the prediction agree to three digits, and halving <span class="math inline">\(h\)</span> divides both by 4.</p>
+<p>Symbolic computation has limits. Many integrals, such as the Debye integral later in this chapter, have no formula in terms of elementary functions. For that one, SymPy integrates by parts once and returns the rest, <span class="math inline">\(\int_0^a x^3/(e^x - 1)\,dx\)</span>, unevaluated; a number still needs quadrature. Exact expressions can also grow very large. A good habit is to do the algebra symbolically where it is short, and to do the computing with NumPy.</p>
 <pre class="python live setup"><code>import numpy as np
 import matplotlib.pyplot as plt
 from scipy.integrate import quad
@@ -209,7 +253,7 @@ for method in [forward, centered]:
     err = np.abs(method(np.sin, 1.0, hs) - exact)
     plt.loglog(hs, np.maximum(err, 1e-17), &quot;o-&quot;, ms=4, label=method.__name__)
 plt.xlabel(&quot;step h&quot;); plt.ylabel(&quot;error in the derivative of sin at 1&quot;)
-plt.legend(); plt.tight_layout(); plt.show()</code></pre><div class="saved"><img src="outputs/04-calculus-1-0.png" alt="Plot produced by the code above" loading="lazy"><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+plt.legend(); plt.tight_layout(); plt.show()</code></pre><div class="saved"><img src="outputs/04-calculus-4-0.png" alt="Plot produced by the code above" loading="lazy"><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
 <p>Read the plot from right to left. At first the error falls with slope 1 or 2, which is the <strong>truncation error</strong>. Then it rises, because <span class="math inline">\(f(x+h)\)</span> and <span class="math inline">\(f(x)\)</span> become nearly equal and their difference loses digits. That <strong>rounding error</strong> is about <span class="math inline">\(\varepsilon|f|/h\)</span>.</p>
 <p><strong>The best step.</strong> Each value of <span class="math inline">\(f\)</span> carries a rounding error of at most about <span class="math inline">\(u|f|\)</span>, where <span class="math inline">\(u = \varepsilon/2\)</span>. For the forward difference, the total error is therefore about</p>
 <p><span id="eq-total-error"></span><span class="math display">\[ E(h) \approx \underbrace{\tfrac h2|f&#39;&#39;|}_{\text{truncation}} + \underbrace{\tfrac{2u|f|}{h}}_{\text{rounding}}. \tag{4.2}
@@ -217,7 +261,7 @@ plt.legend(); plt.tight_layout(); plt.show()</code></pre><div class="saved"><img
 <p>Set <span class="math inline">\(E&#39;(h) = 0\)</span> to find the smallest value:</p>
 <p><span id="eq-best-step"></span><span class="math display">\[ h^* = 2\sqrt{u\,\frac{|f|}{|f&#39;&#39;|}} \approx 10^{-8}, \qquad E(h^*) \approx 10^{-8}. \tag{4.3}
 \]</span></p>
-<p>The same calculation for the centered difference, with truncation <span class="math inline">\(\tfrac{h^2}{6}|f&#39;&#39;&#39;|\)</span> and rounding <span class="math inline">\(u|f|/h\)</span>, gives <span class="math inline">\(h^* = (3u|f|/|f&#39;&#39;&#39;|)^{1/3} \approx 10^{-5}\)</span> and an error near <span class="math inline">\(10^{-11}\)</span>. Half of the digits are the most a forward difference can give, and about two-thirds for a centered one.</p>
+<p>The same calculation for the centered difference, with truncation <span class="math inline">\(\tfrac{h^2}{6}|f&#39;&#39;&#39;|\)</span> and rounding <span class="math inline">\(u|f|/h\)</span>, gives <span class="math inline">\(h^* = (3u|f|/|f&#39;&#39;&#39;|)^{1/3} \approx 10^{-5}\)</span> and an error near <span class="math inline">\(10^{-11}\)</span>. A forward difference can give at most about half of the digits, and a centered one about two-thirds.</p>
 <p>The theorem below makes this precise for a simple model of the errors: each value of <span class="math inline">\(f\)</span> has an error of at most <span class="math inline">\(\eta\)</span>, and the subtraction and division are done exactly. For a correctly rounded value, <span class="math inline">\(\eta \approx u|f|\)</span>. For measured data, <span class="math inline">\(\eta\)</span> is the measurement error.</p>
 <div id="thm-quad-fd-step" class="theorem">
 <p><span class="thm-title"><strong>Theorem 4.2</strong> (The step that balances truncation and rounding).</span> Suppose the values used in place of <span class="math inline">\(f(x \pm h)\)</span> and <span class="math inline">\(f(x)\)</span> each differ from the true values by at most <span class="math inline">\(\eta &gt; 0\)</span>, and that the rest of the arithmetic is exact. Let <span class="math inline">\(\tilde D_h\)</span> be the computed forward difference and <span class="math inline">\(\tilde C_h\)</span> the computed centered difference.</p>
@@ -236,7 +280,7 @@ Proof
 <p>By <a href="#thm-quad-fd-error">Theorem 4.1</a> the first term is at most <span class="math inline">\(\tfrac h2 M_2\)</span> in size, and the second is at most <span class="math inline">\(2\eta/h\)</span>. Next, <span class="math inline">\(E_1&#39;(h) = \tfrac12 M_2 - 2\eta/h^2\)</span> is negative for <span class="math inline">\(h &lt; h^*\)</span> and positive for <span class="math inline">\(h &gt; h^*\)</span>, so <span class="math inline">\(h^*\)</span> gives the smallest value. At <span class="math inline">\(h^*\)</span> the two terms are equal, each <span class="math inline">\(\sqrt{\eta M_2}\)</span>.</p>
 <p><em>Part 2.</em> In the same way, <span class="math inline">\(\tilde C_h - f&#39;(x)\)</span> is the truncation error, at most <span class="math inline">\(\tfrac{h^2}{6}M_3\)</span>, plus <span class="math inline">\((\delta_1 - \delta_{-1})/(2h)\)</span>, at most <span class="math inline">\(\eta/h\)</span>. Then <span class="math inline">\(E_2&#39;(h) = \tfrac h3 M_3 - \eta/h^2\)</span> changes sign from negative to positive at <span class="math inline">\(h^3 = 3\eta/M_3\)</span>. There <span class="math inline">\(\eta/h^* = \tfrac13 M_3 (h^*)^2\)</span>, so <span class="math inline">\(E_2(h^*) = \tfrac12 M_3 (h^*)^2 = \tfrac12 M_3^{1/3}(3\eta)^{2/3}\)</span>.</p>
 </details>
-<p>With <span class="math inline">\(\eta = u|f|\)</span>, part 1 is <a href="#eq-best-step">(4.3)</a>. For <span class="math inline">\(\sin\)</span> at <span class="math inline">\(x = 1\)</span>, with <span class="math inline">\(M_2 = \sin 1\)</span> and <span class="math inline">\(M_3 = \cos 1\)</span>, the bounds are smallest at <span class="math inline">\(h^* \approx 2.1\times10^{-8}\)</span> (forward, <span class="math inline">\(E_1 \approx 1.8\times10^{-8}\)</span>) and <span class="math inline">\(h^* \approx 8.0\times10^{-6}\)</span> (centered, <span class="math inline">\(E_2 \approx 1.7\times10^{-11}\)</span>). These are bounds under this model of the errors. (In real arithmetic <span class="math inline">\(x \pm h\)</span> is itself rounded, which adds roughly <span class="math inline">\(u|x f&#39;(x)|\)</span> to <span class="math inline">\(\eta\)</span>; for <span class="math inline">\(\sin\)</span> at <span class="math inline">\(x = 1\)</span> this changes <span class="math inline">\(h^*\)</span> by less than a factor of 2.) The actual errors in the plot above are scattered below them in the rounding regime, because rounding errors are not all of the largest size and partly cancel, but the slopes of the two arms of the V are as predicted. On the grid of steps in the plot, the smallest errors occur near <span class="math inline">\(h = 10^{-8}\)</span> (forward) and <span class="math inline">\(h \approx 3\times10^{-6}\)</span> (centered), within a factor of 3 of <span class="math inline">\(h^*\)</span>. The same balance for a formula of order <span class="math inline">\(p\)</span>, with truncation <span class="math inline">\(Ch^p\)</span> and rounding <span class="math inline">\(D\eta/h\)</span>, gives <span class="math inline">\(h^* \propto \eta^{1/(p+1)}\)</span> and an error <span class="math inline">\(\propto \eta^{p/(p+1)}\)</span>. For the fourth-order formula of <a href="#alg-differentiate">Algorithm 4.1</a> below, that is <span class="math inline">\(h \propto u^{1/5}\)</span>.</p>
+<p>With <span class="math inline">\(\eta = u|f|\)</span>, part 1 is <a href="#eq-best-step">(4.3)</a>. For <span class="math inline">\(\sin\)</span> at <span class="math inline">\(x = 1\)</span>, with <span class="math inline">\(M_2 = \sin 1\)</span> and <span class="math inline">\(M_3 = \cos 1\)</span>, the bounds are smallest at <span class="math inline">\(h^* \approx 2.1\times10^{-8}\)</span> (forward, <span class="math inline">\(E_1 \approx 1.8\times10^{-8}\)</span>) and <span class="math inline">\(h^* \approx 8.0\times10^{-6}\)</span> (centered, <span class="math inline">\(E_2 \approx 1.7\times10^{-11}\)</span>). These are bounds under this model of the errors. (In real arithmetic <span class="math inline">\(x \pm h\)</span> is itself rounded, which adds roughly <span class="math inline">\(u|x f&#39;(x)|\)</span> to <span class="math inline">\(\eta\)</span>; for <span class="math inline">\(\sin\)</span> at <span class="math inline">\(x = 1\)</span> this changes <span class="math inline">\(h^*\)</span> by less than a factor of 2.) In the rounding regime, the actual errors in the plot above are scattered below these bounds, because rounding errors are not all of the largest size and partly cancel. The slopes of the two arms of the V are as predicted, though. On the grid of steps in the plot, the smallest errors occur near <span class="math inline">\(h = 10^{-8}\)</span> (forward) and <span class="math inline">\(h \approx 3\times10^{-6}\)</span> (centered), within a factor of 3 of <span class="math inline">\(h^*\)</span>. The same balance for a formula of order <span class="math inline">\(p\)</span>, with truncation <span class="math inline">\(Ch^p\)</span> and rounding <span class="math inline">\(D\eta/h\)</span>, gives <span class="math inline">\(h^* \propto \eta^{1/(p+1)}\)</span> and an error <span class="math inline">\(\propto \eta^{p/(p+1)}\)</span>. For the fourth-order formula of <a href="#alg-differentiate">Algorithm 4.1</a> below, that is <span class="math inline">\(h \propto u^{1/5}\)</span>.</p>
 <div id="fig-step-tradeoff" class="figure">
 <img src="figures/step-tradeoff.svg" alt="The two parts of the error in a centered difference. Their sum has a minimum where they balance." loading="lazy">
 <p><strong>Figure 4.2.</strong> The two parts of the error in a centered difference. Their sum has a minimum where they balance.</p>
@@ -257,6 +301,7 @@ Proof
 <li>For <span class="math inline">\(f(x) = x^2\)</span>, which of the forward and centered differences is exact for every <span class="math inline">\(h\)</span>, apart from rounding? Use <a href="#thm-quad-fd-error">Theorem 4.1</a>.</li>
 <li>In single precision, <span class="math inline">\(u = 2^{-24} \approx 6\times10^{-8}\)</span>. For a centered difference with <span class="math inline">\(|f|\)</span> and <span class="math inline">\(|f&#39;&#39;&#39;|\)</span> near 1, roughly what step is best, and how accurate can the derivative be?</li>
 <li>Why is the best step for the forward difference near <span class="math inline">\(10^{-8}\)</span>, and not as small as possible?</li>
+<li>In the SymPy derivation of the left-end formula, why are there exactly three equations, and which coefficient of <span class="math inline">\(h\)</span> gives the error term?</li>
 </ol>
 <details>
 <summary>
@@ -266,6 +311,7 @@ Answers
 <li>The centered difference: its error involves <span class="math inline">\(f&#39;&#39;&#39;\)</span>, which is zero. The forward difference has error <span class="math inline">\(\tfrac h2 f&#39;&#39; = h\)</span>.</li>
 <li>By <a href="#thm-quad-fd-step">Theorem 4.2</a> with <span class="math inline">\(\eta = u\)</span>, <span class="math inline">\(h^* = (3u)^{1/3} \approx 5.6\times10^{-3}\)</span>, and the error bound is <span class="math inline">\(\tfrac12(3u)^{2/3} \approx 1.6\times10^{-5}\)</span>.</li>
 <li>Truncation error falls like <span class="math inline">\(h\)</span>, but rounding error grows like <span class="math inline">\(u|f|/h\)</span>. Below <span class="math inline">\(h^*\)</span> the rounding term dominates, and the error grows as <span class="math inline">\(h\)</span> shrinks.</li>
+<li>There are three unknown weights, so three conditions fix them: the coefficient of <span class="math inline">\(h^{-1}\)</span> is zero (no <span class="math inline">\(f(x)/h\)</span> term), the coefficient of <span class="math inline">\(h^0\)</span> is <span class="math inline">\(d_1\)</span>, and the coefficient of <span class="math inline">\(h^1\)</span> is zero. The first coefficient that is left over, that of <span class="math inline">\(h^2\)</span>, is the error term, <span class="math inline">\(-\tfrac13 d_3 = -\tfrac13 f&#39;&#39;&#39;(x)\)</span>.</li>
 </ol>
 </details>
 </div>
@@ -284,7 +330,7 @@ plt.figure()
 plt.plot(tm, v, lw=0.9, label=f&quot;centered difference, h = {0.1 * k:.1f} s&quot;)
 plt.plot(t, speed(t), &quot;k--&quot;, label=&quot;true speed&quot;)
 plt.xlabel(&quot;time (s)&quot;); plt.ylabel(&quot;speed (m/s)&quot;); plt.legend(); plt.tight_layout(); plt.show()
-print(f&quot;RMS error: {np.sqrt(np.mean((v - speed(tm))**2)):.3f} m/s&quot;)</code></pre><div class="saved"><img src="outputs/04-calculus-3-0.png" alt="Plot produced by the code above" loading="lazy"><pre>RMS error: 0.139 m/s
+print(f&quot;RMS error: {np.sqrt(np.mean((v - speed(tm))**2)):.3f} m/s&quot;)</code></pre><div class="saved"><img src="outputs/04-calculus-6-0.png" alt="Plot produced by the code above" loading="lazy"><pre>RMS error: 0.139 m/s
 </pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
 <p>Two independent errors of size <span class="math inline">\(\sigma\)</span> add to an error of size <span class="math inline">\(\sqrt2\,\sigma\)</span> in the difference, so the noise in the estimated speed is</p>
 <p><span id="eq-noise-amplification"></span><span class="math display">\[ \operatorname{sd}\!\left(\frac{x_{i+k} - x_{i-k}}{2h}\right) = \frac{\sqrt2\,\sigma}{2h} = \frac{\sigma}{\sqrt2\,h}. \tag{4.4}
@@ -333,11 +379,12 @@ print(f&quot;RMS error: {np.sqrt(np.mean((v - speed(tm))**2)):.3f} m/s&quot;)</c
 </tr>
 </tbody>
 </table></div>
-<p>Here the error is the exact integral minus the rule, and <span class="math inline">\(\xi\)</span> is some point in the interval. <strong>Where the errors come from.</strong> On one interval of width <span class="math inline">\(h\)</span> with center <span class="math inline">\(m\)</span>, integrate the Taylor series around <span class="math inline">\(m\)</span>. Odd terms cancel:</p>
+<p>Here the error is the exact integral minus the rule, and <span class="math inline">\(\xi\)</span> is some point in the interval.</p>
+<p><strong>Where the errors come from.</strong> On one interval of width <span class="math inline">\(h\)</span> with center <span class="math inline">\(m\)</span>, integrate the Taylor series around <span class="math inline">\(m\)</span>. Odd terms cancel:</p>
 <p><span id="eq-midpoint-error"></span><span class="math display">\[ \int_{m-h/2}^{m+h/2} f\,dx = h f(m) + \frac{h^3}{24}f&#39;&#39;(m) + O(h^5). \tag{4.5}
 \]</span></p>
 <p>The first term is the midpoint rule, so its error on one interval is <span class="math inline">\(\tfrac{h^3}{24}f&#39;&#39;\)</span>. There are <span class="math inline">\((b-a)/h\)</span> intervals, so the total is <span class="math inline">\(\tfrac{b-a}{24}h^2f&#39;&#39;\)</span>. One power of <span class="math inline">\(h\)</span> is lost in adding up. The trapezoid rule works in the same way, with <span class="math inline">\(-\tfrac{h^3}{12}f&#39;&#39;\)</span>.</p>
-<p>Two facts are worth noticing. The midpoint rule is about twice as accurate as the trapezoid rule, with the opposite sign. And combining them as <span class="math inline">\(\tfrac23 M_n + \tfrac13 T_n\)</span>, with the same <span class="math inline">\(n\)</span> intervals, cancels the <span class="math inline">\(h^2\)</span> error. The result is exactly Simpson’s rule <span class="math inline">\(S_{2n}\)</span> on the <span class="math inline">\(2n\)</span> half-intervals, whose points are the ends and the midpoints.</p>
+<p>Two facts are worth noticing. The midpoint rule is about twice as accurate as the trapezoid rule, and its error has the opposite sign. And combining them as <span class="math inline">\(\tfrac23 M_n + \tfrac13 T_n\)</span>, with the same <span class="math inline">\(n\)</span> intervals, cancels the <span class="math inline">\(h^2\)</span> error. The result is exactly Simpson’s rule <span class="math inline">\(S_{2n}\)</span> on the <span class="math inline">\(2n\)</span> half-intervals, whose points are the ends and the midpoints.</p>
 <p>With points <span class="math inline">\(x_i = a + ih\)</span>, the trapezoid and Simpson rules are</p>
 <p><span id="eq-trapezoid"></span><span class="math display">\[ T = h\left[\tfrac12 f(x_0) + f(x_1) + \cdots + f(x_{n-1}) + \tfrac12 f(x_n)\right], \tag{4.6}
 \]</span></p>
@@ -367,7 +414,20 @@ print(f&quot;RMS error: {np.sqrt(np.mean((v - speed(tm))**2)):.3f} m/s&quot;)</c
 <li><span class="lv0"><strong>return</strong> <span class="math inline">\(h\,s/3\)</span></span></li>
 </ol>
 </div>
-<p>The rows of the table for the trapezoid and Simpson rules are a theorem. The sign convention is the one in the table: exact integral minus rule.</p>
+<p><strong>Where Simpson’s weights come from.</strong> Take one pair of intervals, <span class="math inline">\([0, 2]\)</span> with <span class="math inline">\(h = 1\)</span>, and ask for weights <span class="math inline">\(w_0, w_1, w_2\)</span> such that <span class="math inline">\(w_0f(0) + w_1f(1) + w_2f(2)\)</span> integrates <span class="math inline">\(1\)</span>, <span class="math inline">\(x\)</span> and <span class="math inline">\(x^2\)</span> exactly. That is three linear equations. SymPy solves them and then tests the rule on <span class="math inline">\(x^3\)</span> and <span class="math inline">\(x^4\)</span>:</p>
+<pre class="python live"><code>import sympy as sp
+x = sp.symbols(&quot;x&quot;)
+w = sp.symbols(&quot;w0:3&quot;)
+rule = lambda p: w[0] * p.subs(x, 0) + w[1] * p.subs(x, 1) + w[2] * p.subs(x, 2)
+weights = sp.solve([sp.Eq(rule(x**k), sp.integrate(x**k, (x, 0, 2))) for k in range(3)], w)
+print(&quot;weights:&quot;, weights)
+for k in [3, 4]:
+    print(f&quot;x^{k}: exact {sp.integrate(x**k, (x, 0, 2))}, rule {rule(x**k).subs(weights)}&quot;)</code></pre><div class="saved"><pre>weights: {w0: 1/3, w1: 4/3, w2: 1/3}
+x^3: exact 4, rule 4
+x^4: exact 32/5, rule 20/3
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<p>The weights are <span class="math inline">\(\tfrac13, \tfrac43, \tfrac13\)</span>, which is <span class="math inline">\(\tfrac h3(1, 4, 1)\)</span>. The rule is also exact for <span class="math inline">\(x^3\)</span> (both give 4), by symmetry, but not for <span class="math inline">\(x^4\)</span> (<span class="math inline">\(\tfrac{32}{5}\)</span> against <span class="math inline">\(\tfrac{20}{3}\)</span>). That is why Simpson’s error involves <span class="math inline">\(f^{(4)}\)</span> and is of order 4.</p>
+<p>The theorem below proves the trapezoid and Simpson rows of the table. It uses the table’s sign convention: exact integral minus rule.</p>
 <div id="thm-quad-composite" class="theorem">
 <p><span class="thm-title"><strong>Theorem 4.3</strong> (Errors of the composite trapezoid and Simpson rules).</span> Let <span class="math inline">\(h = (b - a)/n\)</span> and <span class="math inline">\(x_i = a + ih\)</span>.</p>
 <ol type="1">
@@ -386,7 +446,7 @@ Proof of part 1, and a sketch for part 2
 <p><em>Part 1, adding up.</em> The total error is <span class="math inline">\(-\tfrac{h^3}{12}\sum_{i=0}^{n-1} f&#39;&#39;(\zeta_i) = -\tfrac{h^3 n}{12}\cdot\tfrac1n\sum_i f&#39;&#39;(\zeta_i)\)</span>. The average lies between the smallest and largest values of the continuous function <span class="math inline">\(f&#39;&#39;\)</span> on <span class="math inline">\([a, b]\)</span>, so by the intermediate value theorem it equals <span class="math inline">\(f&#39;&#39;(\xi)\)</span> for some <span class="math inline">\(\xi\)</span> in <span class="math inline">\([a, b]\)</span>. Since <span class="math inline">\(hn = b - a\)</span>, the error is <span class="math inline">\(-\tfrac{b-a}{12}h^2 f&#39;&#39;(\xi)\)</span>.</p>
 <p><em>Part 2, sketch.</em> On one pair of intervals <span class="math inline">\([m - h, m + h]\)</span>, Simpson’s rule is exact for <span class="math inline">\(1\)</span>, <span class="math inline">\(x - m\)</span>, <span class="math inline">\((x - m)^2\)</span> and <span class="math inline">\((x - m)^3\)</span>, which you can check directly. For a rule that is exact for cubics, the <strong>Peano kernel theorem</strong> writes the error as <span class="math inline">\(\int_{-h}^{h} k(t)\,f^{(4)}(m + t)\,dt\)</span>. For Simpson’s rule the kernel is <span class="math inline">\(k(t) = -\tfrac1{72}(h - |t|)^3(h + 3|t|)\)</span>. It is <span class="math inline">\(\le 0\)</span>, and its integral is <span class="math inline">\(-h^5/90\)</span>, so the mean value theorem for integrals gives the error <span class="math inline">\(-\tfrac{h^5}{90}f^{(4)}(\zeta)\)</span> on each pair. Adding the <span class="math inline">\(n/2\)</span> pairs as in part 1 gives <span class="math inline">\(-\tfrac{h^5}{90}\cdot\tfrac n2 f^{(4)}(\xi) = -\tfrac{b-a}{180}h^4 f^{(4)}(\xi)\)</span>. The Peano kernel theorem is proved in J. Stoer and R. Bulirsch, <em>Introduction to Numerical Analysis</em> (3rd edition, Springer, 2002), Section 3.2, “Peano’s error representation”.</p>
 </details>
-<p>The midpoint row can be proved in the same way as part 1, with the kernel <span class="math inline">\(K(x) = \tfrac12(x - \alpha)^2\)</span> on the left half of each interval and <span class="math inline">\(\tfrac12(x - \beta)^2\)</span> on the right half, which gives <span class="math inline">\(\int_\alpha^\beta f\,dx - hf(m) = \tfrac{h^3}{24}f&#39;&#39;(\zeta)\)</span>; we omit the details.</p>
+<p>The midpoint row can be proved in the same way as part 1. On an interval <span class="math inline">\([\alpha, \beta]\)</span> with midpoint <span class="math inline">\(m\)</span>, use the kernel <span class="math inline">\(K(x) = \tfrac12(x - \alpha)^2\)</span> on the left half and <span class="math inline">\(\tfrac12(x - \beta)^2\)</span> on the right half. This gives <span class="math inline">\(\int_\alpha^\beta f\,dx - hf(m) = \tfrac{h^3}{24}f&#39;&#39;(\zeta)\)</span>; we omit the details.</p>
 <p><strong>By hand.</strong> For <span class="math inline">\(\int_0^1 e^x\,dx = 1.71828\)</span> with <span class="math inline">\(n = 2\)</span> and <span class="math inline">\(h = 0.5\)</span>, the values of <span class="math inline">\(e^x\)</span> are <span class="math inline">\(1\)</span>, <span class="math inline">\(1.64872\)</span> and <span class="math inline">\(2.71828\)</span>.</p>
 <div class="table"><table>
 <thead>
@@ -441,7 +501,7 @@ def order_table(rule, f, a, b, exact, ns=(4, 8, 16, 32, 64)):
 </pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
 <p>You will write the trapezoid and Simpson rules in the assignment.</p>
 <h3 id="when-the-order-is-not-what-you-expect">When the order is not what you expect</h3>
-<p>The error formulas assume that the derivatives exist and are bounded. The slope of <span class="math inline">\(\sqrt x\)</span> is infinite at 0, so the midpoint rule cannot reach second order there. A smooth <em>periodic</em> function over a full period goes the other way, and converges much faster than any power of <span class="math inline">\(h\)</span>:</p>
+<p>The error formulas assume that the derivatives exist and are bounded. The slope of <span class="math inline">\(\sqrt x\)</span> is infinite at 0, so the midpoint rule cannot reach second order there. For a smooth <em>periodic</em> function over a full period, the opposite happens: the midpoint rule converges much faster than any power of <span class="math inline">\(h\)</span>:</p>
 <pre class="python live"><code>print(&quot;sqrt(x) on [0, 1]&quot;)
 order_table(midpoint, np.sqrt, 0, 1, exact=2 / 3)
 
@@ -463,7 +523,7 @@ exp(cos x) over one period
 </pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
 <div class="callout quiz"><p class="callout-title">Check yourself</p><ol type="1">
 <li><span class="math inline">\(f\)</span> is concave (<span class="math inline">\(f&#39;&#39; &lt; 0\)</span>) on <span class="math inline">\([a, b]\)</span>. Does the trapezoid rule overestimate or underestimate <span class="math inline">\(\int_a^b f\,dx\)</span>?</li>
-<li>The midpoint and trapezoid error formulas assume a continuous second derivative (proved for the trapezoid rule in <a href="#thm-quad-composite">Theorem 4.3</a>; the midpoint rule is similar). Which part of that fails for <span class="math inline">\(\sqrt x\)</span> on <span class="math inline">\([0, 1]\)</span>, and what does the midpoint order table show as a result?</li>
+<li>The midpoint and trapezoid error formulas assume a continuous second derivative. (<a href="#thm-quad-composite">Theorem 4.3</a> proves the trapezoid case; the midpoint case is similar.) Which part of that assumption fails for <span class="math inline">\(\sqrt x\)</span> on <span class="math inline">\([0, 1]\)</span>, and what does the midpoint order table show as a result?</li>
 <li>Simpson’s rule is built from parabolas. Why is it exact for cubics?</li>
 </ol>
 <details>
@@ -478,7 +538,7 @@ Answers
 </details>
 </div>
 <h2 id="richardson">Richardson extrapolation</h2>
-<p>If you know the order, you can estimate the error <em>without knowing the exact answer</em>. Let a method have <span class="math inline">\(A(h) = A + Ch^p + \cdots\)</span>. Compute it twice:</p>
+<p>If you know the order, you can estimate the error <em>without knowing the exact answer</em>. Suppose a method with step <span class="math inline">\(h\)</span> gives <span class="math inline">\(A(h) = A + Ch^p + \cdots\)</span>, where <span class="math inline">\(A\)</span> is the exact answer. Compute it twice:</p>
 <p><span class="math display">\[ A(h) \approx A + Ch^p, \qquad A(h/2) \approx A + \frac{Ch^p}{2^p}. \]</span></p>
 <p>Subtracting gives <span class="math inline">\(Ch^p\)</span>, and then</p>
 <p><span id="eq-richardson"></span><span class="math display">\[ A \approx A(h/2) + \frac{A(h/2) - A(h)}{2^p - 1}. \tag{4.8}
@@ -1672,7 +1732,7 @@ points used: 33   error: 1.3216094885137863e-12
 <img src="figures/gauss.svg" alt="Gauss points for 2 to 6 points. The area of each dot is proportional to its weight. Like Chebyshev points, they crowd toward the ends." loading="lazy">
 <p><strong>Figure 4.6.</strong> Gauss points for 2 to 6 points. The area of each dot is proportional to its weight. Like Chebyshev points, they crowd toward the ends.</p>
 </div>
-<p>With <span class="math inline">\(n\)</span> points it integrates every polynomial up to degree <span class="math inline">\(2n-1\)</span> exactly:</p>
+<p>With <span class="math inline">\(n\)</span> points, the Gauss rule integrates every polynomial up to degree <span class="math inline">\(2n-1\)</span> exactly:</p>
 <pre class="python live"><code>nodes, weights = np.polynomial.legendre.leggauss(3)     # on [-1, 1]
 gauss = lambda f, a, b: (b - a) / 2 * np.sum(weights * f((a + b) / 2 + (b - a) / 2 * nodes))
 
@@ -3537,7 +3597,7 @@ print(&quot;told where to look:&quot;, quad(spike, 0, 1000, points=[37.2, 37.4],
 quad on [0, 1000]:  0.0
 told where to look: 0.01772453850904935
 </pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
-<p>The second line has no warning attached. Plot your integrand.</p>
+<p>The second line, which misses the spike, comes with no warning. Plot your integrand.</p>
 <div class="callout quiz"><p class="callout-title">Check yourself</p><ol type="1">
 <li>How many Gauss points are needed to integrate every polynomial of degree 9 exactly?</li>
 <li>The points <span class="math inline">\(\pm1/\sqrt3\)</span> were found above by asking for exactness up to degree 3. Check that they are the roots of <span class="math inline">\(P_2 \propto x^2 - \tfrac13\)</span>, and find the error of the two-point rule for <span class="math inline">\(x^4\)</span> on <span class="math inline">\([-1, 1]\)</span>.</li>
@@ -3563,7 +3623,7 @@ Answers
 <li><strong>High temperature.</strong> The upper limit <span class="math inline">\(y = \Theta/T\)</span> is small, the integrand is close to <span class="math inline">\(x^2\)</span>, and <span class="math inline">\(C/3R \approx 1 - y^2/20\)</span>, which tends to 1: the classical value.</li>
 <li><strong>Low temperature.</strong> The upper limit is large, and the integral approaches <span class="math inline">\(\int_0^\infty = 4\pi^4/15\)</span>. So <span class="math inline">\(C/3R \approx \tfrac{4\pi^4}{5}(T/\Theta)^3\)</span>, Debye’s <span class="math inline">\(T^3\)</span> law.</li>
 </ul>
-<p>Before integrating, look at the integrand as written. At <span class="math inline">\(x = 0\)</span> it is <span class="math inline">\(0/0\)</span>. For large <span class="math inline">\(x\)</span>, <span class="math inline">\(e^x\)</span> overflows, and the formula gives <span class="math inline">\(\infty/\infty\)</span>. Just above 0, <span class="math inline">\(e^x - 1\)</span> cancels, as in <a href="01-foundations.html#cancellation">Chapter 1</a>. Multiplying top and bottom by <span class="math inline">\(e^{-2x}\)</span> gives <span class="math inline">\(x^4e^{-x}/(1 - e^{-x})^2\)</span>, where nothing overflows, and <code>np.expm1</code> computes <span class="math inline">\(e^{-x} - 1\)</span> without cancellation. The limit at <span class="math inline">\(0\)</span> is <span class="math inline">\(0\)</span>, since the integrand behaves like <span class="math inline">\(x^2\)</span> there.</p>
+<p>Before integrating, look at the integrand as written. At <span class="math inline">\(x = 0\)</span> it is <span class="math inline">\(0/0\)</span>. For large <span class="math inline">\(x\)</span>, <span class="math inline">\(e^x\)</span> overflows, and the formula gives <span class="math inline">\(\infty/\infty\)</span>. Just above 0, the subtraction <span class="math inline">\(e^x - 1\)</span> loses digits to cancellation, as in <a href="01-foundations.html#cancellation">Chapter 1</a>. Multiplying top and bottom by <span class="math inline">\(e^{-2x}\)</span> gives <span class="math inline">\(x^4e^{-x}/(1 - e^{-x})^2\)</span>, where nothing overflows, and <code>np.expm1</code> computes <span class="math inline">\(e^{-x} - 1\)</span> without cancellation. The limit at <span class="math inline">\(0\)</span> is <span class="math inline">\(0\)</span>, since the integrand behaves like <span class="math inline">\(x^2\)</span> there.</p>
 <pre class="python live"><code>x = np.array([0.0, 1e-8, 400.0, 800.0])
 with np.errstate(all=&quot;ignore&quot;):
     print(&quot;as written:&quot;, x**4 * np.exp(x) / (np.exp(x) - 1)**2)
@@ -3607,12 +3667,12 @@ rewritten:  [0.00000000e+000 1.00000000e-016 4.90283417e-164 0.00000000e+000]
      343   0.95173214    0.95173214       -        0.95000000
     1000   0.99414218    0.99414218       -        0.99411755
 integral to infinity: 25.97575760906732   exact: 25.975757609067312
-</pre><img src="outputs/04-calculus-11-1.png" alt="Plot produced by the code above" loading="lazy"><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+</pre><img src="outputs/04-calculus-15-1.png" alt="Plot produced by the code above" loading="lazy"><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
 <p>Each check tests something different:</p>
 <ul>
 <li>At 10 K the Gauss rule agrees with the <span class="math inline">\(T^3\)</span> law to all printed digits. That checks the rule on a long interval where the integrand is nearly zero beyond <span class="math inline">\(x \approx 20\)</span>. At 50 K the law is already 20% too high.</li>
 <li>At 1000 K it agrees with <span class="math inline">\(1 - y^2/20\)</span> to <span class="math inline">\(2.5\times10^{-5}\)</span>, the size of the next term, <span class="math inline">\(y^4/560\)</span>.</li>
-<li><code>quad</code> agrees with the Gauss rule to eight digits at every temperature, two independent methods.</li>
+<li><code>quad</code> and the Gauss rule, two independent methods, agree to eight digits at every temperature.</li>
 </ul>
 <p>In between, neither limit applies, and only the integral gives the answer: at room temperature, copper’s heat capacity is still about 6% below the classical value.</p>
 <h2 id="sampled">Data-driven: integrating measurements</h2>
@@ -3642,7 +3702,7 @@ half of the energy was used by minute 14.0
 \]</span></p>
 <p>Here <span class="math inline">\(\sigma_f\)</span> is the standard deviation of <span class="math inline">\(f\)</span> over the region, which we estimate from the sample. The formula follows because the variance of an average of <span class="math inline">\(N\)</span> independent values is <span class="math inline">\(\sigma_f^2/N\)</span>.</p>
 <div id="thm-quad-mc" class="theorem">
-<p><span class="thm-title"><strong>Theorem 4.5</strong> (Monte Carlo standard error).</span> Let <span class="math inline">\(\Omega\)</span> be a region of volume <span class="math inline">\(V\)</span>, let <span class="math inline">\(\mathbf x_1, \ldots, \mathbf x_N\)</span> be independent and uniformly distributed in <span class="math inline">\(\Omega\)</span>, and let <span class="math inline">\(\int_\Omega f^2\,dV\)</span> be finite. Write <span class="math inline">\(I = \int_\Omega f\,dV\)</span>, <span class="math inline">\(\mu_f = I/V\)</span> and <span class="math inline">\(\sigma_f^2 = \tfrac1V\int_\Omega (f - \mu_f)^2\,dV\)</span>. Then the estimate <span class="math inline">\(\hat I\)</span> in <a href="#eq-monte-carlo">(4.13)</a> satisfies <span class="math display">\[ \operatorname{E}[\hat I] = I, \qquad \operatorname{sd}(\hat I) = \frac{V\sigma_f}{\sqrt N}. \]</span> Moreover, if <span class="math inline">\(\sigma_f &gt; 0\)</span> (the central limit theorem, stated without proof in <a href="Q-probability.html#mean">Appendix A.5</a>), as <span class="math inline">\(N \to \infty\)</span> the distribution of <span class="math inline">\((\hat I - I)\big/(V\sigma_f/\sqrt N)\)</span> approaches the standard normal distribution. So for large <span class="math inline">\(N\)</span>, <span class="math inline">\(\hat I\)</span> is within two standard errors of <span class="math inline">\(I\)</span> about 95% of the time.</p>
+<p><span class="thm-title"><strong>Theorem 4.5</strong> (Monte Carlo standard error).</span> Let <span class="math inline">\(\Omega\)</span> be a region of volume <span class="math inline">\(V\)</span>, let <span class="math inline">\(\mathbf x_1, \ldots, \mathbf x_N\)</span> be independent and uniformly distributed in <span class="math inline">\(\Omega\)</span>, and let <span class="math inline">\(\int_\Omega f^2\,dV\)</span> be finite. Write <span class="math inline">\(I = \int_\Omega f\,dV\)</span>, <span class="math inline">\(\mu_f = I/V\)</span> and <span class="math inline">\(\sigma_f^2 = \tfrac1V\int_\Omega (f - \mu_f)^2\,dV\)</span>. Then the estimate <span class="math inline">\(\hat I\)</span> in <a href="#eq-monte-carlo">(4.13)</a> satisfies <span class="math display">\[ \operatorname{E}[\hat I] = I, \qquad \operatorname{sd}(\hat I) = \frac{V\sigma_f}{\sqrt N}. \]</span> Moreover, if <span class="math inline">\(\sigma_f &gt; 0\)</span>, then as <span class="math inline">\(N \to \infty\)</span> (by the central limit theorem, stated without proof in <a href="Q-probability.html#mean">Appendix A.5</a>) the distribution of <span class="math inline">\((\hat I - I)\big/(V\sigma_f/\sqrt N)\)</span> approaches the standard normal distribution. So for large <span class="math inline">\(N\)</span>, <span class="math inline">\(\hat I\)</span> is within two standard errors of <span class="math inline">\(I\)</span> about 95% of the time.</p>
 </div>
 <details class="proof">
 <summary>
@@ -3720,26 +3780,31 @@ Answers
 <td style="text-align: left;">Richardson</td>
 </tr>
 <tr class="even">
+<td style="text-align: left;">Deriving or checking a formula</td>
+<td style="text-align: left;">SymPy: <code>series</code>, <code>solve</code>, <code>diff</code></td>
+<td style="text-align: left;">compare with <code>lambdify</code> on a known function</td>
+</tr>
+<tr class="odd">
 <td style="text-align: left;">Derivative of noisy data</td>
 <td style="text-align: left;">fit a smooth curve, then differentiate</td>
 <td style="text-align: left;">vary the smoothing</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">Integral of a smooth function</td>
 <td style="text-align: left;"><code>quad</code></td>
 <td style="text-align: left;">plot it; compare with a rule</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">Integrand that overflows or is <span class="math inline">\(0/0\)</span></td>
 <td style="text-align: left;">rewrite it algebraically; <code>np.expm1</code>, <code>np.log1p</code></td>
 <td style="text-align: left;">evaluate it at the ends; known limits</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">Integral of measurements</td>
 <td style="text-align: left;">trapezoid rule</td>
 <td style="text-align: left;">coarsen the data and compare</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">Many dimensions</td>
 <td style="text-align: left;">Monte Carlo</td>
 <td style="text-align: left;">standard error</td>
@@ -3773,18 +3838,24 @@ Answers
 </tbody>
 </table></div>
 <ol type="a">
-<li><p>Estimate the velocity and the acceleration at <span class="math inline">\(t = 0.2\)</span> s with the centered formulas, and the velocity at <span class="math inline">\(t = 0\)</span> with the one-sided formula from the table of formulas.</p></li>
-<li><p>These data happen to lie exactly on a quadratic. Use the error terms in the table of formulas to explain why all three estimates in (a) are then exact.</p></li>
-<li><p>Real positions carry independent errors of standard deviation <span class="math inline">\(\sigma = 1\)</span> mm. Derive the standard deviation of the centered velocity and of the second-difference acceleration, and evaluate them for <span class="math inline">\(h = 0.1\)</span> s.</p></li>
+<li><p>Estimate the velocity at <span class="math inline">\(t = 0.2\)</span> s with the centered formula from the table of formulas.</p></li>
+<li><p>Estimate the acceleration at <span class="math inline">\(t = 0.2\)</span> s with the centered second-difference formula.</p></li>
+<li><p>Estimate the velocity at <span class="math inline">\(t = 0\)</span> with the one-sided formula from the table of formulas.</p></li>
+<li><p>These data happen to lie exactly on a quadratic. Use the error terms in the table of formulas to explain why all three estimates in (a)–(c) are then exact.</p></li>
+<li><p>Real positions carry independent errors of standard deviation <span class="math inline">\(\sigma = 1\)</span> mm. Derive the standard deviation of the centered velocity, and evaluate it for <span class="math inline">\(h = 0.1\)</span> s.</p></li>
+<li><p>With the same errors, derive the standard deviation of the second-difference acceleration, and evaluate it for <span class="math inline">\(h = 0.1\)</span> s.</p></li>
 </ol>
 <details>
 <summary>
 Solution
 </summary>
 <ol type="a">
-<li><p><span class="math inline">\(v(0.2) \approx (0.168 - 0.052)/0.2 = 0.58\)</span> m/s. <span class="math inline">\(a(0.2) \approx (0.168 - 2\cdot0.108 + 0.052)/0.01 = 0.004/0.01 = 0.40\)</span> m/s². <span class="math inline">\(v(0) \approx (-3\cdot0 + 4\cdot0.052 - 0.108)/0.2 = 0.50\)</span> m/s.</p></li>
+<li><p><span class="math inline">\(v(0.2) \approx (0.168 - 0.052)/0.2 = 0.58\)</span> m/s.</p></li>
+<li><p><span class="math inline">\(a(0.2) \approx (0.168 - 2\cdot0.108 + 0.052)/0.01 = 0.004/0.01 = 0.40\)</span> m/s².</p></li>
+<li><p><span class="math inline">\(v(0) \approx (-3\cdot0 + 4\cdot0.052 - 0.108)/0.2 = 0.50\)</span> m/s.</p></li>
 <li><p>The errors are <span class="math inline">\(\tfrac{h^2}{6}f&#39;&#39;&#39;\)</span>, <span class="math inline">\(\tfrac{h^2}{12}f^{(4)}\)</span> and <span class="math inline">\(-\tfrac{h^2}{3}f&#39;&#39;&#39;\)</span>. For a quadratic, <span class="math inline">\(f&#39;&#39;&#39; = f^{(4)} = 0\)</span>, so the formulas are exact. (Indeed <span class="math inline">\(x = 0.5t + 0.2t^2\)</span>, with <span class="math inline">\(v = 0.5 + 0.4t\)</span> and <span class="math inline">\(a = 0.4\)</span>.)</p></li>
-<li><p>For independent errors, <span class="math inline">\(\operatorname{Var}(\sum_i c_i e_i) = \sigma^2\sum_i c_i^2\)</span>. The centered velocity has coefficients <span class="math inline">\(\pm\tfrac1{2h}\)</span>, so its standard deviation is <span class="math inline">\(\sigma\sqrt2/(2h) = \sigma/(\sqrt2\,h) = 0.0071\)</span> m/s. The second difference has coefficients <span class="math inline">\(1, -2, 1\)</span> divided by <span class="math inline">\(h^2\)</span>, so its standard deviation is <span class="math inline">\(\sqrt6\,\sigma/h^2 = 0.24\)</span> m/s², more than half of the true acceleration. A second derivative amplifies noise by <span class="math inline">\(1/h^2\)</span>, not <span class="math inline">\(1/h\)</span>.</p></li>
+<li><p>For independent errors, <span class="math inline">\(\operatorname{Var}(\sum_i c_i e_i) = \sigma^2\sum_i c_i^2\)</span>. The centered velocity has coefficients <span class="math inline">\(\pm\tfrac1{2h}\)</span>, so its standard deviation is <span class="math inline">\(\sigma\sqrt2/(2h) = \sigma/(\sqrt2\,h) = 0.0071\)</span> m/s.</p></li>
+<li><p>By the same variance formula, the second difference has coefficients <span class="math inline">\(1, -2, 1\)</span> divided by <span class="math inline">\(h^2\)</span>, so its standard deviation is <span class="math inline">\(\sqrt6\,\sigma/h^2 = 0.24\)</span> m/s², more than half of the true acceleration. A second derivative amplifies noise by <span class="math inline">\(1/h^2\)</span>, not <span class="math inline">\(1/h\)</span>.</p></li>
 </ol>
 </details>
 <p><span id="problem-2"></span><strong>Problem 2 (Materials science: stretching a polymer).</strong> A single polymer chain can be pulled by the tip of an atomic force microscope. For a chain of contour length <span class="math inline">\(L_c\)</span> and persistence length <span class="math inline">\(P\)</span> (the length over which it stays roughly straight), the worm-like-chain model gives the force at extension <span class="math inline">\(x\)</span> approximately as (<a href="L-references.html#marko-siggia">Marko and Siggia</a>) <span class="math display">\[ F = \frac{kT}{P}\,f(s), \qquad f(s) = \frac{1}{4(1 - s)^2} - \frac14 + s, \qquad s = \frac{x}{L_c}. \]</span> So the work to stretch the chain to <span class="math inline">\(s = 0.8\)</span> is <span class="math inline">\(W = L_c\,\dfrac{kT}{P}\displaystyle\int_0^{0.8} f(s)\,ds\)</span>. Here is <span class="math inline">\(f\)</span> to four decimals:</p>
@@ -3811,21 +3882,33 @@ Solution
 </tbody>
 </table></div>
 <ol type="a">
-<li><p>Compute the trapezoid estimates <span class="math inline">\(T_2\)</span> (<span class="math inline">\(h = 0.4\)</span>) and <span class="math inline">\(T_4\)</span> (<span class="math inline">\(h = 0.2\)</span>) of <span class="math inline">\(\int_0^{0.8}f\,ds\)</span>, and Simpson’s estimate <span class="math inline">\(S_4\)</span>.</p></li>
-<li><p>Apply Richardson extrapolation <a href="#eq-richardson">(4.8)</a> with <span class="math inline">\(p = 2\)</span> to <span class="math inline">\(T_2\)</span> and <span class="math inline">\(T_4\)</span>, and use it to estimate the error of <span class="math inline">\(T_4\)</span>. <span class="math inline">\(f\)</span> is convex. Is the sign of your estimate consistent with <a href="#thm-quad-composite">Theorem 4.3</a>?</p></li>
-<li><p>Integrate <span class="math inline">\(f\)</span> exactly. How large are the true errors of <span class="math inline">\(T_4\)</span> and <span class="math inline">\(S_4\)</span>, and why does the estimate of (b) fall short? (Compare <span class="math inline">\(f&#39;&#39;(s) = \tfrac32(1 - s)^{-4}\)</span> at the two ends.) For a chain with <span class="math inline">\(L_c = 1\)</span> µm and <span class="math inline">\(P = 1\)</span> nm, <span class="math inline">\(L_c\,kT/P = 1000\,kT\)</span>: how much work is that?</p></li>
+<li><p>Compute the trapezoid estimates <span class="math inline">\(T_2\)</span> (<span class="math inline">\(h = 0.4\)</span>) and <span class="math inline">\(T_4\)</span> (<span class="math inline">\(h = 0.2\)</span>) of <span class="math inline">\(\int_0^{0.8}f\,ds\)</span>.</p></li>
+<li><p>Compute Simpson’s estimate <span class="math inline">\(S_4\)</span>.</p></li>
+<li><p>Apply Richardson extrapolation <a href="#eq-richardson">(4.8)</a> with <span class="math inline">\(p = 2\)</span> to <span class="math inline">\(T_2\)</span> and <span class="math inline">\(T_4\)</span>.</p></li>
+<li><p>Use the extrapolation of (c) to estimate the error of <span class="math inline">\(T_4\)</span>.</p></li>
+<li><p>The function <span class="math inline">\(f\)</span> is convex. Is the sign of your estimate in (d) consistent with <a href="#thm-quad-composite">Theorem 4.3</a>?</p></li>
+<li><p>Integrate <span class="math inline">\(f\)</span> exactly.</p></li>
+<li><p>Using (f), how large are the true errors of <span class="math inline">\(T_4\)</span> and <span class="math inline">\(S_4\)</span>?</p></li>
+<li><p>Why does the estimate of (d) fall short? (Compare <span class="math inline">\(f&#39;&#39;(s) = \tfrac32(1 - s)^{-4}\)</span> at the two ends.)</p></li>
+<li><p>For a chain with <span class="math inline">\(L_c = 1\)</span> µm and <span class="math inline">\(P = 1\)</span> nm, the prefactor is <span class="math inline">\(L_c\,kT/P = 1000\,kT\)</span>. What is the work <span class="math inline">\(W\)</span> then?</p></li>
 </ol>
 <details>
 <summary>
 Solution
 </summary>
 <ol type="a">
-<li><p><span class="math inline">\(T_2 = 0.4\,(0/2 + 0.8444 + 6.8/2) = 1.6978\)</span>. <span class="math inline">\(T_4 = 0.2\,(0/2 + 0.3406 + 0.8444 + 1.9125 + 6.8/2) = 1.2995\)</span>. <span class="math inline">\(S_4 = \tfrac{0.2}{3}\,(0 + 4\cdot0.3406 + 2\cdot0.8444 + 4\cdot1.9125 + 6.8) = 1.1667\)</span>.</p></li>
-<li><p><span class="math inline">\(T_4 + (T_4 - T_2)/3 = 1.2995 - 0.1328 = 1.1667\)</span>, which is <span class="math inline">\(S_4\)</span> again (Richardson with <span class="math inline">\(p = 2\)</span> on the trapezoid rule is always Simpson’s rule). The estimated error of <span class="math inline">\(T_4\)</span> is <span class="math inline">\((T_4 - T_2)/3 \approx -0.133\)</span>: the exact value is smaller. For convex <span class="math inline">\(f\)</span>, the theorem gives exact minus <span class="math inline">\(T\)</span> equal to <span class="math inline">\(-\tfrac{b-a}{12}h^2f&#39;&#39;(\xi) &lt; 0\)</span>, so the trapezoid rule overestimates. The signs agree.</p></li>
-<li><p>An antiderivative is <span class="math inline">\(\dfrac{1}{4(1 - s)} - \dfrac s4 + \dfrac{s^2}{2}\)</span>, so the integral is <span class="math inline">\((1.25 - 0.2 + 0.32) - 0.25 = 1.12\)</span>. The true errors are <span class="math inline">\(1.12 - 1.2995 \approx -0.180\)</span> for <span class="math inline">\(T_4\)</span> and <span class="math inline">\(1.12 - 1.1667 \approx -0.047\)</span> for <span class="math inline">\(S_4\)</span>. The estimate <span class="math inline">\(-0.133\)</span> has the right sign but is too small, because it assumes the error is <span class="math inline">\(Ch^2\)</span> with the <em>same</em> <span class="math inline">\(C\)</span> at <span class="math inline">\(h = 0.4\)</span> and <span class="math inline">\(0.2\)</span>. Here <span class="math inline">\(f&#39;&#39; = 1.5\)</span> at <span class="math inline">\(s = 0\)</span> but <span class="math inline">\(1.5/0.2^4 = 937.5\)</span> at <span class="math inline">\(s = 0.8\)</span>: <span class="math inline">\(f\)</span> has a pole at <span class="math inline">\(s = 1\)</span>, and with <span class="math inline">\(h = 0.4\)</span> the step is not small compared with the distance to it. (With finer steps the trapezoid errors shrink by <span class="math inline">\(3.2\)</span>, <span class="math inline">\(3.6\)</span> and <span class="math inline">\(3.9\)</span> as <span class="math inline">\(h\)</span> halves, approaching the <span class="math inline">\(4\)</span> that the theory predicts.) The work is <span class="math inline">\(1.12 \times 1000\,kT = 1120\,kT\)</span>, about <span class="math inline">\(4.6\times10^{-18}\)</span> J at room temperature, where <span class="math inline">\(kT \approx 4.1\times10^{-21}\)</span> J.</p></li>
+<li><p><span class="math inline">\(T_2 = 0.4\,(0/2 + 0.8444 + 6.8/2) = 1.6978\)</span>. <span class="math inline">\(T_4 = 0.2\,(0/2 + 0.3406 + 0.8444 + 1.9125 + 6.8/2) = 1.2995\)</span>.</p></li>
+<li><p><span class="math inline">\(S_4 = \tfrac{0.2}{3}\,(0 + 4\cdot0.3406 + 2\cdot0.8444 + 4\cdot1.9125 + 6.8) = 1.1667\)</span>.</p></li>
+<li><p><span class="math inline">\(T_4 + (T_4 - T_2)/3 = 1.2995 - 0.1328 = 1.1667\)</span>, which is <span class="math inline">\(S_4\)</span> again (Richardson with <span class="math inline">\(p = 2\)</span> on the trapezoid rule is always Simpson’s rule).</p></li>
+<li><p>The estimated error of <span class="math inline">\(T_4\)</span> is <span class="math inline">\((T_4 - T_2)/3 \approx -0.133\)</span>: the exact value is smaller.</p></li>
+<li><p>For convex <span class="math inline">\(f\)</span>, the theorem gives exact minus <span class="math inline">\(T\)</span> equal to <span class="math inline">\(-\tfrac{b-a}{12}h^2f&#39;&#39;(\xi) &lt; 0\)</span>, so the trapezoid rule overestimates. The signs agree.</p></li>
+<li><p>An antiderivative is <span class="math inline">\(\dfrac{1}{4(1 - s)} - \dfrac s4 + \dfrac{s^2}{2}\)</span>, so the integral is <span class="math inline">\((1.25 - 0.2 + 0.32) - 0.25 = 1.12\)</span>.</p></li>
+<li><p>The true errors are <span class="math inline">\(1.12 - 1.2995 \approx -0.180\)</span> for <span class="math inline">\(T_4\)</span> and <span class="math inline">\(1.12 - 1.1667 \approx -0.047\)</span> for <span class="math inline">\(S_4\)</span>.</p></li>
+<li><p>The estimate <span class="math inline">\(-0.133\)</span> has the right sign but is too small, because it assumes the error is <span class="math inline">\(Ch^2\)</span> with the <em>same</em> <span class="math inline">\(C\)</span> at <span class="math inline">\(h = 0.4\)</span> and <span class="math inline">\(0.2\)</span>. Here <span class="math inline">\(f&#39;&#39; = 1.5\)</span> at <span class="math inline">\(s = 0\)</span> but <span class="math inline">\(1.5/0.2^4 = 937.5\)</span> at <span class="math inline">\(s = 0.8\)</span>: <span class="math inline">\(f\)</span> has a pole at <span class="math inline">\(s = 1\)</span>, and with <span class="math inline">\(h = 0.4\)</span> the step is not small compared with the distance to it. (With finer steps the trapezoid errors shrink by <span class="math inline">\(3.2\)</span>, <span class="math inline">\(3.6\)</span> and <span class="math inline">\(3.9\)</span> as <span class="math inline">\(h\)</span> halves, approaching the <span class="math inline">\(4\)</span> that the theory predicts.)</p></li>
+<li><p>The work is <span class="math inline">\(1.12 \times 1000\,kT = 1120\,kT\)</span>, about <span class="math inline">\(4.6\times10^{-18}\)</span> J at room temperature, where <span class="math inline">\(kT \approx 4.1\times10^{-21}\)</span> J.</p></li>
 </ol>
 </details>
-<p><span id="problem-3"></span><strong>Problem 3 (Astronomy: the energy of a stellar flare).</strong> During a flare, a star’s luminosity rises above its usual level. The extra luminosity, in units of <span class="math inline">\(10^{21}\)</span> W, is sampled every 2 minutes (hypothetical data): <span class="math inline">\(0, 6, 4, 2, 1\)</span>. The energy of the flare is the integral of the extra luminosity over time. A student wrote this function and tested it.</p>
+<p><span id="problem-3"></span><strong>Problem 3 (Astronomy: the energy of a stellar flare).</strong> During a flare, a star’s luminosity rises above its usual level. The extra luminosity, in units of <span class="math inline">\(10^{21}\)</span> W, is sampled every 2 minutes (hypothetical data): <span class="math inline">\(0, 6, 4, 2, 1\)</span>. The energy of the flare is the integral of the extra luminosity over time. A student wrote this function and tested it on <span class="math inline">\(x^2\)</span>. Read the code and its printed output below.</p>
 <pre class="python"><code>import numpy as np
 
 def simpson(y, h):
@@ -3839,18 +3922,26 @@ x = np.linspace(0, 2, 5)
 print(simpson(x**2, 0.5))      # the exact integral is 8/3</code></pre>
 <pre><code>2.1666666666666665</code></pre>
 <ol type="a">
-<li><p>Simpson’s rule should be exact for <span class="math inline">\(x^2\)</span>. Find the bug, write the corrected lines, and check by hand that the corrected rule gives <span class="math inline">\(8/3\)</span>.</p></li>
-<li><p>With the corrected rule, compute the flare’s energy in joules. Compare it with the trapezoid rule on the same samples.</p></li>
-<li><p>The two estimates differ by about 9%. What does that suggest about the 2-minute sampling, and what would you do to check the answer?</p></li>
+<li><p>Simpson’s rule should be exact for <span class="math inline">\(x^2\)</span>. Find the bug.</p></li>
+<li><p>Write the corrected lines.</p></li>
+<li><p>Check by hand that the corrected rule gives <span class="math inline">\(8/3\)</span>.</p></li>
+<li><p>With the corrected rule, compute the flare’s energy in joules.</p></li>
+<li><p>Compute the energy with the trapezoid rule on the same samples, and compare it with (d).</p></li>
+<li><p>The two estimates differ by about 9%. What does that suggest about the 2-minute sampling?</p></li>
+<li><p>What would you do to check the answer?</p></li>
 </ol>
 <details>
 <summary>
 Solution
 </summary>
 <ol type="a">
-<li><p>The weights are swapped: the odd-numbered samples need weight 4, and the even-numbered inner samples weight 2. The corrected lines are <code>w[1:-1:2] = 4</code> and <code>w[2:-1:2] = 2</code>. By hand, <span class="math inline">\(\tfrac{0.5}{3}(0 + 4\cdot0.25 + 2\cdot1 + 4\cdot2.25 + 4) = \tfrac{0.5}{3}\cdot16 = \tfrac83\)</span>. (The buggy version gives <span class="math inline">\(\tfrac{0.5}{3}(0 + 0.5 + 4 + 4.5 + 4) = \tfrac{0.5}{3}\cdot 13 = 2.1667\)</span>.)</p></li>
-<li><p><span class="math inline">\(h = 120\)</span> s. Simpson: <span class="math inline">\(\tfrac{120}{3}(0 + 4\cdot6 + 2\cdot4 + 4\cdot2 + 1) = 40\cdot41 = 1640\)</span>, so the energy is <span class="math inline">\(1.64\times10^{24}\)</span> J. Trapezoid: <span class="math inline">\(120\,(0 + 6 + 4 + 2 + 1/2) = 1500\)</span>, so <span class="math inline">\(1.50\times10^{24}\)</span> J.</p></li>
-<li><p>For a smooth, well-resolved integrand the two rules agree much more closely, since their errors are <span class="math inline">\(O(h^2)\)</span> and <span class="math inline">\(O(h^4)\)</span>. A 9% difference suggests that the fast rise of the flare, between the first two samples, is not resolved. The error formulas assume that the derivatives are moderate on the scale of <span class="math inline">\(h\)</span>. Sample more often, or compare the estimates from every second sample with those from all samples, as in Richardson extrapolation.</p></li>
+<li><p>The weights are swapped: the odd-numbered samples need weight 4, and the even-numbered inner samples weight 2.</p></li>
+<li><p>The corrected lines are <code>w[1:-1:2] = 4</code> and <code>w[2:-1:2] = 2</code>.</p></li>
+<li><p>By hand, <span class="math inline">\(\tfrac{0.5}{3}(0 + 4\cdot0.25 + 2\cdot1 + 4\cdot2.25 + 4) = \tfrac{0.5}{3}\cdot16 = \tfrac83\)</span>. (The buggy version gives <span class="math inline">\(\tfrac{0.5}{3}(0 + 0.5 + 4 + 4.5 + 4) = \tfrac{0.5}{3}\cdot 13 = 2.1667\)</span>.)</p></li>
+<li><p><span class="math inline">\(h = 120\)</span> s. Simpson: <span class="math inline">\(\tfrac{120}{3}(0 + 4\cdot6 + 2\cdot4 + 4\cdot2 + 1) = 40\cdot41 = 1640\)</span>, so the energy is <span class="math inline">\(1.64\times10^{24}\)</span> J.</p></li>
+<li><p>Trapezoid: <span class="math inline">\(120\,(0 + 6 + 4 + 2 + 1/2) = 1500\)</span>, so <span class="math inline">\(1.50\times10^{24}\)</span> J, less than Simpson’s estimate.</p></li>
+<li><p>For a smooth, well-resolved integrand the two rules agree much more closely, since their errors are <span class="math inline">\(O(h^2)\)</span> and <span class="math inline">\(O(h^4)\)</span>. A 9% difference suggests that the fast rise of the flare, between the first two samples, is not resolved. The error formulas assume that the derivatives are moderate on the scale of <span class="math inline">\(h\)</span>.</p></li>
+<li><p>Sample more often, or compare the estimates from every second sample with those from all samples, as in Richardson extrapolation.</p></li>
 </ol>
 </details>
 <p><span id="problem-4"></span><strong>Problem 4 (Geology: heat lost by the ocean floor).</strong> In the half-space cooling model of oceanic lithosphere, the heat flux through the sea floor is proportional to <span class="math inline">\(t^{-1/2}\)</span>, where <span class="math inline">\(t\)</span> is the age of the floor. The total heat lost per unit area up to age <span class="math inline">\(T\)</span> is <span class="math inline">\(\int_0^T C\,t^{-1/2}\,dt\)</span>. In scaled units, the code below applies the midpoint rule to <span class="math inline">\(\int_0^1 t^{-1/2}\,dt = 2\)</span>.</p>
@@ -3872,8 +3963,11 @@ for n in [4, 16, 64, 256, 1024]:
   256  0.0378  0.50
  1024  0.0189  0.50</code></pre>
 <ol type="a">
-<li><p>Why does the code use the midpoint rule and not the trapezoid rule? What does the third column measure, and why is it divided by <span class="math inline">\(\log 4\)</span>?</p></li>
-<li><p>The midpoint rule is second order. Why is the observed order 0.5? Use the trend to estimate how many intervals would give an error of <span class="math inline">\(10^{-6}\)</span>.</p></li>
+<li><p>Why does the code use the midpoint rule and not the trapezoid rule?</p></li>
+<li><p>What does the third column measure?</p></li>
+<li><p>Why does the formula for the third column divide by <span class="math inline">\(\log 4\)</span>?</p></li>
+<li><p>The midpoint rule is second order. Why is the observed order 0.5?</p></li>
+<li><p>Use the trend in the table to estimate how many intervals would give an error of <span class="math inline">\(10^{-6}\)</span>.</p></li>
 <li><p>Substitute <span class="math inline">\(t = s^2\)</span> and show that the integral becomes one that the midpoint rule computes exactly with <span class="math inline">\(n = 1\)</span>.</p></li>
 </ol>
 <details>
@@ -3881,54 +3975,68 @@ for n in [4, 16, 64, 256, 1024]:
 Solution
 </summary>
 <ol type="a">
-<li><p>The trapezoid rule needs <span class="math inline">\(q(0)\)</span>, which is infinite. The midpoint rule never evaluates the end points. The third column is the observed order <span class="math inline">\(p\)</span>: <span class="math inline">\(n\)</span> grows by a factor of 4 between rows, so <span class="math inline">\(e \propto n^{-p}\)</span> gives <span class="math inline">\(p = \log(e_{\text{old}}/e_{\text{new}})/\log 4\)</span>.</p></li>
-<li><p>The second-order error formula needs <span class="math inline">\(q&#39;&#39;\)</span> continuous on <span class="math inline">\([0, 1]\)</span>, but <span class="math inline">\(q&#39;&#39;(t) = \tfrac34t^{-5/2}\)</span> is unbounded near 0. The error is dominated by the first interval, and falls only like <span class="math inline">\(n^{-1/2}\)</span>. From <span class="math inline">\(e \approx 0.0189\sqrt{1024/n}\)</span>, an error of <span class="math inline">\(10^{-6}\)</span> needs <span class="math inline">\(n \approx 1024\,(0.0189/10^{-6})^2 \approx 3.7\times10^{11}\)</span> intervals, which is far too many.</p></li>
+<li><p>The trapezoid rule needs <span class="math inline">\(q(0)\)</span>, which is infinite. The midpoint rule never evaluates the end points.</p></li>
+<li><p>The third column is the observed order <span class="math inline">\(p\)</span>.</p></li>
+<li><p>The number of intervals <span class="math inline">\(n\)</span> grows by a factor of 4 between rows, so <span class="math inline">\(e \propto n^{-p}\)</span> gives <span class="math inline">\(p = \log(e_{\text{old}}/e_{\text{new}})/\log 4\)</span>.</p></li>
+<li><p>The second-order error formula needs <span class="math inline">\(q&#39;&#39;\)</span> continuous on <span class="math inline">\([0, 1]\)</span>, but <span class="math inline">\(q&#39;&#39;(t) = \tfrac34t^{-5/2}\)</span> is unbounded near 0. The error is dominated by the first interval, and falls only like <span class="math inline">\(n^{-1/2}\)</span>.</p></li>
+<li><p>From <span class="math inline">\(e \approx 0.0189\sqrt{1024/n}\)</span>, an error of <span class="math inline">\(10^{-6}\)</span> needs <span class="math inline">\(n \approx 1024\,(0.0189/10^{-6})^2 \approx 3.7\times10^{11}\)</span> intervals, which is far too many.</p></li>
 <li><p>With <span class="math inline">\(t = s^2\)</span>, <span class="math inline">\(dt = 2s\,ds\)</span>, and <span class="math inline">\(\int_0^1 t^{-1/2}\,dt = \int_0^1 s^{-1}\cdot 2s\,ds = \int_0^1 2\,ds\)</span>. The integrand is the constant 2, and every rule in this chapter, including the midpoint rule with <span class="math inline">\(n = 1\)</span>, gives exactly 2. In general the substitution removes a <span class="math inline">\(t^{-1/2}\)</span> singularity at an end point.</p></li>
 </ol>
 </details>
-<p><span id="problem-5"></span><strong>Problem 5 (Chemistry: a reaction rate from concentration readings).</strong> A spectrometer reads the concentration <span class="math inline">\(c(t)\)</span> of a reactant with an error of at most <span class="math inline">\(\eta = 5\times10^{-4}\)</span> mol/L. In this experiment <span class="math inline">\(|c&#39;&#39;| \le 4\times10^{-5}\)</span> mol/(L s²) and <span class="math inline">\(|c&#39;&#39;&#39;| \le 8\times10^{-7}\)</span> mol/(L s³). (These bounds hold for a first-order decay <span class="math inline">\(c = 0.10\,e^{-0.02t}\)</span>, hypothetical values.) The rate is <span class="math inline">\(-c&#39;(t)\)</span>, and readings can be taken at any time.</p>
+<p><span id="problem-5"></span><strong>Problem 5 (Chemistry: a reaction rate from concentration readings).</strong> A spectrometer reads the concentration <span class="math inline">\(c(t)\)</span> of a reactant with an error of at most <span class="math inline">\(\eta = 5\times10^{-4}\)</span> mol/L. In this experiment <span class="math inline">\(|c&#39;&#39;| \le 4\times10^{-5}\)</span> mol/(L s²) and <span class="math inline">\(|c&#39;&#39;&#39;| \le 8\times10^{-7}\)</span> mol/(L s³). (These bounds hold for the hypothetical first-order decay <span class="math inline">\(c = 0.10\,e^{-0.02t}\)</span>.) The rate is <span class="math inline">\(-c&#39;(t)\)</span>, and readings can be taken at any time.</p>
 <ol type="a">
-<li><p>Split the error into the truncation error of <a href="#thm-quad-fd-error">Theorem 4.1</a> and two reading errors of at most <span class="math inline">\(\eta\)</span> each, divided by <span class="math inline">\(h\)</span> (as in the optional proof of <a href="#thm-quad-fd-step">Theorem 4.2</a>), and show that the forward difference has error at most <span class="math inline">\(\tfrac h2M_2 + 2\eta/h\)</span>, and find the step that minimizes this bound.</p></li>
-<li><p>Evaluate the best step and the bound at <span class="math inline">\(t = 0\)</span>, and compare the bound with the true rate there, <span class="math inline">\(0.02\cdot0.10 = 2\times10^{-3}\)</span> mol/(L s).</p></li>
-<li><p>At <span class="math inline">\(t = 20\)</span> s you can use a centered difference. Find its best step and error bound, and compare with the rate there, <span class="math inline">\(1.34\times10^{-3}\)</span> mol/(L s).</p></li>
+<li><p>Show that the forward difference has error at most <span class="math inline">\(\tfrac h2M_2 + 2\eta/h\)</span>, where <span class="math inline">\(M_2\)</span> is the bound on <span class="math inline">\(|c&#39;&#39;|\)</span> given above. To do so, split the error into the truncation error of <a href="#thm-quad-fd-error">Theorem 4.1</a> and two reading errors of at most <span class="math inline">\(\eta\)</span> each, divided by <span class="math inline">\(h\)</span>, as in the optional proof of <a href="#thm-quad-fd-step">Theorem 4.2</a>.</p></li>
+<li><p>Find the step that minimizes the bound of (a).</p></li>
+<li><p>Evaluate the best step and the bound at <span class="math inline">\(t = 0\)</span>.</p></li>
+<li><p>Compare the bound of (c) with the true rate at <span class="math inline">\(t = 0\)</span>, <span class="math inline">\(0.02\cdot0.10 = 2\times10^{-3}\)</span> mol/(L s).</p></li>
+<li><p>At <span class="math inline">\(t = 20\)</span> s you can use a centered difference. Find its best step and error bound.</p></li>
+<li><p>Compare the bound of (e) with the rate at <span class="math inline">\(t = 20\)</span> s, <span class="math inline">\(1.34\times10^{-3}\)</span> mol/(L s).</p></li>
 </ol>
 <details>
 <summary>
 Solution
 </summary>
 <ol type="a">
-<li><p>The computed quotient is <span class="math inline">\(\big(c(h) + \delta_1 - c(0) - \delta_0\big)/h\)</span>. Its error is the truncation error <span class="math inline">\(\tfrac h2c&#39;&#39;(\xi)\)</span>, at most <span class="math inline">\(\tfrac h2M_2\)</span>, plus <span class="math inline">\((\delta_1 - \delta_0)/h\)</span>, at most <span class="math inline">\(2\eta/h\)</span>. Setting the derivative <span class="math inline">\(\tfrac12M_2 - 2\eta/h^2\)</span> to zero gives <span class="math inline">\(h^* = 2\sqrt{\eta/M_2}\)</span>, and the bound there is <span class="math inline">\(2\sqrt{\eta M_2}\)</span>.</p></li>
-<li><p><span class="math inline">\(\eta/M_2 = 12.5\)</span> s², so <span class="math inline">\(h^* = 2\sqrt{12.5} \approx 7.1\)</span> s. The bound is <span class="math inline">\(2\sqrt{5\times10^{-4}\cdot4\times10^{-5}} = 2\sqrt{2\times10^{-8}} \approx 2.8\times10^{-4}\)</span> mol/(L s), about 14% of the rate.</p></li>
-<li><p><span class="math inline">\(h^* = (3\eta/M_3)^{1/3} = (1875)^{1/3} \approx 12.3\)</span> s, and the bound is <span class="math inline">\(\tfrac12M_3^{1/3}(3\eta)^{2/3} \approx 6.1\times10^{-5}\)</span> mol/(L s), about 4.5% of the rate. With noisy readings, even the best step gives only one or two correct digits, much worse than with rounding errors alone.</p></li>
+<li><p>The computed quotient is <span class="math inline">\(\big(c(h) + \delta_1 - c(0) - \delta_0\big)/h\)</span>. Its error is the truncation error <span class="math inline">\(\tfrac h2c&#39;&#39;(\xi)\)</span>, at most <span class="math inline">\(\tfrac h2M_2\)</span>, plus <span class="math inline">\((\delta_1 - \delta_0)/h\)</span>, at most <span class="math inline">\(2\eta/h\)</span>.</p></li>
+<li><p>Setting the derivative <span class="math inline">\(\tfrac12M_2 - 2\eta/h^2\)</span> to zero gives <span class="math inline">\(h^* = 2\sqrt{\eta/M_2}\)</span>, and the bound there is <span class="math inline">\(2\sqrt{\eta M_2}\)</span>.</p></li>
+<li><p><span class="math inline">\(\eta/M_2 = 12.5\)</span> s², so <span class="math inline">\(h^* = 2\sqrt{12.5} \approx 7.1\)</span> s. The bound is <span class="math inline">\(2\sqrt{5\times10^{-4}\cdot4\times10^{-5}} = 2\sqrt{2\times10^{-8}} \approx 2.8\times10^{-4}\)</span> mol/(L s).</p></li>
+<li><p>The bound is about 14% of the rate.</p></li>
+<li><p><span class="math inline">\(h^* = (3\eta/M_3)^{1/3} = (1875)^{1/3} \approx 12.3\)</span> s, and the bound is <span class="math inline">\(\tfrac12M_3^{1/3}(3\eta)^{2/3} \approx 6.1\times10^{-5}\)</span> mol/(L s).</p></li>
+<li><p>The bound is about 4.5% of the rate. With noisy readings, even the best step gives only one or two correct digits, much worse than with rounding errors alone.</p></li>
 </ol>
 </details>
 <p><span id="problem-6"></span><strong>Problem 6 (Neuroscience: the charge carried by a synaptic current).</strong> A synaptic current is modeled, on <span class="math inline">\(0 \le t \le 4\)</span> ms, by the hypothetical cubic <span class="math inline">\(I(t) = 3t(4 - t)^2\)</span> pA. The charge is <span class="math inline">\(Q = \int_0^4 I\,dt\)</span>, in pA·ms, which is femtocoulombs (fC).</p>
 <ol type="a">
-<li><p>Compute <span class="math inline">\(Q\)</span> exactly. How many Gauss points does <a href="#thm-quad-gauss">Theorem 4.4</a> say are needed to get it exactly?</p></li>
-<li><p>This code should apply the two-point Gauss rule, but it prints <code>32.0</code>. Find the bug and write the corrected line.</p></li>
+<li><p>Compute <span class="math inline">\(Q\)</span> exactly.</p></li>
+<li><p>How many Gauss points does <a href="#thm-quad-gauss">Theorem 4.4</a> say are needed to get <span class="math inline">\(Q\)</span> exactly?</p></li>
+<li><p>This code should apply the two-point Gauss rule, but it prints <code>32.0</code>.</p></li>
 </ol>
 <pre class="python"><code>nodes, weights = np.polynomial.legendre.leggauss(2)
 gauss = lambda f, a, b: np.sum(weights * f((a + b) / 2 + (b - a) / 2 * nodes))
 I = lambda t: 3 * t * (4 - t)**2          # pA, with t in ms
 print(gauss(I, 0, 4))</code></pre>
-<ol start="3" type="a">
-<li>If the current were modeled by a polynomial of degree 4 instead, would the two-point rule still be exact? Justify your answer with the error for <span class="math inline">\(x^4\)</span> on <span class="math inline">\([-1, 1]\)</span>.</li>
+<p>Find the bug.</p>
+<ol start="4" type="a">
+<li><p>Write the corrected line.</p></li>
+<li><p>If the current were modeled by a polynomial of degree 4 instead, would the two-point rule still be exact? Justify your answer with the error for <span class="math inline">\(x^4\)</span> on <span class="math inline">\([-1, 1]\)</span>.</p></li>
 </ol>
 <details>
 <summary>
 Solution
 </summary>
 <ol type="a">
-<li><p><span class="math inline">\(I = 3(16t - 8t^2 + t^3)\)</span>, so <span class="math inline">\(Q = 3\big(8t^2 - \tfrac83t^3 + \tfrac14t^4\big)\big|_0^4 = 3(128 - 170.67 + 64) = 64\)</span> fC. The degree is 3, and <span class="math inline">\(2n - 1 \ge 3\)</span> needs <span class="math inline">\(n = 2\)</span> points.</p></li>
-<li><p>The factor <span class="math inline">\(dx = \tfrac{b-a}{2}\,dt\)</span> from the change of interval is missing, so the result is too small by <span class="math inline">\(\tfrac{b-a}{2} = 2\)</span>. The corrected line is</p></li>
+<li><p><span class="math inline">\(I = 3(16t - 8t^2 + t^3)\)</span>, so <span class="math inline">\(Q = 3\big(8t^2 - \tfrac83t^3 + \tfrac14t^4\big)\big|_0^4 = 3(128 - 170.67 + 64) = 64\)</span> fC.</p></li>
+<li><p>The degree is 3, and <span class="math inline">\(2n - 1 \ge 3\)</span> needs <span class="math inline">\(n = 2\)</span> points.</p></li>
+<li><p>The factor <span class="math inline">\(dx = \tfrac{b-a}{2}\,dt\)</span> from the change of interval is missing, so the result is too small by <span class="math inline">\(\tfrac{b-a}{2} = 2\)</span>.</p></li>
+<li><p>The corrected line is</p></li>
 </ol>
 <pre class="python"><code>gauss = lambda f, a, b: (b - a) / 2 * np.sum(weights * f((a + b) / 2 + (b - a) / 2 * nodes))</code></pre>
 <p>which prints 64.0, up to rounding.</p>
-<ol start="3" type="a">
+<ol start="5" type="a">
 <li>No. The two-point rule gives <span class="math inline">\(\tfrac29\)</span> for <span class="math inline">\(\int_{-1}^1 x^4\,dx = \tfrac25\)</span>, an error of <span class="math inline">\(\tfrac8{45}\)</span>, as part 3 of <a href="#thm-quad-gauss">Theorem 4.4</a> predicts for degree <span class="math inline">\(2n = 4\)</span>. By the last sentence of part 3, no polynomial of degree exactly 4 is integrated exactly by the two-point rule. Three points would be exact.</li>
 </ol>
 </details>
-<p><span id="problem-7"></span><strong>Problem 7 (Biology: the volume of a cell nucleus).</strong> A nucleus is modeled as an ellipsoid with semi-axes <span class="math inline">\(a = 4\)</span>, <span class="math inline">\(b = 3\)</span> and <span class="math inline">\(c = 2\)</span> micrometers (hypothetical values). Its volume is estimated by hit-or-miss Monte Carlo: draw points uniformly in the box <span class="math inline">\([-a, a]\times[-b, b]\times[-c, c]\)</span> and count the fraction inside. The exact volume is <span class="math inline">\(\tfrac43\pi abc \approx 100.53\)</span> µm³.</p>
+<p><span id="problem-7"></span><strong>Problem 7 (Biology: the volume of a cell nucleus).</strong> A nucleus is modeled as an ellipsoid with semi-axes <span class="math inline">\(a = 4\)</span>, <span class="math inline">\(b = 3\)</span> and <span class="math inline">\(c = 2\)</span> micrometers (hypothetical values). Its volume is estimated by hit-or-miss Monte Carlo: draw points uniformly in the box <span class="math inline">\([-a, a]\times[-b, b]\times[-c, c]\)</span> and count the fraction inside. The exact volume is <span class="math inline">\(\tfrac43\pi abc \approx 100.53\)</span> µm³. Read the code below and its printed output.</p>
 <pre class="python"><code>import numpy as np
 rng = np.random.default_rng(0)
 a, b, c = 4.0, 3.0, 2.0                       # semi-axes in micrometers
@@ -3943,18 +4051,53 @@ for N in [100, 10_000, 1_000_000]:
     10000    101.40    0.96
   1000000    100.54    0.10</code></pre>
 <ol type="a">
-<li><p>Here <span class="math inline">\(f\)</span> is 1 inside the ellipsoid and 0 outside. Let <span class="math inline">\(p\)</span> be the fraction of the box inside the ellipsoid. Show that <span class="math inline">\(\sigma_f^2 = p(1 - p)\)</span>, and use <a href="#thm-quad-mc">Theorem 4.5</a> to write the standard error of the estimate.</p></li>
-<li><p>Show that <span class="math inline">\(p = \pi/6\)</span> for every <span class="math inline">\(a\)</span>, <span class="math inline">\(b\)</span> and <span class="math inline">\(c\)</span>. Compute the standard error for <span class="math inline">\(N = 10^4\)</span>, and the number of points needed for a standard error of 0.1 µm³.</p></li>
-<li><p>Is each line of the output consistent with the exact volume? What does the table show about the cost of each extra digit?</p></li>
+<li><p>Here <span class="math inline">\(f\)</span> is 1 inside the ellipsoid and 0 outside. Let <span class="math inline">\(p\)</span> be the fraction of the box inside the ellipsoid. Show that <span class="math inline">\(\sigma_f^2 = p(1 - p)\)</span>.</p></li>
+<li><p>Use (a) and <a href="#thm-quad-mc">Theorem 4.5</a> to write the standard error of the estimate.</p></li>
+<li><p>Show that <span class="math inline">\(p = \pi/6\)</span> for every <span class="math inline">\(a\)</span>, <span class="math inline">\(b\)</span> and <span class="math inline">\(c\)</span>.</p></li>
+<li><p>Compute the standard error for <span class="math inline">\(N = 10^4\)</span>.</p></li>
+<li><p>Compute the number of points needed for a standard error of 0.1 µm³.</p></li>
+<li><p>Is each line of the output consistent with the exact volume?</p></li>
+<li><p>What does the table show about the cost of each extra digit?</p></li>
 </ol>
 <details>
 <summary>
 Solution
 </summary>
 <ol type="a">
-<li><p><span class="math inline">\(\mu_f = p\)</span>, and <span class="math inline">\(f^2 = f\)</span>, so <span class="math inline">\(\sigma_f^2 = \tfrac1V\int f^2\,dV - \mu_f^2 = p - p^2 = p(1 - p)\)</span>. The standard error is <span class="math inline">\(V\sqrt{p(1 - p)/N}\)</span>, where <span class="math inline">\(V = 8abc\)</span> is the volume of the box.</p></li>
-<li><p><span class="math inline">\(p = \tfrac43\pi abc/(8abc) = \pi/6 \approx 0.5236\)</span>, so <span class="math inline">\(p(1 - p) \approx 0.2494\)</span>. With <span class="math inline">\(V = 192\)</span> µm³ and <span class="math inline">\(N = 10^4\)</span>, the standard error is <span class="math inline">\(192\sqrt{0.2494}/100 \approx 0.96\)</span> µm³, which matches the printed value. A standard error of 0.1 needs <span class="math inline">\(N = 192^2\cdot0.2494/0.1^2 \approx 9.2\times10^5\)</span> points.</p></li>
-<li><p>The errors are <span class="math inline">\(14.1\)</span>, <span class="math inline">\(0.87\)</span> and <span class="math inline">\(0.01\)</span> µm³, that is, about 1.5, 0.9 and 0.1 standard errors. All are consistent with the exact value. Each factor of 100 in <span class="math inline">\(N\)</span> divides the standard error by 10, so each extra digit costs 100 times as many points.</p></li>
+<li><p><span class="math inline">\(\mu_f = p\)</span>, and <span class="math inline">\(f^2 = f\)</span>, so <span class="math inline">\(\sigma_f^2 = \tfrac1V\int f^2\,dV - \mu_f^2 = p - p^2 = p(1 - p)\)</span>.</p></li>
+<li><p>The standard error is <span class="math inline">\(V\sqrt{p(1 - p)/N}\)</span>, where <span class="math inline">\(V = 8abc\)</span> is the volume of the box.</p></li>
+<li><p><span class="math inline">\(p = \tfrac43\pi abc/(8abc) = \pi/6 \approx 0.5236\)</span>.</p></li>
+<li><p>From (c), <span class="math inline">\(p(1 - p) \approx 0.2494\)</span>. With <span class="math inline">\(V = 192\)</span> µm³ and <span class="math inline">\(N = 10^4\)</span>, the standard error is <span class="math inline">\(192\sqrt{0.2494}/100 \approx 0.96\)</span> µm³, which matches the printed value.</p></li>
+<li><p>A standard error of 0.1 needs <span class="math inline">\(N = 192^2\cdot0.2494/0.1^2 \approx 9.2\times10^5\)</span> points.</p></li>
+<li><p>The errors are <span class="math inline">\(14.1\)</span>, <span class="math inline">\(0.87\)</span> and <span class="math inline">\(0.01\)</span> µm³, that is, about 1.5, 0.9 and 0.1 standard errors. All are consistent with the exact value.</p></li>
+<li><p>Each factor of 100 in <span class="math inline">\(N\)</span> divides the standard error by 10, so each extra digit costs 100 times as many points.</p></li>
+</ol>
+</details>
+<p><span id="problem-8"></span><strong>Problem 8 (Geophysics: acceleration from a GPS station).</strong> A GPS receiver records the height <span class="math inline">\(f(t)\)</span> of a point on the ground every <span class="math inline">\(h\)</span> seconds, and its acceleration is <span class="math inline">\(f&#39;&#39;(t)\)</span>. Two formulas are available:</p>
+<p><span class="math display">\[ C = \frac{f(t+h) - 2f(t) + f(t-h)}{h^2}, \qquad B = \frac{f(t+2h) - 2f(t+h) + f(t)}{h^2}. \]</span></p>
+<p>The formula <span class="math inline">\(B\)</span> uses only readings at <span class="math inline">\(t\)</span> and later. A student expanded both with SymPy, as in the section <a href="#symbolic">Let the computer do the algebra</a>, and the code printed</p>
+<pre><code>h**2*Derivative(f(x), (x, 4))/12 + Derivative(f(x), (x, 2))
+7*h**2*Derivative(f(x), (x, 4))/12 + h*Derivative(f(x), (x, 3)) + Derivative(f(x), (x, 2))</code></pre>
+<p>for <span class="math inline">\(C\)</span> and <span class="math inline">\(B\)</span>, in that order.</p>
+<ol type="a">
+<li><p>From the printed output, give the leading error term and the order of each formula.</p></li>
+<li><p>Using Taylor series, show that <span class="math inline">\(f(t+2h) - 2f(t+h) + f(t) = h^2f&#39;&#39;(t) + h^3f&#39;&#39;&#39;(t) + O(h^4)\)</span>, which confirms the <span class="math inline">\(h\)</span> term of <span class="math inline">\(B\)</span>.</p></li>
+<li><p>For <span class="math inline">\(f(t) = t^3\)</span> at <span class="math inline">\(t = 1\)</span> with <span class="math inline">\(h = 0.1\)</span>, compute the errors of <span class="math inline">\(C\)</span> and <span class="math inline">\(B\)</span>.</p></li>
+<li><p>Compare each error with the leading error term from (a).</p></li>
+<li><p>Explain why a station that reports the acceleration at its newest reading cannot use <span class="math inline">\(C\)</span>.</p></li>
+<li><p>The mirror image of <span class="math inline">\(B\)</span> is <span class="math inline">\(\big(f(t) - 2f(t-h) + f(t-2h)\big)/h^2\)</span>, which uses the newest reading and the two before it. What is its leading error term?</p></li>
+</ol>
+<details>
+<summary>
+Solution
+</summary>
+<ol type="a">
+<li><p><span class="math inline">\(C = f&#39;&#39; + \tfrac{h^2}{12}f^{(4)} + \cdots\)</span>: error <span class="math inline">\(\tfrac{h^2}{12}f^{(4)}\)</span>, order 2. <span class="math inline">\(B = f&#39;&#39; + hf&#39;&#39;&#39; + \cdots\)</span>: error <span class="math inline">\(hf&#39;&#39;&#39;\)</span>, order 1.</p></li>
+<li><p><span class="math inline">\(f(t+h) = f + hf&#39; + \tfrac{h^2}{2}f&#39;&#39; + \tfrac{h^3}{6}f&#39;&#39;&#39; + O(h^4)\)</span> and <span class="math inline">\(f(t+2h) = f + 2hf&#39; + 2h^2f&#39;&#39; + \tfrac43h^3f&#39;&#39;&#39; + O(h^4)\)</span>. Then <span class="math inline">\(f(t+2h) - 2f(t+h) + f(t)\)</span> has <span class="math inline">\(f\)</span>-coefficient <span class="math inline">\(1 - 2 + 1 = 0\)</span>, <span class="math inline">\(f&#39;\)</span>-coefficient <span class="math inline">\((2 - 2)h = 0\)</span>, <span class="math inline">\(f&#39;&#39;\)</span>-coefficient <span class="math inline">\((2 - 1)h^2 = h^2\)</span> and <span class="math inline">\(f&#39;&#39;&#39;\)</span>-coefficient <span class="math inline">\((\tfrac43 - \tfrac13)h^3 = h^3\)</span>.</p></li>
+<li><p>The exact value is <span class="math inline">\(f&#39;&#39;(1) = 6\)</span>. <span class="math inline">\(C = (1.331 - 2 + 0.729)/0.01 = 6.0\)</span>, with error 0. <span class="math inline">\(B = (1.728 - 2.662 + 1)/0.01 = 6.6\)</span>, with error <span class="math inline">\(0.6\)</span>.</p></li>
+<li><p>For a cubic <span class="math inline">\(f^{(4)} = 0\)</span>, so the error term of <span class="math inline">\(C\)</span> is zero, as observed. The error term of <span class="math inline">\(B\)</span> is <span class="math inline">\(hf&#39;&#39;&#39; = 0.1 \cdot 6 = 0.6\)</span>, exactly the observed error, since its next term, <span class="math inline">\(\tfrac{7h^2}{12}f^{(4)}\)</span>, is also zero.</p></li>
+<li><p><span class="math inline">\(C\)</span> needs the reading at <span class="math inline">\(t + h\)</span>, which does not exist yet when <span class="math inline">\(t\)</span> is the newest time.</p></li>
+<li><p>Replace <span class="math inline">\(h\)</span> by <span class="math inline">\(-h\)</span> in <span class="math inline">\(B\)</span>: the error becomes <span class="math inline">\(-hf&#39;&#39;&#39;\)</span>, so the formula is still first order. The station accepts a first-order error in exchange for an answer now.</p></li>
 </ol>
 </details>
 <h2 id="assignment">Assignment 4</h2>
@@ -3968,6 +4111,7 @@ Solution
 <aside class="toc"><p class="group">On this page</p><ul>
 <li><a href="#derivatives" id="toc-derivatives">Derivatives from Taylor series</a>
 <ul>
+<li><a href="#symbolic" id="toc-symbolic">Let the computer do the algebra: SymPy</a></li>
 <li><a href="#vcurve" id="toc-vcurve">Smaller is not always better</a></li>
 </ul></li>
 <li><a href="#noisy" id="toc-noisy">Data-driven: differentiating measurements</a></li>

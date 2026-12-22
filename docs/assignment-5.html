@@ -113,8 +113,13 @@ A /= A.sum(axis=1, keepdims=True)                             # each row average
 x_true = ((s &gt; 0.2) &amp; (s &lt; 0.4)) + np.exp(-((s - 0.7) / 0.06)**2)
 b = A @ x_true + noise * np.random.default_rng(0).normal(size=n)</code></pre>
 <p>For each part, add a heading, copy any starter code and check cell shown with it, and write your answer. Then continue in the same notebook with the <a href="#chapter-6">Chapter 6 parts</a>, and submit the one <code>.ipynb</code> file in iCollege.</p>
-<p><strong>Part 1. Triangular solves.</strong> Complete <code>forward_sub(L, b)</code> and <code>back_sub(U, b)</code> from <a href="05-linear.html#eq-substitution">(5.2)</a>, without calling a solver. Here <span class="math inline">\(L\)</span> need not have ones on its diagonal, so <code>forward_sub</code> also divides by <code>L[i, i]</code>, just as <code>back_sub</code> divides by <code>U[i, i]</code>. Each TODO is one line. The sum over <span class="math inline">\(j &lt; i\)</span> is <code>L[i, :i] @ y[:i]</code>, and the sum over <span class="math inline">\(j &gt; i\)</span> is <code>U[i, i+1:] @ x[i+1:]</code>.</p>
-<pre class="python live exercise"><code>def forward_sub(L, b):
+<p><strong>Part 1. Triangular solves.</strong></p>
+<p>The cell below holds <code>forward_sub(L, b)</code> and <code>back_sub(U, b)</code> from <a href="05-linear.html#eq-substitution">(5.2)</a>, with one line missing in each. Here <span class="math inline">\(L\)</span> need not have ones on its diagonal, so <code>forward_sub</code> also divides by <code>L[i, i]</code>, just as <code>back_sub</code> divides by <code>U[i, i]</code>.</p>
+<ol type="a">
+<li><em>Code.</em> Complete <code>forward_sub</code> and <code>back_sub</code> without calling a solver. Each TODO is one line. The sum over <span class="math inline">\(j &lt; i\)</span> is <code>L[i, :i] @ y[:i]</code>, and the sum over <span class="math inline">\(j &gt; i\)</span> is <code>U[i, i+1:] @ x[i+1:]</code>.</li>
+</ol>
+<pre class="python live exercise"><code># Part 1(a): your code
+def forward_sub(L, b):
     &quot;&quot;&quot;Solve L y = b for lower-triangular L.&quot;&quot;&quot;
     n = len(b)
     y = np.zeros(n)
@@ -140,9 +145,13 @@ assert np.allclose(Lt @ forward_sub(Lt, rhs), rhs)
 assert np.allclose(Um @ back_sub(Um, rhs), rhs)
 assert np.allclose(back_sub(Um, forward_sub(Lm, rhs)), np.linalg.solve(M, rhs))
 print(&quot;All checks passed.&quot;)</code></pre>
-<p><strong>Part 2. Model-driven: a longer ladder.</strong> Extend the <a href="05-linear.html#circuit">ladder circuit</a> to <span class="math inline">\(n\)</span> nodes. Each node has a 100 Ω resistor to the previous node (or to the 10 V battery, for node 1) and a 200 Ω resistor to ground. Complete the loop that builds the matrix, using the pattern below <a href="05-linear.html#eq-circuit">(5.1)</a>. With <span class="math inline">\(n = 3\)</span> you get the chapter’s circuit, which the check cell tests. Then run the plotting lines.</p>
-<p><em>Question:</em> away from the last node, by what factor does the voltage fall from one node to the next?</p>
-<pre class="python live exercise"><code>def ladder(n):
+<p><strong>Part 2. Model-driven: a longer ladder.</strong></p>
+<p>This part extends the <a href="05-linear.html#circuit">ladder circuit</a> to <span class="math inline">\(n\)</span> nodes. Each node has a 100 Ω resistor to the previous node (or to the 10 V battery, for node 1) and a 200 Ω resistor to ground. With <span class="math inline">\(n = 3\)</span> you get the chapter’s circuit, which the check cell tests. The plotting lines at the end of the cell show the node voltages for 3, 5, 10 and 20 nodes.</p>
+<ol type="a">
+<li><em>Code.</em> Complete the loop that builds the matrix, using the pattern below <a href="05-linear.html#eq-circuit">(5.1)</a>. Then run the plotting lines.</li>
+</ol>
+<pre class="python live exercise"><code># Part 2(a): your code
+def ladder(n):
     &quot;&quot;&quot;Matrix and right-hand side of Kirchhoff&#39;s current law for a ladder with n nodes.&quot;&quot;&quot;
     G_s, G_g = 1 / 100, 1 / 200          # conductances (siemens) of the series and ground resistors
     A = np.zeros((n, n))
@@ -168,9 +177,16 @@ assert np.allclose(b3, [0.1, 0, 0])
 assert np.allclose(ladder(20)[0], ladder(20)[0].T), &quot;the matrix should be symmetric&quot;
 assert abs(np.linalg.solve(*ladder(5))[0] - 5.0073) &lt; 1e-4
 print(&quot;All checks passed.&quot;)</code></pre>
-<p><strong>Part 3. Data-driven: choosing λ.</strong> In the <a href="05-linear.html#inverse">deblurring example</a> with noise 0.001, the start cell has already built <code>A</code>, <code>b</code> and <code>x_true</code>. Complete the loop so that it solves the regularized system <a href="05-linear.html#eq-ridge">(5.5)</a> for each <span class="math inline">\(\lambda = 10^{-8}, 10^{-7}, \ldots, 10^{0}\)</span>. You should find the smallest error, about 0.36, at <span class="math inline">\(\lambda = 10^{-4}\)</span>, and an error of about 1.9 at <span class="math inline">\(\lambda = 10^{-8}\)</span>.</p>
-<p><em>Question:</em> why is the error so large when <span class="math inline">\(\lambda\)</span> is very small?</p>
-<pre class="python live exercise"><code>lams = 10.0 ** np.arange(-8, 1)          # 1e-8, 1e-7, ..., 1
+<ol start="2" type="a">
+<li><em>Explain.</em> Away from the last node, by what factor does the voltage fall from one node to the next?</li>
+</ol>
+<p><strong>Part 3. Data-driven: choosing λ.</strong></p>
+<p>This part uses the <a href="05-linear.html#inverse">deblurring example</a> with noise 0.001. The start cell has already built <code>A</code>, <code>b</code> and <code>x_true</code>.</p>
+<ol type="a">
+<li><em>Code.</em> Complete the loop so that it solves the regularized system <a href="05-linear.html#eq-ridge">(5.5)</a> for each <span class="math inline">\(\lambda = 10^{-8}, 10^{-7}, \ldots, 10^{0}\)</span>. You should find the smallest error, about 0.36, at <span class="math inline">\(\lambda = 10^{-4}\)</span>, and an error of about 1.9 at <span class="math inline">\(\lambda = 10^{-8}\)</span>.</li>
+</ol>
+<pre class="python live exercise"><code># Part 3(a): your code
+lams = 10.0 ** np.arange(-8, 1)          # 1e-8, 1e-7, ..., 1
 errors = []
 for lam in lams:
     # TODO: solve (A^T A + lam I) x = A^T b with np.linalg.solve, and call the result x_reg
@@ -181,8 +197,11 @@ plt.figure()
 plt.loglog(lams, errors, &quot;o-&quot;)
 plt.xlabel(&quot;lambda&quot;); plt.ylabel(&quot;error&quot;); plt.tight_layout(); plt.show()
 print(f&quot;smallest error {min(errors):.3f} at lambda = {lams[np.argmin(errors)]:.0e}&quot;)</code></pre>
+<ol start="2" type="a">
+<li><em>Explain.</em> Why is the error so large when <span class="math inline">\(\lambda\)</span> is very small?</li>
+</ol>
 <h2 id="chapter-6">Chapter 6 parts</h2>
-<p>Continue in the same notebook. Add the cell below before Part 4; it loads the parts of <a href="06-eigen.html">Chapter 6</a> that these parts use.</p>
+<p>Continue in the same notebook. Add the cell below before Part 4. It loads the parts of <a href="06-eigen.html">Chapter 6</a> that these parts use.</p>
 <pre class="python live start"><code># Libraries and code from Chapter 6
 import numpy as np
 import matplotlib.pyplot as plt
@@ -194,8 +213,13 @@ time = np.linspace(0, 10, 200)
 patterns = np.array([np.sin(np.pi * pos), np.sin(2 * np.pi * pos)])
 amounts = np.column_stack([3 * np.cos(2.0 * time), 1.2 * np.cos(4.1 * time)])
 data = amounts @ patterns + rng.normal(0, 0.3, (200, 40))</code></pre>
-<p><strong>Part 4. The power method.</strong> Complete <code>power_method(A, x0, tol, max_iter)</code>, following <a href="06-eigen.html#alg-power">Algorithm 6.1</a>. The loop and the final <code>RuntimeError</code> are written for you. Fill in the Rayleigh quotient <span class="math inline">\(\lambda = \mathbf x^{\mathsf T}A\mathbf x\)</span>, the stopping test <span class="math inline">\(\|A\mathbf x - \lambda\mathbf x\| &lt;\)</span> <code>tol</code> <span class="math inline">\(\cdot\,|\lambda|\)</span>, and the rescaling to length 1.</p>
-<pre class="python live exercise"><code>def power_method(A, x0, tol=1e-10, max_iter=10_000):
+<p><strong>Part 4. The power method.</strong></p>
+<p>The cell below holds <code>power_method(A, x0, tol, max_iter)</code>, which follows <a href="06-eigen.html#alg-power">Algorithm 6.1</a>. The loop and the final <code>RuntimeError</code> are written for you.</p>
+<ol type="a">
+<li><em>Code.</em> Complete <code>power_method</code>: fill in the Rayleigh quotient <span class="math inline">\(\lambda = \mathbf x^{\mathsf T}A\mathbf x\)</span>, the stopping test <span class="math inline">\(\|A\mathbf x - \lambda\mathbf x\| &lt;\)</span> <code>tol</code> <span class="math inline">\(\cdot\,|\lambda|\)</span>, and the rescaling to length 1.</li>
+</ol>
+<pre class="python live exercise"><code># Part 4(a): your code
+def power_method(A, x0, tol=1e-10, max_iter=10_000):
     &quot;&quot;&quot;Eigenvalue of largest size, with its eigenvector. Returns (lam, x, steps).&quot;&quot;&quot;
     x = np.asarray(x0, dtype=float)
     x = x / np.linalg.norm(x)
@@ -219,11 +243,15 @@ except RuntimeError:
 else:
     raise AssertionError(&quot;a rotation has no real eigenvector; expected a RuntimeError&quot;)
 print(&quot;All checks passed.&quot;)</code></pre>
-<p><strong>Part 5. Model-driven: a structured population.</strong> A <strong>Leslie matrix</strong> moves a population with three age classes forward by one year. The first row holds births per female, and the entries below the diagonal hold survival probabilities (the numbers are made up):</p>
+<p><strong>Part 5. Model-driven: a structured population.</strong></p>
+<p>A <strong>Leslie matrix</strong> moves a population with three age classes forward by one year. The first row holds births per female, and the entries below the diagonal hold survival probabilities (the numbers are made up):</p>
 <p><span class="math display">\[ L = \begin{pmatrix} 0 &amp; 1.2 &amp; 0.9\\ 0.5 &amp; 0 &amp; 0\\ 0 &amp; 0.6 &amp; 0 \end{pmatrix}. \]</span></p>
-<p>The largest eigenvalue is the long-term growth factor per year, and its eigenvector, scaled to add to 1, is the stable age distribution. Fill in the two TODO lines: one calls your <code>power_method</code>, and one advances the simulation by a year. The two printed growth rates should agree, and be close to 0.94.</p>
-<p><em>Question:</em> is the population growing or shrinking in the long run, and by about what percentage per year?</p>
-<pre class="python live exercise"><code>L = np.array([[0.0, 1.2, 0.9],
+<p>The largest eigenvalue is the long-term growth factor per year. Its eigenvector, scaled to add to 1, is the stable age distribution.</p>
+<ol type="a">
+<li><em>Code.</em> Fill in the two TODO lines: one calls your <code>power_method</code>, and one advances the simulation by a year. The two printed growth rates should agree and be close to 0.94.</li>
+</ol>
+<pre class="python live exercise"><code># Part 5(a): your code
+L = np.array([[0.0, 1.2, 0.9],
               [0.5, 0.0, 0.0],
               [0.0, 0.6, 0.0]])
 
@@ -239,9 +267,16 @@ for year in range(50):
     # TODO: one year later, pop is L times pop
     pop = ...
 print(f&quot;simulated growth rate {pop.sum() / previous.sum():.4f}; age distribution {np.round(pop / pop.sum(), 3)}&quot;)</code></pre>
-<p><strong>Part 6. Data-driven: how many patterns?</strong> In the <a href="06-eigen.html#pca">sensor example</a>, raise the noise from 0.3 to 1, 2, 4, 6 and 8. The loop below rebuilds the data at each noise level. Fill in the line that computes the singular values, and run it. At noise 0.3 you should find <span class="math inline">\(\sigma_2/\sigma_3 \approx 9\)</span>: the second singular value stands well above the flat floor of noise values that starts at <span class="math inline">\(\sigma_3\)</span>.</p>
-<p><em>Question:</em> at which noise level does <span class="math inline">\(\sigma_2\)</span> stop standing out from that floor, so that the second pattern is lost in the noise? (More than one answer can be defended; say which level you choose and why.)</p>
-<pre class="python live exercise"><code>plt.figure()
+<ol start="2" type="a">
+<li><em>Explain.</em> Is the population growing or shrinking in the long run, and by about what percentage per year?</li>
+</ol>
+<p><strong>Part 6. Data-driven: how many patterns?</strong></p>
+<p>This part raises the noise in the <a href="06-eigen.html#pca">sensor example</a> from 0.3 to 1, 2, 4, 6 and 8. The loop below rebuilds the data at each noise level.</p>
+<ol type="a">
+<li><em>Code.</em> Fill in the line that computes the singular values, and run the cell. At noise 0.3 you should find <span class="math inline">\(\sigma_2/\sigma_3 \approx 9\)</span>: the second singular value stands well above the flat floor of noise values that starts at <span class="math inline">\(\sigma_3\)</span>.</li>
+</ol>
+<pre class="python live exercise"><code># Part 6(a): your code
+plt.figure()
 for level in [0.3, 1, 2, 4, 6, 8]:
     noisy = amounts @ patterns + np.random.default_rng(6).normal(0, level, (200, 40))
     X = noisy - noisy.mean(axis=0)
@@ -250,22 +285,30 @@ for level in [0.3, 1, 2, 4, 6, 8]:
     plt.semilogy(np.arange(1, 21), sig[:20], &quot;o-&quot;, ms=3, label=f&quot;noise {level}&quot;)
     print(f&quot;noise {level}: first four singular values {np.round(sig[:4], 1)}, sigma_2 / sigma_3 = {sig[1] / sig[2]:.2f}&quot;)
 plt.xlabel(&quot;component&quot;); plt.ylabel(&quot;singular value&quot;); plt.legend(); plt.tight_layout(); plt.show()</code></pre>
-<p><strong>Part 7. Theory.</strong> <em>Gauss–Seidel for strictly diagonally dominant matrices.</em> <a href="05-linear.html#thm-ch5-jacobi">Theorem 5.6</a> proves that Jacobi converges when <span class="math inline">\(A\)</span> is strictly diagonally dominant. This part proves the same for Gauss–Seidel. One Gauss–Seidel sweep computes, for <span class="math inline">\(i = 1, \ldots, n\)</span> in order, <span class="math display">\[ x_i^{\text{new}} = \frac{1}{a_{ii}}\Big(b_i - \sum_{j&lt;i}a_{ij}x_j^{\text{new}} - \sum_{j&gt;i}a_{ij}x_j^{\text{old}}\Big). \]</span> Let <span class="math inline">\(\mathbf x\)</span> be the exact solution, let <span class="math inline">\(\mathbf e = \mathbf x^{\text{old}} - \mathbf x\)</span> and <span class="math inline">\(\mathbf e&#39; = \mathbf x^{\text{new}} - \mathbf x\)</span>, and let <span class="math inline">\(\alpha_i = \sum_{j&lt;i}|a_{ij}|/|a_{ii}|\)</span> and <span class="math inline">\(\beta_i = \sum_{j&gt;i}|a_{ij}|/|a_{ii}|\)</span>. Strict diagonal dominance says that <span class="math inline">\(\alpha_i + \beta_i &lt; 1\)</span> for every <span class="math inline">\(i\)</span>.</p>
+<ol start="2" type="a">
+<li><em>Explain.</em> At which noise level does <span class="math inline">\(\sigma_2\)</span> stop standing out from that floor, so that the second pattern is lost in the noise? (More than one answer can be defended; say which level you choose and why.)</li>
+</ol>
+<p><strong>Part 7. Theory: Gauss–Seidel for strictly diagonally dominant matrices.</strong></p>
+<p><a href="05-linear.html#thm-ch5-jacobi">Theorem 5.6</a> proves that Jacobi converges when <span class="math inline">\(A\)</span> is strictly diagonally dominant. This part proves the same for Gauss–Seidel. One Gauss–Seidel sweep computes, for <span class="math inline">\(i = 1, \ldots, n\)</span> in order, <span class="math display">\[ x_i^{\text{new}} = \frac{1}{a_{ii}}\Big(b_i - \sum_{j&lt;i}a_{ij}x_j^{\text{new}} - \sum_{j&gt;i}a_{ij}x_j^{\text{old}}\Big). \]</span> Let <span class="math inline">\(\mathbf x\)</span> be the exact solution, let <span class="math inline">\(\mathbf e = \mathbf x^{\text{old}} - \mathbf x\)</span> and <span class="math inline">\(\mathbf e&#39; = \mathbf x^{\text{new}} - \mathbf x\)</span>, and let <span class="math inline">\(\alpha_i = \sum_{j&lt;i}|a_{ij}|/|a_{ii}|\)</span> and <span class="math inline">\(\beta_i = \sum_{j&gt;i}|a_{ij}|/|a_{ii}|\)</span>. Strict diagonal dominance says that <span class="math inline">\(\alpha_i + \beta_i &lt; 1\)</span> for every <span class="math inline">\(i\)</span>.</p>
+<p>Write your answers in a Markdown cell of your notebook; math works between <code>$</code> signs.</p>
 <ol type="a">
-<li><p><em>Fill in the missing step.</em> The exact solution satisfies row <span class="math inline">\(i\)</span> of <span class="math inline">\(A\mathbf x = \mathbf b\)</span>, which says <span class="math inline">\(x_i = \frac{1}{a_{ii}}\big(b_i - \sum_{j&lt;i}a_{ij}x_j - \sum_{j&gt;i}a_{ij}x_j\big)\)</span>. Subtract this from the sweep formula above, and show that <span class="math display">\[ e&#39;_i = -\frac{1}{a_{ii}}\Big(\sum_{j&lt;i}a_{ij}e&#39;_j + \sum_{j&gt;i}a_{ij}e_j\Big). \]</span></p></li>
-<li><p><em>Justify two steps.</em> Let <span class="math inline">\(\gamma = \max_i \beta_i/(1 - \alpha_i)\)</span>. The argument that one sweep shrinks the error, <span class="math inline">\(\|\mathbf e&#39;\|_\infty \le \gamma\,\|\mathbf e\|_\infty\)</span> with <span class="math inline">\(\gamma &lt; 1\)</span>, reads:</p></li>
+<li><p><em>Proof.</em> The exact solution satisfies row <span class="math inline">\(i\)</span> of <span class="math inline">\(A\mathbf x = \mathbf b\)</span>, which says <span class="math inline">\(x_i = \frac{1}{a_{ii}}\big(b_i - \sum_{j&lt;i}a_{ij}x_j - \sum_{j&gt;i}a_{ij}x_j\big)\)</span>. Subtract this from the sweep formula above, and show that <span class="math display">\[ e&#39;_i = -\frac{1}{a_{ii}}\Big(\sum_{j&lt;i}a_{ij}e&#39;_j + \sum_{j&gt;i}a_{ij}e_j\Big). \]</span></p></li>
+<li><p><em>Explain.</em> Let <span class="math inline">\(\gamma = \max_i \beta_i/(1 - \alpha_i)\)</span>. The argument that one sweep shrinks the error, <span class="math inline">\(\|\mathbf e&#39;\|_\infty \le \gamma\,\|\mathbf e\|_\infty\)</span> with <span class="math inline">\(\gamma &lt; 1\)</span>, reads:</p></li>
 </ol>
 <ol type="1">
 <li>Choose <span class="math inline">\(i\)</span> with <span class="math inline">\(|e&#39;_i| = \|\mathbf e&#39;\|_\infty\)</span>. Taking absolute values in (a), with <span class="math inline">\(|e&#39;_j| \le \|\mathbf e&#39;\|_\infty\)</span> and <span class="math inline">\(|e_j| \le \|\mathbf e\|_\infty\)</span>, gives <span class="math inline">\(\|\mathbf e&#39;\|_\infty \le \alpha_i\|\mathbf e&#39;\|_\infty + \beta_i\|\mathbf e\|_\infty\)</span>.</li>
 <li>Rearranging, <span class="math inline">\((1 - \alpha_i)\|\mathbf e&#39;\|_\infty \le \beta_i\|\mathbf e\|_\infty\)</span>, so <span class="math inline">\(\|\mathbf e&#39;\|_\infty \le \dfrac{\beta_i}{1 - \alpha_i}\|\mathbf e\|_\infty \le \gamma\,\|\mathbf e\|_\infty\)</span>.</li>
 <li>Each <span class="math inline">\(\beta_i/(1 - \alpha_i) &lt; 1\)</span>, so <span class="math inline">\(\gamma &lt; 1\)</span>.</li>
 </ol>
-<p>Explain (i) why dividing by <span class="math inline">\(1 - \alpha_i\)</span> in step 2 is allowed and keeps the direction of the inequality, and (ii) why each <span class="math inline">\(\beta_i/(1 - \alpha_i) &lt; 1\)</span> in step 3. Both follow from <span class="math inline">\(\alpha_i + \beta_i &lt; 1\)</span> and <span class="math inline">\(\beta_i \ge 0\)</span>.</p>
+<p>Explain why dividing by <span class="math inline">\(1 - \alpha_i\)</span> in step 2 is allowed and keeps the direction of the inequality. It follows from <span class="math inline">\(\alpha_i + \beta_i &lt; 1\)</span> and <span class="math inline">\(\beta_i \ge 0\)</span>.</p>
 <ol start="3" type="a">
-<li><em>By hand.</em> For the system <span class="math inline">\(3x_1 + x_2 = 5\)</span>, <span class="math inline">\(x_1 + 2x_2 = 5\)</span>, whose solution is <span class="math inline">\((1, 2)\)</span>, compute <span class="math inline">\(\gamma\)</span>. Then do two Gauss–Seidel sweeps from <span class="math inline">\(\mathbf x = (0, 0)\)</span>, and check that <span class="math inline">\(\|\mathbf e_1\|_\infty \le \gamma\,\|\mathbf e_0\|_\infty\)</span> and <span class="math inline">\(\|\mathbf e_2\|_\infty \le \gamma\,\|\mathbf e_1\|_\infty\)</span>, where <span class="math inline">\(\mathbf e_k\)</span> is the error after <span class="math inline">\(k\)</span> sweeps.</li>
+<li><p><em>Explain.</em> Why is each <span class="math inline">\(\beta_i/(1 - \alpha_i) &lt; 1\)</span> in step 3 of the argument in (b)? It follows from <span class="math inline">\(\alpha_i + \beta_i &lt; 1\)</span> and <span class="math inline">\(\beta_i \ge 0\)</span>.</p></li>
+<li><p><em>By hand.</em> For the system <span class="math inline">\(3x_1 + x_2 = 5\)</span>, <span class="math inline">\(x_1 + 2x_2 = 5\)</span>, whose solution is <span class="math inline">\((1, 2)\)</span>, compute <span class="math inline">\(\gamma\)</span>.</p></li>
+<li><p><em>By hand.</em> For the system of (d), do two Gauss–Seidel sweeps from <span class="math inline">\(\mathbf x = (0, 0)\)</span>.</p></li>
+<li><p><em>By hand.</em> Let <span class="math inline">\(\mathbf e_k\)</span> be the error after <span class="math inline">\(k\)</span> sweeps in (e). Check that <span class="math inline">\(\|\mathbf e_1\|_\infty \le \gamma\,\|\mathbf e_0\|_\infty\)</span> and <span class="math inline">\(\|\mathbf e_2\|_\infty \le \gamma\,\|\mathbf e_1\|_\infty\)</span>, with <span class="math inline">\(\gamma\)</span> from (d).</p></li>
 </ol>
-<p>Write your answer in a Markdown cell of your notebook; math works between <code>$</code> signs.</p>
-<p><strong>Part 8. AI Acknowledgement.</strong> State which AI tools you used, what they assisted with, and how you verified the result. If you used none, write “AI Acknowledgement: none.”</p>
+<p><strong>Part 8. AI Acknowledgement.</strong></p>
+<p>State which AI tools you used, what they assisted with, and how you verified the result. If you used none, write “AI Acknowledgement: none.”</p>
 <nav class="pager" aria-label="Previous and next page">
 <a href="06-eigen.html">← Eigenvalues, QR and the SVD</a>
 <a href="assignment-6.html">Assignment 6: Least Squares Without Losing Digits →</a>

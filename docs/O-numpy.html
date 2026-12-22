@@ -256,7 +256,7 @@ col.T @ col has shape (1, 1) and value 14.0
 </tbody>
 </table></div>
 <p><code>A * B</code> is <strong>not</strong> matrix multiplication. For two square matrices of the same size both run without error, and usually give different answers.</p>
-<p><strong>Broadcasting</strong> decides what <code>*</code>, <code>+</code>, <code>-</code>, <code>/</code> and comparisons do when the shapes differ. Line the shapes up on the right. Moving left, each pair of sizes must be equal, or one of them must be 1 (it is then stretched to match), or one shape has run out (it is treated as 1). Otherwise NumPy raises an error.</p>
+<p><strong>Broadcasting</strong> decides what <code>*</code>, <code>+</code>, <code>-</code>, <code>/</code> and comparisons do when the shapes differ. Line the shapes up on the right. Moving left, each pair of sizes must agree: they are equal, or one of them is 1 and is stretched to match. If one shape runs out of sizes first, its missing sizes count as 1. Otherwise NumPy raises an error.</p>
 <p><strong>Worked example.</strong> A data set <code>X</code> has 5 measurements (rows) from 3 sensors (columns), shape <code>(5, 3)</code>.</p>
 <div class="table"><table>
 <thead>
@@ -442,7 +442,7 @@ print(&quot;y =&quot;, forward_sub(L, b), &quot;  scipy:&quot;, sla.solve_triang
 </tr>
 </tbody>
 </table></div>
-<p><strong>Never form the inverse to solve a system.</strong> <code>inv(A) @ b</code> costs about three times as much as <code>solve(A, b)</code>, which factors <span class="math inline">\(A\)</span> once and substitutes, and it is usually less accurate (<a href="05-linear.html#lu">Chapter 5</a>). The same goes for formulas: <span class="math inline">\(\mathbf x = A^{-1}\mathbf b\)</span> in a book means “solve”, and <span class="math inline">\((A^{\mathsf T}A)^{-1}A^{\mathsf T}\mathbf y\)</span> means “use <code>lstsq</code>”.</p>
+<p><strong>Never form the inverse to solve a system.</strong> <code>solve(A, b)</code> factors <span class="math inline">\(A\)</span> once and substitutes. <code>inv(A) @ b</code> costs about three times as much, and it is usually less accurate (<a href="05-linear.html#lu">Chapter 5</a>). The same goes for formulas: <span class="math inline">\(\mathbf x = A^{-1}\mathbf b\)</span> in a book means “solve”, and <span class="math inline">\((A^{\mathsf T}A)^{-1}A^{\mathsf T}\mathbf y\)</span> means “use <code>lstsq</code>”.</p>
 <p><strong><code>eigh</code> trusts you.</strong> It assumes symmetry and reads only the lower triangle, so a nonsymmetric matrix gives a confident wrong answer:</p>
 <pre class="python live"><code>R = np.array([[0.0, 1.0], [-1.0, 0.0]])          # a rotation: eigenvalues are +i and -i
 print(&quot;eig :&quot;, np.linalg.eig(R)[0])
@@ -458,7 +458,7 @@ s = [3.65857415 1.6170452 ]
 U * s @ Vt reproduces A: True
 first right singular vector v_1 = Vt[0] = [-0.82806723 -0.56062881]
 </pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
-<p>Two broadcasting idioms in the last lines are worth learning: <code>U * s</code> multiplies column <span class="math inline">\(i\)</span> of <code>U</code> by <span class="math inline">\(\sigma_i\)</span>, which is <span class="math inline">\(U\Sigma\)</span> without building <span class="math inline">\(\Sigma\)</span>, and <code>Vt[0]</code> (a row of <span class="math inline">\(V^{\mathsf T}\)</span>) is the first right singular vector <span class="math inline">\(\mathbf v_1\)</span>.</p>
+<p>Two idioms in the last lines are worth learning. First, <code>U * s</code> multiplies column <span class="math inline">\(i\)</span> of <code>U</code> by <span class="math inline">\(\sigma_i\)</span>, which gives <span class="math inline">\(U\Sigma\)</span> without building <span class="math inline">\(\Sigma\)</span>. Second, <code>Vt[0]</code>, a row of <span class="math inline">\(V^{\mathsf T}\)</span>, is the first right singular vector <span class="math inline">\(\mathbf v_1\)</span>.</p>
 <h2 id="comparisons">Floating-point comparisons</h2>
 <p>Floating-point results carry rounding errors (<a href="01-foundations.html#floating-point">Chapter 1</a>, <a href="N-error-analysis.html#model">Appendix A.6</a>), so <code>==</code> on computed floats is almost always a bug. <code>0.1 + 0.2 == 0.3</code> is <code>False</code>. Compare with a tolerance instead:</p>
 <div class="table"><table>
@@ -525,7 +525,7 @@ safer: t = k*h with an integer k: 1.0
 <li><span class="math inline">\(u_i\)</span> is <code>u[i-1]</code> (also shift by one);</li>
 <li><span class="math inline">\(l_i\)</span> is <code>l[i-2]</code>, a <strong>shift by two</strong>, because the lower diagonal starts at <span class="math inline">\(l_2\)</span>.</li>
 </ul>
-<p>In the table, <code>i</code> in the code is the 0-based index, so <code>i</code> = <span class="math inline">\(i - 1\)</span>.</p>
+<p>In the table, the code’s <code>i</code> is the 0-based index: code <code>i</code> equals the pseudocode’s <span class="math inline">\(i - 1\)</span>.</p>
 <div class="table"><table>
 <thead>
 <tr class="header">
@@ -682,7 +682,7 @@ caller&#x27;s d unchanged: True
 </tr>
 </tbody>
 </table></div>
-<p>The <code>dtype=float</code> matters: if <code>A</code> holds integers, <code>U = np.array(A)</code> is an integer array, and every update is silently truncated (practice problem 4). In the last line, the pseudocode’s columns <span class="math inline">\(j, \ldots, n\)</span> are the 0-based columns <code>j</code>, …, <code>n-1</code> for the 0-based loop variable <code>j</code> (which is the pseudocode’s <span class="math inline">\(j - 1\)</span>), and that is the slice <code>j:</code>. The pseudocode never sets <span class="math inline">\(U_{ij}\)</span> to zero explicitly; the update makes it <span class="math inline">\(U_{ij} - (U_{ij}/U_{jj})U_{jj}\)</span>, which in floating point can be a rounding-level number instead of an exact 0. Chapter 5’s <code>lu_no_pivot</code> sets it to <code>0.0</code> for that reason, and <code>np.triu(U)</code> does the same afterwards.</p>
+<p>The <code>dtype=float</code> matters: if <code>A</code> holds integers, <code>U = np.array(A)</code> is an integer array, and every update is silently truncated (practice problem 4). In the update of row <span class="math inline">\(i\)</span>, the pseudocode’s columns <span class="math inline">\(j, \ldots, n\)</span> are the 0-based columns <code>j</code>, …, <code>n-1</code>, where the code’s <code>j</code> is the pseudocode’s <span class="math inline">\(j - 1\)</span>. That is the slice <code>j:</code>. The pseudocode never sets <span class="math inline">\(U_{ij}\)</span> to zero explicitly. The update makes it <span class="math inline">\(U_{ij} - (U_{ij}/U_{jj})U_{jj}\)</span>, which in floating point can be a tiny rounding error instead of an exact 0. Chapter 5’s <code>lu_no_pivot</code> sets it to <code>0.0</code> for that reason, and <code>np.triu(U)</code> does the same afterwards.</p>
 <p>SciPy’s <code>sla.lu(A)</code> returns <code>P, L, U</code> with <span class="math inline">\(A = PLU\)</span>, while the chapter’s convention is <span class="math inline">\(PA = LU\)</span>. The two permutation matrices are transposes of each other.</p>
 <pre class="python live"><code>def lu_pp(A):
     &quot;&quot;&quot;PA = LU with partial pivoting (the chapter&#39;s Algorithm for LU).&quot;&quot;&quot;
@@ -788,7 +788,7 @@ errors at t = 2: [&#x27;1.75e-05&#x27;, &#x27;1.14e-06&#x27;, &#x27;7.29e-08&#x2
 system, agrees with solve_ivp to 1.6e-08   exact (cos 5, -sin 5): [0.283662 0.958924]
 </pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
 <h2 id="practice">Practice</h2>
-<p>These are written at the scope of an exam question: read the code, predict what it prints, and fix it. No computer needed.</p>
+<p>These are exam-style questions: read the code, predict what it prints, and fix it. Do them by hand, without a computer.</p>
 <p><span id="problem-1"></span><strong>1. (Off by one.)</strong> The code should compute <span class="math inline">\(\sum_{i=1}^{n} i^2\)</span> for <span class="math inline">\(n = 4\)</span>.</p>
 <pre class="python"><code>n = 4
 total = 0
@@ -796,14 +796,20 @@ for i in range(1, n):
     total += i**2
 print(total)</code></pre>
 <ol type="a">
-<li>What does it print, and what is the correct value? (b) Fix the loop. (c) Write the sum as one NumPy expression.</li>
+<li><p>What does it print?</p></li>
+<li><p>What is the correct value?</p></li>
+<li><p>Fix the loop.</p></li>
+<li><p>Write the sum as one NumPy expression.</p></li>
 </ol>
 <details>
 <summary>
 Solution
 </summary>
 <ol type="a">
-<li><code>range(1, 4)</code> is 1, 2, 3, so it prints <code>14</code>. The correct value is <span class="math inline">\(1 + 4 + 9 + 16 = 30\)</span>. (b) <code>for i in range(1, n + 1):</code>. (c) <code>np.sum(np.arange(1, n + 1)**2)</code>, or <code>(np.arange(1, n + 1)**2).sum()</code>.</li>
+<li><p><code>range(1, 4)</code> is 1, 2, 3, so it prints <code>14</code>.</p></li>
+<li><p>The correct value is <span class="math inline">\(1 + 4 + 9 + 16 = 30\)</span>.</p></li>
+<li><p><code>for i in range(1, n + 1):</code>.</p></li>
+<li><p><code>np.sum(np.arange(1, n + 1)**2)</code>, or <code>(np.arange(1, n + 1)**2).sum()</code>.</p></li>
 </ol>
 </details>
 <p><span id="problem-2"></span><strong>2. (Shapes.)</strong> What does each line print?</p>
@@ -829,7 +835,9 @@ Solution
 U[0], U[1] = U[1], U[0]
 print(U)</code></pre>
 <ol type="a">
-<li>What does it print? (b) Explain why, and give a correct line.</li>
+<li><p>What does it print?</p></li>
+<li><p>Explain why it prints that.</p></li>
+<li><p>Give a correct line.</p></li>
 </ol>
 <details>
 <summary>
@@ -841,26 +849,34 @@ Solution
 <pre><code>[[3. 4.]
  [3. 4.]]</code></pre>
 <ol start="2" type="a">
-<li>The right side is the tuple <code>(U[1], U[0])</code> of <strong>views</strong> into <code>U</code>, not copies. The first assignment copies row 1 into row 0, so the view <code>U[0]</code> now holds <code>[3, 4]</code>, and the second assignment copies that into row 1. Correct: <code>U[[0, 1]] = U[[1, 0]]</code> (fancy indexing on the right makes a copy), or <code>U[[j, k]] = U[[k, j]]</code> in general.</li>
+<li><p>The right side is the tuple <code>(U[1], U[0])</code> of <strong>views</strong> into <code>U</code>, not copies. The first assignment copies row 1 into row 0. The view <code>U[0]</code> now holds <code>[3, 4]</code>, so the second assignment copies <code>[3, 4]</code> into row 1.</p></li>
+<li><p><code>U[[0, 1]] = U[[1, 0]]</code> (fancy indexing on the right makes a copy), or <code>U[[j, k]] = U[[k, j]]</code> in general.</p></li>
 </ol>
 </details>
-<p><span id="problem-4"></span><strong>4. (A silent truncation.)</strong> One step of elimination on the matrix of <a href="05-linear.html#lu">Chapter 5</a> with a different second row:</p>
+<p><span id="problem-4"></span><strong>4. (A silent truncation.)</strong> The code below does one step of elimination. The matrix is the one in <a href="05-linear.html#lu">Chapter 5</a>, with a different second row:</p>
 <pre class="python"><code>A = np.array([[2, 1], [4, 3]])
 A[1] = A[1] - 2.5 * A[0]
 print(A)</code></pre>
 <ol type="a">
-<li>What should the second row be in exact arithmetic? (b) What does the code print, and why? (c) Fix it.</li>
+<li><p>What should the second row be in exact arithmetic?</p></li>
+<li><p>What does the code print?</p></li>
+<li><p>Explain why it prints that.</p></li>
+<li><p>Fix it.</p></li>
 </ol>
 <details>
 <summary>
 Solution
 </summary>
 <ol type="a">
-<li><span class="math inline">\((4 - 5,\ 3 - 2.5) = (-1, 0.5)\)</span>. (b) It prints</li>
+<li><p><span class="math inline">\((4 - 5,\ 3 - 2.5) = (-1, 0.5)\)</span>.</p></li>
+<li><p>It prints</p></li>
 </ol>
 <pre><code>[[ 2  1]
  [-1  0]]</code></pre>
-<p><code>A</code> is an integer array because every entry was written as an integer. The right side is a float array, and assigning it into an integer array truncates <span class="math inline">\(0.5\)</span> to <span class="math inline">\(0\)</span> without any warning. (c) <code>A = np.array([[2, 1], [4, 3]], dtype=float)</code>, as <code>lu_no_pivot</code> in Chapter 5 and <code>lu_pp</code> above do.</p>
+<ol start="3" type="a">
+<li><p><code>A</code> is an integer array, because every entry was written as an integer. The right side is a float array. Assigning it into an integer array truncates <span class="math inline">\(0.5\)</span> to <span class="math inline">\(0\)</span> without any warning.</p></li>
+<li><p><code>A = np.array([[2, 1], [4, 3]], dtype=float)</code>, as <code>lu_no_pivot</code> in Chapter 5 and <code>lu_pp</code> above do.</p></li>
+</ol>
 </details>
 <p><span id="problem-5"></span><strong>5. (A loop that never ends.)</strong> A simulation should stop at <span class="math inline">\(t = 1\)</span>:</p>
 <pre class="python"><code>t, h, steps = 0.0, 0.1, 0
@@ -871,32 +887,42 @@ while t != 1.0:
         break
 print(steps, t)</code></pre>
 <ol type="a">
-<li>What does it print? (b) Why does <code>t</code> never equal <code>1.0</code>? (c) Rewrite the loop so that it takes exactly 10 steps and ends at exactly <span class="math inline">\(t = 1\)</span>.</li>
+<li><p>What does it print?</p></li>
+<li><p>Why does <code>t</code> never equal <code>1.0</code>?</p></li>
+<li><p>Rewrite the loop so that it takes exactly 10 steps and ends at exactly <span class="math inline">\(t = 1\)</span>.</p></li>
 </ol>
 <details>
 <summary>
 Solution
 </summary>
 <ol type="a">
-<li><code>21 2.1000000000000005</code>: the safety <code>break</code> is what stops it. (b) 0.1 is not a binary fraction (<a href="01-foundations.html#floating-point">Chapter 1</a>), and after ten additions <code>t</code> is <code>0.9999999999999999</code>, so the test <code>t != 1.0</code> is still true, and from then on <code>t</code> only moves away from 1. (c) Count steps with an integer and compute <code>t</code> from it:</li>
+<li><p><code>21 2.1000000000000005</code>: the safety <code>break</code> is what stops it.</p></li>
+<li><p>0.1 is not a binary fraction (<a href="01-foundations.html#floating-point">Chapter 1</a>). After ten additions <code>t</code> is <code>0.9999999999999999</code>, so the test <code>t != 1.0</code> is still true. From then on, <code>t</code> only moves away from 1.</p></li>
+<li><p>Count steps with an integer and compute <code>t</code> from it:</p></li>
 </ol>
 <pre class="python"><code>n_steps = round(1.0 / h)          # 10
 for k in range(1, n_steps + 1):
     t = k * h                     # k*h, not repeated addition</code></pre>
 <p>At <code>k = 10</code>, <code>t = 10 * 0.1</code>, which rounds to exactly <code>1.0</code>. (In general, <code>np.linspace(0, 1, n_steps + 1)</code> gives the times with both ends exact.)</p>
 </details>
-<p><span id="problem-6"></span><strong>6. (Centering data.)</strong> <code>X</code> holds 5 measurements (rows) from each of 3 sensors (columns). The code should subtract each sensor’s mean.</p>
+<p><span id="problem-6"></span><strong>6. (Centering data.)</strong> <code>X</code> holds 5 measurements (rows) from each of 3 sensors (columns). The code should subtract each sensor’s mean from that sensor’s column.</p>
 <pre class="python"><code>X = np.arange(15.0).reshape(5, 3)
 Xc = X - X.mean(axis=1)</code></pre>
 <ol type="a">
-<li>What happens? (b) Fix it, and say what <code>Xc.mean(axis=0)</code> should then print. (c) If <code>X</code> had 3 measurements from 3 sensors, what would the buggy line do?</li>
+<li><p>What happens?</p></li>
+<li><p>Fix it.</p></li>
+<li><p>After the fix, what should <code>Xc.mean(axis=0)</code> print?</p></li>
+<li><p>If <code>X</code> had 3 measurements from 3 sensors, what would the buggy line do?</p></li>
 </ol>
 <details>
 <summary>
 Solution
 </summary>
 <ol type="a">
-<li><code>ValueError: operands could not be broadcast together with shapes (5,3) (5,)</code>. <code>X.mean(axis=1)</code> is the mean of each <em>row</em>, shape <code>(5,)</code>, and 5 does not match the trailing size 3. (b) <code>Xc = X - X.mean(axis=0)</code>: shape <code>(3,)</code> broadcasts across the rows, and <code>Xc.mean(axis=0)</code> prints <code>[0. 0. 0.]</code>. (c) With shape <code>(3, 3)</code> the row means have shape <code>(3,)</code>, which broadcasts, so the code runs without error and subtracts the mean of row <span class="math inline">\(j\)</span> from column <span class="math inline">\(j\)</span>. That is a wrong answer with no message, which is why you should check shapes, not just whether the code runs.</li>
+<li><p><code>ValueError: operands could not be broadcast together with shapes (5,3) (5,)</code>. <code>X.mean(axis=1)</code> is the mean of each <em>row</em>, shape <code>(5,)</code>, and 5 does not match the trailing size 3.</p></li>
+<li><p><code>Xc = X - X.mean(axis=0)</code>: shape <code>(3,)</code> broadcasts across the rows.</p></li>
+<li><p><code>Xc.mean(axis=0)</code> prints <code>[0. 0. 0.]</code>.</p></li>
+<li><p>With shape <code>(3, 3)</code>, the row means have shape <code>(3,)</code>, which broadcasts. The code runs without error and subtracts the mean of row <span class="math inline">\(j\)</span> from column <span class="math inline">\(j\)</span>. The answer is wrong and there is no message. This is why you should check shapes, not just whether the code runs.</p></li>
 </ol>
 </details>
 <nav class="pager" aria-label="Previous and next page">

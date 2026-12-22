@@ -17,7 +17,7 @@ title: "Setting Up Python and VS Code"
 | **Google Colab** | No, needs a Google account | Assignments, from any computer | Needs the internet; sessions time out; files must be saved to Drive or downloaded |
 | **Your computer, with VS Code** | Yes, about 30 minutes once | Assignments and the project | You maintain the installation |
 
-All three run the same examples, and Colab and your computer run the same notebooks. You may switch at any time. The project is much easier on your own computer, so try the local setup in the first two weeks, while the stakes are low. The [Setup Check](notebooks/00-setup.ipynb) is a notebook that you run in Colab or on your own computer and submit with its output, which the website cannot save.
+All three run the same examples, and Colab and your computer run the same notebooks. You may switch at any time. The project is much easier on your own computer, so try the local setup in the first two weeks, while the stakes are low. The [Setup Check](notebooks/00-setup.ipynb) is a notebook that you run in Colab or on your own computer, and submit with its output. Do not use this website for it, because the website cannot save output.
 
 Bring your laptop to office hours if something below does not work. Setup problems are normal, and nobody is graded on them.
 
@@ -27,7 +27,7 @@ Use Python 3.12 or newer. The examples on this site run Python 3.14 in the brows
 
 ### Windows 10 and 11
 
-1. Install the **Python install manager**, either from [python.org/downloads](https://www.python.org/downloads/) or from the Microsoft Store app (search for "Python Install Manager"). This is the route python.org recommends. Its older ".exe" installer will not be produced for Python 3.16 and later.
+1. Install the **Python install manager**, either from [python.org/downloads](https://www.python.org/downloads/) or from the Microsoft Store app (search for "Python Install Manager"). This is the route python.org recommends. Python.org will not produce its older ".exe" installer for Python 3.16 and later.
 2. Open a **new** PowerShell window (see [Appendix B.1](E-terminal.html#open)) and run:
 
    ```text
@@ -39,7 +39,7 @@ Use Python 3.12 or newer. The examples on this site run Python 3.14 in the brows
    The first command installs Python 3.14, the second lists the versions you have, and the third should print `Python 3.14.x`.
 3. If the installer or the first run asks to add a folder to your PATH, accept. Then close and reopen the terminal.
 
-If `python` opens the Microsoft Store instead of Python, the install has not finished, or the terminal was opened before it. Open a new terminal and try again. `py` works even when `python` does not.
+If `python` opens the Microsoft Store instead of Python, the install has not finished, or the terminal was opened before the install finished. Open a new terminal and try again. `py` works even when `python` does not.
 
 ### macOS
 
@@ -123,7 +123,7 @@ Open **File → Preferences → Settings** (on macOS, **Code → Settings → Se
 
 - **Auto Save**: `afterDelay`. Files save themselves, so you never run an old version by accident.
 - **Render Whitespace**: `boundary`. Makes stray spaces visible, which helps with indentation errors.
-- **Notebook: Line Numbers**: `on`. Tracebacks give line numbers inside cells.
+- **Notebook: Line Numbers**: `on`. Tracebacks refer to line numbers inside cells, so it helps to see them.
 
 The debugger is described in [Appendix B.7](H-debugging.html#vscode), and Git in VS Code [below](#git).
 
@@ -160,7 +160,7 @@ If you are stuck for more than 20 minutes, stop, and write down the exact comman
 
 <details><summary>Answer</summary>
 
-`python -c "import sys, numpy, scipy, matplotlib; print(sys.version, numpy.__version__, scipy.__version__, matplotlib.__version__)"`. The versions need not match exactly. The browser has a recent NumPy, so an older local NumPy may lack a function the browser has, and a newer one may have dropped a function an older one had (such as `np.trapz`, now `np.trapezoid`). The course code avoids those functions.
+`python -c "import sys, numpy, scipy, matplotlib; print(sys.version, numpy.__version__, scipy.__version__, matplotlib.__version__)"`. The versions need not match exactly. The browser has a recent NumPy. An older local NumPy may lack a function that the browser has. A newer one may have dropped a function that an older one had, such as `np.trapz`, now `np.trapezoid`. The course code avoids those functions.
 </details>
 
 **2.** Create a file `cooling.py` that plots $T(t) = 20 + 70e^{-0.1t}$ for $0 \le t \le 60$ and saves the figure as `cooling.png`. Run it with the **Run Python File** button, then from the terminal.

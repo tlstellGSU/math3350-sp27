@@ -98,7 +98,7 @@ from math import factorial</code></pre>
 <p>A function <span class="math inline">\(f\)</span> is <strong>continuous</strong> at <span class="math inline">\(c\)</span> if <span class="math inline">\(f(x) \to f(c)\)</span> as <span class="math inline">\(x \to c\)</span>. It is continuous on an interval if it is continuous at every point of it. Sums, products, quotients (where the denominator is not zero) and compositions of continuous functions are continuous, and so are polynomials, <span class="math inline">\(e^x\)</span>, <span class="math inline">\(\sin x\)</span>, <span class="math inline">\(\cos x\)</span>, and <span class="math inline">\(\ln x\)</span> for <span class="math inline">\(x &gt; 0\)</span>.</p>
 <div class="callout note"><p class="callout-title">Intermediate value theorem</p><p>If <span class="math inline">\(f\)</span> is continuous on <span class="math inline">\([a, b]\)</span> and <span class="math inline">\(y\)</span> lies between <span class="math inline">\(f(a)\)</span> and <span class="math inline">\(f(b)\)</span>, then <span class="math inline">\(f(c) = y\)</span> for some <span class="math inline">\(c\)</span> in <span class="math inline">\([a, b]\)</span>. In particular, if <span class="math inline">\(f(a)\)</span> and <span class="math inline">\(f(b)\)</span> have opposite signs, then <span class="math inline">\(f\)</span> has a root in <span class="math inline">\((a, b)\)</span>.</p>
 </div>
-<p>This theorem is why bisection works (<a href="02-roots.html#bisection">Algorithm [Algorithm 2.1](02-roots.html#alg-bisection)</a>). It needs <strong>continuity</strong>. The function <span class="math inline">\(f(x) = 1/x\)</span> on <span class="math inline">\([-1, 2]\)</span> has <span class="math inline">\(f(-1) = -1\)</span> and <span class="math inline">\(f(2) = \tfrac12\)</span>, but no root. Bisection on it closes in on the discontinuity at <span class="math inline">\(0\)</span>, where <span class="math inline">\(f\)</span> blows up, and reports it as a root (about <span class="math inline">\(-2\times10^{-13}\)</span>), so check <span class="math inline">\(|f|\)</span> at the answer.</p>
+<p>This theorem is why bisection works (<a href="02-roots.html#bisection">Algorithm [Algorithm 2.1](02-roots.html#alg-bisection)</a>). It needs <strong>continuity</strong>. The function <span class="math inline">\(f(x) = 1/x\)</span> on <span class="math inline">\([-1, 2]\)</span> has <span class="math inline">\(f(-1) = -1\)</span> and <span class="math inline">\(f(2) = \tfrac12\)</span>, but no root. Bisection on it closes in on the discontinuity at <span class="math inline">\(0\)</span>, where <span class="math inline">\(f\)</span> blows up, and reports it as a root (about <span class="math inline">\(-2\times10^{-13}\)</span>). So check <span class="math inline">\(|f|\)</span> at the answer.</p>
 <p>The theorem says a root exists, not how many. If <span class="math inline">\(f(a)f(b) &gt; 0\)</span>, there may still be an even number of roots between them.</p>
 <h2 id="derivative">The derivative</h2>
 <p>The <strong>derivative</strong> is the limit of difference quotients,</p>
@@ -2360,7 +2360,7 @@ Proof
 <p>(The sketch assumes that <span class="math inline">\(x \mapsto f&#39;&#39;(\xi_x)\)</span> is continuous, which can be proved.) Adding <span class="math inline">\(n\)</span> such panels, each of width <span class="math inline">\(h = (b-a)/n\)</span>, gives the composite error <span class="math inline">\(-\tfrac{b-a}{12}h^2 f&#39;&#39;(\eta)\)</span> in <a href="04-calculus.html#integration">Chapter 4</a>. The same argument fails for Simpson’s rule, whose weight changes sign, and needs a different trick.</p>
 <p><strong>Improper integrals.</strong> <span class="math inline">\(\int_1^\infty x^{-p}\,dx\)</span> converges exactly when <span class="math inline">\(p &gt; 1\)</span>, to <span class="math inline">\(1/(p - 1)\)</span>. <span class="math inline">\(\int_0^1 x^{-p}\,dx\)</span> converges exactly when <span class="math inline">\(p &lt; 1\)</span>. A singular integrand, such as <span class="math inline">\(1/\sqrt{x}\)</span> at <span class="math inline">\(0\)</span>, slows standard quadrature down, because the error formulas need bounded derivatives (<a href="04-calculus.html">Chapter 4</a>).</p>
 <h2 id="series">Sequences and series</h2>
-<p>A series <span class="math inline">\(\sum a_k\)</span> <strong>converges</strong> if its partial sums <span class="math inline">\(s_n = \sum_{k=1}^n a_k\)</span> have a limit. In numerical work, the questions are <em>whether</em>, and <em>how fast</em>, which is the same as asking how many terms you need.</p>
+<p>A series <span class="math inline">\(\sum a_k\)</span> <strong>converges</strong> if its partial sums <span class="math inline">\(s_n = \sum_{k=1}^n a_k\)</span> have a limit. In numerical work, the questions are <em>whether</em> it converges and <em>how fast</em>. Asking how fast is the same as asking how many terms you need.</p>
 <div class="table"><table>
 <thead>
 <tr class="header">
@@ -2485,7 +2485,7 @@ Answer
 </summary>
 <span class="math inline">\(g(x) = \tfrac12(x + 2/x)\)</span> has <span class="math inline">\(g&#39;(x) = \tfrac12(1 - 2/x^2)\)</span>, which lies in <span class="math inline">\([-\tfrac12, \tfrac14]\)</span> on <span class="math inline">\([1, 2]\)</span>, so <span class="math inline">\(|g&#39;| \le \tfrac12\)</span>. And <span class="math inline">\(g\)</span> maps <span class="math inline">\([1, 2]\)</span> into <span class="math inline">\([\sqrt2, 1.5]\)</span>, since its minimum on the interval is <span class="math inline">\(g(\sqrt2) = \sqrt2\)</span> and <span class="math inline">\(g(1) = g(2) = 1.5\)</span>. The theorem applies. (Convergence is in fact much faster than <span class="math inline">\(L^n\)</span>: this is Newton’s method for <span class="math inline">\(x^2 - 2\)</span>, and <span class="math inline">\(g&#39;(\sqrt2) = 0\)</span>.)
 </details>
-<p><strong>4.</strong> Show that the midpoint rule on one interval <span class="math inline">\([m - h/2, m + h/2]\)</span> is exact for every straight line, and use <a href="04-calculus.html#eq-midpoint-error">(4.5)</a> to explain why its error is about half that of the trapezoid rule, with the opposite sign.</p>
+<p><strong>4.</strong> Show that the midpoint rule on one interval <span class="math inline">\([m - h/2, m + h/2]\)</span> is exact for every straight line. Then use <a href="04-calculus.html#eq-midpoint-error">(4.5)</a> to explain why its error is about half that of the trapezoid rule, with the opposite sign.</p>
 <details>
 <summary>
 Answer
@@ -2514,7 +2514,7 @@ Answer
 <ol type="a">
 <li><p>Let <span class="math inline">\(x = v^2/c^2\)</span> and <span class="math inline">\(\phi(x) = (1 - x)^{-1/2}\)</span>. Write Taylor’s theorem for <span class="math inline">\(\phi\)</span> about <span class="math inline">\(0\)</span> with <span class="math inline">\(n = 1\)</span> and its Lagrange remainder.</p></li>
 <li><p>Deduce that <span class="math inline">\(\mathrm{KE} = \tfrac12 mv^2\,\big(1 + \tfrac34 x\,(1 - \xi)^{-5/2}\big)\)</span> for some <span class="math inline">\(\xi\)</span> in <span class="math inline">\((0, x)\)</span>.</p></li>
-<li><p>At <span class="math inline">\(v = 0.1c\)</span>, bound from below and above the fraction <span class="math inline">\((\text{KE} - \tfrac12 mv^2)/\tfrac12 mv^2\)</span> by which the classical formula falls short. (Use <span class="math inline">\(0.99^{-5/2} \approx 1.0254\)</span>.)</p></li>
+<li><p>The classical formula <span class="math inline">\(\tfrac12 mv^2\)</span> falls short of KE by the fraction <span class="math inline">\((\text{KE} - \tfrac12 mv^2)/\tfrac12 mv^2\)</span>. Find a lower and an upper bound for this fraction at <span class="math inline">\(v = 0.1c\)</span>. (Use <span class="math inline">\(0.99^{-5/2} \approx 1.0254\)</span>.)</p></li>
 </ol>
 <details>
 <summary>
@@ -2537,24 +2537,33 @@ Answer
 Answer
 </summary>
 <ol type="a">
-<li><p>An antiderivative is <span class="math inline">\(aT + \tfrac b2T^2 - c/T\)</span>. So <span class="math inline">\(\Delta H = 30(200) + 0.005(500^2 - 300^2) - c\big(\tfrac1{500} - \tfrac1{300}\big) = 6000 + 800 - 266.\overline{6} \approx 6533.3\)</span> J/mol.</p></li>
+<li><p>An antiderivative is <span class="math inline">\(aT + \tfrac b2T^2 - c/T\)</span>. So <span class="math display">\[
+\begin{aligned}
+\Delta H &amp;= 30(200) + 0.005(500^2 - 300^2) - c\big(\tfrac1{500} - \tfrac1{300}\big)\\
+&amp;= 6000 + 800 - 266.\overline{6} \approx 6533.3 \text{ J/mol}.
+\end{aligned}
+\]</span></p></li>
 <li><p><span class="math inline">\(C_p&#39;&#39;(T) = 6c/T^4 &lt; 0\)</span>, because <span class="math inline">\(c &lt; 0\)</span>. So the error, exact minus trapezoid, is <span class="math inline">\(-\tfrac{200}{12}h^2C_p&#39;&#39;(\eta) &gt; 0\)</span>: the rule underestimates. (A concave integrand lies above its chords.)</p></li>
 <li><p><span class="math inline">\(\lvert C_p&#39;&#39;\rvert = 6\lvert c\rvert/T^4\)</span> is largest at <span class="math inline">\(T = 300\)</span>: <span class="math inline">\(1.2\times10^6/300^4 \approx 1.48\times10^{-4}\)</span>. The bound is <span class="math inline">\(\tfrac{200}{12}\big(\tfrac{200}{n}\big)^2(1.48\times10^{-4}) \approx 98.8/n^2\)</span>. It is below <span class="math inline">\(5\)</span> when <span class="math inline">\(n^2 &gt; 19.8\)</span>, so <span class="math inline">\(n = 5\)</span> (bound <span class="math inline">\(\approx 3.95\)</span>). With <span class="math inline">\(n = 4\)</span> the actual error is <span class="math inline">\(2.40\)</span> J/mol: the bound uses the worst value of <span class="math inline">\(C_p&#39;&#39;\)</span>, and is pessimistic.</p></li>
 </ol>
 </details>
-<p><span id="problem-8"></span><strong>8. (Neuroscience.)</strong> A neuron receives one input spike every <span class="math inline">\(\Delta = 10\)</span> ms. Each spike raises the membrane potential by <span class="math inline">\(A = 0.5\)</span> mV, and that bump then decays like <span class="math inline">\(e^{-t/\tau}\)</span> with <span class="math inline">\(\tau = 20\)</span> ms. Assume the bumps add linearly (a simplification; the numbers are hypothetical).</p>
+<p><span id="problem-8"></span><strong>8. (Neuroscience.)</strong> A neuron receives one input spike every <span class="math inline">\(\Delta = 10\)</span> ms. Each spike raises the membrane potential by <span class="math inline">\(A = 0.5\)</span> mV, and that bump then decays like <span class="math inline">\(e^{-t/\tau}\)</span> with <span class="math inline">\(\tau = 20\)</span> ms. Assume the bumps add linearly. (This is a simplification, and the numbers are hypothetical.)</p>
+<p>(Use <span class="math inline">\(e^{-1/2} \approx 0.6065\)</span>, <span class="math inline">\(e^{-1/4} \approx 0.7788\)</span> and <span class="math inline">\(\ln 10 \approx 2.303\)</span>.)</p>
 <ol type="a">
-<li><p>Just after the <span class="math inline">\(n\)</span>th spike, the potential above rest is <span class="math inline">\(V_n = \sum_{k=0}^{n-1} A r^k\)</span>. What is <span class="math inline">\(r\)</span>? Find <span class="math inline">\(V_n\)</span> in closed form and its limit <span class="math inline">\(V_\infty\)</span>.</p></li>
+<li><p>Just after the <span class="math inline">\(n\)</span>th spike, the potential above rest is <span class="math inline">\(V_n = \sum_{k=0}^{n-1} A r^k\)</span>. What is <span class="math inline">\(r\)</span>?</p></li>
+<li><p>Find <span class="math inline">\(V_n\)</span> in closed form.</p></li>
+<li><p>Find the limit <span class="math inline">\(V_\infty\)</span> of <span class="math inline">\(V_n\)</span>.</p></li>
 <li><p>After how many spikes is <span class="math inline">\(V_n\)</span> within <span class="math inline">\(1\%\)</span> of <span class="math inline">\(V_\infty\)</span>?</p></li>
 <li><p>If the spikes came twice as often, would <span class="math inline">\(V_\infty\)</span> double? Explain with the formula.</p></li>
 </ol>
-<p>(Use <span class="math inline">\(e^{-1/2} \approx 0.6065\)</span>, <span class="math inline">\(e^{-1/4} \approx 0.7788\)</span> and <span class="math inline">\(\ln 10 \approx 2.303\)</span>.)</p>
 <details>
 <summary>
 Answer
 </summary>
 <ol type="a">
-<li><p>A bump from <span class="math inline">\(k\)</span> spikes earlier has decayed for <span class="math inline">\(k\Delta\)</span>, by the factor <span class="math inline">\(e^{-k\Delta/\tau} = r^k\)</span> with <span class="math inline">\(r = e^{-\Delta/\tau} = e^{-1/2} \approx 0.6065\)</span>. This is a geometric sum, <span class="math inline">\(V_n = A\,\dfrac{1 - r^n}{1 - r}\)</span>, and since <span class="math inline">\(0 &lt; r &lt; 1\)</span>, <span class="math inline">\(V_\infty = \dfrac{A}{1 - r} \approx \dfrac{0.5}{0.3935} \approx 1.271\)</span> mV.</p></li>
+<li><p>A bump from <span class="math inline">\(k\)</span> spikes earlier has decayed for <span class="math inline">\(k\Delta\)</span>, by the factor <span class="math inline">\(e^{-k\Delta/\tau} = r^k\)</span> with <span class="math inline">\(r = e^{-\Delta/\tau} = e^{-1/2} \approx 0.6065\)</span>.</p></li>
+<li><p>This is a geometric sum, <span class="math inline">\(V_n = A\,\dfrac{1 - r^n}{1 - r}\)</span>.</p></li>
+<li><p>Since <span class="math inline">\(0 &lt; r &lt; 1\)</span>, <span class="math inline">\(V_\infty = \dfrac{A}{1 - r} \approx \dfrac{0.5}{0.3935} \approx 1.271\)</span> mV.</p></li>
 <li><p><span class="math inline">\(V_\infty - V_n = V_\infty r^n\)</span>, so the relative gap is <span class="math inline">\(r^n = e^{-n/2}\)</span>. It is below <span class="math inline">\(0.01\)</span> when <span class="math inline">\(n &gt; 2\ln 100 \approx 9.21\)</span>, so after <span class="math inline">\(10\)</span> spikes (<span class="math inline">\(e^{-5} \approx 0.0067\)</span>; after <span class="math inline">\(9\)</span> it is <span class="math inline">\(e^{-4.5} \approx 0.011\)</span>).</p></li>
 <li><p>No. With <span class="math inline">\(\Delta = 5\)</span> ms, <span class="math inline">\(r = e^{-1/4} \approx 0.779\)</span> and <span class="math inline">\(V_\infty = 0.5/0.221 \approx 2.26\)</span> mV, less than twice <span class="math inline">\(1.27\)</span>. For <span class="math inline">\(\Delta \ll \tau\)</span>, <span class="math inline">\(1 - r \approx \Delta/\tau\)</span>, so <span class="math inline">\(V_\infty \approx A\tau/\Delta\)</span>, and then halving <span class="math inline">\(\Delta\)</span> does nearly double it.</p></li>
 </ol>
@@ -2563,7 +2572,8 @@ Answer
 <ol type="a">
 <li><p><span class="math inline">\(h^2 = o(h)\)</span> as <span class="math inline">\(h \to 0\)</span>.</p></li>
 <li><p><span class="math inline">\(h = O(h^2)\)</span> as <span class="math inline">\(h \to 0\)</span>.</p></li>
-<li><p><span class="math inline">\(1 - \cos h = O(h^2)\)</span> and <span class="math inline">\(1 - \cos h = o(h)\)</span> as <span class="math inline">\(h \to 0\)</span>.</p></li>
+<li><p><span class="math inline">\(1 - \cos h = O(h^2)\)</span> as <span class="math inline">\(h \to 0\)</span>.</p></li>
+<li><p><span class="math inline">\(1 - \cos h = o(h)\)</span> as <span class="math inline">\(h \to 0\)</span>.</p></li>
 <li><p><span class="math inline">\(n\log n = o(n^2)\)</span> as <span class="math inline">\(n \to \infty\)</span>.</p></li>
 <li><p>If <span class="math inline">\(E(h) = o(h^2)\)</span>, then <span class="math inline">\(E(h)/E(h/2) \to 4\)</span> as <span class="math inline">\(h \to 0\)</span>. (Hint: try <span class="math inline">\(E(h) = h^3\)</span> and <span class="math inline">\(E(h) = h^4\)</span>.)</p></li>
 </ol>
@@ -2574,9 +2584,10 @@ Answer
 <ol type="a">
 <li><p>True: <span class="math inline">\(h^2/h = h \to 0\)</span>.</p></li>
 <li><p>False: <span class="math inline">\(h/h^2 = 1/h\)</span> is unbounded as <span class="math inline">\(h \to 0\)</span>. (The reverse, <span class="math inline">\(h^2 = O(h)\)</span>, is true.)</p></li>
-<li><p>Both true: <span class="math inline">\(1 - \cos h = h^2/2 + O(h^4)\)</span>, so <span class="math inline">\((1 - \cos h)/h^2 \to \tfrac12\)</span>, which is bounded, and <span class="math inline">\((1 - \cos h)/h \to 0\)</span>.</p></li>
+<li><p>True: <span class="math inline">\(1 - \cos h = h^2/2 + O(h^4)\)</span>, so <span class="math inline">\((1 - \cos h)/h^2 \to \tfrac12\)</span>, which is bounded.</p></li>
+<li><p>True: by the expansion in (c), <span class="math inline">\((1 - \cos h)/h \to 0\)</span>.</p></li>
 <li><p>True: <span class="math inline">\(n\log n/n^2 = \log n/n \to 0\)</span>.</p></li>
-<li><p>False. Little-o says only that <span class="math inline">\(E\)</span> is small compared with <span class="math inline">\(h^2\)</span>, not how it behaves. <span class="math inline">\(E(h) = h^3\)</span> is <span class="math inline">\(o(h^2)\)</span> and gives the ratio <span class="math inline">\(8\)</span>; <span class="math inline">\(E(h) = h^4\)</span> gives <span class="math inline">\(16\)</span>. The ratio test for the order needs <span class="math inline">\(E(h) \approx Ch^p\)</span> with <span class="math inline">\(C \ne 0\)</span>, which is a statement about the leading term, not a big-O or little-o bound.</p></li>
+<li><p>False. Little-o says only that <span class="math inline">\(E\)</span> is small compared with <span class="math inline">\(h^2\)</span>, not how it behaves. <span class="math inline">\(E(h) = h^3\)</span> is <span class="math inline">\(o(h^2)\)</span> and gives the ratio <span class="math inline">\(8\)</span>; <span class="math inline">\(E(h) = h^4\)</span> gives <span class="math inline">\(16\)</span>. Measuring the order by this ratio needs <span class="math inline">\(E(h) \approx Ch^p\)</span> with <span class="math inline">\(C \ne 0\)</span>, which is a statement about the leading term, not a big-O or little-o bound.</p></li>
 </ol>
 </details>
 <nav class="pager" aria-label="Previous and next page">

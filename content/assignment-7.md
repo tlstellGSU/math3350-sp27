@@ -24,11 +24,16 @@ fit = least_squares(lambda p: holling(p, S) - v_obs, x0=[5, 1])
 
 For each part, add a heading, copy any starter code and check cell shown with it, and write your answer. Then continue in the same notebook with the [Chapter 8 parts](#chapter-8), and submit the one `.ipynb` file in iCollege.
 
-**Part 1. Gradient descent with a line search.** Complete `descent(f, grad, x0, tol, max_iter)`, which is [[alg:descent]] with $c = \tfrac12$. Each step starts with $\alpha = 1$ and halves it until
+**Part 1. Gradient descent with a line search.**
+
+The function `descent(f, grad, x0, tol, max_iter)` below is [[alg:descent]] with $c = \tfrac12$. Each step starts with $\alpha = 1$ and halves it until
 $$ f(\mathbf x - \alpha\nabla f) \le f(\mathbf x) - \tfrac{\alpha}{2}\,\|\nabla f\|^2. $$
-The loop and the stopping test are written for you. Fill in the two `# TODO` lines.
+The loop and the stopping test are written for you.
+
+(a) *Code.* Complete `descent` by filling in the two `# TODO` lines.
 
 ```{.python .live .exercise}
+# Part 1(a): your code
 def descent(f, grad, x0, tol=1e-6, max_iter=50_000):
     """Gradient descent with backtracking. Returns (x, steps)."""
     x = np.array(x0, dtype=float)
@@ -59,11 +64,16 @@ else:
 print(f"All checks passed. Rosenbrock took {nr} steps.")
 ```
 
-On Rosenbrock's function from $(-1.2, 1)$ with `tol=1e-5`, you should find about 1,450 steps; BFGS in `minimize` needs about 30. **Question:** why does gradient descent need so many steps on this function? (Hint: the minimum lies at the bottom of a long, narrow, curved valley.)
+(b) *Explain.* On Rosenbrock's function from $(-1.2, 1)$ with `tol=1e-5`, you should find about 1,450 steps; BFGS in `minimize` needs about 30. Why does gradient descent need so many steps on this function? (Hint: the minimum lies at the bottom of a long, narrow, curved valley.)
 
-**Part 2. Model-driven: the shape of a small cluster.** Two atoms at distance $r$ have the Lennard-Jones energy $E(r) = r^{-12} - 2r^{-6}$, which is lowest at $r = 1$, with $E = -1$. The total energy of a cluster is the sum over all pairs of atoms. Find the lowest energy of **four** atoms in three dimensions by [[alg:multistart]] with 20 random starts. Fill in the `# TODO` lines.
+**Part 2. Model-driven: the shape of a small cluster.**
+
+Two atoms at distance $r$ have the Lennard-Jones energy $E(r) = r^{-12} - 2r^{-6}$, which is lowest at $r = 1$, with $E = -1$. The total energy of a cluster is the sum over all pairs of atoms.
+
+(a) *Code.* Fill in the `# TODO` lines, so that the cell finds the lowest energy of **four** atoms in three dimensions by [[alg:multistart]] with 20 random starts.
 
 ```{.python .live .exercise}
+# Part 2(a): your code
 from itertools import combinations
 
 def lj_energy(z):
@@ -89,11 +99,16 @@ q = best.x.reshape(4, 3)
 print("the six distances:", np.round([np.linalg.norm(q[i] - q[j]) for i, j in combinations(range(4), 2)], 3))
 ```
 
-You should find a lowest energy of $-6$, reached by most of the starts. **Question:** what shape do the four atoms form? (Hint: there are six pairs, and each contributes at least $-1$.)
+(b) *Explain.* You should find a lowest energy of $-6$, reached by most of the starts. What shape do the four atoms form? (Hint: there are six pairs, and each contributes at least $-1$.)
 
-**Part 3. Data-driven: too little data.** First complete `standard_errors(q, m)`, which returns the standard errors of a fit `q` from `least_squares` with $m$ data points and $n = 2$ parameters, using [[eq:nonlinear-cov]]. (Remember that `q.cost` is half the sum of squares.)
+**Part 3. Data-driven: too little data.**
+
+The function `standard_errors(q, m)` below returns the standard errors of a fit `q` from `least_squares` with $m$ data points and $n = 2$ parameters. The rest of the cell prints them for the start cell's fit to all eight points, and for a fit to the three smallest densities only.
+
+(a) *Code.* Complete `standard_errors(q, m)`, using [[eq:nonlinear-cov]]. (Remember that `q.cost` is half the sum of squares.)
 
 ```{.python .live .exercise}
+# Part 3(a): your code
 def standard_errors(q, m):
     """Standard errors of the parameters of a least_squares result q, from m data points."""
     sigma2 = ...    # TODO: the estimate of sigma^2, with m - n = m - 2
@@ -113,11 +128,11 @@ assert np.allclose(se, [0.1823, 0.3432], atol=2e-4), se
 print("All checks passed.")
 ```
 
-With all eight points you should find $V = 10.30 \pm 0.18$ and $K = 5.72 \pm 0.34$. With only $S \le 2$ you should find $V = 7.60 \pm 1.38$ and $K = 3.45 \pm 0.90$. **Question:** why can three measurements at small $S$ not pin down $V$ and $K$ separately? (Hint: when $S$ is much smaller than $K$, $VS/(K + S) \approx (V/K)\,S$.)
+(b) *Explain.* With all eight points you should find $V = 10.30 \pm 0.18$ and $K = 5.72 \pm 0.34$. With only $S \le 2$ you should find $V = 7.60 \pm 1.38$ and $K = 3.45 \pm 0.90$. Why can three measurements at small $S$ not pin down $V$ and $K$ separately? (Hint: when $S$ is much smaller than $K$, $VS/(K + S) \approx (V/K)\,S$.)
 
 ## Chapter 8 parts {#chapter-8}
 
-Continue in the same notebook. Add the cell below before Part 4; it loads the parts of [Chapter 8](08-odes.html) that these parts use.
+Continue in the same notebook. Add the cell below before Part 4. It loads the parts of [Chapter 8](08-odes.html) that these parts use.
 
 ```{.python .live .start}
 # Libraries and code from Chapter 8
@@ -175,9 +190,14 @@ def residuals(p, t, data):
     return simulate_sir(beta, gamma, N_school, I_init, t)[1] - data
 ```
 
-**Part 4. Heun and RK4.** Complete `heun` and `rk4` from [[eq:heun]] and [[eq:rk4]]. The time grid, the array and the loop are the same as in `euler`; fill in the `# TODO` lines inside the loop. Each slope is computed with `np.asarray(f(t[k], y[k], *args))`, as in `euler`, so the functions work for numbers *and* vectors.
+**Part 4. Heun and RK4.**
+
+The functions `heun` and `rk4` below follow [[eq:heun]] and [[eq:rk4]]. The time grid, the array and the loop are the same as in `euler`. Each slope is computed with `np.asarray(f(t[k], y[k], *args))`, as in `euler`, so the functions work for numbers *and* vectors.
+
+(a) *Code.* Complete `heun` and `rk4` by filling in the `# TODO` lines inside the loops.
 
 ```{.python .live .exercise}
+# Part 4(a): your code
 def heun(f, t0, t_end, y0, h, args=()):
     """Heun's method for y' = f(t, y, *args). Same interface as euler."""
     t = time_grid(t0, t_end, h)
@@ -220,11 +240,16 @@ print(f"Heun, h = 0.25: error {max_error(heun, 0.25):.1e}")
 print(f"RK4,  h = 0.5:  error {max_error(rk4, 0.5):.1e}")
 ```
 
-On $[0, 10]$, Heun with $h = 0.25$ and RK4 with $h = 0.5$ both use 80 evaluations of $f$. You should find errors of about $2.5\times10^{-2}$ and $6.3\times10^{-4}$. **Question:** each RK4 step costs twice as much as a Heun step. Why does RK4 still win at equal cost?
+(b) *Explain.* On $[0, 10]$, Heun with $h = 0.25$ and RK4 with $h = 0.5$ both use 80 evaluations of $f$. You should find errors of about $2.5\times10^{-2}$ and $6.3\times10^{-4}$. Each RK4 step costs twice as much as a Heun step. Why does RK4 still win at equal cost?
 
-**Part 5. Conservation is not accuracy.** Run Euler's method on the SIR model with the very large step $h = 5$ days, and compare it with an accurate solution from `simulate_sir`. Fill in the two `# TODO` lines.
+**Part 5. Model-driven: conservation is not accuracy.**
+
+The cell below runs Euler's method on the SIR model with the very large step $h = 5$ days, and compares it with an accurate solution from `simulate_sir`.
+
+(a) *Code.* Fill in the two `# TODO` lines.
 
 ```{.python .live .exercise}
+# Part 5(a): your code
 N = 1e6
 t, y = euler(sir_rhs, 0, 100, [N - 100, 100, 0], 5.0, args=(0.35, 0.10, N))
 S_ref, I_ref, R_ref = simulate_sir(0.35, 0.10, N, 100, t)
@@ -239,11 +264,16 @@ plt.plot(t, I_ref, "k--", label="accurate")
 plt.xlabel("time (days)"); plt.ylabel("infected"); plt.legend(); plt.tight_layout(); plt.show()
 ```
 
-You should find a conservation error below $10^{-9}$ people (rounding only), but an error in $I$ of about 330,000 people. **Question:** why does Euler's method keep $S + I + R = N$ at every step, however large $h$ is? (Hint: add up the three components of `sir_rhs`.)
+(b) *Explain.* You should find a conservation error below $10^{-9}$ people (rounding only), but an error in $I$ of about 330,000 people. Why does Euler's method keep $S + I + R = N$ at every step, however large $h$ is? (Hint: add up the three components of `sir_rhs`.)
 
-**Part 6. Predict before the peak.** The school data peak on day 5. Fit the SIR model to the first $n$ days only, for $n = 5, 6, 7, 8$ and 14, and predict the height and day of the peak. The fit is the one from [the chapter](08-odes.html#influenza); fill in the `# TODO` so that it uses only `days[:n]` and `in_bed[:n]`.
+**Part 6. Data-driven: predicting before the peak.**
+
+The school data peak on day 5. The cell below fits the SIR model to the first $n$ days only, for $n = 5, 6, 7, 8$ and 14, and predicts the height and day of the peak. The fit is the one from [the chapter](08-odes.html#influenza).
+
+(a) *Code.* Fill in the `# TODO` so that the fit uses only `days[:n]` and `in_bed[:n]`.
 
 ```{.python .live .exercise}
+# Part 6(a): your code
 tt = np.linspace(0, 13, 300)
 for n in [5, 6, 7, 8, 14]:
     q = least_squares(residuals, x0=[1.5, 0.5, 2.0], args=...,    # TODO: the first n days and counts
@@ -254,19 +284,31 @@ for n in [5, 6, 7, 8, 14]:
           f"peak {I_pred.max():.0f} boys on day {tt[I_pred.argmax()]:.1f}")
 ```
 
-From 6 days on you should find a peak of about 300 boys near day 5, close to the observed 298. With 5 days, $\gamma$ runs into its lower bound $0.01$, and the predicted peak is far too high. **Question:** why can the first five days not pin down $\beta$ and $\gamma$ separately? (Hint: while $S \approx N$, $dI/dt \approx (\beta - \gamma)\,I$.)
+(b) *Explain.* From 6 days on you should find a peak of about 300 boys near day 5, close to the observed 298. With 5 days, $\gamma$ runs into its lower bound $0.01$, and the predicted peak is far too high. Why can the first five days not pin down $\beta$ and $\gamma$ separately? (Hint: while $S \approx N$, $dI/dt \approx (\beta - \gamma)\,I$.)
 
-**Part 7. Theory.** Heun's method [[eq:heun]] is a one-step method with increment function
+**Part 7. Theory: Heun's method.**
+
+Heun's method [[eq:heun]] is a one-step method with increment function
 $$ \Psi(t, y; h) = \tfrac12\Big(f(t, y) + f\big(t + h,\ y + h\,f(t, y)\big)\Big). $$
 
-(a) *By hand.* Take $y' = -2y$ with $y(0) = 1$. Compute one step of Heun's method, giving $k_1$, $k_2$ and $y_1$, first with $h = 0.5$ and then with $h = 1.5$. Compare each $y_1$ with the exact value $e^{-2h}$, and with $R(z) = 1 + z + z^2/2$ from [[eq:amplification]] at $z = h\lambda = -2h$.
+Write your answers in a Markdown cell of your notebook; math works between `$` signs.
 
-(b) *Fill in the missing step.* Suppose $|f(t, u) - f(t, v)| \le L|u - v|$ for all $t$, $u$ and $v$. Then
+(a) *By hand.* Take $y' = -2y$ with $y(0) = 1$. Compute one step of Heun's method, giving $k_1$, $k_2$ and $y_1$, first with $h = 0.5$ and then with $h = 1.5$.
+
+(b) *By hand.* Compare each $y_1$ from (a) with the exact value $e^{-2h}$.
+
+(c) *By hand.* Compare each $y_1$ from (a) with $R(z) = 1 + z + z^2/2$ from [[eq:amplification]] at $z = h\lambda = -2h$.
+
+(d) *Fill in the missing step.* Suppose $|f(t, u) - f(t, v)| \le L|u - v|$ for all $t$, $u$ and $v$. Then
 $$ |\Psi(t, u; h) - \Psi(t, v; h)| \le \tfrac12|f(t, u) - f(t, v)| + \tfrac12\Big|f\big(t + h,\ u + hf(t, u)\big) - f\big(t + h,\ v + hf(t, v)\big)\Big| . $$
-The first term is at most $\tfrac12 L|u - v|$. Show that the second is at most $\tfrac12 L(1 + hL)|u - v|$ (*hint:* apply the Lipschitz condition at time $t + h$, then $|a + b| \le |a| + |b|$, then the Lipschitz condition at time $t$), and add the two to get the Lipschitz constant $\Lambda = L(1 + hL/2)$ that [[thm:ode-one-step]] needs.
+The first term is at most $\tfrac12 L|u - v|$. Show that the second is at most $\tfrac12 L(1 + hL)|u - v|$. (*Hint:* apply the Lipschitz condition at time $t + h$, then $|a + b| \le |a| + |b|$, then the Lipschitz condition at time $t$.)
 
-(c) *Proof.* Show that for real $z$, $|R(z)| \le 1$ exactly when $-2 \le z \le 0$. (Hint: first show that $R(z) = \tfrac12(z + 1)^2 + \tfrac12$, so $R(z) \ge \tfrac12$ and only $R(z) \le 1$ needs checking.) Use (a) to explain in one sentence why Heun's method is not A-stable, unlike backward Euler ([[thm:ode-stability]]).
+(e) *Proof.* Add the two bounds of (d) to get the Lipschitz constant $\Lambda = L(1 + hL/2)$ that [[thm:ode-one-step]] needs.
 
-Write your answer in a Markdown cell of your notebook; math works between `$` signs.
+(f) *Proof.* Show that for real $z$, $|R(z)| \le 1$ exactly when $-2 \le z \le 0$. (Hint: first show that $R(z) = \tfrac12(z + 1)^2 + \tfrac12$, so $R(z) \ge \tfrac12$ and only $R(z) \le 1$ needs checking.)
 
-**Part 8. AI Acknowledgement.** State which AI tools you used, what they assisted with, and how you verified the result. If you used none, write "AI Acknowledgement: none."
+(g) *Explain.* Use (a) and (c) to explain in one sentence why Heun's method is not A-stable, unlike backward Euler ([[thm:ode-stability]]).
+
+**Part 8. AI Acknowledgement.**
+
+State which AI tools you used, what they assisted with, and how you verified the result. If you used none, write "AI Acknowledgement: none."

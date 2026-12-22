@@ -4,6 +4,7 @@ title: "Numerical Differentiation and Integration"
 
 ::: {.callout .objectives title="Learning objectives"}
 - Derive finite-difference formulas from Taylor series, and state their order.
+- Check a derivation with SymPy, and turn an exact derivative into a NumPy function.
 - Explain why a smaller step can make a derivative worse, and choose a good step.
 - Use the midpoint, trapezoid and Simpson rules, Gaussian quadrature and Monte Carlo integration.
 - Improve and check an answer with Richardson extrapolation.
@@ -30,7 +31,7 @@ If any of these is unfamiliar, read that section first. [Appendix C.1](M-readine
 :::
 
 ::: {.callout .plan title="One week"}
-1. Derivatives: truncation against rounding, and noisy data
+1. Derivatives: Taylor series by hand and with SymPy, truncation against rounding, and noisy data
 2. Integrals: rules, orders, extrapolation, the Debye heat capacity, and Monte Carlo
 :::
 
@@ -89,6 +90,60 @@ In this table, the error is the estimate minus the exact derivative.
 
 **By hand.** For $f(x) = x^3$ at $x = 1$ with $h = 0.1$, the exact slope is 3. The forward difference gives $(1.331 - 1)/0.1 = 3.31$. The centered difference gives $(1.331 - 0.729)/0.2 = 3.01$. The predicted errors are $\tfrac{0.1}{2}\cdot6 = 0.3$ and $\tfrac{0.01}{6}\cdot6 = 0.01$.
 
+### Let the computer do the algebra: SymPy {#symbolic}
+
+The Taylor-series algebra above is easy to get wrong by hand. **SymPy** ([Meurer et al.](L-references.html#sympy)) is a Python library for **symbolic** computation: it works with letters and exact fractions, as you would on paper, instead of with floating-point numbers. It does not replace the derivation, but it can check one.
+
+First, let SymPy expand the centered difference for a function $f$ that it knows nothing about. `sp.symbols` creates the letters, `sp.Function` an unknown function, and `sp.series` the Taylor series in $h$ up to, but not including, $h^5$:
+
+```{.python .live}
+import sympy as sp
+
+x, h = sp.symbols("x h")
+f = sp.Function("f")
+centered_formula = (f(x + h) - f(x - h)) / (2 * h)
+print(sp.series(centered_formula, h, 0, 5).removeO().doit())
+```
+
+The output is $f'(x) + \tfrac{h^2}{6}f'''(x) + \tfrac{h^4}{120}f^{(5)}(x)$, written in SymPy's notation, where `Derivative(f(x), (x, 3))` is $f'''(x)$. The second term is the error in the table, and SymPy has also found the next one.
+
+SymPy can also *derive* a formula. The left-end formula of the table uses $f(x)$, $f(x+h)$ and $f(x+2h)$. Write each as a Taylor series with unknown derivative values $d_0 = f(x)$, $d_1 = f'(x)$, and so on. Then choose weights $a, b, c$ so that $\big(af(x) + bf(x+h) + cf(x+2h)\big)/h$ equals $d_1$ plus terms of order $h^2$: the coefficients of $h^{-1}$ and $h^1$ must vanish, and the coefficient of $h^0$ must be $d_1$. That is three linear equations for three unknowns, and `sp.solve` solves them exactly:
+
+```{.python .live}
+a, b, c = sp.symbols("a b c")
+d = sp.symbols("d0:6")                       # d[k] stands for the k-th derivative of f at x
+
+def taylor(s):
+    """Taylor series of f(x + s h) up to h^5."""
+    return sum(d[k] * (s * h)**k / sp.factorial(k) for k in range(6))
+
+estimate = sp.expand((a * taylor(0) + b * taylor(1) + c * taylor(2)) / h)
+weights = sp.solve([estimate.coeff(h, -1), estimate.coeff(h, 0) - d[1], estimate.coeff(h, 1)], [a, b, c])
+print("weights:", weights)
+print("estimate:", sp.expand(estimate.subs(weights)))
+```
+
+It prints the weights $-\tfrac32$, $2$ and $-\tfrac12$, which is the table's $\big(-3f(x) + 4f(x+h) - f(x+2h)\big)/(2h)$, and the estimate $d_1 - \tfrac{h^2}{3}d_3 + \cdots$, which is its error $-\tfrac{h^2}{3}f'''$.
+
+Finally, SymPy can supply the exact answer that a numerical method is tested against. `sp.diff` differentiates exactly, and `sp.lambdify` turns the result into an ordinary NumPy function. The box below checks the error of the centered difference for $g(x) = e^{-x}\sin 3x$ at $x = 1$ against the prediction $\tfrac{h^2}{6}g'''(1)$:
+
+```{.python .live}
+import numpy as np                           # lambdify needs NumPy loaded
+
+g = sp.exp(-x) * sp.sin(3 * x)
+print("g'(x) =", sp.diff(g, x))
+g_num = sp.lambdify(x, g, "numpy")
+dg_num = sp.lambdify(x, sp.diff(g, x), "numpy")
+d3g_num = sp.lambdify(x, sp.diff(g, x, 3), "numpy")
+for step in [0.1, 0.05, 0.025]:
+    error = (g_num(1 + step) - g_num(1 - step)) / (2 * step) - dg_num(1.0)
+    print(f"h = {step:<6} error {error:.3e}   predicted {step**2 / 6 * d3g_num(1.0):.3e}")
+```
+
+The error and the prediction agree to three digits, and halving $h$ divides both by 4.
+
+Symbolic computation has limits. Many integrals, such as the Debye integral later in this chapter, have no formula in terms of elementary functions. For that one, SymPy integrates by parts once and returns the rest, $\int_0^a x^3/(e^x - 1)\,dx$, unevaluated; a number still needs quadrature. Exact expressions can also grow very large. A good habit is to do the algebra symbolically where it is short, and to do the computing with NumPy.
+
 ```{.python .live .setup}
 import numpy as np
 import matplotlib.pyplot as plt
@@ -124,7 +179,7 @@ Set $E'(h) = 0$ to find the smallest value:
 
 $$ h^* = 2\sqrt{u\,\frac{|f|}{|f''|}} \approx 10^{-8}, \qquad E(h^*) \approx 10^{-8}. $$ {#eq:best-step}
 
-The same calculation for the centered difference, with truncation $\tfrac{h^2}{6}|f'''|$ and rounding $u|f|/h$, gives $h^* = (3u|f|/|f'''|)^{1/3} \approx 10^{-5}$ and an error near $10^{-11}$. Half of the digits are the most a forward difference can give, and about two-thirds for a centered one.
+The same calculation for the centered difference, with truncation $\tfrac{h^2}{6}|f'''|$ and rounding $u|f|/h$, gives $h^* = (3u|f|/|f'''|)^{1/3} \approx 10^{-5}$ and an error near $10^{-11}$. A forward difference can give at most about half of the digits, and a centered one about two-thirds.
 
 The theorem below makes this precise for a simple model of the errors: each value of $f$ has an error of at most $\eta$, and the subtraction and division are done exactly. For a correctly rounded value, $\eta \approx u|f|$. For measured data, $\eta$ is the measurement error.
 
@@ -149,7 +204,7 @@ By [[thm:quad-fd-error]] the first term is at most $\tfrac h2 M_2$ in size, and 
 
 </details>
 
-With $\eta = u|f|$, part 1 is [[eq:best-step]]. For $\sin$ at $x = 1$, with $M_2 = \sin 1$ and $M_3 = \cos 1$, the bounds are smallest at $h^* \approx 2.1\times10^{-8}$ (forward, $E_1 \approx 1.8\times10^{-8}$) and $h^* \approx 8.0\times10^{-6}$ (centered, $E_2 \approx 1.7\times10^{-11}$). These are bounds under this model of the errors. (In real arithmetic $x \pm h$ is itself rounded, which adds roughly $u|x f'(x)|$ to $\eta$; for $\sin$ at $x = 1$ this changes $h^*$ by less than a factor of 2.) The actual errors in the plot above are scattered below them in the rounding regime, because rounding errors are not all of the largest size and partly cancel, but the slopes of the two arms of the V are as predicted. On the grid of steps in the plot, the smallest errors occur near $h = 10^{-8}$ (forward) and $h \approx 3\times10^{-6}$ (centered), within a factor of 3 of $h^*$. The same balance for a formula of order $p$, with truncation $Ch^p$ and rounding $D\eta/h$, gives $h^* \propto \eta^{1/(p+1)}$ and an error $\propto \eta^{p/(p+1)}$. For the fourth-order formula of [[alg:differentiate]] below, that is $h \propto u^{1/5}$.
+With $\eta = u|f|$, part 1 is [[eq:best-step]]. For $\sin$ at $x = 1$, with $M_2 = \sin 1$ and $M_3 = \cos 1$, the bounds are smallest at $h^* \approx 2.1\times10^{-8}$ (forward, $E_1 \approx 1.8\times10^{-8}$) and $h^* \approx 8.0\times10^{-6}$ (centered, $E_2 \approx 1.7\times10^{-11}$). These are bounds under this model of the errors. (In real arithmetic $x \pm h$ is itself rounded, which adds roughly $u|x f'(x)|$ to $\eta$; for $\sin$ at $x = 1$ this changes $h^*$ by less than a factor of 2.) In the rounding regime, the actual errors in the plot above are scattered below these bounds, because rounding errors are not all of the largest size and partly cancel. The slopes of the two arms of the V are as predicted, though. On the grid of steps in the plot, the smallest errors occur near $h = 10^{-8}$ (forward) and $h \approx 3\times10^{-6}$ (centered), within a factor of 3 of $h^*$. The same balance for a formula of order $p$, with truncation $Ch^p$ and rounding $D\eta/h$, gives $h^* \propto \eta^{1/(p+1)}$ and an error $\propto \eta^{p/(p+1)}$. For the fourth-order formula of [[alg:differentiate]] below, that is $h \propto u^{1/5}$.
 
 ![The two parts of the error in a centered difference. Their sum has a minimum where they balance.](fig:step-tradeoff)
 
@@ -167,12 +222,14 @@ return $D_2 + e$, with error estimate $|e|$ for $D_2$
 1. For $f(x) = x^2$, which of the forward and centered differences is exact for every $h$, apart from rounding? Use [[thm:quad-fd-error]].
 2. In single precision, $u = 2^{-24} \approx 6\times10^{-8}$. For a centered difference with $|f|$ and $|f'''|$ near 1, roughly what step is best, and how accurate can the derivative be?
 3. Why is the best step for the forward difference near $10^{-8}$, and not as small as possible?
+4. In the SymPy derivation of the left-end formula, why are there exactly three equations, and which coefficient of $h$ gives the error term?
 
 <details><summary>Answers</summary>
 
 1. The centered difference: its error involves $f'''$, which is zero. The forward difference has error $\tfrac h2 f'' = h$.
 2. By [[thm:quad-fd-step]] with $\eta = u$, $h^* = (3u)^{1/3} \approx 5.6\times10^{-3}$, and the error bound is $\tfrac12(3u)^{2/3} \approx 1.6\times10^{-5}$.
 3. Truncation error falls like $h$, but rounding error grows like $u|f|/h$. Below $h^*$ the rounding term dominates, and the error grows as $h$ shrinks.
+4. There are three unknown weights, so three conditions fix them: the coefficient of $h^{-1}$ is zero (no $f(x)/h$ term), the coefficient of $h^0$ is $d_1$, and the coefficient of $h^1$ is zero. The first coefficient that is left over, that of $h^2$, is the error term, $-\tfrac13 d_3 = -\tfrac13 f'''(x)$.
 
 </details>
 :::
@@ -222,13 +279,15 @@ To approximate $\int_a^b f(x)\,dx$, divide $[a,b]$ into $n$ intervals of width $
 | Trapezoid | a line through both ends | $-\tfrac{b-a}{12}\,h^2 f''(\xi)$ | 2 |
 | Simpson | a parabola through three points | $-\tfrac{b-a}{180}\,h^4 f^{(4)}(\xi)$ | 4 |
 
-Here the error is the exact integral minus the rule, and $\xi$ is some point in the interval. **Where the errors come from.** On one interval of width $h$ with center $m$, integrate the Taylor series around $m$. Odd terms cancel:
+Here the error is the exact integral minus the rule, and $\xi$ is some point in the interval.
+
+**Where the errors come from.** On one interval of width $h$ with center $m$, integrate the Taylor series around $m$. Odd terms cancel:
 
 $$ \int_{m-h/2}^{m+h/2} f\,dx = h f(m) + \frac{h^3}{24}f''(m) + O(h^5). $$ {#eq:midpoint-error}
 
 The first term is the midpoint rule, so its error on one interval is $\tfrac{h^3}{24}f''$. There are $(b-a)/h$ intervals, so the total is $\tfrac{b-a}{24}h^2f''$. One power of $h$ is lost in adding up. The trapezoid rule works in the same way, with $-\tfrac{h^3}{12}f''$.
 
-Two facts are worth noticing. The midpoint rule is about twice as accurate as the trapezoid rule, with the opposite sign. And combining them as $\tfrac23 M_n + \tfrac13 T_n$, with the same $n$ intervals, cancels the $h^2$ error. The result is exactly Simpson's rule $S_{2n}$ on the $2n$ half-intervals, whose points are the ends and the midpoints.
+Two facts are worth noticing. The midpoint rule is about twice as accurate as the trapezoid rule, and its error has the opposite sign. And combining them as $\tfrac23 M_n + \tfrac13 T_n$, with the same $n$ intervals, cancels the $h^2$ error. The result is exactly Simpson's rule $S_{2n}$ on the $2n$ half-intervals, whose points are the ends and the midpoints.
 
 With points $x_i = a + ih$, the trapezoid and Simpson rules are
 
@@ -256,7 +315,22 @@ for $i = 1, \ldots, n-1$ do
 return $h\,s/3$
 :::
 
-The rows of the table for the trapezoid and Simpson rules are a theorem. The sign convention is the one in the table: exact integral minus rule.
+**Where Simpson's weights come from.** Take one pair of intervals, $[0, 2]$ with $h = 1$, and ask for weights $w_0, w_1, w_2$ such that $w_0f(0) + w_1f(1) + w_2f(2)$ integrates $1$, $x$ and $x^2$ exactly. That is three linear equations. SymPy solves them and then tests the rule on $x^3$ and $x^4$:
+
+```{.python .live}
+import sympy as sp
+x = sp.symbols("x")
+w = sp.symbols("w0:3")
+rule = lambda p: w[0] * p.subs(x, 0) + w[1] * p.subs(x, 1) + w[2] * p.subs(x, 2)
+weights = sp.solve([sp.Eq(rule(x**k), sp.integrate(x**k, (x, 0, 2))) for k in range(3)], w)
+print("weights:", weights)
+for k in [3, 4]:
+    print(f"x^{k}: exact {sp.integrate(x**k, (x, 0, 2))}, rule {rule(x**k).subs(weights)}")
+```
+
+The weights are $\tfrac13, \tfrac43, \tfrac13$, which is $\tfrac h3(1, 4, 1)$. The rule is also exact for $x^3$ (both give 4), by symmetry, but not for $x^4$ ($\tfrac{32}{5}$ against $\tfrac{20}{3}$). That is why Simpson's error involves $f^{(4)}$ and is of order 4.
+
+The theorem below proves the trapezoid and Simpson rows of the table. It uses the table's sign convention: exact integral minus rule.
 
 ::: {.theorem #thm:quad-composite title="Errors of the composite trapezoid and Simpson rules"}
 Let $h = (b - a)/n$ and $x_i = a + ih$.
@@ -283,7 +357,7 @@ $$ \int_{x_i}^{x_{i+1}} K f''\,dx = f''(\zeta_i)\int_{x_i}^{x_{i+1}} K\,dx = -\f
 
 </details>
 
-The midpoint row can be proved in the same way as part 1, with the kernel $K(x) = \tfrac12(x - \alpha)^2$ on the left half of each interval and $\tfrac12(x - \beta)^2$ on the right half, which gives $\int_\alpha^\beta f\,dx - hf(m) = \tfrac{h^3}{24}f''(\zeta)$; we omit the details.
+The midpoint row can be proved in the same way as part 1. On an interval $[\alpha, \beta]$ with midpoint $m$, use the kernel $K(x) = \tfrac12(x - \alpha)^2$ on the left half and $\tfrac12(x - \beta)^2$ on the right half. This gives $\int_\alpha^\beta f\,dx - hf(m) = \tfrac{h^3}{24}f''(\zeta)$; we omit the details.
 
 **By hand.** For $\int_0^1 e^x\,dx = 1.71828$ with $n = 2$ and $h = 0.5$, the values of $e^x$ are $1$, $1.64872$ and $2.71828$.
 
@@ -318,7 +392,7 @@ You will write the trapezoid and Simpson rules in the assignment.
 
 ### When the order is not what you expect
 
-The error formulas assume that the derivatives exist and are bounded. The slope of $\sqrt x$ is infinite at 0, so the midpoint rule cannot reach second order there. A smooth *periodic* function over a full period goes the other way, and converges much faster than any power of $h$:
+The error formulas assume that the derivatives exist and are bounded. The slope of $\sqrt x$ is infinite at 0, so the midpoint rule cannot reach second order there. For a smooth *periodic* function over a full period, the opposite happens: the midpoint rule converges much faster than any power of $h$:
 
 ```{.python .live}
 print("sqrt(x) on [0, 1]")
@@ -331,7 +405,7 @@ order_table(midpoint, lambda x: np.exp(np.cos(x)), 0, 2 * np.pi, exact=2 * np.pi
 
 ::: {.callout .quiz title="Check yourself"}
 1. $f$ is concave ($f'' < 0$) on $[a, b]$. Does the trapezoid rule overestimate or underestimate $\int_a^b f\,dx$?
-2. The midpoint and trapezoid error formulas assume a continuous second derivative (proved for the trapezoid rule in [[thm:quad-composite]]; the midpoint rule is similar). Which part of that fails for $\sqrt x$ on $[0, 1]$, and what does the midpoint order table show as a result?
+2. The midpoint and trapezoid error formulas assume a continuous second derivative. ([[thm:quad-composite]] proves the trapezoid case; the midpoint case is similar.) Which part of that assumption fails for $\sqrt x$ on $[0, 1]$, and what does the midpoint order table show as a result?
 3. Simpson's rule is built from parabolas. Why is it exact for cubics?
 
 <details><summary>Answers</summary>
@@ -345,7 +419,7 @@ order_table(midpoint, lambda x: np.exp(np.cos(x)), 0, 2 * np.pi, exact=2 * np.pi
 
 ## Richardson extrapolation {#richardson}
 
-If you know the order, you can estimate the error *without knowing the exact answer*. Let a method have $A(h) = A + Ch^p + \cdots$. Compute it twice:
+If you know the order, you can estimate the error *without knowing the exact answer*. Suppose a method with step $h$ gives $A(h) = A + Ch^p + \cdots$, where $A$ is the exact answer. Compute it twice:
 
 $$ A(h) \approx A + Ch^p, \qquad A(h/2) \approx A + \frac{Ch^p}{2^p}. $$
 
@@ -423,7 +497,7 @@ $$ \int_{-1}^1 f(x)\,dx \approx \sum_{i=1}^n w_i f(x_i). $$ {#eq:gauss}
 
 ![Gauss points for 2 to 6 points. The area of each dot is proportional to its weight. Like Chebyshev points, they crowd toward the ends.](fig:gauss)
 
- With $n$ points it integrates every polynomial up to degree $2n-1$ exactly:
+ With $n$ points, the Gauss rule integrates every polynomial up to degree $2n-1$ exactly:
 
 ```{.python .live}
 nodes, weights = np.polynomial.legendre.leggauss(3)     # on [-1, 1]
@@ -486,7 +560,7 @@ print("quad on [0, 1000]: ", quad(spike, 0, 1000)[0])
 print("told where to look:", quad(spike, 0, 1000, points=[37.2, 37.4], limit=200)[0])
 ```
 
-The second line has no warning attached. Plot your integrand.
+The second line, which misses the spike, comes with no warning. Plot your integrand.
 
 ::: {.callout .quiz title="Check yourself"}
 1. How many Gauss points are needed to integrate every polynomial of degree 9 exactly?
@@ -513,7 +587,7 @@ Here $\Theta$ is the **Debye temperature** of the material; for copper it is abo
 - **High temperature.** The upper limit $y = \Theta/T$ is small, the integrand is close to $x^2$, and $C/3R \approx 1 - y^2/20$, which tends to 1: the classical value.
 - **Low temperature.** The upper limit is large, and the integral approaches $\int_0^\infty = 4\pi^4/15$. So $C/3R \approx \tfrac{4\pi^4}{5}(T/\Theta)^3$, Debye's $T^3$ law.
 
-Before integrating, look at the integrand as written. At $x = 0$ it is $0/0$. For large $x$, $e^x$ overflows, and the formula gives $\infty/\infty$. Just above 0, $e^x - 1$ cancels, as in [Chapter 1](01-foundations.html#cancellation). Multiplying top and bottom by $e^{-2x}$ gives $x^4e^{-x}/(1 - e^{-x})^2$, where nothing overflows, and `np.expm1` computes $e^{-x} - 1$ without cancellation. The limit at $0$ is $0$, since the integrand behaves like $x^2$ there.
+Before integrating, look at the integrand as written. At $x = 0$ it is $0/0$. For large $x$, $e^x$ overflows, and the formula gives $\infty/\infty$. Just above 0, the subtraction $e^x - 1$ loses digits to cancellation, as in [Chapter 1](01-foundations.html#cancellation). Multiplying top and bottom by $e^{-2x}$ gives $x^4e^{-x}/(1 - e^{-x})^2$, where nothing overflows, and `np.expm1` computes $e^{-x} - 1$ without cancellation. The limit at $0$ is $0$, since the integrand behaves like $x^2$ there.
 
 ```{.python .live}
 x = np.array([0.0, 1e-8, 400.0, 800.0])
@@ -555,7 +629,7 @@ Each check tests something different:
 
 - At 10 K the Gauss rule agrees with the $T^3$ law to all printed digits. That checks the rule on a long interval where the integrand is nearly zero beyond $x \approx 20$. At 50 K the law is already 20% too high.
 - At 1000 K it agrees with $1 - y^2/20$ to $2.5\times10^{-5}$, the size of the next term, $y^4/560$.
-- `quad` agrees with the Gauss rule to eight digits at every temperature, two independent methods.
+- `quad` and the Gauss rule, two independent methods, agree to eight digits at every temperature.
 
 In between, neither limit applies, and only the integral gives the answer: at room temperature, copper's heat capacity is still about 6% below the classical value.
 
@@ -592,7 +666,7 @@ Here $\sigma_f$ is the standard deviation of $f$ over the region, which we estim
 ::: {.theorem #thm:quad-mc title="Monte Carlo standard error"}
 Let $\Omega$ be a region of volume $V$, let $\mathbf x_1, \ldots, \mathbf x_N$ be independent and uniformly distributed in $\Omega$, and let $\int_\Omega f^2\,dV$ be finite. Write $I = \int_\Omega f\,dV$, $\mu_f = I/V$ and $\sigma_f^2 = \tfrac1V\int_\Omega (f - \mu_f)^2\,dV$. Then the estimate $\hat I$ in [[eq:monte-carlo]] satisfies
 $$ \operatorname{E}[\hat I] = I, \qquad \operatorname{sd}(\hat I) = \frac{V\sigma_f}{\sqrt N}. $$
-Moreover, if $\sigma_f > 0$ (the central limit theorem, stated without proof in [Appendix A.5](Q-probability.html#mean)), as $N \to \infty$ the distribution of $(\hat I - I)\big/(V\sigma_f/\sqrt N)$ approaches the standard normal distribution. So for large $N$, $\hat I$ is within two standard errors of $I$ about 95% of the time.
+Moreover, if $\sigma_f > 0$, then as $N \to \infty$ (by the central limit theorem, stated without proof in [Appendix A.5](Q-probability.html#mean)) the distribution of $(\hat I - I)\big/(V\sigma_f/\sqrt N)$ approaches the standard normal distribution. So for large $N$, $\hat I$ is within two standard errors of $I$ about 95% of the time.
 :::
 
 <details class="proof"><summary>Proof</summary>
@@ -658,6 +732,7 @@ The error of the trapezoid rule has a full expansion in even powers of $h$, the 
 | Task | Good first choice | Check |
 |:---|:---|:---|
 | Derivative of a function | centered difference, $h \approx 10^{-5}$ times the scale of $x$ | Richardson |
+| Deriving or checking a formula | SymPy: `series`, `solve`, `diff` | compare with `lambdify` on a known function |
 | Derivative of noisy data | fit a smooth curve, then differentiate | vary the smoothing |
 | Integral of a smooth function | `quad` | plot it; compare with a rule |
 | Integrand that overflows or is $0/0$ | rewrite it algebraically; `np.expm1`, `np.log1p` | evaluate it at the ends; known limits |
@@ -676,19 +751,31 @@ These problems are similar in scope to exam questions: about 10–15 minutes eac
 |:--|:--|:--|:--|:--|:--|
 | $x$ (m) | 0.000 | 0.052 | 0.108 | 0.168 | 0.232 |
 
-(a) Estimate the velocity and the acceleration at $t = 0.2$ s with the centered formulas, and the velocity at $t = 0$ with the one-sided formula from the table of formulas.
+(a) Estimate the velocity at $t = 0.2$ s with the centered formula from the table of formulas.
 
-(b) These data happen to lie exactly on a quadratic. Use the error terms in the table of formulas to explain why all three estimates in (a) are then exact.
+(b) Estimate the acceleration at $t = 0.2$ s with the centered second-difference formula.
 
-(c) Real positions carry independent errors of standard deviation $\sigma = 1$ mm. Derive the standard deviation of the centered velocity and of the second-difference acceleration, and evaluate them for $h = 0.1$ s.
+(c) Estimate the velocity at $t = 0$ with the one-sided formula from the table of formulas.
+
+(d) These data happen to lie exactly on a quadratic. Use the error terms in the table of formulas to explain why all three estimates in (a)–(c) are then exact.
+
+(e) Real positions carry independent errors of standard deviation $\sigma = 1$ mm. Derive the standard deviation of the centered velocity, and evaluate it for $h = 0.1$ s.
+
+(f) With the same errors, derive the standard deviation of the second-difference acceleration, and evaluate it for $h = 0.1$ s.
 
 <details><summary>Solution</summary>
 
-(a) $v(0.2) \approx (0.168 - 0.052)/0.2 = 0.58$ m/s. $a(0.2) \approx (0.168 - 2\cdot0.108 + 0.052)/0.01 = 0.004/0.01 = 0.40$ m/s². $v(0) \approx (-3\cdot0 + 4\cdot0.052 - 0.108)/0.2 = 0.50$ m/s.
+(a) $v(0.2) \approx (0.168 - 0.052)/0.2 = 0.58$ m/s.
 
-(b) The errors are $\tfrac{h^2}{6}f'''$, $\tfrac{h^2}{12}f^{(4)}$ and $-\tfrac{h^2}{3}f'''$. For a quadratic, $f''' = f^{(4)} = 0$, so the formulas are exact. (Indeed $x = 0.5t + 0.2t^2$, with $v = 0.5 + 0.4t$ and $a = 0.4$.)
+(b) $a(0.2) \approx (0.168 - 2\cdot0.108 + 0.052)/0.01 = 0.004/0.01 = 0.40$ m/s².
 
-(c) For independent errors, $\operatorname{Var}(\sum_i c_i e_i) = \sigma^2\sum_i c_i^2$. The centered velocity has coefficients $\pm\tfrac1{2h}$, so its standard deviation is $\sigma\sqrt2/(2h) = \sigma/(\sqrt2\,h) = 0.0071$ m/s. The second difference has coefficients $1, -2, 1$ divided by $h^2$, so its standard deviation is $\sqrt6\,\sigma/h^2 = 0.24$ m/s², more than half of the true acceleration. A second derivative amplifies noise by $1/h^2$, not $1/h$.
+(c) $v(0) \approx (-3\cdot0 + 4\cdot0.052 - 0.108)/0.2 = 0.50$ m/s.
+
+(d) The errors are $\tfrac{h^2}{6}f'''$, $\tfrac{h^2}{12}f^{(4)}$ and $-\tfrac{h^2}{3}f'''$. For a quadratic, $f''' = f^{(4)} = 0$, so the formulas are exact. (Indeed $x = 0.5t + 0.2t^2$, with $v = 0.5 + 0.4t$ and $a = 0.4$.)
+
+(e) For independent errors, $\operatorname{Var}(\sum_i c_i e_i) = \sigma^2\sum_i c_i^2$. The centered velocity has coefficients $\pm\tfrac1{2h}$, so its standard deviation is $\sigma\sqrt2/(2h) = \sigma/(\sqrt2\,h) = 0.0071$ m/s.
+
+(f) By the same variance formula, the second difference has coefficients $1, -2, 1$ divided by $h^2$, so its standard deviation is $\sqrt6\,\sigma/h^2 = 0.24$ m/s², more than half of the true acceleration. A second derivative amplifies noise by $1/h^2$, not $1/h$.
 
 </details>
 
@@ -700,23 +787,47 @@ So the work to stretch the chain to $s = 0.8$ is $W = L_c\,\dfrac{kT}{P}\display
 |:--|:--|:--|:--|:--|:--|
 | $f(s)$ | 0 | 0.3406 | 0.8444 | 1.9125 | 6.8000 |
 
-(a) Compute the trapezoid estimates $T_2$ ($h = 0.4$) and $T_4$ ($h = 0.2$) of $\int_0^{0.8}f\,ds$, and Simpson's estimate $S_4$.
+(a) Compute the trapezoid estimates $T_2$ ($h = 0.4$) and $T_4$ ($h = 0.2$) of $\int_0^{0.8}f\,ds$.
 
-(b) Apply Richardson extrapolation [[eq:richardson]] with $p = 2$ to $T_2$ and $T_4$, and use it to estimate the error of $T_4$. $f$ is convex. Is the sign of your estimate consistent with [[thm:quad-composite]]?
+(b) Compute Simpson's estimate $S_4$.
 
-(c) Integrate $f$ exactly. How large are the true errors of $T_4$ and $S_4$, and why does the estimate of (b) fall short? (Compare $f''(s) = \tfrac32(1 - s)^{-4}$ at the two ends.) For a chain with $L_c = 1$ µm and $P = 1$ nm, $L_c\,kT/P = 1000\,kT$: how much work is that?
+(c) Apply Richardson extrapolation [[eq:richardson]] with $p = 2$ to $T_2$ and $T_4$.
+
+(d) Use the extrapolation of (c) to estimate the error of $T_4$.
+
+(e) The function $f$ is convex. Is the sign of your estimate in (d) consistent with [[thm:quad-composite]]?
+
+(f) Integrate $f$ exactly.
+
+(g) Using (f), how large are the true errors of $T_4$ and $S_4$?
+
+(h) Why does the estimate of (d) fall short? (Compare $f''(s) = \tfrac32(1 - s)^{-4}$ at the two ends.)
+
+(i) For a chain with $L_c = 1$ µm and $P = 1$ nm, the prefactor is $L_c\,kT/P = 1000\,kT$. What is the work $W$ then?
 
 <details><summary>Solution</summary>
 
-(a) $T_2 = 0.4\,(0/2 + 0.8444 + 6.8/2) = 1.6978$. $T_4 = 0.2\,(0/2 + 0.3406 + 0.8444 + 1.9125 + 6.8/2) = 1.2995$. $S_4 = \tfrac{0.2}{3}\,(0 + 4\cdot0.3406 + 2\cdot0.8444 + 4\cdot1.9125 + 6.8) = 1.1667$.
+(a) $T_2 = 0.4\,(0/2 + 0.8444 + 6.8/2) = 1.6978$. $T_4 = 0.2\,(0/2 + 0.3406 + 0.8444 + 1.9125 + 6.8/2) = 1.2995$.
 
-(b) $T_4 + (T_4 - T_2)/3 = 1.2995 - 0.1328 = 1.1667$, which is $S_4$ again (Richardson with $p = 2$ on the trapezoid rule is always Simpson's rule). The estimated error of $T_4$ is $(T_4 - T_2)/3 \approx -0.133$: the exact value is smaller. For convex $f$, the theorem gives exact minus $T$ equal to $-\tfrac{b-a}{12}h^2f''(\xi) < 0$, so the trapezoid rule overestimates. The signs agree.
+(b) $S_4 = \tfrac{0.2}{3}\,(0 + 4\cdot0.3406 + 2\cdot0.8444 + 4\cdot1.9125 + 6.8) = 1.1667$.
 
-(c) An antiderivative is $\dfrac{1}{4(1 - s)} - \dfrac s4 + \dfrac{s^2}{2}$, so the integral is $(1.25 - 0.2 + 0.32) - 0.25 = 1.12$. The true errors are $1.12 - 1.2995 \approx -0.180$ for $T_4$ and $1.12 - 1.1667 \approx -0.047$ for $S_4$. The estimate $-0.133$ has the right sign but is too small, because it assumes the error is $Ch^2$ with the *same* $C$ at $h = 0.4$ and $0.2$. Here $f'' = 1.5$ at $s = 0$ but $1.5/0.2^4 = 937.5$ at $s = 0.8$: $f$ has a pole at $s = 1$, and with $h = 0.4$ the step is not small compared with the distance to it. (With finer steps the trapezoid errors shrink by $3.2$, $3.6$ and $3.9$ as $h$ halves, approaching the $4$ that the theory predicts.) The work is $1.12 \times 1000\,kT = 1120\,kT$, about $4.6\times10^{-18}$ J at room temperature, where $kT \approx 4.1\times10^{-21}$ J.
+(c) $T_4 + (T_4 - T_2)/3 = 1.2995 - 0.1328 = 1.1667$, which is $S_4$ again (Richardson with $p = 2$ on the trapezoid rule is always Simpson's rule).
+
+(d) The estimated error of $T_4$ is $(T_4 - T_2)/3 \approx -0.133$: the exact value is smaller.
+
+(e) For convex $f$, the theorem gives exact minus $T$ equal to $-\tfrac{b-a}{12}h^2f''(\xi) < 0$, so the trapezoid rule overestimates. The signs agree.
+
+(f) An antiderivative is $\dfrac{1}{4(1 - s)} - \dfrac s4 + \dfrac{s^2}{2}$, so the integral is $(1.25 - 0.2 + 0.32) - 0.25 = 1.12$.
+
+(g) The true errors are $1.12 - 1.2995 \approx -0.180$ for $T_4$ and $1.12 - 1.1667 \approx -0.047$ for $S_4$.
+
+(h) The estimate $-0.133$ has the right sign but is too small, because it assumes the error is $Ch^2$ with the *same* $C$ at $h = 0.4$ and $0.2$. Here $f'' = 1.5$ at $s = 0$ but $1.5/0.2^4 = 937.5$ at $s = 0.8$: $f$ has a pole at $s = 1$, and with $h = 0.4$ the step is not small compared with the distance to it. (With finer steps the trapezoid errors shrink by $3.2$, $3.6$ and $3.9$ as $h$ halves, approaching the $4$ that the theory predicts.)
+
+(i) The work is $1.12 \times 1000\,kT = 1120\,kT$, about $4.6\times10^{-18}$ J at room temperature, where $kT \approx 4.1\times10^{-21}$ J.
 
 </details>
 
-**Problem 3 (Astronomy: the energy of a stellar flare).** During a flare, a star's luminosity rises above its usual level. The extra luminosity, in units of $10^{21}$ W, is sampled every 2 minutes (hypothetical data): $0, 6, 4, 2, 1$. The energy of the flare is the integral of the extra luminosity over time. A student wrote this function and tested it.
+**Problem 3 (Astronomy: the energy of a stellar flare).** During a flare, a star's luminosity rises above its usual level. The extra luminosity, in units of $10^{21}$ W, is sampled every 2 minutes (hypothetical data): $0, 6, 4, 2, 1$. The energy of the flare is the integral of the extra luminosity over time. A student wrote this function and tested it on $x^2$. Read the code and its printed output below.
 
 ```python
 import numpy as np
@@ -736,19 +847,35 @@ print(simpson(x**2, 0.5))      # the exact integral is 8/3
 2.1666666666666665
 ```
 
-(a) Simpson's rule should be exact for $x^2$. Find the bug, write the corrected lines, and check by hand that the corrected rule gives $8/3$.
+(a) Simpson's rule should be exact for $x^2$. Find the bug.
 
-(b) With the corrected rule, compute the flare's energy in joules. Compare it with the trapezoid rule on the same samples.
+(b) Write the corrected lines.
 
-(c) The two estimates differ by about 9%. What does that suggest about the 2-minute sampling, and what would you do to check the answer?
+(c) Check by hand that the corrected rule gives $8/3$.
+
+(d) With the corrected rule, compute the flare's energy in joules.
+
+(e) Compute the energy with the trapezoid rule on the same samples, and compare it with (d).
+
+(f) The two estimates differ by about 9%. What does that suggest about the 2-minute sampling?
+
+(g) What would you do to check the answer?
 
 <details><summary>Solution</summary>
 
-(a) The weights are swapped: the odd-numbered samples need weight 4, and the even-numbered inner samples weight 2. The corrected lines are `w[1:-1:2] = 4` and `w[2:-1:2] = 2`. By hand, $\tfrac{0.5}{3}(0 + 4\cdot0.25 + 2\cdot1 + 4\cdot2.25 + 4) = \tfrac{0.5}{3}\cdot16 = \tfrac83$. (The buggy version gives $\tfrac{0.5}{3}(0 + 0.5 + 4 + 4.5 + 4) = \tfrac{0.5}{3}\cdot 13 = 2.1667$.)
+(a) The weights are swapped: the odd-numbered samples need weight 4, and the even-numbered inner samples weight 2.
 
-(b) $h = 120$ s. Simpson: $\tfrac{120}{3}(0 + 4\cdot6 + 2\cdot4 + 4\cdot2 + 1) = 40\cdot41 = 1640$, so the energy is $1.64\times10^{24}$ J. Trapezoid: $120\,(0 + 6 + 4 + 2 + 1/2) = 1500$, so $1.50\times10^{24}$ J.
+(b) The corrected lines are `w[1:-1:2] = 4` and `w[2:-1:2] = 2`.
 
-(c) For a smooth, well-resolved integrand the two rules agree much more closely, since their errors are $O(h^2)$ and $O(h^4)$. A 9% difference suggests that the fast rise of the flare, between the first two samples, is not resolved. The error formulas assume that the derivatives are moderate on the scale of $h$. Sample more often, or compare the estimates from every second sample with those from all samples, as in Richardson extrapolation.
+(c) By hand, $\tfrac{0.5}{3}(0 + 4\cdot0.25 + 2\cdot1 + 4\cdot2.25 + 4) = \tfrac{0.5}{3}\cdot16 = \tfrac83$. (The buggy version gives $\tfrac{0.5}{3}(0 + 0.5 + 4 + 4.5 + 4) = \tfrac{0.5}{3}\cdot 13 = 2.1667$.)
+
+(d) $h = 120$ s. Simpson: $\tfrac{120}{3}(0 + 4\cdot6 + 2\cdot4 + 4\cdot2 + 1) = 40\cdot41 = 1640$, so the energy is $1.64\times10^{24}$ J.
+
+(e) Trapezoid: $120\,(0 + 6 + 4 + 2 + 1/2) = 1500$, so $1.50\times10^{24}$ J, less than Simpson's estimate.
+
+(f) For a smooth, well-resolved integrand the two rules agree much more closely, since their errors are $O(h^2)$ and $O(h^4)$. A 9% difference suggests that the fast rise of the flare, between the first two samples, is not resolved. The error formulas assume that the derivatives are moderate on the scale of $h$.
+
+(g) Sample more often, or compare the estimates from every second sample with those from all samples, as in Richardson extrapolation.
 
 </details>
 
@@ -777,45 +904,71 @@ for n in [4, 16, 64, 256, 1024]:
  1024  0.0189  0.50
 ```
 
-(a) Why does the code use the midpoint rule and not the trapezoid rule? What does the third column measure, and why is it divided by $\log 4$?
+(a) Why does the code use the midpoint rule and not the trapezoid rule?
 
-(b) The midpoint rule is second order. Why is the observed order 0.5? Use the trend to estimate how many intervals would give an error of $10^{-6}$.
+(b) What does the third column measure?
 
-(c) Substitute $t = s^2$ and show that the integral becomes one that the midpoint rule computes exactly with $n = 1$.
+(c) Why does the formula for the third column divide by $\log 4$?
+
+(d) The midpoint rule is second order. Why is the observed order 0.5?
+
+(e) Use the trend in the table to estimate how many intervals would give an error of $10^{-6}$.
+
+(f) Substitute $t = s^2$ and show that the integral becomes one that the midpoint rule computes exactly with $n = 1$.
 
 <details><summary>Solution</summary>
 
-(a) The trapezoid rule needs $q(0)$, which is infinite. The midpoint rule never evaluates the end points. The third column is the observed order $p$: $n$ grows by a factor of 4 between rows, so $e \propto n^{-p}$ gives $p = \log(e_{\text{old}}/e_{\text{new}})/\log 4$.
+(a) The trapezoid rule needs $q(0)$, which is infinite. The midpoint rule never evaluates the end points.
 
-(b) The second-order error formula needs $q''$ continuous on $[0, 1]$, but $q''(t) = \tfrac34t^{-5/2}$ is unbounded near 0. The error is dominated by the first interval, and falls only like $n^{-1/2}$. From $e \approx 0.0189\sqrt{1024/n}$, an error of $10^{-6}$ needs $n \approx 1024\,(0.0189/10^{-6})^2 \approx 3.7\times10^{11}$ intervals, which is far too many.
+(b) The third column is the observed order $p$.
 
-(c) With $t = s^2$, $dt = 2s\,ds$, and $\int_0^1 t^{-1/2}\,dt = \int_0^1 s^{-1}\cdot 2s\,ds = \int_0^1 2\,ds$. The integrand is the constant 2, and every rule in this chapter, including the midpoint rule with $n = 1$, gives exactly 2. In general the substitution removes a $t^{-1/2}$ singularity at an end point.
+(c) The number of intervals $n$ grows by a factor of 4 between rows, so $e \propto n^{-p}$ gives $p = \log(e_{\text{old}}/e_{\text{new}})/\log 4$.
+
+(d) The second-order error formula needs $q''$ continuous on $[0, 1]$, but $q''(t) = \tfrac34t^{-5/2}$ is unbounded near 0. The error is dominated by the first interval, and falls only like $n^{-1/2}$.
+
+(e) From $e \approx 0.0189\sqrt{1024/n}$, an error of $10^{-6}$ needs $n \approx 1024\,(0.0189/10^{-6})^2 \approx 3.7\times10^{11}$ intervals, which is far too many.
+
+(f) With $t = s^2$, $dt = 2s\,ds$, and $\int_0^1 t^{-1/2}\,dt = \int_0^1 s^{-1}\cdot 2s\,ds = \int_0^1 2\,ds$. The integrand is the constant 2, and every rule in this chapter, including the midpoint rule with $n = 1$, gives exactly 2. In general the substitution removes a $t^{-1/2}$ singularity at an end point.
 
 </details>
 
-**Problem 5 (Chemistry: a reaction rate from concentration readings).** A spectrometer reads the concentration $c(t)$ of a reactant with an error of at most $\eta = 5\times10^{-4}$ mol/L. In this experiment $|c''| \le 4\times10^{-5}$ mol/(L s²) and $|c'''| \le 8\times10^{-7}$ mol/(L s³). (These bounds hold for a first-order decay $c = 0.10\,e^{-0.02t}$, hypothetical values.) The rate is $-c'(t)$, and readings can be taken at any time.
+**Problem 5 (Chemistry: a reaction rate from concentration readings).** A spectrometer reads the concentration $c(t)$ of a reactant with an error of at most $\eta = 5\times10^{-4}$ mol/L. In this experiment $|c''| \le 4\times10^{-5}$ mol/(L s²) and $|c'''| \le 8\times10^{-7}$ mol/(L s³). (These bounds hold for the hypothetical first-order decay $c = 0.10\,e^{-0.02t}$.) The rate is $-c'(t)$, and readings can be taken at any time.
 
-(a) Split the error into the truncation error of [[thm:quad-fd-error]] and two reading errors of at most $\eta$ each, divided by $h$ (as in the optional proof of [[thm:quad-fd-step]]), and show that the forward difference has error at most $\tfrac h2M_2 + 2\eta/h$, and find the step that minimizes this bound.
+(a) Show that the forward difference has error at most $\tfrac h2M_2 + 2\eta/h$, where $M_2$ is the bound on $|c''|$ given above. To do so, split the error into the truncation error of [[thm:quad-fd-error]] and two reading errors of at most $\eta$ each, divided by $h$, as in the optional proof of [[thm:quad-fd-step]].
 
-(b) Evaluate the best step and the bound at $t = 0$, and compare the bound with the true rate there, $0.02\cdot0.10 = 2\times10^{-3}$ mol/(L s).
+(b) Find the step that minimizes the bound of (a).
 
-(c) At $t = 20$ s you can use a centered difference. Find its best step and error bound, and compare with the rate there, $1.34\times10^{-3}$ mol/(L s).
+(c) Evaluate the best step and the bound at $t = 0$.
+
+(d) Compare the bound of (c) with the true rate at $t = 0$, $0.02\cdot0.10 = 2\times10^{-3}$ mol/(L s).
+
+(e) At $t = 20$ s you can use a centered difference. Find its best step and error bound.
+
+(f) Compare the bound of (e) with the rate at $t = 20$ s, $1.34\times10^{-3}$ mol/(L s).
 
 <details><summary>Solution</summary>
 
-(a) The computed quotient is $\big(c(h) + \delta_1 - c(0) - \delta_0\big)/h$. Its error is the truncation error $\tfrac h2c''(\xi)$, at most $\tfrac h2M_2$, plus $(\delta_1 - \delta_0)/h$, at most $2\eta/h$. Setting the derivative $\tfrac12M_2 - 2\eta/h^2$ to zero gives $h^* = 2\sqrt{\eta/M_2}$, and the bound there is $2\sqrt{\eta M_2}$.
+(a) The computed quotient is $\big(c(h) + \delta_1 - c(0) - \delta_0\big)/h$. Its error is the truncation error $\tfrac h2c''(\xi)$, at most $\tfrac h2M_2$, plus $(\delta_1 - \delta_0)/h$, at most $2\eta/h$.
 
-(b) $\eta/M_2 = 12.5$ s², so $h^* = 2\sqrt{12.5} \approx 7.1$ s. The bound is $2\sqrt{5\times10^{-4}\cdot4\times10^{-5}} = 2\sqrt{2\times10^{-8}} \approx 2.8\times10^{-4}$ mol/(L s), about 14% of the rate.
+(b) Setting the derivative $\tfrac12M_2 - 2\eta/h^2$ to zero gives $h^* = 2\sqrt{\eta/M_2}$, and the bound there is $2\sqrt{\eta M_2}$.
 
-(c) $h^* = (3\eta/M_3)^{1/3} = (1875)^{1/3} \approx 12.3$ s, and the bound is $\tfrac12M_3^{1/3}(3\eta)^{2/3} \approx 6.1\times10^{-5}$ mol/(L s), about 4.5% of the rate. With noisy readings, even the best step gives only one or two correct digits, much worse than with rounding errors alone.
+(c) $\eta/M_2 = 12.5$ s², so $h^* = 2\sqrt{12.5} \approx 7.1$ s. The bound is $2\sqrt{5\times10^{-4}\cdot4\times10^{-5}} = 2\sqrt{2\times10^{-8}} \approx 2.8\times10^{-4}$ mol/(L s).
+
+(d) The bound is about 14% of the rate.
+
+(e) $h^* = (3\eta/M_3)^{1/3} = (1875)^{1/3} \approx 12.3$ s, and the bound is $\tfrac12M_3^{1/3}(3\eta)^{2/3} \approx 6.1\times10^{-5}$ mol/(L s).
+
+(f) The bound is about 4.5% of the rate. With noisy readings, even the best step gives only one or two correct digits, much worse than with rounding errors alone.
 
 </details>
 
 **Problem 6 (Neuroscience: the charge carried by a synaptic current).** A synaptic current is modeled, on $0 \le t \le 4$ ms, by the hypothetical cubic $I(t) = 3t(4 - t)^2$ pA. The charge is $Q = \int_0^4 I\,dt$, in pA·ms, which is femtocoulombs (fC).
 
-(a) Compute $Q$ exactly. How many Gauss points does [[thm:quad-gauss]] say are needed to get it exactly?
+(a) Compute $Q$ exactly.
 
-(b) This code should apply the two-point Gauss rule, but it prints `32.0`. Find the bug and write the corrected line.
+(b) How many Gauss points does [[thm:quad-gauss]] say are needed to get $Q$ exactly?
+
+(c) This code should apply the two-point Gauss rule, but it prints `32.0`.
 
 ```python
 nodes, weights = np.polynomial.legendre.leggauss(2)
@@ -824,13 +977,21 @@ I = lambda t: 3 * t * (4 - t)**2          # pA, with t in ms
 print(gauss(I, 0, 4))
 ```
 
-(c) If the current were modeled by a polynomial of degree 4 instead, would the two-point rule still be exact? Justify your answer with the error for $x^4$ on $[-1, 1]$.
+Find the bug.
+
+(d) Write the corrected line.
+
+(e) If the current were modeled by a polynomial of degree 4 instead, would the two-point rule still be exact? Justify your answer with the error for $x^4$ on $[-1, 1]$.
 
 <details><summary>Solution</summary>
 
-(a) $I = 3(16t - 8t^2 + t^3)$, so $Q = 3\big(8t^2 - \tfrac83t^3 + \tfrac14t^4\big)\big|_0^4 = 3(128 - 170.67 + 64) = 64$ fC. The degree is 3, and $2n - 1 \ge 3$ needs $n = 2$ points.
+(a) $I = 3(16t - 8t^2 + t^3)$, so $Q = 3\big(8t^2 - \tfrac83t^3 + \tfrac14t^4\big)\big|_0^4 = 3(128 - 170.67 + 64) = 64$ fC.
 
-(b) The factor $dx = \tfrac{b-a}{2}\,dt$ from the change of interval is missing, so the result is too small by $\tfrac{b-a}{2} = 2$. The corrected line is
+(b) The degree is 3, and $2n - 1 \ge 3$ needs $n = 2$ points.
+
+(c) The factor $dx = \tfrac{b-a}{2}\,dt$ from the change of interval is missing, so the result is too small by $\tfrac{b-a}{2} = 2$.
+
+(d) The corrected line is
 
 ```python
 gauss = lambda f, a, b: (b - a) / 2 * np.sum(weights * f((a + b) / 2 + (b - a) / 2 * nodes))
@@ -838,11 +999,11 @@ gauss = lambda f, a, b: (b - a) / 2 * np.sum(weights * f((a + b) / 2 + (b - a) /
 
 which prints 64.0, up to rounding.
 
-(c) No. The two-point rule gives $\tfrac29$ for $\int_{-1}^1 x^4\,dx = \tfrac25$, an error of $\tfrac8{45}$, as part 3 of [[thm:quad-gauss]] predicts for degree $2n = 4$. By the last sentence of part 3, no polynomial of degree exactly 4 is integrated exactly by the two-point rule. Three points would be exact.
+(e) No. The two-point rule gives $\tfrac29$ for $\int_{-1}^1 x^4\,dx = \tfrac25$, an error of $\tfrac8{45}$, as part 3 of [[thm:quad-gauss]] predicts for degree $2n = 4$. By the last sentence of part 3, no polynomial of degree exactly 4 is integrated exactly by the two-point rule. Three points would be exact.
 
 </details>
 
-**Problem 7 (Biology: the volume of a cell nucleus).** A nucleus is modeled as an ellipsoid with semi-axes $a = 4$, $b = 3$ and $c = 2$ micrometers (hypothetical values). Its volume is estimated by hit-or-miss Monte Carlo: draw points uniformly in the box $[-a, a]\times[-b, b]\times[-c, c]$ and count the fraction inside. The exact volume is $\tfrac43\pi abc \approx 100.53$ µm³.
+**Problem 7 (Biology: the volume of a cell nucleus).** A nucleus is modeled as an ellipsoid with semi-axes $a = 4$, $b = 3$ and $c = 2$ micrometers (hypothetical values). Its volume is estimated by hit-or-miss Monte Carlo: draw points uniformly in the box $[-a, a]\times[-b, b]\times[-c, c]$ and count the fraction inside. The exact volume is $\tfrac43\pi abc \approx 100.53$ µm³. Read the code below and its printed output.
 
 ```python
 import numpy as np
@@ -863,19 +1024,76 @@ for N in [100, 10_000, 1_000_000]:
   1000000    100.54    0.10
 ```
 
-(a) Here $f$ is 1 inside the ellipsoid and 0 outside. Let $p$ be the fraction of the box inside the ellipsoid. Show that $\sigma_f^2 = p(1 - p)$, and use [[thm:quad-mc]] to write the standard error of the estimate.
+(a) Here $f$ is 1 inside the ellipsoid and 0 outside. Let $p$ be the fraction of the box inside the ellipsoid. Show that $\sigma_f^2 = p(1 - p)$.
 
-(b) Show that $p = \pi/6$ for every $a$, $b$ and $c$. Compute the standard error for $N = 10^4$, and the number of points needed for a standard error of 0.1 µm³.
+(b) Use (a) and [[thm:quad-mc]] to write the standard error of the estimate.
 
-(c) Is each line of the output consistent with the exact volume? What does the table show about the cost of each extra digit?
+(c) Show that $p = \pi/6$ for every $a$, $b$ and $c$.
+
+(d) Compute the standard error for $N = 10^4$.
+
+(e) Compute the number of points needed for a standard error of 0.1 µm³.
+
+(f) Is each line of the output consistent with the exact volume?
+
+(g) What does the table show about the cost of each extra digit?
 
 <details><summary>Solution</summary>
 
-(a) $\mu_f = p$, and $f^2 = f$, so $\sigma_f^2 = \tfrac1V\int f^2\,dV - \mu_f^2 = p - p^2 = p(1 - p)$. The standard error is $V\sqrt{p(1 - p)/N}$, where $V = 8abc$ is the volume of the box.
+(a) $\mu_f = p$, and $f^2 = f$, so $\sigma_f^2 = \tfrac1V\int f^2\,dV - \mu_f^2 = p - p^2 = p(1 - p)$.
 
-(b) $p = \tfrac43\pi abc/(8abc) = \pi/6 \approx 0.5236$, so $p(1 - p) \approx 0.2494$. With $V = 192$ µm³ and $N = 10^4$, the standard error is $192\sqrt{0.2494}/100 \approx 0.96$ µm³, which matches the printed value. A standard error of 0.1 needs $N = 192^2\cdot0.2494/0.1^2 \approx 9.2\times10^5$ points.
+(b) The standard error is $V\sqrt{p(1 - p)/N}$, where $V = 8abc$ is the volume of the box.
 
-(c) The errors are $14.1$, $0.87$ and $0.01$ µm³, that is, about 1.5, 0.9 and 0.1 standard errors. All are consistent with the exact value. Each factor of 100 in $N$ divides the standard error by 10, so each extra digit costs 100 times as many points.
+(c) $p = \tfrac43\pi abc/(8abc) = \pi/6 \approx 0.5236$.
+
+(d) From (c), $p(1 - p) \approx 0.2494$. With $V = 192$ µm³ and $N = 10^4$, the standard error is $192\sqrt{0.2494}/100 \approx 0.96$ µm³, which matches the printed value.
+
+(e) A standard error of 0.1 needs $N = 192^2\cdot0.2494/0.1^2 \approx 9.2\times10^5$ points.
+
+(f) The errors are $14.1$, $0.87$ and $0.01$ µm³, that is, about 1.5, 0.9 and 0.1 standard errors. All are consistent with the exact value.
+
+(g) Each factor of 100 in $N$ divides the standard error by 10, so each extra digit costs 100 times as many points.
+
+</details>
+
+**Problem 8 (Geophysics: acceleration from a GPS station).** A GPS receiver records the height $f(t)$ of a point on the ground every $h$ seconds, and its acceleration is $f''(t)$. Two formulas are available:
+
+$$ C = \frac{f(t+h) - 2f(t) + f(t-h)}{h^2}, \qquad B = \frac{f(t+2h) - 2f(t+h) + f(t)}{h^2}. $$
+
+The formula $B$ uses only readings at $t$ and later. A student expanded both with SymPy, as in the section [Let the computer do the algebra](#symbolic), and the code printed
+
+```
+h**2*Derivative(f(x), (x, 4))/12 + Derivative(f(x), (x, 2))
+7*h**2*Derivative(f(x), (x, 4))/12 + h*Derivative(f(x), (x, 3)) + Derivative(f(x), (x, 2))
+```
+
+for $C$ and $B$, in that order.
+
+(a) From the printed output, give the leading error term and the order of each formula.
+
+(b) Using Taylor series, show that $f(t+2h) - 2f(t+h) + f(t) = h^2f''(t) + h^3f'''(t) + O(h^4)$, which confirms the $h$ term of $B$.
+
+(c) For $f(t) = t^3$ at $t = 1$ with $h = 0.1$, compute the errors of $C$ and $B$.
+
+(d) Compare each error with the leading error term from (a).
+
+(e) Explain why a station that reports the acceleration at its newest reading cannot use $C$.
+
+(f) The mirror image of $B$ is $\big(f(t) - 2f(t-h) + f(t-2h)\big)/h^2$, which uses the newest reading and the two before it. What is its leading error term?
+
+<details><summary>Solution</summary>
+
+(a) $C = f'' + \tfrac{h^2}{12}f^{(4)} + \cdots$: error $\tfrac{h^2}{12}f^{(4)}$, order 2. $B = f'' + hf''' + \cdots$: error $hf'''$, order 1.
+
+(b) $f(t+h) = f + hf' + \tfrac{h^2}{2}f'' + \tfrac{h^3}{6}f''' + O(h^4)$ and $f(t+2h) = f + 2hf' + 2h^2f'' + \tfrac43h^3f''' + O(h^4)$. Then $f(t+2h) - 2f(t+h) + f(t)$ has $f$-coefficient $1 - 2 + 1 = 0$, $f'$-coefficient $(2 - 2)h = 0$, $f''$-coefficient $(2 - 1)h^2 = h^2$ and $f'''$-coefficient $(\tfrac43 - \tfrac13)h^3 = h^3$.
+
+(c) The exact value is $f''(1) = 6$. $C = (1.331 - 2 + 0.729)/0.01 = 6.0$, with error 0. $B = (1.728 - 2.662 + 1)/0.01 = 6.6$, with error $0.6$.
+
+(d) For a cubic $f^{(4)} = 0$, so the error term of $C$ is zero, as observed. The error term of $B$ is $hf''' = 0.1 \cdot 6 = 0.6$, exactly the observed error, since its next term, $\tfrac{7h^2}{12}f^{(4)}$, is also zero.
+
+(e) $C$ needs the reading at $t + h$, which does not exist yet when $t$ is the newest time.
+
+(f) Replace $h$ by $-h$ in $B$: the error becomes $-hf'''$, so the formula is still first order. The station accepts a first-order error in exchange for an answer now.
 
 </details>
 

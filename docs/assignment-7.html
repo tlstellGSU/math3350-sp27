@@ -99,8 +99,13 @@ p_true = np.array([10.0, 5.0])                    # V (prey per day) and K (prey
 v_obs = holling(p_true, S) + rng.normal(0, 0.3, S.size)
 fit = least_squares(lambda p: holling(p, S) - v_obs, x0=[5, 1])</code></pre>
 <p>For each part, add a heading, copy any starter code and check cell shown with it, and write your answer. Then continue in the same notebook with the <a href="#chapter-8">Chapter 8 parts</a>, and submit the one <code>.ipynb</code> file in iCollege.</p>
-<p><strong>Part 1. Gradient descent with a line search.</strong> Complete <code>descent(f, grad, x0, tol, max_iter)</code>, which is <a href="07-optimization.html#alg-descent">Algorithm 7.2</a> with <span class="math inline">\(c = \tfrac12\)</span>. Each step starts with <span class="math inline">\(\alpha = 1\)</span> and halves it until <span class="math display">\[ f(\mathbf x - \alpha\nabla f) \le f(\mathbf x) - \tfrac{\alpha}{2}\,\|\nabla f\|^2. \]</span> The loop and the stopping test are written for you. Fill in the two <code># TODO</code> lines.</p>
-<pre class="python live exercise"><code>def descent(f, grad, x0, tol=1e-6, max_iter=50_000):
+<p><strong>Part 1. Gradient descent with a line search.</strong></p>
+<p>The function <code>descent(f, grad, x0, tol, max_iter)</code> below is <a href="07-optimization.html#alg-descent">Algorithm 7.2</a> with <span class="math inline">\(c = \tfrac12\)</span>. Each step starts with <span class="math inline">\(\alpha = 1\)</span> and halves it until <span class="math display">\[ f(\mathbf x - \alpha\nabla f) \le f(\mathbf x) - \tfrac{\alpha}{2}\,\|\nabla f\|^2. \]</span> The loop and the stopping test are written for you.</p>
+<ol type="a">
+<li><em>Code.</em> Complete <code>descent</code> by filling in the two <code># TODO</code> lines.</li>
+</ol>
+<pre class="python live exercise"><code># Part 1(a): your code
+def descent(f, grad, x0, tol=1e-6, max_iter=50_000):
     &quot;&quot;&quot;Gradient descent with backtracking. Returns (x, steps).&quot;&quot;&quot;
     x = np.array(x0, dtype=float)
     for k in range(max_iter):
@@ -125,9 +130,16 @@ except RuntimeError:
 else:
     raise AssertionError(&quot;expected a RuntimeError after max_iter steps&quot;)
 print(f&quot;All checks passed. Rosenbrock took {nr} steps.&quot;)</code></pre>
-<p>On Rosenbrock’s function from <span class="math inline">\((-1.2, 1)\)</span> with <code>tol=1e-5</code>, you should find about 1,450 steps; BFGS in <code>minimize</code> needs about 30. <strong>Question:</strong> why does gradient descent need so many steps on this function? (Hint: the minimum lies at the bottom of a long, narrow, curved valley.)</p>
-<p><strong>Part 2. Model-driven: the shape of a small cluster.</strong> Two atoms at distance <span class="math inline">\(r\)</span> have the Lennard-Jones energy <span class="math inline">\(E(r) = r^{-12} - 2r^{-6}\)</span>, which is lowest at <span class="math inline">\(r = 1\)</span>, with <span class="math inline">\(E = -1\)</span>. The total energy of a cluster is the sum over all pairs of atoms. Find the lowest energy of <strong>four</strong> atoms in three dimensions by <a href="07-optimization.html#alg-multistart">Algorithm 7.6</a> with 20 random starts. Fill in the <code># TODO</code> lines.</p>
-<pre class="python live exercise"><code>from itertools import combinations
+<ol start="2" type="a">
+<li><em>Explain.</em> On Rosenbrock’s function from <span class="math inline">\((-1.2, 1)\)</span> with <code>tol=1e-5</code>, you should find about 1,450 steps; BFGS in <code>minimize</code> needs about 30. Why does gradient descent need so many steps on this function? (Hint: the minimum lies at the bottom of a long, narrow, curved valley.)</li>
+</ol>
+<p><strong>Part 2. Model-driven: the shape of a small cluster.</strong></p>
+<p>Two atoms at distance <span class="math inline">\(r\)</span> have the Lennard-Jones energy <span class="math inline">\(E(r) = r^{-12} - 2r^{-6}\)</span>, which is lowest at <span class="math inline">\(r = 1\)</span>, with <span class="math inline">\(E = -1\)</span>. The total energy of a cluster is the sum over all pairs of atoms.</p>
+<ol type="a">
+<li><em>Code.</em> Fill in the <code># TODO</code> lines, so that the cell finds the lowest energy of <strong>four</strong> atoms in three dimensions by <a href="07-optimization.html#alg-multistart">Algorithm 7.6</a> with 20 random starts.</li>
+</ol>
+<pre class="python live exercise"><code># Part 2(a): your code
+from itertools import combinations
 
 def lj_energy(z):
     &quot;&quot;&quot;Total Lennard-Jones energy. z lists the coordinates x1, y1, z1, x2, y2, z2, ...&quot;&quot;&quot;
@@ -150,9 +162,16 @@ low = min(energies)
 print(f&quot;lowest energy {low:.4f}, reached by {sum(abs(e - low) &lt; 1e-4 for e in energies)} of 20 starts&quot;)
 q = best.x.reshape(4, 3)
 print(&quot;the six distances:&quot;, np.round([np.linalg.norm(q[i] - q[j]) for i, j in combinations(range(4), 2)], 3))</code></pre>
-<p>You should find a lowest energy of <span class="math inline">\(-6\)</span>, reached by most of the starts. <strong>Question:</strong> what shape do the four atoms form? (Hint: there are six pairs, and each contributes at least <span class="math inline">\(-1\)</span>.)</p>
-<p><strong>Part 3. Data-driven: too little data.</strong> First complete <code>standard_errors(q, m)</code>, which returns the standard errors of a fit <code>q</code> from <code>least_squares</code> with <span class="math inline">\(m\)</span> data points and <span class="math inline">\(n = 2\)</span> parameters, using <a href="07-optimization.html#eq-nonlinear-cov">(7.12)</a>. (Remember that <code>q.cost</code> is half the sum of squares.)</p>
-<pre class="python live exercise"><code>def standard_errors(q, m):
+<ol start="2" type="a">
+<li><em>Explain.</em> You should find a lowest energy of <span class="math inline">\(-6\)</span>, reached by most of the starts. What shape do the four atoms form? (Hint: there are six pairs, and each contributes at least <span class="math inline">\(-1\)</span>.)</li>
+</ol>
+<p><strong>Part 3. Data-driven: too little data.</strong></p>
+<p>The function <code>standard_errors(q, m)</code> below returns the standard errors of a fit <code>q</code> from <code>least_squares</code> with <span class="math inline">\(m\)</span> data points and <span class="math inline">\(n = 2\)</span> parameters. The rest of the cell prints them for the start cell’s fit to all eight points, and for a fit to the three smallest densities only.</p>
+<ol type="a">
+<li><em>Code.</em> Complete <code>standard_errors(q, m)</code>, using <a href="07-optimization.html#eq-nonlinear-cov">(7.14)</a>. (Remember that <code>q.cost</code> is half the sum of squares.)</li>
+</ol>
+<pre class="python live exercise"><code># Part 3(a): your code
+def standard_errors(q, m):
     &quot;&quot;&quot;Standard errors of the parameters of a least_squares result q, from m data points.&quot;&quot;&quot;
     sigma2 = ...    # TODO: the estimate of sigma^2, with m - n = m - 2
     cov = ...       # TODO: sigma2 times the inverse of J^T J, where J = q.jac
@@ -166,9 +185,11 @@ print(&quot;S &lt;= 2 only: &quot;, np.round(small.x, 2), &quot;±&quot;, np.rou
 <pre class="python live check"><code>se = standard_errors(fit, S.size)
 assert np.allclose(se, [0.1823, 0.3432], atol=2e-4), se
 print(&quot;All checks passed.&quot;)</code></pre>
-<p>With all eight points you should find <span class="math inline">\(V = 10.30 \pm 0.18\)</span> and <span class="math inline">\(K = 5.72 \pm 0.34\)</span>. With only <span class="math inline">\(S \le 2\)</span> you should find <span class="math inline">\(V = 7.60 \pm 1.38\)</span> and <span class="math inline">\(K = 3.45 \pm 0.90\)</span>. <strong>Question:</strong> why can three measurements at small <span class="math inline">\(S\)</span> not pin down <span class="math inline">\(V\)</span> and <span class="math inline">\(K\)</span> separately? (Hint: when <span class="math inline">\(S\)</span> is much smaller than <span class="math inline">\(K\)</span>, <span class="math inline">\(VS/(K + S) \approx (V/K)\,S\)</span>.)</p>
+<ol start="2" type="a">
+<li><em>Explain.</em> With all eight points you should find <span class="math inline">\(V = 10.30 \pm 0.18\)</span> and <span class="math inline">\(K = 5.72 \pm 0.34\)</span>. With only <span class="math inline">\(S \le 2\)</span> you should find <span class="math inline">\(V = 7.60 \pm 1.38\)</span> and <span class="math inline">\(K = 3.45 \pm 0.90\)</span>. Why can three measurements at small <span class="math inline">\(S\)</span> not pin down <span class="math inline">\(V\)</span> and <span class="math inline">\(K\)</span> separately? (Hint: when <span class="math inline">\(S\)</span> is much smaller than <span class="math inline">\(K\)</span>, <span class="math inline">\(VS/(K + S) \approx (V/K)\,S\)</span>.)</li>
+</ol>
 <h2 id="chapter-8">Chapter 8 parts</h2>
-<p>Continue in the same notebook. Add the cell below before Part 4; it loads the parts of <a href="08-odes.html">Chapter 8</a> that these parts use.</p>
+<p>Continue in the same notebook. Add the cell below before Part 4. It loads the parts of <a href="08-odes.html">Chapter 8</a> that these parts use.</p>
 <pre class="python live start"><code># Libraries and code from Chapter 8
 import numpy as np
 import matplotlib.pyplot as plt
@@ -222,8 +243,13 @@ N_school = 763
 def residuals(p, t, data):
     beta, gamma, I_init = p
     return simulate_sir(beta, gamma, N_school, I_init, t)[1] - data</code></pre>
-<p><strong>Part 4. Heun and RK4.</strong> Complete <code>heun</code> and <code>rk4</code> from <a href="08-odes.html#eq-heun">(8.7)</a> and <a href="08-odes.html#eq-rk4">(8.8)</a>. The time grid, the array and the loop are the same as in <code>euler</code>; fill in the <code># TODO</code> lines inside the loop. Each slope is computed with <code>np.asarray(f(t[k], y[k], *args))</code>, as in <code>euler</code>, so the functions work for numbers <em>and</em> vectors.</p>
-<pre class="python live exercise"><code>def heun(f, t0, t_end, y0, h, args=()):
+<p><strong>Part 4. Heun and RK4.</strong></p>
+<p>The functions <code>heun</code> and <code>rk4</code> below follow <a href="08-odes.html#eq-heun">(8.7)</a> and <a href="08-odes.html#eq-rk4">(8.8)</a>. The time grid, the array and the loop are the same as in <code>euler</code>. Each slope is computed with <code>np.asarray(f(t[k], y[k], *args))</code>, as in <code>euler</code>, so the functions work for numbers <em>and</em> vectors.</p>
+<ol type="a">
+<li><em>Code.</em> Complete <code>heun</code> and <code>rk4</code> by filling in the <code># TODO</code> lines inside the loops.</li>
+</ol>
+<pre class="python live exercise"><code># Part 4(a): your code
+def heun(f, t0, t_end, y0, h, args=()):
     &quot;&quot;&quot;Heun&#39;s method for y&#39; = f(t, y, *args). Same interface as euler.&quot;&quot;&quot;
     t = time_grid(t0, t_end, h)
     y0 = np.asarray(y0, dtype=float)
@@ -260,9 +286,16 @@ assert abs(rk4(lambda t, y: t**3, 0, 1, 0.0, 0.25)[1][-1] - 0.25) &lt; 1e-12, &q
 print(&quot;All checks passed.&quot;)
 print(f&quot;Heun, h = 0.25: error {max_error(heun, 0.25):.1e}&quot;)
 print(f&quot;RK4,  h = 0.5:  error {max_error(rk4, 0.5):.1e}&quot;)</code></pre>
-<p>On <span class="math inline">\([0, 10]\)</span>, Heun with <span class="math inline">\(h = 0.25\)</span> and RK4 with <span class="math inline">\(h = 0.5\)</span> both use 80 evaluations of <span class="math inline">\(f\)</span>. You should find errors of about <span class="math inline">\(2.5\times10^{-2}\)</span> and <span class="math inline">\(6.3\times10^{-4}\)</span>. <strong>Question:</strong> each RK4 step costs twice as much as a Heun step. Why does RK4 still win at equal cost?</p>
-<p><strong>Part 5. Conservation is not accuracy.</strong> Run Euler’s method on the SIR model with the very large step <span class="math inline">\(h = 5\)</span> days, and compare it with an accurate solution from <code>simulate_sir</code>. Fill in the two <code># TODO</code> lines.</p>
-<pre class="python live exercise"><code>N = 1e6
+<ol start="2" type="a">
+<li><em>Explain.</em> On <span class="math inline">\([0, 10]\)</span>, Heun with <span class="math inline">\(h = 0.25\)</span> and RK4 with <span class="math inline">\(h = 0.5\)</span> both use 80 evaluations of <span class="math inline">\(f\)</span>. You should find errors of about <span class="math inline">\(2.5\times10^{-2}\)</span> and <span class="math inline">\(6.3\times10^{-4}\)</span>. Each RK4 step costs twice as much as a Heun step. Why does RK4 still win at equal cost?</li>
+</ol>
+<p><strong>Part 5. Model-driven: conservation is not accuracy.</strong></p>
+<p>The cell below runs Euler’s method on the SIR model with the very large step <span class="math inline">\(h = 5\)</span> days, and compares it with an accurate solution from <code>simulate_sir</code>.</p>
+<ol type="a">
+<li><em>Code.</em> Fill in the two <code># TODO</code> lines.</li>
+</ol>
+<pre class="python live exercise"><code># Part 5(a): your code
+N = 1e6
 t, y = euler(sir_rhs, 0, 100, [N - 100, 100, 0], 5.0, args=(0.35, 0.10, N))
 S_ref, I_ref, R_ref = simulate_sir(0.35, 0.10, N, 100, t)
 
@@ -274,9 +307,16 @@ plt.figure()
 plt.plot(t, y[:, 1], &quot;o-&quot;, label=&quot;Euler, h = 5&quot;)
 plt.plot(t, I_ref, &quot;k--&quot;, label=&quot;accurate&quot;)
 plt.xlabel(&quot;time (days)&quot;); plt.ylabel(&quot;infected&quot;); plt.legend(); plt.tight_layout(); plt.show()</code></pre>
-<p>You should find a conservation error below <span class="math inline">\(10^{-9}\)</span> people (rounding only), but an error in <span class="math inline">\(I\)</span> of about 330,000 people. <strong>Question:</strong> why does Euler’s method keep <span class="math inline">\(S + I + R = N\)</span> at every step, however large <span class="math inline">\(h\)</span> is? (Hint: add up the three components of <code>sir_rhs</code>.)</p>
-<p><strong>Part 6. Predict before the peak.</strong> The school data peak on day 5. Fit the SIR model to the first <span class="math inline">\(n\)</span> days only, for <span class="math inline">\(n = 5, 6, 7, 8\)</span> and 14, and predict the height and day of the peak. The fit is the one from <a href="08-odes.html#influenza">the chapter</a>; fill in the <code># TODO</code> so that it uses only <code>days[:n]</code> and <code>in_bed[:n]</code>.</p>
-<pre class="python live exercise"><code>tt = np.linspace(0, 13, 300)
+<ol start="2" type="a">
+<li><em>Explain.</em> You should find a conservation error below <span class="math inline">\(10^{-9}\)</span> people (rounding only), but an error in <span class="math inline">\(I\)</span> of about 330,000 people. Why does Euler’s method keep <span class="math inline">\(S + I + R = N\)</span> at every step, however large <span class="math inline">\(h\)</span> is? (Hint: add up the three components of <code>sir_rhs</code>.)</li>
+</ol>
+<p><strong>Part 6. Data-driven: predicting before the peak.</strong></p>
+<p>The school data peak on day 5. The cell below fits the SIR model to the first <span class="math inline">\(n\)</span> days only, for <span class="math inline">\(n = 5, 6, 7, 8\)</span> and 14, and predicts the height and day of the peak. The fit is the one from <a href="08-odes.html#influenza">the chapter</a>.</p>
+<ol type="a">
+<li><em>Code.</em> Fill in the <code># TODO</code> so that the fit uses only <code>days[:n]</code> and <code>in_bed[:n]</code>.</li>
+</ol>
+<pre class="python live exercise"><code># Part 6(a): your code
+tt = np.linspace(0, 13, 300)
 for n in [5, 6, 7, 8, 14]:
     q = least_squares(residuals, x0=[1.5, 0.5, 2.0], args=...,    # TODO: the first n days and counts
                       bounds=([0, 0.01, 0.01], [10, 5, 50]), x_scale=[1, 0.5, 2])
@@ -284,15 +324,23 @@ for n in [5, 6, 7, 8, 14]:
     I_pred = simulate_sir(beta, gamma, N_school, I_init, tt)[1]
     print(f&quot;{n:2d} days: beta = {beta:.2f}, gamma = {gamma:.2f}, R0 = {beta / gamma:6.2f}, &quot;
           f&quot;peak {I_pred.max():.0f} boys on day {tt[I_pred.argmax()]:.1f}&quot;)</code></pre>
-<p>From 6 days on you should find a peak of about 300 boys near day 5, close to the observed 298. With 5 days, <span class="math inline">\(\gamma\)</span> runs into its lower bound <span class="math inline">\(0.01\)</span>, and the predicted peak is far too high. <strong>Question:</strong> why can the first five days not pin down <span class="math inline">\(\beta\)</span> and <span class="math inline">\(\gamma\)</span> separately? (Hint: while <span class="math inline">\(S \approx N\)</span>, <span class="math inline">\(dI/dt \approx (\beta - \gamma)\,I\)</span>.)</p>
-<p><strong>Part 7. Theory.</strong> Heun’s method <a href="08-odes.html#eq-heun">(8.7)</a> is a one-step method with increment function <span class="math display">\[ \Psi(t, y; h) = \tfrac12\Big(f(t, y) + f\big(t + h,\ y + h\,f(t, y)\big)\Big). \]</span></p>
-<ol type="a">
-<li><p><em>By hand.</em> Take <span class="math inline">\(y&#39; = -2y\)</span> with <span class="math inline">\(y(0) = 1\)</span>. Compute one step of Heun’s method, giving <span class="math inline">\(k_1\)</span>, <span class="math inline">\(k_2\)</span> and <span class="math inline">\(y_1\)</span>, first with <span class="math inline">\(h = 0.5\)</span> and then with <span class="math inline">\(h = 1.5\)</span>. Compare each <span class="math inline">\(y_1\)</span> with the exact value <span class="math inline">\(e^{-2h}\)</span>, and with <span class="math inline">\(R(z) = 1 + z + z^2/2\)</span> from <a href="08-odes.html#eq-amplification">(8.10)</a> at <span class="math inline">\(z = h\lambda = -2h\)</span>.</p></li>
-<li><p><em>Fill in the missing step.</em> Suppose <span class="math inline">\(|f(t, u) - f(t, v)| \le L|u - v|\)</span> for all <span class="math inline">\(t\)</span>, <span class="math inline">\(u\)</span> and <span class="math inline">\(v\)</span>. Then <span class="math display">\[ |\Psi(t, u; h) - \Psi(t, v; h)| \le \tfrac12|f(t, u) - f(t, v)| + \tfrac12\Big|f\big(t + h,\ u + hf(t, u)\big) - f\big(t + h,\ v + hf(t, v)\big)\Big| . \]</span> The first term is at most <span class="math inline">\(\tfrac12 L|u - v|\)</span>. Show that the second is at most <span class="math inline">\(\tfrac12 L(1 + hL)|u - v|\)</span> (<em>hint:</em> apply the Lipschitz condition at time <span class="math inline">\(t + h\)</span>, then <span class="math inline">\(|a + b| \le |a| + |b|\)</span>, then the Lipschitz condition at time <span class="math inline">\(t\)</span>), and add the two to get the Lipschitz constant <span class="math inline">\(\Lambda = L(1 + hL/2)\)</span> that <a href="08-odes.html#thm-ode-one-step">Theorem 8.3</a> needs.</p></li>
-<li><p><em>Proof.</em> Show that for real <span class="math inline">\(z\)</span>, <span class="math inline">\(|R(z)| \le 1\)</span> exactly when <span class="math inline">\(-2 \le z \le 0\)</span>. (Hint: first show that <span class="math inline">\(R(z) = \tfrac12(z + 1)^2 + \tfrac12\)</span>, so <span class="math inline">\(R(z) \ge \tfrac12\)</span> and only <span class="math inline">\(R(z) \le 1\)</span> needs checking.) Use (a) to explain in one sentence why Heun’s method is not A-stable, unlike backward Euler (<a href="08-odes.html#thm-ode-stability">Theorem 8.4</a>).</p></li>
+<ol start="2" type="a">
+<li><em>Explain.</em> From 6 days on you should find a peak of about 300 boys near day 5, close to the observed 298. With 5 days, <span class="math inline">\(\gamma\)</span> runs into its lower bound <span class="math inline">\(0.01\)</span>, and the predicted peak is far too high. Why can the first five days not pin down <span class="math inline">\(\beta\)</span> and <span class="math inline">\(\gamma\)</span> separately? (Hint: while <span class="math inline">\(S \approx N\)</span>, <span class="math inline">\(dI/dt \approx (\beta - \gamma)\,I\)</span>.)</li>
 </ol>
-<p>Write your answer in a Markdown cell of your notebook; math works between <code>$</code> signs.</p>
-<p><strong>Part 8. AI Acknowledgement.</strong> State which AI tools you used, what they assisted with, and how you verified the result. If you used none, write “AI Acknowledgement: none.”</p>
+<p><strong>Part 7. Theory: Heun’s method.</strong></p>
+<p>Heun’s method <a href="08-odes.html#eq-heun">(8.7)</a> is a one-step method with increment function <span class="math display">\[ \Psi(t, y; h) = \tfrac12\Big(f(t, y) + f\big(t + h,\ y + h\,f(t, y)\big)\Big). \]</span></p>
+<p>Write your answers in a Markdown cell of your notebook; math works between <code>$</code> signs.</p>
+<ol type="a">
+<li><p><em>By hand.</em> Take <span class="math inline">\(y&#39; = -2y\)</span> with <span class="math inline">\(y(0) = 1\)</span>. Compute one step of Heun’s method, giving <span class="math inline">\(k_1\)</span>, <span class="math inline">\(k_2\)</span> and <span class="math inline">\(y_1\)</span>, first with <span class="math inline">\(h = 0.5\)</span> and then with <span class="math inline">\(h = 1.5\)</span>.</p></li>
+<li><p><em>By hand.</em> Compare each <span class="math inline">\(y_1\)</span> from (a) with the exact value <span class="math inline">\(e^{-2h}\)</span>.</p></li>
+<li><p><em>By hand.</em> Compare each <span class="math inline">\(y_1\)</span> from (a) with <span class="math inline">\(R(z) = 1 + z + z^2/2\)</span> from <a href="08-odes.html#eq-amplification">(8.10)</a> at <span class="math inline">\(z = h\lambda = -2h\)</span>.</p></li>
+<li><p><em>Fill in the missing step.</em> Suppose <span class="math inline">\(|f(t, u) - f(t, v)| \le L|u - v|\)</span> for all <span class="math inline">\(t\)</span>, <span class="math inline">\(u\)</span> and <span class="math inline">\(v\)</span>. Then <span class="math display">\[ |\Psi(t, u; h) - \Psi(t, v; h)| \le \tfrac12|f(t, u) - f(t, v)| + \tfrac12\Big|f\big(t + h,\ u + hf(t, u)\big) - f\big(t + h,\ v + hf(t, v)\big)\Big| . \]</span> The first term is at most <span class="math inline">\(\tfrac12 L|u - v|\)</span>. Show that the second is at most <span class="math inline">\(\tfrac12 L(1 + hL)|u - v|\)</span>. (<em>Hint:</em> apply the Lipschitz condition at time <span class="math inline">\(t + h\)</span>, then <span class="math inline">\(|a + b| \le |a| + |b|\)</span>, then the Lipschitz condition at time <span class="math inline">\(t\)</span>.)</p></li>
+<li><p><em>Proof.</em> Add the two bounds of (d) to get the Lipschitz constant <span class="math inline">\(\Lambda = L(1 + hL/2)\)</span> that <a href="08-odes.html#thm-ode-one-step">Theorem 8.3</a> needs.</p></li>
+<li><p><em>Proof.</em> Show that for real <span class="math inline">\(z\)</span>, <span class="math inline">\(|R(z)| \le 1\)</span> exactly when <span class="math inline">\(-2 \le z \le 0\)</span>. (Hint: first show that <span class="math inline">\(R(z) = \tfrac12(z + 1)^2 + \tfrac12\)</span>, so <span class="math inline">\(R(z) \ge \tfrac12\)</span> and only <span class="math inline">\(R(z) \le 1\)</span> needs checking.)</p></li>
+<li><p><em>Explain.</em> Use (a) and (c) to explain in one sentence why Heun’s method is not A-stable, unlike backward Euler (<a href="08-odes.html#thm-ode-stability">Theorem 8.4</a>).</p></li>
+</ol>
+<p><strong>Part 8. AI Acknowledgement.</strong></p>
+<p>State which AI tools you used, what they assisted with, and how you verified the result. If you used none, write “AI Acknowledgement: none.”</p>
 <nav class="pager" aria-label="Previous and next page">
 <a href="08-odes.html">← Solving Differential Equations</a>
 <a href="09-dynamics.html">Oscillations, Chaos and Neurons →</a>

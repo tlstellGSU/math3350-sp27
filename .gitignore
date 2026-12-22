@@ -14,3 +14,4 @@ syllabus/*.fdb_latexmk
 # internal: compliance record and checks, not for students
 notes/
 .cache/
+class_pdfs/

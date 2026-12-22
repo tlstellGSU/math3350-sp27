@@ -101,9 +101,21 @@ def seconds(f, min_time=0.05):
             return elapsed / repeats
         repeats *= 2</code></pre>
 <p>For each part, add a heading, copy any starter code and check cell shown with it, and write your answer. Submit your <code>.ipynb</code> file in iCollege. You can try everything on this page first, but the page does not save or submit your work.</p>
-<p><strong>Part 1. Framework.</strong> Choose a scientific question that interests you. In a few sentences, describe a model-driven way to approach it, a data-driven way, and how you would verify or validate the answer.</p>
-<p><strong>Part 2. A function with a test.</strong> Write <code>relative_error(a, b)</code>, which returns <span class="math inline">\(|a-b|/|b|\)</span>. Raise a <code>ValueError</code> if <code>b</code> is zero: the line <code>raise ValueError("b must be nonzero")</code> stops the function with that error (<a href="G-coding.html">Appendix B.5</a> shows more).</p>
-<pre class="python live exercise"><code>def relative_error(a, b):
+<p><strong>Part 1. Framework.</strong></p>
+<p>This part is about a scientific question of your own choice. Answer each item in a few sentences.</p>
+<ol type="a">
+<li><p><em>Explain.</em> State a scientific question that interests you.</p></li>
+<li><p><em>Explain.</em> Describe a model-driven way to approach your question.</p></li>
+<li><p><em>Explain.</em> Describe a data-driven way to approach your question.</p></li>
+<li><p><em>Explain.</em> Describe how you would verify or validate the answer.</p></li>
+</ol>
+<p><strong>Part 2. A function with a test.</strong></p>
+<p>The line <code>raise ValueError("b must be nonzero")</code> stops a function with that error (<a href="G-coding.html">Appendix B.5</a> shows more).</p>
+<ol type="a">
+<li><em>Code.</em> Write <code>relative_error(a, b)</code>, which returns <span class="math inline">\(|a-b|/|b|\)</span>. Raise a <code>ValueError</code> if <code>b</code> is zero.</li>
+</ol>
+<pre class="python live exercise"><code># Part 2(a): your code
+def relative_error(a, b):
     &quot;&quot;&quot;Return |a - b| / |b|. Raise ValueError if b == 0.&quot;&quot;&quot;
     # TODO
     raise NotImplementedError</code></pre>
@@ -116,8 +128,13 @@ except ValueError:
 else:
     raise AssertionError(&quot;expected a ValueError when b is 0&quot;)
 print(&quot;All checks passed.&quot;)</code></pre>
-<p><strong>Part 3. Cancellation.</strong> The formula <span class="math inline">\(x = (-b \pm \sqrt{b^2 - 4ac})/(2a)\)</span> loses accuracy when <span class="math inline">\(b^2 \gg |4ac|\)</span>. Write <code>stable_roots(a, b, c)</code> for real roots with <span class="math inline">\(b \ne 0\)</span>. Compute the root that does not involve a subtraction first, then get the other from the product of the roots, <span class="math inline">\(x_1 x_2 = c/a\)</span>. Return the two roots in order of increasing absolute value.</p>
-<pre class="python live exercise"><code>def stable_roots(a, b, c):
+<p><strong>Part 3. Cancellation.</strong></p>
+<p>The formula <span class="math inline">\(x = (-b \pm \sqrt{b^2 - 4ac})/(2a)\)</span> loses accuracy when <span class="math inline">\(b^2 \gg |4ac|\)</span>.</p>
+<ol type="a">
+<li><em>Code.</em> Write <code>stable_roots(a, b, c)</code> for a quadratic with real roots and <span class="math inline">\(b \ne 0\)</span>. First compute the root whose formula involves no subtraction. Then get the other root from the product of the roots, <span class="math inline">\(x_1 x_2 = c/a\)</span>. Return the two roots in order of increasing absolute value.</li>
+</ol>
+<pre class="python live exercise"><code># Part 3(a): your code
+def stable_roots(a, b, c):
     &quot;&quot;&quot;Return the real roots of a x^2 + b x + c, smaller magnitude first.&quot;&quot;&quot;
     # TODO
     raise NotImplementedError</code></pre>
@@ -126,31 +143,48 @@ print(&quot;All checks passed.&quot;)</code></pre>
     for r, e in zip(roots, expected):
         assert abs(r - e) &lt;= 1e-12 * abs(e), f&quot;{coeffs}: got {roots}, expected {expected}&quot;
 print(&quot;All checks passed.&quot;)</code></pre>
-<p><strong>Part 4. Convergence.</strong> For <span class="math inline">\(\sum 1/k^2\)</span>, plot the shortfall <span class="math inline">\(\pi^2/6 - \sum_{k=1}^n 1/k^2\)</span> against <span class="math inline">\(n\)</span> for <span class="math inline">\(n = 10, 100, 1000, 10000\)</span> on log–log axes. Estimate the slope, and say what it means.</p>
-<pre class="python live exercise"><code># Part 4: your code</code></pre>
-<p><strong>Part 5. Time and memory.</strong></p>
+<p><strong>Part 4. Convergence.</strong></p>
+<p>For <span class="math inline">\(\sum 1/k^2\)</span>, the shortfall after <span class="math inline">\(n\)</span> terms is <span class="math inline">\(\pi^2/6 - \sum_{k=1}^n 1/k^2\)</span>.</p>
 <ol type="a">
-<li><p>Use <code>seconds</code> to time <code>A @ B</code> for random <span class="math inline">\(n \times n\)</span> matrices with <span class="math inline">\(n = 100, 200, 400\)</span>. Estimate the exponent and compare it with the theory. Expect a value between about 2 and 3, not exactly 3: at these sizes the library uses several cores and the cache, so small products are relatively slow. Say which you see.</p></li>
-<li><p>A weather model stores 10 variables on a <span class="math inline">\(1000 \times 1000 \times 50\)</span> grid in double precision. How much memory does one snapshot need? How much for hourly snapshots over 10 days? Suggest two ways to reduce it.</p></li>
+<li><p><em>Plot.</em> Plot the shortfall against <span class="math inline">\(n\)</span> for <span class="math inline">\(n = 10, 100, 1000, 10000\)</span> on log–log axes.</p></li>
+<li><p><em>Code.</em> Estimate the slope of the plot in (a).</p></li>
+<li><p><em>Explain.</em> Say what the slope from (b) means.</p></li>
 </ol>
-<pre class="python live exercise"><code># Part 5: your code</code></pre>
-<p><strong>Part 6. Theory.</strong> <a href="01-foundations.html#thm-recursive-sum">Theorem 1.3</a> bounds the error of adding <span class="math inline">\(n\)</span> numbers from left to right by about <span class="math inline">\((n-1)u\sum|x_i|\)</span>. The chapter says that adding in pairs does much better. This part shows why, for <span class="math inline">\(n = 2^k\)</span> numbers. <strong>Pairwise summation</strong> adds <span class="math inline">\(x_1 + x_2\)</span>, <span class="math inline">\(x_3 + x_4\)</span>, and so on, which leaves <span class="math inline">\(2^{k-1}\)</span> partial sums; it then adds those in pairs in the same way, and repeats until one number is left. Assume that no partial sum overflows, so that every addition satisfies <span class="math inline">\(\operatorname{fl}(a + b) = (a + b)(1 + \delta)\)</span> with <span class="math inline">\(|\delta| \le u\)</span>.</p>
+<pre class="python live exercise"><code># Part 4(a): your code</code></pre>
+<p><strong>Part 5. Time and memory.</strong></p>
+<p>The start cell defines <code>seconds</code>, which measures the average time of one call of a function. A weather model stores 10 variables on a <span class="math inline">\(1000 \times 1000 \times 50\)</span> grid in double precision.</p>
 <ol type="a">
-<li><p>Show that pairwise summation uses <span class="math inline">\(n - 1\)</span> additions in all, the same number as adding from left to right.</p></li>
-<li><p>Take <span class="math inline">\(n = 8\)</span>, so <span class="math inline">\(k = 3\)</span>. Draw the tree of additions: <span class="math inline">\(a_1 = \operatorname{fl}(x_1 + x_2)\)</span>, <span class="math inline">\(a_2 = \operatorname{fl}(x_3 + x_4)\)</span>, and so on, then <span class="math inline">\(b_1 = \operatorname{fl}(a_1 + a_2)\)</span>, <span class="math inline">\(b_2 = \operatorname{fl}(a_3 + a_4)\)</span>, and <span class="math inline">\(\hat s = \operatorname{fl}(b_1 + b_2)\)</span>. Give each addition its own <span class="math inline">\(\delta\)</span>. Write <span class="math inline">\(\hat s\)</span> as <span class="math inline">\(\sum_{i=1}^8 x_iP_i\)</span>, and write out <span class="math inline">\(P_1\)</span> and <span class="math inline">\(P_5\)</span>. How many factors <span class="math inline">\(1 + \delta\)</span> does each <span class="math inline">\(P_i\)</span> have? Explain in a sentence why, for <span class="math inline">\(n = 2^k\)</span>, each <span class="math inline">\(P_i\)</span> has exactly <span class="math inline">\(k\)</span> factors.</p></li>
+<li><p><em>Code.</em> Use <code>seconds</code> to time <code>A @ B</code> for random <span class="math inline">\(n \times n\)</span> matrices with <span class="math inline">\(n = 100, 200, 400\)</span>.</p></li>
+<li><p><em>Code.</em> Estimate the exponent from your timings in (a), and report the exponent you measure.</p></li>
+<li><p><em>Explain.</em> Compare the exponent from (b) with the theory. Expect a value between about 2 and 3, not exactly 3. At these sizes the library uses several cores and the cache, so small products are relatively slow.</p></li>
+<li><p><em>Code.</em> Compute the memory that one snapshot of the weather model needs.</p></li>
+<li><p><em>Code.</em> Compute the memory that hourly snapshots over 10 days need.</p></li>
+<li><p><em>Explain.</em> Suggest two ways to reduce the memory in (e).</p></li>
+</ol>
+<pre class="python live exercise"><code># Part 5(a): your code</code></pre>
+<p><strong>Part 6. Theory: pairwise summation.</strong></p>
+<p><a href="01-foundations.html#thm-recursive-sum">Theorem 1.3</a> bounds the error of adding <span class="math inline">\(n\)</span> numbers from left to right by about <span class="math inline">\((n-1)u\sum|x_i|\)</span>. The chapter says that adding in pairs does much better. This part shows why, for <span class="math inline">\(n = 2^k\)</span> numbers. <strong>Pairwise summation</strong> adds <span class="math inline">\(x_1 + x_2\)</span>, <span class="math inline">\(x_3 + x_4\)</span>, and so on, which leaves <span class="math inline">\(2^{k-1}\)</span> partial sums. It then adds those in pairs in the same way, and repeats until one number is left. Assume that no partial sum overflows, so that every addition satisfies <span class="math inline">\(\operatorname{fl}(a + b) = (a + b)(1 + \delta)\)</span> with <span class="math inline">\(|\delta| \le u\)</span>.</p>
+<p>Write your answers in a Markdown cell of your notebook; math works between <code>$</code> signs.</p>
+<ol type="a">
+<li><p><em>Proof.</em> Show that pairwise summation uses <span class="math inline">\(n - 1\)</span> additions in all, the same number as adding from left to right.</p></li>
+<li><p><em>By hand.</em> Take <span class="math inline">\(n = 8\)</span>, so <span class="math inline">\(k = 3\)</span>. Draw the tree of additions: <span class="math inline">\(a_1 = \operatorname{fl}(x_1 + x_2)\)</span>, <span class="math inline">\(a_2 = \operatorname{fl}(x_3 + x_4)\)</span>, and so on, then <span class="math inline">\(b_1 = \operatorname{fl}(a_1 + a_2)\)</span>, <span class="math inline">\(b_2 = \operatorname{fl}(a_3 + a_4)\)</span>, and <span class="math inline">\(\hat s = \operatorname{fl}(b_1 + b_2)\)</span>.</p></li>
+<li><p><em>By hand.</em> Give each addition in (b) its own <span class="math inline">\(\delta\)</span>, so that <span class="math inline">\(\hat s = \sum_{i=1}^8 x_iP_i\)</span>, where each <span class="math inline">\(P_i\)</span> is a product of factors <span class="math inline">\(1 + \delta\)</span>. Write out <span class="math inline">\(P_1\)</span> and <span class="math inline">\(P_5\)</span>.</p></li>
+<li><p><em>By hand.</em> How many factors does each <span class="math inline">\(P_i\)</span> in (c) have?</p></li>
+<li><p><em>Explain.</em> Explain in a sentence why, for <span class="math inline">\(n = 2^k\)</span>, each <span class="math inline">\(P_i\)</span> has exactly <span class="math inline">\(k\)</span> factors.</p></li>
 <li><p><em>Fill in the missing step.</em> Use this fact, from the proof of <a href="01-foundations.html#thm-recursive-sum">Theorem 1.3</a>: a product <span class="math inline">\(P\)</span> of <span class="math inline">\(m\)</span> factors <span class="math inline">\(1 + \delta\)</span> with every <span class="math inline">\(|\delta| \le u\)</span> and <span class="math inline">\(mu &lt; 1\)</span> satisfies <span class="math inline">\(|P - 1| \le \gamma_m = mu/(1 - mu)\)</span>. The argument for the error of pairwise summation reads:</p></li>
 </ol>
 <ol type="1">
-<li>By (b), <span class="math inline">\(\hat s - s = \sum_{i=1}^n x_i(P_i - 1)\)</span>, where each <span class="math inline">\(P_i\)</span> has <span class="math inline">\(k\)</span> factors.</li>
+<li>By (c) and (e), <span class="math inline">\(\hat s - s = \sum_{i=1}^n x_i(P_i - 1)\)</span>, where each <span class="math inline">\(P_i\)</span> has <span class="math inline">\(k\)</span> factors.</li>
 <li><em>(missing step)</em></li>
 <li>Therefore, if <span class="math inline">\(ku &lt; 1\)</span>, <span class="math inline">\(|\hat s - s| \le \gamma_k\sum_{i=1}^n |x_i|\)</span>.</li>
 </ol>
 <p>Write step 2, using the triangle inequality and the fact above.</p>
-<ol start="4" type="a">
-<li>For <span class="math inline">\(n = 2^{20}\)</span> positive numbers, compare the two first-order bounds on the relative error, <span class="math inline">\((n-1)u\)</span> and <span class="math inline">\(ku\)</span>, with <span class="math inline">\(u = 2^{-53} \approx 1.1\times10^{-16}\)</span>. How many correct decimal digits does each one guarantee?</li>
+<ol start="7" type="a">
+<li><p><em>By hand.</em> For <span class="math inline">\(n = 2^{20}\)</span> positive numbers, compare the two first-order bounds on the relative error, <span class="math inline">\((n-1)u\)</span> and <span class="math inline">\(ku\)</span>, with <span class="math inline">\(u = 2^{-53} \approx 1.1\times10^{-16}\)</span>.</p></li>
+<li><p><em>By hand.</em> How many correct decimal digits does each bound in (g) guarantee?</p></li>
 </ol>
-<p>Write your answer in a Markdown cell of your notebook; math works between <code>$</code> signs.</p>
-<p><strong>Part 7. AI Acknowledgement.</strong> State which AI tools you used, what they assisted with, and how you verified the result. If you used none, write “AI Acknowledgement: none.”</p>
+<p><strong>Part 7. AI Acknowledgement.</strong></p>
+<p>State which AI tools you used, what they assisted with, and how you verified the result. If you used none, write “AI Acknowledgement: none.”</p>
 <nav class="pager" aria-label="Previous and next page">
 <a href="01-foundations.html">← Foundations of Scientific Computing</a>
 <a href="02-roots.html">Root-Finding and Nonlinear Systems →</a>

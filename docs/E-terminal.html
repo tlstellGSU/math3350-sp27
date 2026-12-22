@@ -231,7 +231,7 @@ ada@laptop:~$               # bash on Linux</code></pre>
 </tr>
 </tbody>
 </table></div>
-<p>PowerShell understands <code>ls</code>, <code>cp</code>, <code>mv</code>, <code>rm</code> and <code>cat</code> because they are built in <strong>aliases</strong> for its own commands, such as <code>Get-ChildItem</code> for <code>ls</code>. The aliases accept PowerShell’s options, not the Unix ones. Some Unix habits still work by luck (<code>rm -r</code> matches PowerShell’s <code>-Recurse</code>), and others fail (<code>ls -la</code>), which is why they differ in the table.</p>
+<p>PowerShell understands <code>ls</code>, <code>cp</code>, <code>mv</code>, <code>rm</code> and <code>cat</code> because they are built-in <strong>aliases</strong> for its own commands, such as <code>Get-ChildItem</code> for <code>ls</code>. The aliases accept PowerShell’s options, not the Unix ones. Some Unix habits still work by luck: <code>rm -r</code> matches PowerShell’s <code>-Recurse</code>. Others fail, such as <code>ls -la</code>. That is why the two columns of the table differ.</p>
 <div class="callout warning"><p class="callout-title">Deleting is permanent</p><p><code>rm</code> does not use the recycle bin or the trash. There is no undo. Before you delete, run <code>ls</code> on the same name to see exactly what would go, and never delete with a wildcard such as <code>*</code> until you have checked what it matches.</p>
 </div>
 <h3 id="four-habits-that-save-time">Four habits that save time</h3>
@@ -408,7 +408,8 @@ data = HERE / &quot;data&quot; / &quot;cooling.csv&quot;</code></pre>
 <summary>
 Answer
 </summary>
-<pre class="text"><code>&gt; cd ~
+<pre class="text"><code>&gt; pwd
+&gt; cd ~
 &gt; mkdir math3350_practice
 &gt; cd math3350_practice
 &gt; pwd</code></pre>
@@ -443,7 +444,7 @@ The terminal’s working directory is a different folder, and relative paths sta
 <summary>
 Answer
 </summary>
-Leave the folder first with <code>cd ..</code>, then <code>ls math3350_practice</code>, then <code>rm -r math3350_practice</code> (PowerShell: <code>Remove-Item -Recurse math3350_practice</code>).
+Leave the folder first with <code>cd ..</code>. Then check its contents with <code>ls math3350_practice</code>, and delete it with <code>rm -r math3350_practice</code> (PowerShell: <code>Remove-Item -Recurse math3350_practice</code>).
 </details>
 <nav class="pager" aria-label="Previous and next page">
 <a href="N-error-analysis.html">← Error Analysis and Conditioning</a>

@@ -562,6 +562,9 @@ def build_site():
 # ---------- syllabus and rubric PDFs ----------
 def build_pdf(stem, doc, filename):
     _, md = split_meta(jinja_md(ROOT / "content" / f"{stem}.md.j2", web=False))
+    # a PDF is read away from the site: point links to other pages at the live site
+    md = re.sub(r"\]\((?!https?:|mailto:|#)([\w./-]+\.html(?:#[\w-]+)?)\)",
+                lambda m: "](" + c["site_url"] + m.group(1) + ")", md)
     tex = (ROOT / "templates" / "document.tex").read_text(encoding="utf-8")
     for k, v in {"COURSE": c["course"], "TITLE": c["title"], "TERM": c["term"], "DOC": doc,
                  "BODY": pandoc(md, "-t", "latex", "--shift-heading-level-by=-1")}.items():

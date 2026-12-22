@@ -43,7 +43,7 @@ print(total_energy([1.0, 2.0], [3.0, "4.0"]))
 Read it from the bottom:
 
 - **The last line** names the error and says what was wrong: `TypeError: unsupported operand type(s) for ** or pow(): 'str' and 'int'`. A string reached arithmetic.
-- **The lines above** show where. The last frame is `kinetic`, at `v**2`. The frame above it is the call inside `total_energy`, and the top one is your call with `"4.0"`.
+- **The lines above** show where. The last frame is `kinetic`, at `v**2`. Above it are two frames for the line inside `total_energy`: one labeled `<genexpr>`, for the generator expression inside `sum`, and one for `total_energy` itself. The top one is your call with `"4.0"`.
 - **The bug is usually in your code, not in a library.** If the bottom frames are inside NumPy or SciPy, go up to the last frame in your own code. That is where the bad value went in.
 
 ## The ten common errors {#common}
@@ -188,7 +188,7 @@ The debugger does the same with a mouse, and shows everything at once.
 2. Press F5 and choose **Python File**, or for a notebook cell use **Debug Cell** from the menu next to the cell's run button.
 3. The program stops at the breakpoint. The **Variables** panel shows every variable, and arrays can be expanded.
 4. Step with F10 (next line), F11 (into a function) and Shift+F11 (out of it). Continue with F5.
-5. Right-click a breakpoint to add a **condition**, such as `k == 37` or `not np.isfinite(err)`. The program then stops only when it matters, which is invaluable in a loop of 10,000 steps.
+5. Right-click a breakpoint to add a **condition**, such as `k == 37` or `not np.isfinite(err)`. The program then stops only when the condition is true. This is invaluable in a loop of 10,000 steps.
 
 Add expressions to the **Watch** panel, such as `x.shape` or `abs(f(x))`, to see them update as you step.
 
@@ -201,7 +201,7 @@ A notebook remembers every variable from every cell you have run, in the order y
 
 ## Asking for help {#help}
 
-When you are stuck, write a **minimal example**: the shortest code that still shows the problem, with its exact output. Making it often reveals the bug. If not, it lets someone else help quickly. Include:
+When you are stuck, write a **minimal example**: the shortest code that still shows the problem, with its exact output. Writing one often reveals the bug. If it does not, it lets someone else help you quickly. Include:
 
 1. what you expected and what happened instead,
 2. the full error message, or the wrong number and the right one,
@@ -224,19 +224,19 @@ def euler_error(n):
 
 <details><summary>Answer</summary>
 
-The loop takes `n - 1` steps, so it stops at $t = 1 - h$ and compares with the exact value at the wrong time. Stopping one step early changes the result by about $e^{-1}h$, which is itself first order, so the order test cannot see it. The two errors even have nearly the same size: for $n = 10$ the buggy and the correct versions give $0.0195$ and $0.0192$. An order test only catches bugs that change the order. The guard here is to track the time, `t += h` in the loop, and `assert np.isclose(t, 1.0)` at the end.
+The loop takes `n - 1` steps, so it stops at $t = 1 - h$ and compares with the exact value at the wrong time. Stopping one step early changes the result by about $e^{-1}h$, which is itself first order, so the order test cannot see it. The two errors even have nearly the same size: for $n = 10$ the buggy and the correct versions give $0.0195$ and $0.0192$. An order test only catches bugs that change the order. The guard is to track the time: add `t += h` in the loop and `assert np.isclose(t, 1.0)` at the end.
 </details>
 
 **2.** A student writes `x = np.zeros(5); x[2] = np.sqrt(-1)`, and later finds `np.mean(x)` is `nan`. Where did the `nan` come from, and how could they have found it at once?
 
 <details><summary>Answer</summary>
 
-`np.sqrt(-1)` is `nan` with a warning. With `np.seterr(all="raise")` the line itself would have raised a `FloatingPointError`. Alternatively `assert np.all(np.isfinite(x))` after filling the array.
+The `nan` came from `np.sqrt(-1)`, which returns `nan` with a warning. With `np.seterr(all="raise")`, that line would have raised a `FloatingPointError` at once. Another way is to put `assert np.all(np.isfinite(x))` after filling the array.
 </details>
 
 **3.** A loop `while abs(x_new - x) > tol:` never ends. Name two possible causes, and a way to make the loop safe.
 
 <details><summary>Answer</summary>
 
-The iteration may diverge or cycle, or `tol` may be smaller than rounding allows (for example `1e-20` for numbers near 1). Make it safe with a maximum number of iterations that raises an error when reached, as the algorithms in [Chapter 2](02-roots.html) do.
+Two possible causes: the iteration diverges or cycles, or `tol` is smaller than rounding allows (for example `1e-20` for numbers near 1). Make it safe with a maximum number of iterations that raises an error when reached, as the algorithms in [Chapter 2](02-roots.html) do.
 </details>

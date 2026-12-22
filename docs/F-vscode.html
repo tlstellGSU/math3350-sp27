@@ -116,13 +116,13 @@
 </tr>
 </tbody>
 </table></div>
-<p>All three run the same examples, and Colab and your computer run the same notebooks. You may switch at any time. The project is much easier on your own computer, so try the local setup in the first two weeks, while the stakes are low. The <a href="notebooks/00-setup.ipynb">Setup Check</a> is a notebook that you run in Colab or on your own computer and submit with its output, which the website cannot save.</p>
+<p>All three run the same examples, and Colab and your computer run the same notebooks. You may switch at any time. The project is much easier on your own computer, so try the local setup in the first two weeks, while the stakes are low. The <a href="notebooks/00-setup.ipynb">Setup Check</a> is a notebook that you run in Colab or on your own computer, and submit with its output. Do not use this website for it, because the website cannot save output.</p>
 <p>Bring your laptop to office hours if something below does not work. Setup problems are normal, and nobody is graded on them.</p>
 <h2 id="install">1. Install Python</h2>
 <p>Use Python 3.12 or newer. The examples on this site run Python 3.14 in the browser, so 3.14 is the closest match.</p>
 <h3 id="windows-10-and-11">Windows 10 and 11</h3>
 <ol type="1">
-<li><p>Install the <strong>Python install manager</strong>, either from <a href="https://www.python.org/downloads/">python.org/downloads</a> or from the Microsoft Store app (search for “Python Install Manager”). This is the route python.org recommends. Its older “.exe” installer will not be produced for Python 3.16 and later.</p></li>
+<li><p>Install the <strong>Python install manager</strong>, either from <a href="https://www.python.org/downloads/">python.org/downloads</a> or from the Microsoft Store app (search for “Python Install Manager”). This is the route python.org recommends. Python.org will not produce its older “.exe” installer for Python 3.16 and later.</p></li>
 <li><p>Open a <strong>new</strong> PowerShell window (see <a href="E-terminal.html#open">Appendix B.1</a>) and run:</p>
 <pre class="text"><code>&gt; py install 3.14
 &gt; py list
@@ -130,7 +130,7 @@
 <p>The first command installs Python 3.14, the second lists the versions you have, and the third should print <code>Python 3.14.x</code>.</p></li>
 <li><p>If the installer or the first run asks to add a folder to your PATH, accept. Then close and reopen the terminal.</p></li>
 </ol>
-<p>If <code>python</code> opens the Microsoft Store instead of Python, the install has not finished, or the terminal was opened before it. Open a new terminal and try again. <code>py</code> works even when <code>python</code> does not.</p>
+<p>If <code>python</code> opens the Microsoft Store instead of Python, the install has not finished, or the terminal was opened before the install finished. Open a new terminal and try again. <code>py</code> works even when <code>python</code> does not.</p>
 <h3 id="macos">macOS</h3>
 <ol type="1">
 <li>Download the macOS installer from <a href="https://www.python.org/downloads/">python.org/downloads</a>, open it, and follow the steps. It works on Intel and Apple-silicon Macs.</li>
@@ -202,7 +202,7 @@
 <ul>
 <li><strong>Auto Save</strong>: <code>afterDelay</code>. Files save themselves, so you never run an old version by accident.</li>
 <li><strong>Render Whitespace</strong>: <code>boundary</code>. Makes stray spaces visible, which helps with indentation errors.</li>
-<li><strong>Notebook: Line Numbers</strong>: <code>on</code>. Tracebacks give line numbers inside cells.</li>
+<li><strong>Notebook: Line Numbers</strong>: <code>on</code>. Tracebacks refer to line numbers inside cells, so it helps to see them.</li>
 </ul>
 <p>The debugger is described in <a href="H-debugging.html#vscode">Appendix B.7</a>, and Git in VS Code <a href="#git">below</a>.</p>
 <h2 id="colab">8. Google Colab instead</h2>
@@ -273,7 +273,7 @@
 <summary>
 Answer
 </summary>
-<code>python -c "import sys, numpy, scipy, matplotlib; print(sys.version, numpy.__version__, scipy.__version__, matplotlib.__version__)"</code>. The versions need not match exactly. The browser has a recent NumPy, so an older local NumPy may lack a function the browser has, and a newer one may have dropped a function an older one had (such as <code>np.trapz</code>, now <code>np.trapezoid</code>). The course code avoids those functions.
+<code>python -c "import sys, numpy, scipy, matplotlib; print(sys.version, numpy.__version__, scipy.__version__, matplotlib.__version__)"</code>. The versions need not match exactly. The browser has a recent NumPy. An older local NumPy may lack a function that the browser has. A newer one may have dropped a function that an older one had, such as <code>np.trapz</code>, now <code>np.trapezoid</code>. The course code avoids those functions.
 </details>
 <p><strong>2.</strong> Create a file <code>cooling.py</code> that plots <span class="math inline">\(T(t) = 20 + 70e^{-0.1t}\)</span> for <span class="math inline">\(0 \le t \le 60\)</span> and saves the figure as <code>cooling.png</code>. Run it with the <strong>Run Python File</strong> button, then from the terminal.</p>
 <details>

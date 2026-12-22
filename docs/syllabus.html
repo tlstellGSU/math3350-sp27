@@ -122,13 +122,19 @@
 <h2 id="prerequisites">Prerequisites</h2>
 <p>Grade of C or higher in Math 2215 or Math 2641.</p>
 <h2 id="course-description">Course description</h2>
-<p>Scientific computing combines <strong>model-driven</strong> tasks, which start from equations that describe a mechanism, with <strong>data-driven</strong> tasks, which start from measurements, to answer scientific questions in a way that others can <strong>verify</strong>. The course covers Python, floating-point arithmetic and the cost of computation; numerical methods for equations, data, integrals, matrices and optimization; differential equations for systems that change in time and space; and Markov chains for systems that change by chance. Every chapter includes a model-driven problem, a data-driven problem and a way to check the answer.</p>
+<p>From the course catalog:</p>
+<blockquote>
+<p>Introduction to solving mathematical problems by computer simulation as opposed to analytic methods using Python. The topics includes basic programming and computing concepts, matrix manipulations, linear algebra functions, simple symbolic derivations, plotting and visualizing functions, ordinary differential equations, basic statistical analyses, and machine learning/deep learning tools. At the end of the class students should be able to use computational tools to address a variety of mathematical and statistical problems.</p>
+</blockquote>
+<p><strong>Where each topic is taught.</strong> Basic programming and computing concepts: Chapter 1, Assignment 0 and Appendix B. Matrix manipulations and linear algebra functions: Chapters 5 and 6, and Appendix B.6. Simple symbolic derivations: SymPy in Chapter 4. Plotting and visualizing functions: every chapter. Ordinary differential equations: Chapters 8 and 9. Basic statistical analyses: confidence intervals, p-values and permutation tests in Chapter 3, Monte Carlo and the bootstrap in Chapters 4 and 10, and principal components in Chapter 6. Machine learning and deep learning tools are taught through the numerical methods they are built on: least squares and overfitting (Chapter 3), regularization (Chapter 5), principal components (Chapter 6) and stochastic gradient descent (Chapter 7). The course does not use a machine-learning library.</p>
+<p><strong>How the course is organized.</strong> Scientific computing combines <strong>model-driven</strong> tasks, which start from equations that describe a mechanism, with <strong>data-driven</strong> tasks, which start from measurements, to answer scientific questions in a way that others can <strong>verify</strong>. Every chapter includes a model-driven problem, a data-driven problem and a way to check the answer.</p>
 <h2 id="learning-outcomes">Learning outcomes</h2>
 <p>By the end of this course, you will be able to:</p>
 <ol type="1">
 <li>explain the basic concepts of programming and computing, including floating-point arithmetic and the time and memory that a computation needs;</li>
-<li>write, test and debug short Python programs for computing, data processing and visualization;</li>
+<li>write, test and debug short Python programs for computing, simple symbolic derivations, data processing and visualization;</li>
 <li>choose and use numerical methods for root-finding, fitting, differentiation, integration, linear algebra, optimization and differential equations;</li>
+<li>carry out basic statistical analyses of data, including standard errors, confidence intervals and tests, and check them by simulation;</li>
 <li>combine model-driven and data-driven methods to answer a scientific question, and verify the result; and</li>
 <li>solve a real-world problem with scientific computing, and present the result in writing and in a talk.</li>
 </ol>
@@ -231,18 +237,24 @@
 </tbody>
 </table></div>
 <p><strong>Assignment minimum.</strong> To pass the course, and to be eligible for full project credit, you must submit at least 7 of the eight assignments (at least 80%, rounded up) as good-faith attempts. If you submit fewer, your course grade is F, whatever your weighted average. An assignment submitted too late to be graded does not count toward this minimum.</p>
+<p><span id="grading-mistakes"></span><strong>Grading mistakes.</strong> I want every grading mistake found, so please tell me about any you see, on any graded work. Reporting one can never lower your grade:</p>
+<ul>
+<li>If a mistake cost you points, I will correct it and give the points back.</li>
+<li>If a mistake gave you points you should not have received, I will not take them away, whether you point it out or I find it myself. Once your work is returned, its score can only go up.</li>
+</ul>
+<p>This applies to grading mistakes only. It does not protect points obtained through academic dishonesty, which is handled as described under <a href="#honesty">Academic honesty</a>.</p>
 <h2 id="participation">Participation and attendance</h2>
 <p>You are expected to attend every class. Attendance is recorded at each meeting.</p>
 <ul>
-<li><strong>Attendance (5%).</strong> You may miss 3 classes for any reason, with no documentation and no penalty. Excused absences do not count toward those 3. Your score is the number of classes you attended divided by the number you were required to attend (all 28 meetings, or all those held after you enrolled, minus 3 and minus excused absences), up to 100%.</li>
+<li><strong>Attendance (5%).</strong> You may miss 3 classes for any reason, with no documentation and no penalty. Excused absences do not count toward those 3. Your score is the number of classes you attended, divided by the number you were required to attend, up to 100%. The number required is all 28 meetings (or all those held after you enrolled), minus 3, minus your excused absences.</li>
 <li><strong>Vocal participation (5%).</strong> Speak up in class: ask a question, answer one, or explain your code or reasoning. Your score is the number of different class meetings in which you did so, divided by 10, up to 100%. Answers do not have to be correct to count. If speaking in class is a barrier for you, talk to me in the first two weeks, or work with the Access and Accommodation Center, so that we can agree on an equivalent.</li>
 </ul>
 <p>GSU has a process for students seeking excused absences through the Dean of Students Office. Students submit documentation to <a href="https://deanofstudents.gsu.edu/student-assistance/professor-absence-notification/" class="uri">https://deanofstudents.gsu.edu/student-assistance/professor-absence-notification/</a>. Professors will then be notified by the Dean of Students of any excused absences.</p>
-<p><strong>Roll verification.</strong> To be considered as attending, you must do both of the following: attend at least one class meeting during your first week of enrollment, and submit Part A of the ungraded Assignment 0, the Setup Check (a short notebook, linked on the course website, that you run and upload with its output), in iCollege by Fri, Jan 15 at 11:59 PM. If you do not do both, you may be withdrawn for “never attended” during roll verification. If you enroll after Tue, Jan 12, you have seven days from the day you enroll to submit the Setup Check.</p>
+<p><strong>Roll verification.</strong> To be considered as attending, you must do both of the following: attend at least one class meeting during your first week of enrollment, and submit Part A of the ungraded Assignment 0, the Setup Check, in iCollege by Fri, Jan 15 at 11:59 PM. The Setup Check is a short notebook, linked on the course website, that you run and upload with its output. If you do not do both, you may be withdrawn for “never attended” during roll verification. If you enroll after Tue, Jan 12, you have seven days from the day you enroll to submit the Setup Check.</p>
 <h2 id="assignments">Assignments</h2>
 <p><strong>Assignment 0</strong> is ungraded and has two parts: the Setup Check (Part A, due Fri, Jan 15, part of roll verification) and an introduction to GitHub and working with a partner (Part B, due Thu, Jan 21), which prepares you for the team project. It does not count toward the grade or the assignment minimum.</p>
 <p>There are eight graded assignments. Each has its own page on the course website, linked from the chapters it covers and from the <a href="#schedule">course schedule</a>. You do each one in a new Jupyter notebook of your own, not in the chapter notebook, and submit that <code>.ipynb</code> file in iCollege. Assignments 5, 6 and 7 each cover two chapters, in one notebook. Each is due at the start of class (12:45 PM) on the date in the <a href="#schedule">course schedule</a>.</p>
-<p>Assignments are graded for completion, with the <a href="assignment-rubric.html">assignment rubric</a> posted on the course website. Your score is the percentage of the required parts that you attempted in good faith. A good-faith attempt shows your own code or reasoning for that part, even if the result is wrong. Each assignment includes one written theory part, a short proof or derivation, answered in a Markdown cell; for that part, a good-faith attempt is an argument in your own words, not only a final answer.</p>
+<p>Assignments are graded for completion, with the <a href="assignment-rubric.html">assignment rubric</a> posted on the course website. Your score is the percentage of the required parts that you attempted in good faith. A good-faith attempt shows your own code or reasoning for that part, even if the result is wrong. Each assignment includes one written theory part: a short proof or derivation, answered in a Markdown cell. For that part, a good-faith attempt is an argument in your own words, not only a final answer.</p>
 <p><strong>Late policy.</strong> Anything submitted after 12:45 PM on the due date is late.</p>
 <ul>
 <li>You start with 4 free late days. One late day is 24 hours. They are applied automatically, in whole days.</li>
@@ -279,7 +291,7 @@
 <li><strong>What counts:</strong> a mathematical error (a wrong equation, step, number or claim), or a bug in the code on the course website (code that gives a wrong result, or a check that passes wrong answers or fails right ones). Typos, formatting and wording that is merely awkward do not count.</li>
 <li><strong>What to send:</strong> a written report, by email, that says <strong>where</strong> the error is, <strong>why it is wrong</strong>, and <strong>how to fix it</strong>. All three are needed. A report that only says “this looks wrong” does not earn the point, but I still want it.</li>
 <li><strong>The reward:</strong> one percentage point added to your score on the midterm exam of your choice. Only the first correct report of each error earns the point. Points from several reports may go on the same exam or on different ones, and a point earned after an exam is graded is still added to it.</li>
-<li>Errors on an exam during the exam are not eligible; ask about a confusing question at the time instead.</li>
+<li>Errors that you find on an exam while taking it are not eligible. Ask about a confusing question at the time instead.</li>
 </ul>
 <p>I will fix every confirmed error on the website and announce the fix in iCollege.</p>
 <p><strong>Make-up exams.</strong> A make-up exam is given only for an absence excused through the Dean of Students, or for an extreme and verifiable emergency. Contact me before the exam if you can, and otherwise within two days after it. A make-up uses a different version of the exam. A missed exam without an approved make-up scores zero.</p>

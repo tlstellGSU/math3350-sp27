@@ -7,6 +7,7 @@ title: "Linear Systems"
 - Solve it by Gaussian elimination and LU factorization, and explain why pivoting matters.
 - Use the condition number to predict how many digits you can trust.
 - Choose between direct and iterative methods, and use sparse matrices.
+- Store a sparse matrix in CSR format, build one for a two-dimensional model, and explain how the ordering of the unknowns controls fill-in.
 :::
 
 ::: {.callout .prereq title="What you need"}
@@ -441,6 +442,183 @@ print(f"memory: sparse {(A.data.nbytes + A.indices.nbytes + A.indptr.nbytes) / 1
 
 A tridiagonal system takes $O(n)$ time. Using the structure turned an impossible problem into an instant one.
 
+### Storing only the nonzeros {#sparse-storage}
+
+A sparse format stores each nonzero entry together with its position, and nothing else. Take
+
+$$ M = \begin{pmatrix} 4 & 0 & 0 & 1\\ 0 & 3 & -1 & 0\\ 2 & 0 & 5 & 0\\ 0 & 0 & 0 & 6 \end{pmatrix}, $$
+
+which has 7 nonzero entries out of 16. In this section rows and columns are counted from 0, as Python counts them.
+
+**Coordinate (COO) format** keeps three lists of the same length: the row, the column and the value of each nonzero.
+
+| row | 0 | 0 | 1 | 1 | 2 | 2 | 3 |
+|:--|--:|--:|--:|--:|--:|--:|--:|
+| column | 0 | 3 | 1 | 2 | 0 | 2 | 3 |
+| value | 4 | 1 | 3 | $-1$ | 2 | 5 | 6 |
+
+COO is easy to build: to add an entry, append three numbers. It is wasteful for computing, because every entry repeats its row number.
+
+**Compressed sparse row (CSR) format** lists the values row by row and replaces the row list by pointers to where each row starts:
+
+- `data` $= [4, 1, 3, -1, 2, 5, 6]$, the values, row by row;
+- `indices` $= [0, 3, 1, 2, 0, 2, 3]$, the column of each value;
+- `indptr` $= [0, 2, 4, 6, 7]$, of length $n + 1$: row $i$ is stored in positions `indptr[i]` up to, but not including, `indptr[i+1]`.
+
+So row 2 is in positions 4 and 5: the values $2$ and $5$, in columns $0$ and $2$. The last pointer is the number of nonzeros. With 8-byte values and 4-byte integers, CSR needs $12\,\mathrm{nnz} + 4(n + 1)$ bytes, where nnz is the number of nonzeros, against $8n^2$ bytes for the full array. **CSC** (compressed sparse column) is the same idea with the roles of rows and columns exchanged.
+
+The product $M\mathbf x$ visits each stored entry once:
+
+::: {.algorithm #alg:csr title="Matrix–vector product in CSR format"}
+Input: `data`, `indices`, `indptr` of an $n \times n$ matrix $A$, and a vector $\mathbf x$, counting from 0
+Output: $\mathbf y = A\mathbf x$
+for $i = 0, \ldots, n-1$ do
+  $y_i \gets 0$
+  for $p = \texttt{indptr}[i], \ldots, \texttt{indptr}[i+1] - 1$ do $y_i \gets y_i + \texttt{data}[p]\,x_{\texttt{indices}[p]}$
+return $\mathbf y$ // one multiplication and one addition per nonzero: $2\,\mathrm{nnz}$ operations
+:::
+
+For $\mathbf x = (1, 2, 3, 4)$: row 0 gives $4\cdot1 + 1\cdot4 = 8$, row 1 gives $3\cdot2 + (-1)\cdot3 = 3$, row 2 gives $2\cdot1 + 5\cdot3 = 17$, and row 3 gives $6\cdot4 = 24$. A full product would take $2n^2$ operations, most of them multiplications by zero. Jacobi's method and conjugate gradient, in [the next section](#iterative), touch $A$ only through this product, so each of their steps costs $O(\mathrm{nnz})$.
+
+```{.python .live}
+M = np.array([[4, 0, 0, 1], [0, 3, -1, 0], [2, 0, 5, 0], [0, 0, 0, 6]], dtype=float)
+A = sp.csr_matrix(M)
+print("data:   ", A.data)
+print("indices:", A.indices)
+print("indptr: ", A.indptr)
+
+def csr_times(data, indices, indptr, x):
+    """Matrix-vector product from the three CSR arrays."""
+    y = np.zeros(len(indptr) - 1)
+    for i in range(len(y)):
+        for p in range(indptr[i], indptr[i + 1]):
+            y[i] += data[p] * x[indices[p]]
+    return y
+
+x = np.array([1.0, 2.0, 3.0, 4.0])
+print("by the loop:", csr_times(A.data, A.indices, A.indptr, x), "  by SciPy:", A @ x)
+```
+
+**Which format for which job.** Build a matrix in COO form, from lists of rows, columns and values, or with `sp.diags` when it has a few full diagonals. Convert it once with `.tocsr()` for products, or `.tocsc()` for `spsolve` and `splu`, whose factorizations work column by column. Two habits waste the savings. Building the full array first and converting it needs the $8n^2$ bytes that sparse storage was meant to avoid. Assigning entries one at a time to a CSR matrix, as in `A[i, j] = v`, shifts the arrays on every new entry, and SciPy warns: *Changing the sparsity structure of a csr_matrix is expensive. lil_matrix is more efficient.*
+
+### Model-driven: heat in a square plate {#plate}
+
+A thin square plate, $0 \le x, y \le 1$, is held at temperature $0$ on its edges and heated by a source $f(x, y)$. Its steady temperature satisfies $-(u_{xx} + u_{yy}) = f$. Put $m$ grid points in each direction inside the plate, with spacing $h = 1/(m+1)$, and write $u_{i,j}$ for the temperature at $(x_i, y_j)$. The second difference of [Chapter 4](04-calculus.html#derivatives) in each direction gives the **five-point formula**
+
+$$ \frac{4u_{i,j} - u_{i-1,j} - u_{i+1,j} - u_{i,j-1} - u_{i,j+1}}{h^2} = f_{i,j}, $$ {#eq:plate}
+
+one equation for each of the $n = m^2$ unknowns, with $u = 0$ wherever a neighbor lies on the edge. To build $A\mathbf u = \mathbf f$, number the unknowns row by row, $k = i + mj$ for $i, j = 0, \ldots, m-1$. The left and right neighbors of unknown $k$ are $k \mp 1$, and the neighbors below and above are $k \mp m$. Each row of $A$ has at most 5 nonzeros. A grid point next to the edge loses one entry for each of its neighbors that lies on the edge. Each of the four edges has $m$ grid points next to it, and a corner point is next to two edges, so it loses two entries. That removes $4m$ entries in all, so
+
+$$ \mathrm{nnz}(A) = 5m^2 - 4m. $$
+
+```{.python .live .setup}
+def plate(m):
+    """Sparse matrix of the five-point formula on an m-by-m grid, in CSC format."""
+    h = 1 / (m + 1)
+    rows, cols, vals = [], [], []
+    for j in range(m):
+        for i in range(m):
+            k = i + m * j
+            rows.append(k); cols.append(k); vals.append(4.0)
+            for di, dj in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
+                if 0 <= i + di < m and 0 <= j + dj < m:      # a neighbor on the edge contributes 0
+                    rows.append(k); cols.append((i + di) + m * (j + dj)); vals.append(-1.0)
+    return sp.coo_matrix((vals, (rows, cols)), shape=(m * m, m * m)).tocsc() / h**2
+```
+
+To verify the code, choose the answer first. The function $u = \sin(\pi x)\sin(\pi y)$ is zero on the edges and satisfies $-(u_{xx} + u_{yy}) = 2\pi^2u$, so with $f = 2\pi^2u$ the computed temperatures should approach it. Each second difference is off by $O(h^2)$, and the system is stable, as [Chapter 8](08-odes.html#bvp) shows for the rod. So halving $h$ should divide the error by about 4.
+
+```{.python .live}
+for m in [50, 100, 200]:
+    A = plate(m)
+    g = np.linspace(0, 1, m + 2)[1:-1]
+    X, Y = np.meshgrid(g, g)                       # row j of X, Y is the grid row y = g[j]
+    exact = (np.sin(np.pi * X) * np.sin(np.pi * Y)).ravel()   # ravel numbers them k = i + m j
+    u = spla.spsolve(A, 2 * np.pi**2 * exact)
+    print(f"m = {m:3d}: {m*m:6d} unknowns, nnz = {A.nnz:6d} (5m^2 - 4m = {5*m*m - 4*m:6d}), "
+          f"largest error {np.max(np.abs(u - exact)):.2e}")
+```
+
+With $m = 200$ there are $40\,000$ unknowns. The full matrix would take $8 \cdot 40\,000^2$ bytes, about 13 GB, while the sparse one has fewer than $200\,000$ nonzeros.
+
+### Fill-in and ordering {#fill-in}
+
+Elimination subtracts a multiple of the pivot row from each row below it that has a nonzero in the pivot column. If the pivot row has a nonzero in a column where such a row has a zero, that zero becomes nonzero. This is **fill-in**, and the right-hand panel of the figure above shows how much of it the plate produces.
+
+**Worked example.** A hub connected to three outlying points gives the **arrowhead** matrix on the left; the same equations with the hub numbered last give the one on the right:
+
+$$ A_1 = \begin{pmatrix} 4 & 1 & 1 & 1\\ 1 & 4 & 0 & 0\\ 1 & 0 & 4 & 0\\ 1 & 0 & 0 & 4 \end{pmatrix}, \qquad A_2 = \begin{pmatrix} 4 & 0 & 0 & 1\\ 0 & 4 & 0 & 1\\ 0 & 0 & 4 & 1\\ 1 & 1 & 1 & 4 \end{pmatrix}. $$
+
+In $A_1$, eliminating the first column subtracts $\tfrac14$ of row 0 from each of rows 1–3. Each of them picks up $-\tfrac14$ in every column where row 0 is nonzero, and the lower-right $3 \times 3$ block becomes
+
+$$ \begin{pmatrix} 3.75 & -0.25 & -0.25\\ -0.25 & 3.75 & -0.25\\ -0.25 & -0.25 & 3.75 \end{pmatrix}, $$
+
+completely full. In $A_2$, the first three columns each have one entry below the diagonal, in the last row. Eliminating them changes only the last row, which was already full: its diagonal becomes $4 - 3\cdot\tfrac14 = 3.25$, and no zero is filled. The factors are
+
+$$ L = \begin{pmatrix} 1 & & & \\ 0 & 1 & & \\ 0 & 0 & 1 & \\ \tfrac14 & \tfrac14 & \tfrac14 & 1 \end{pmatrix}, \qquad U = \begin{pmatrix} 4 & 0 & 0 & 1\\ & 4 & 0 & 1\\ & & 4 & 1\\ & & & 3.25 \end{pmatrix}, $$
+
+with as many nonzeros as $A_2$ itself. Renumbering the unknowns reorders the equations and the unknowns, but it does not change the solution. It can still change the cost of elimination completely. The example suggests a rule: eliminate first the unknowns with the fewest neighbors. This is the **minimum degree** ordering, and sparse solvers use fast versions of it. No efficient method is known for finding the ordering with the least possible fill ([Yannakakis 1981](L-references.html#yannakakis)), so these orderings are good, not best.
+
+For the plate numbered row by row, every nonzero lies within $m$ places of the diagonal, and elimination fills that whole band. The factors then have about $2mn = 2m^3$ nonzeros, against $5m^2$ in $A$. SciPy's `splu` lets us choose the ordering and count the result:
+
+```{.python .live}
+A = plate(100)
+print(f"nonzeros in A: {A.nnz}")
+for order in ["NATURAL", "COLAMD", "MMD_AT_PLUS_A"]:
+    lu = spla.splu(A, permc_spec=order)
+    print(f"{order:14s} nonzeros in L and U: {lu.L.nnz + lu.U.nnz:8d}")
+```
+
+`NATURAL` keeps the row-by-row numbering, `COLAMD` is the default of `splu` and `spsolve`, and `MMD_AT_PLUS_A` is a minimum degree ordering suited to symmetric matrices like this one. Row-by-row numbering gives about 40 times the nonzeros of $A$, and even the best of the three about 7 times. In three dimensions fill-in is far worse, and this is why very large problems use the iterative methods of the [next section](#iterative), which never change $A$.
+
+### Data-driven: smoothing a long noisy record {#smoothing}
+
+A sensor records $n$ values $y_1, \ldots, y_n$ of a slowly changing quantity, with noise. A smooth estimate $\mathbf z$ should stay close to the data and should not bend sharply. Measure the bending by the second differences $z_{i-1} - 2z_i + z_{i+1}$. Collect them as $D\mathbf z$, where $D$ is the $(n-2) \times n$ matrix whose rows are $(\ldots, 1, -2, 1, \ldots)$, and minimize
+
+$$ \|\mathbf y - \mathbf z\|^2 + \lambda\,\|D\mathbf z\|^2. $$
+
+Setting the gradient to zero, exactly as for [[eq:ridge]] but with a penalty on bending instead of on size, gives
+
+$$ (I + \lambda D^{\mathsf T}D)\,\mathbf z = \mathbf y. $$ {#eq:smoother}
+
+This is the **Whittaker smoother**. [Whittaker (1923)](L-references.html#whittaker) penalized third differences. Second differences, used here, are a common modern choice. [Eilers (2003)](L-references.html#eilers) made the method popular as a fast smoother for long records. Each value is linked only to the two on either side, so the matrix has five diagonals and $5n - 6$ nonzeros. It is symmetric positive definite, because $\mathbf v^{\mathsf T}(I + \lambda D^{\mathsf T}D)\mathbf v = \|\mathbf v\|^2 + \lambda\|D\mathbf v\|^2 > 0$ for $\mathbf v \ne \mathbf 0$. As for the deblurring example, we simulate the record, so that the true signal is known.
+
+```{.python .live}
+n = 20_000
+t = np.linspace(0, 10, n)
+true = np.sin(t) + 0.5 * np.sin(3 * t) * np.exp(-t / 5)
+y = true + 0.3 * np.random.default_rng(1).normal(size=n)      # simulated measurements
+
+D = sp.diags([np.ones(n - 2), -2 * np.ones(n - 2), np.ones(n - 2)], [0, 1, 2], shape=(n - 2, n))
+p = 6   #@ slider 4 13 1
+lam = 10.0**p                                                  # lambda = 10^p
+S = (sp.eye(n) + lam * D.T @ D).tocsc()
+z = spla.spsolve(S, y)
+
+print(f"nonzeros: {S.nnz} (5n - 6 = {5 * n - 6}); a full matrix would need {8 * n**2 / 1e9:.1f} GB")
+print(f"root-mean-square error: data {np.sqrt(np.mean((y - true)**2)):.3f}, smoothed {np.sqrt(np.mean((z - true)**2)):.3f}")
+plt.figure()
+plt.plot(t, y, ".", ms=1, alpha=0.3, label="simulated data")
+plt.plot(t, true, "k--", label="true signal"); plt.plot(t, z, label="smoothed")
+plt.xlabel("time"); plt.legend(markerscale=10); plt.tight_layout(); plt.show()
+```
+
+The second difference of a smooth curve sampled this finely is tiny: about $h^2$ times its second derivative, with $h = 5\times10^{-4}$. So $\lambda$ has to be large before the penalty matters. Move the slider. At $\lambda = 10^6$ the error is already about ten times smaller than in the data. It is smallest near $\lambda = 10^9$, about $0.013$. Beyond that the curve begins to flatten real features: the error is about $0.06$ at $10^{11}$ and $0.29$ at $10^{13}$, no better than the raw data. We can see this only because the data are simulated; with real data, choosing $\lambda$ is the same question as for the deblurring example. Large $\lambda$ also makes the matrix worse conditioned, with $\kappa \le 1 + 16\lambda$, but `spsolve` still returns an answer far more accurate than the noise.
+
+::: {.callout .quiz title="Check yourself"}
+1. A $3 \times 3$ matrix has CSR arrays `data` $= [2, 1, 5, 3]$, `indices` $= [0, 2, 1, 2]$, `indptr` $= [0, 2, 3, 4]$. Write the matrix and compute its product with $(1, 1, 1)$.
+2. How many nonzeros does the plate matrix have when $m = 3$? Which unknown has all four neighbors inside the grid?
+3. Why does numbering the hub of the arrowhead matrix last avoid fill-in?
+
+<details><summary>Answers</summary>
+
+1. $\begin{pmatrix} 2 & 0 & 1\\ 0 & 5 & 0\\ 0 & 0 & 3\end{pmatrix}$, and the product is $(3, 5, 3)$.
+2. $5\cdot9 - 4\cdot3 = 33$: the $9$ diagonal entries, plus $2$ neighbors for each of the 4 corners, $3$ for each of the 4 edge midpoints, and $4$ for the center, $8 + 12 + 4 = 24$ in all. The center unknown, $k = 1 + 3\cdot1 = 4$, is the only one with all four neighbors inside.
+3. Eliminating a column changes only the rows below the pivot that have a nonzero in the pivot column. With the hub last, the only such row, for each of the first three columns, is the hub's row, which is already full, so no zero can fill.
+
+</details>
+:::
+
 ## Iterative methods {#iterative}
 
 For very large problems in two or three dimensions, even sparse factorization can fill in too many zeros. Iterative methods start from a guess and improve it, and need only products with $A$.
@@ -469,7 +647,7 @@ fail: no convergence after $k_{\max}$ sweeps
 
 $$ \mathbf e^{\text{new}} = M\mathbf e^{\text{old}}, \qquad M = -D^{-1}R. $$ {#eq:jacobi-error}
 
-This is the fixed-point iteration of [Chapter 2](02-roots.html) with a matrix in place of $g'(r)$. It converges from every start exactly when every eigenvalue of $M$ is smaller than 1 in size. A simple condition that guarantees it is **strict diagonal dominance**: in each row, $|a_{ii}| > \sum_{j\ne i}|a_{ij}|$. It is sufficient, not necessary: the rod matrix has $2 = 1 + 1$ in its inner rows, only *weakly* dominant, yet Jacobi converges on it, because every eigenvalue of $M$ is at most $\cos\big(\pi/(n+1)\big) < 1$ in size (these eigenvalues are worked out in [[eq:rod-eigenvalues]] of Chapter 6).
+This is the fixed-point iteration of [Chapter 2](02-roots.html) with a matrix in place of $g'(r)$. It converges from every start exactly when every eigenvalue of $M$ is smaller than 1 in size. A simple condition that guarantees it is **strict diagonal dominance**: in each row, $|a_{ii}| > \sum_{j\ne i}|a_{ij}|$. It is sufficient, not necessary. The inner rows of the rod matrix have $2 = 1 + 1$, so it is only *weakly* dominant. Yet Jacobi converges on it, because every eigenvalue of $M$ is at most $\cos\big(\pi/(n+1)\big) < 1$ in size. These eigenvalues are worked out in [[eq:rod-eigenvalues]] of Chapter 6.
 
 Jacobi and Gauss–Seidel are both **stationary iterations** $\mathbf x_{k+1} = M\mathbf x_k + \mathbf c$, with a fixed matrix $M$. For Jacobi, $M = -D^{-1}R$ and $\mathbf c = D^{-1}\mathbf b$. The spectral radius $\rho(M)$ is the largest size $|\lambda|$ of an eigenvalue of $M$.
 
@@ -583,46 +761,59 @@ Jacobi and Gauss–Seidel are the simplest stationary methods. Large problems ar
 | General, small or medium | LU with partial pivoting: `np.linalg.solve` | $\tfrac23 n^3$ |
 | Symmetric positive definite | Cholesky: `scipy.linalg.cho_factor` | $\tfrac13 n^3$ |
 | Tridiagonal or banded | sparse or banded solve | $O(n)$ |
+| Large and sparse, two dimensions | `spsolve` or `splu`, with a fill-reducing ordering | depends on fill-in |
 | Very large and sparse | conjugate gradient and relatives | products with $A$ |
 | Ill-conditioned, noisy data | regularize, or use the SVD | see [Chapter 6](06-eigen.html) |
 
-**References and further reading** (optional; full details in [Appendix C.5](L-references.html)): [Brown](L-references.html#brown), 15.1–15.5; [Stanescu and Lee](L-references.html#stanescu), 2.4, 2.6 and 5.1; [Mitsotakis](L-references.html#mitsotakis), Ch. 9; [Smith](L-references.html#smith), 5.4 and 5.7–5.10; [Kutz](L-references.html#kutz), 2.1–2.2.
+**References and further reading** (optional; full details in [Appendix C.5](L-references.html)): [Brown](L-references.html#brown), 15.1–15.5; [Stanescu and Lee](L-references.html#stanescu), 2.4, 2.6 and 5.1; [Mitsotakis](L-references.html#mitsotakis), Ch. 9; [Smith](L-references.html#smith), 5.4 and 5.7–5.10; [Kutz](L-references.html#kutz), 2.1–2.2. On sparse matrices, orderings and fill-in: [Davis](L-references.html#davis-sparse), Chapters 2 and 7.
 
 ## Practice problems {#practice}
 
 These problems are similar in scope to exam questions: about 10–15 minutes each, by hand with a calculator, without a computer. A solution is hidden under each one.
 
-**Problem 1 (Engineering: a three-story frame).** A three-story building is modelled as three floors joined by columns that resist sideways motion like springs. Story $i$ has stiffness $k_i$, and a sideways load $f_i$ acts on floor $i$. The floor displacements $\mathbf u$ satisfy $K\mathbf u = \mathbf f$ with
+**Problem 1 (Engineering: a three-story frame).** A three-story building is modeled as three floors joined by columns that resist sideways motion like springs. Story $i$ has stiffness $k_i$, and a sideways load $f_i$ acts on floor $i$. The floor displacements $\mathbf u$ satisfy $K\mathbf u = \mathbf f$ with
 
 $$ K = \begin{pmatrix} k_1 + k_2 & -k_2 & 0\\ -k_2 & k_2 + k_3 & -k_3\\ 0 & -k_3 & k_3 \end{pmatrix}. $$
 
 Use the hypothetical values $k_1 = 6$, $k_2 = 3$, $k_3 = 2$ (in kN/mm) and $\mathbf f = (6, 6, 6)$ kN.
 
-(a) Show that $\mathbf u^{\mathsf T}K\mathbf u = k_1u_1^2 + k_2(u_2 - u_1)^2 + k_3(u_3 - u_2)^2$, and conclude that $K$ is positive definite whenever every $k_i > 0$.
+(a) Show that $\mathbf u^{\mathsf T}K\mathbf u = k_1u_1^2 + k_2(u_2 - u_1)^2 + k_3(u_3 - u_2)^2$.
 
-(b) Compute the Cholesky factor $L$ of $K$ by hand, following [[alg:cholesky]].
+(b) Using (a), conclude that $K$ is positive definite whenever every $k_i > 0$.
 
-(c) Use $L$ to find the displacements. Check your answer in one row of $K\mathbf u = \mathbf f$.
+(c) Compute the Cholesky factor $L$ of $K$ by hand, following [[alg:cholesky]].
+
+(d) Use $L$ to find the displacements. Check your answer in one row of $K\mathbf u = \mathbf f$.
 
 <details><summary>Solution</summary>
 
-(a) Expand the right side: $k_1u_1^2 + k_2(u_1^2 - 2u_1u_2 + u_2^2) + k_3(u_2^2 - 2u_2u_3 + u_3^2)$. The coefficients of $u_1^2$, $u_2^2$ and $u_3^2$ are $k_1 + k_2$, $k_2 + k_3$ and $k_3$, the diagonal of $K$. The cross terms $-2k_2u_1u_2$ and $-2k_3u_2u_3$ match the off-diagonal entries $-k_2$ and $-k_3$, each counted twice. With every $k_i > 0$ the sum is $\ge 0$, and it is $0$ only if $u_1 = 0$, $u_2 = u_1$ and $u_3 = u_2$, that is, $\mathbf u = \mathbf 0$. (The quantity $\tfrac12\mathbf u^{\mathsf T}K\mathbf u$ is the stored elastic energy.)
+(a) Expand the right side: $k_1u_1^2 + k_2(u_1^2 - 2u_1u_2 + u_2^2) + k_3(u_2^2 - 2u_2u_3 + u_3^2)$. The coefficients of $u_1^2$, $u_2^2$ and $u_3^2$ are $k_1 + k_2$, $k_2 + k_3$ and $k_3$, the diagonal of $K$. The cross terms $-2k_2u_1u_2$ and $-2k_3u_2u_3$ match the off-diagonal entries $-k_2$ and $-k_3$, each counted twice.
 
-(b) $K = \begin{pmatrix} 9 & -3 & 0\\ -3 & 5 & -2\\ 0 & -2 & 2\end{pmatrix}$. Column 1: $L_{11} = \sqrt9 = 3$, $L_{21} = -3/3 = -1$, $L_{31} = 0$. Column 2: $d = 5 - 1 = 4$, so $L_{22} = 2$, and $L_{32} = (-2 - 0)/2 = -1$. Column 3: $d = 2 - 0 - 1 = 1$, so $L_{33} = 1$:
+(b) With every $k_i > 0$ the sum in (a) is $\ge 0$, and it is $0$ only if $u_1 = 0$, $u_2 = u_1$ and $u_3 = u_2$, that is, $\mathbf u = \mathbf 0$. (The quantity $\tfrac12\mathbf u^{\mathsf T}K\mathbf u$ is the stored elastic energy.)
+
+(c) $K = \begin{pmatrix} 9 & -3 & 0\\ -3 & 5 & -2\\ 0 & -2 & 2\end{pmatrix}$. Column 1: $L_{11} = \sqrt9 = 3$, $L_{21} = -3/3 = -1$, $L_{31} = 0$. Column 2: $d = 5 - 1 = 4$, so $L_{22} = 2$, and $L_{32} = (-2 - 0)/2 = -1$. Column 3: $d = 2 - 0 - 1 = 1$, so $L_{33} = 1$:
 
 $$ L = \begin{pmatrix} 3 & 0 & 0\\ -1 & 2 & 0\\ 0 & -1 & 1\end{pmatrix}. $$
 
-(c) $L\mathbf y = \mathbf f$: $y_1 = 6/3 = 2$, $y_2 = (6 + 2)/2 = 4$, $y_3 = 6 + 4 = 10$. Then $L^{\mathsf T}\mathbf u = \mathbf y$: $u_3 = 10$, $u_2 = (4 + 10)/2 = 7$, $u_1 = (2 + 7)/3 = 3$. So $\mathbf u = (3, 7, 10)$ mm. Check, row 1: $9\cdot3 - 3\cdot7 = 6$.
+(d) $L\mathbf y = \mathbf f$: $y_1 = 6/3 = 2$, $y_2 = (6 + 2)/2 = 4$, $y_3 = 6 + 4 = 10$. Then $L^{\mathsf T}\mathbf u = \mathbf y$: $u_3 = 10$, $u_2 = (4 + 10)/2 = 7$, $u_1 = (2 + 7)/3 = 3$. So $\mathbf u = (3, 7, 10)$ mm. Check, row 1: $9\cdot3 - 3\cdot7 = 6$.
 
 </details>
 
 **Problem 2 (Chemical engineering: reactors with recycle).** A feed of $3$ L/min with concentration $50$ mg/L enters tank 1 of three well-mixed tanks in series. A flow of $4$ L/min passes from tank 1 to tank 2 to tank 3. From tank 3, $1$ L/min is pumped back to tank 1 and the rest leaves. In each tank the substance decays at a rate of $(2\text{ L/min})\cdot c_i$, where $c_i$ is the concentration in that tank. All numbers are hypothetical.
 
-(a) Write the steady-state mass balance (mass in = mass out + mass decayed) for each tank, and show that it is $A\mathbf c = \mathbf b$ with $A = \begin{pmatrix} 6 & 0 & -1\\ -4 & 6 & 0\\ 0 & -4 & 6\end{pmatrix}$ and $\mathbf b = (150, 0, 0)$. Is $A$ strictly diagonally dominant? What is $q$ in [[thm:ch5-jacobi]]?
+(a) Write the steady-state mass balance (mass in = mass out + mass decayed) for each tank, and show that it is $A\mathbf c = \mathbf b$ with $A = \begin{pmatrix} 6 & 0 & -1\\ -4 & 6 & 0\\ 0 & -4 & 6\end{pmatrix}$ and $\mathbf b = (150, 0, 0)$.
 
-(b) Do two Jacobi steps by hand from $\mathbf c = \mathbf 0$. Check that the exact solution is $(27, 18, 12)$. How many steps does [[thm:ch5-jacobi]] guarantee are enough to make every entry of the error smaller than $0.01$ mg/L?
+(b) Is $A$ strictly diagonally dominant?
 
-(c) A student writes:
+(c) What is $q$ in [[thm:ch5-jacobi]]?
+
+(d) Do two Jacobi steps by hand from $\mathbf c = \mathbf 0$.
+
+(e) Check that the exact solution is $(27, 18, 12)$.
+
+(f) How many steps does [[thm:ch5-jacobi]] guarantee are enough to make every entry of the error smaller than $0.01$ mg/L?
+
+(g) A student writes:
 
 ```python
 def jacobi(A, b, x, steps):
@@ -632,15 +823,27 @@ def jacobi(A, b, x, steps):
     return x
 ```
 
-After one step from `x = np.zeros(3)` it returns the same vector as your first step. After 30 steps the entries are in the thousands and growing. Find the bug and correct the line. Why is the first step right anyway?
+After one step from `x = np.zeros(3)` it returns the same vector as your first step. After 30 steps the entries are in the thousands and growing. Find the bug and correct the line.
+
+(h) Why is the first step of the student's code right anyway?
 
 <details><summary>Solution</summary>
 
-(a) Tank 1: in $3\cdot50 + 1\cdot c_3$, out $4c_1$, decay $2c_1$, so $6c_1 - c_3 = 150$. Tank 2: $4c_1 = 4c_2 + 2c_2$, so $-4c_1 + 6c_2 = 0$. Tank 3: $4c_2 = 4c_3 + 2c_3$, so $-4c_2 + 6c_3 = 0$. Each row has $6 > 1$ or $6 > 4$, so $A$ is strictly diagonally dominant, with $q = \max(1/6, 4/6, 4/6) = 2/3$.
+(a) Tank 1: in $3\cdot50 + 1\cdot c_3$, out $4c_1$, decay $2c_1$, so $6c_1 - c_3 = 150$. Tank 2: $4c_1 = 4c_2 + 2c_2$, so $-4c_1 + 6c_2 = 0$. Tank 3: $4c_2 = 4c_3 + 2c_3$, so $-4c_2 + 6c_3 = 0$.
 
-(b) Step 1: $c_1 = (150 + 0)/6 = 25$, $c_2 = 0$, $c_3 = 0$. Step 2: $c_1 = (150 + 0)/6 = 25$, $c_2 = 4\cdot25/6 \approx 16.67$, $c_3 = 0$. Check: $6\cdot27 - 12 = 150$, $-4\cdot27 + 6\cdot18 = 0$ and $-4\cdot18 + 6\cdot12 = 0$. The first error is $\|\mathbf e_0\|_\infty = 27$, and $27(2/3)^k < 0.01$ needs $k > \ln 2700/\ln 1.5 \approx 19.5$, so 20 steps are enough. (In fact 10 steps suffice here. The theorem gives a guarantee, not the exact count.)
+(b) Yes. Each row has $6 > 1$ or $6 > 4$, so $A$ is strictly diagonally dominant.
 
-(c) `A @ x` includes the diagonal term $a_{ii}x_i$, so the line must add the old value back: `x = x + (b - A @ x) / D`. From $\mathbf x = \mathbf 0$ both versions give $\mathbf b/D$, so the first step cannot show the bug. The buggy line is $\mathbf x_{k+1} = (M - I)\mathbf x_k + D^{-1}\mathbf b$. Its fixed point solves $(A + D)\mathbf x = \mathbf b$, the wrong system, and here $\rho(M - I) \approx 1.26 > 1$, so it diverges by [[thm:ch5-stationary]].
+(c) $q = \max(1/6, 4/6, 4/6) = 2/3$.
+
+(d) Step 1: $c_1 = (150 + 0)/6 = 25$, $c_2 = 0$, $c_3 = 0$. Step 2: $c_1 = (150 + 0)/6 = 25$, $c_2 = 4\cdot25/6 \approx 16.67$, $c_3 = 0$.
+
+(e) Check: $6\cdot27 - 12 = 150$, $-4\cdot27 + 6\cdot18 = 0$ and $-4\cdot18 + 6\cdot12 = 0$.
+
+(f) The first error is $\|\mathbf e_0\|_\infty = 27$, and $27(2/3)^k < 0.01$ needs $k > \ln 2700/\ln 1.5 \approx 19.5$, so 20 steps are enough. (In fact 10 steps suffice here. The theorem gives a guarantee, not the exact count.)
+
+(g) `A @ x` includes the diagonal term $a_{ii}x_i$, so the line must add the old value back: `x = x + (b - A @ x) / D`. The buggy line is $\mathbf x_{k+1} = (M - I)\mathbf x_k + D^{-1}\mathbf b$. Its fixed point solves $(A + D)\mathbf x = \mathbf b$, the wrong system, and here $\rho(M - I) \approx 1.26 > 1$, so it diverges by [[thm:ch5-stationary]].
+
+(h) From $\mathbf x = \mathbf 0$ both versions give $\mathbf b/D$, so the first step cannot show the bug.
 
 </details>
 
@@ -650,19 +853,39 @@ $$ A = \begin{pmatrix} 2 & 1\\ 2 & 1.1\end{pmatrix} \text{ km}. $$
 
 Take the hypothetical true slownesses $\mathbf s = (0.25, 0.5)$ s/km, that is, speeds of 4 and 2 km/s.
 
-(a) Compute $\mathbf t$, $A^{-1}$ and $\kappa_\infty(A)$.
+(a) Compute $\mathbf t$.
 
-(b) The second travel time is measured $0.01$ s too long. Find the slownesses that the data now give, and the speeds. Compare the relative change in $\mathbf s$ with the bound of [[thm:ch5-perturbation]], in the $\infty$-norm.
+(b) Compute $A^{-1}$.
 
-(c) Explain in terms of the two rays why this system is ill-conditioned. What kind of third ray would help, and how would you then solve the system?
+(c) Compute $\kappa_\infty(A)$.
+
+(d) The second travel time is measured $0.01$ s too long. Find the slownesses that the data now give, and the speeds.
+
+(e) Compare the relative change in $\mathbf s$ from (d) with the bound of [[thm:ch5-perturbation]], in the $\infty$-norm.
+
+(f) Explain in terms of the two rays why this system is ill-conditioned.
+
+(g) What kind of third ray would help?
+
+(h) With such a third ray, how would you solve the system?
 
 <details><summary>Solution</summary>
 
-(a) $\mathbf t = (2\cdot0.25 + 0.5,\ 2\cdot0.25 + 1.1\cdot0.5) = (1.0, 1.05)$ s. $\det A = 2.2 - 2 = 0.2$, so $A^{-1} = \frac{1}{0.2}\begin{pmatrix} 1.1 & -1\\ -2 & 2\end{pmatrix} = \begin{pmatrix} 5.5 & -5\\ -10 & 10\end{pmatrix}$. The largest row sums are $\|A\|_\infty = 3.1$ and $\|A^{-1}\|_\infty = 20$, so $\kappa_\infty(A) = 62$.
+(a) $\mathbf t = (2\cdot0.25 + 0.5,\ 2\cdot0.25 + 1.1\cdot0.5) = (1.0, 1.05)$ s.
 
-(b) $\delta\mathbf s = A^{-1}(0, 0.01) = (-0.05, 0.1)$, so the data give $\mathbf s = (0.20, 0.60)$ s/km: speeds of 5 and about 1.67 km/s instead of 4 and 2. The relative change is $\|\delta\mathbf s\|_\infty/\|\mathbf s\|_\infty = 0.1/0.5 = 0.2$, from a relative data error of $0.01/1.05 \approx 0.0095$: an amplification of 21. The bound allows $62 \times 0.0095 \approx 0.59$, so it holds.
+(b) $\det A = 2.2 - 2 = 0.2$, so $A^{-1} = \frac{1}{0.2}\begin{pmatrix} 1.1 & -1\\ -2 & 2\end{pmatrix} = \begin{pmatrix} 5.5 & -5\\ -10 & 10\end{pmatrix}$.
 
-(c) Both rays spend nearly the same fraction of their path in each layer, so the rows of $A$ are nearly parallel. The two times measure nearly the same combination $2s_1 + s_2$, and the difference between the layers is hidden in a small difference of two times. A ray with a very different split helps, for example one that travels only in layer 2, with row $(0, 3)$. With three equations and two unknowns, solve by least squares ([Chapter 3](03-fitting.html#least-squares)). For that $3 \times 2$ matrix, $\kappa_2 \approx 1.7$ instead of $51$ for the $2 \times 2$ system.
+(c) The largest row sums are $\|A\|_\infty = 3.1$ and $\|A^{-1}\|_\infty = 20$, so $\kappa_\infty(A) = 62$.
+
+(d) $\delta\mathbf s = A^{-1}(0, 0.01) = (-0.05, 0.1)$, so the data give $\mathbf s = (0.20, 0.60)$ s/km: speeds of 5 and about 1.67 km/s instead of 4 and 2.
+
+(e) The relative change is $\|\delta\mathbf s\|_\infty/\|\mathbf s\|_\infty = 0.1/0.5 = 0.2$, from a relative data error of $0.01/1.05 \approx 0.0095$: an amplification of 21. The bound allows $62 \times 0.0095 \approx 0.59$, so it holds.
+
+(f) Both rays spend nearly the same fraction of their path in each layer, so the rows of $A$ are nearly parallel. The two times measure nearly the same combination $2s_1 + s_2$, and the difference between the layers is hidden in a small difference of two times.
+
+(g) A ray with a very different split helps, for example one that travels only in layer 2, with row $(0, 3)$.
+
+(h) With three equations and two unknowns, solve by least squares ([Chapter 3](03-fitting.html#least-squares)). For that $3 \times 2$ matrix, $\kappa_2 \approx 1.7$ instead of $51$ for the $2 \times 2$ system.
 
 </details>
 
@@ -690,19 +913,27 @@ n = 20   steps =  1223   cos(pi/(n+1)) = 0.9888
 n = 40   steps =  4670   cos(pi/(n+1)) = 0.9971
 ```
 
-(a) By what factor does the number of steps grow each time $n$ doubles? Explain it with $\rho(M) = \cos\frac{\pi}{n+1}$: estimate the number of steps $k$ from $\rho(M)^k = 10^{-6}$, and use $\ln\cos\theta \approx -\theta^2/2$.
+(a) By what factor does the number of steps grow each time $n$ doubles?
 
-(b) Predict the number of steps for $n = 80$.
+(b) Explain the factor in (a) with $\rho(M) = \cos\frac{\pi}{n+1}$: estimate the number of steps $k$ from $\rho(M)^k = 10^{-6}$, and use $\ln\cos\theta \approx -\theta^2/2$.
 
-(c) This matrix is not strictly diagonally dominant, so [[thm:ch5-jacobi]] does not apply. Which theorem does guarantee convergence, and why do its hypotheses hold?
+(c) Predict the number of steps for $n = 80$.
+
+(d) This matrix is not strictly diagonally dominant, so [[thm:ch5-jacobi]] does not apply. Which theorem does guarantee convergence?
+
+(e) Why do the hypotheses of the theorem in (d) hold?
 
 <details><summary>Solution</summary>
 
-(a) $333/96 \approx 3.5$, $1223/333 \approx 3.7$ and $4670/1223 \approx 3.8$: close to 4, and approaching it. From $\rho^k = 10^{-6}$, $k = \ln 10^6/(-\ln\cos\frac{\pi}{n+1}) \approx 2(n+1)^2\ln(10^6)/\pi^2 \approx 2.8\,(n+1)^2$. Doubling $n$ multiplies this by about 4. For $n = 10$ the formula gives $334$ (using the exact logarithm), against 333 observed.
+(a) $333/96 \approx 3.5$, $1223/333 \approx 3.7$ and $4670/1223 \approx 3.8$: close to 4, and approaching it.
 
-(b) About $4 \times 4670 \approx 19\,000$. The formula gives $\ln 10^6/(-\ln\cos\frac{\pi}{81}) \approx 18\,400$. (Running the code gives 18 233.)
+(b) From $\rho^k = 10^{-6}$, $k = \ln 10^6/(-\ln\cos\frac{\pi}{n+1}) \approx 2(n+1)^2\ln(10^6)/\pi^2 \approx 2.8\,(n+1)^2$. Doubling $n$ multiplies this by about 4. For $n = 10$ the formula gives $334$ (using the exact logarithm), against 333 observed.
 
-(c) [[thm:ch5-stationary]]. Jacobi here is $\mathbf x_{k+1} = M\mathbf x_k + \mathbf b/2$ with $M = I - \tfrac12A$, which is symmetric, hence diagonalizable, and has $\rho(M) = \cos\frac{\pi}{n+1} < 1$. The proved case of the theorem covers it.
+(c) About $4 \times 4670 \approx 19\,000$. The formula gives $\ln 10^6/(-\ln\cos\frac{\pi}{81}) \approx 18\,400$. (Running the code gives 18 233.)
+
+(d) [[thm:ch5-stationary]].
+
+(e) Jacobi here is $\mathbf x_{k+1} = M\mathbf x_k + \mathbf b/2$ with $M = I - \tfrac12A$, which is symmetric, hence diagonalizable, and has $\rho(M) = \cos\frac{\pi}{n+1} < 1$. The proved case of the theorem covers it.
 
 </details>
 
@@ -710,19 +941,43 @@ n = 40   steps =  4670   cos(pi/(n+1)) = 0.9971
 
 $$ M = \begin{pmatrix} 0.5 & 0.2\\ 0.3 & 0.6\end{pmatrix}, \qquad \mathbf c = \begin{pmatrix} 100\\ 80\end{pmatrix}. $$
 
-(a) What does each column sum of $M$ mean? Compute $\|M\|_1$ and use [[thm:ch5-stationary]] to show that the populations settle down from any start.
+(a) What does each column sum of $M$ mean?
 
-(b) Find the steady state by hand. Find the eigenvalues of $M$, and estimate how many years it takes for the error to shrink by a factor of 1000.
+(b) Compute $\|M\|_1$.
 
-(c) Suppose instead that no fish die, so that each column of $M$ sums to 1. Show that $I - M$ is singular, and that the total number of fish grows by 180 every year. Which hypothesis of [[thm:ch5-stationary]] fails?
+(c) Use (b) and [[thm:ch5-stationary]] to show that the populations settle down from any start.
+
+(d) Find the steady state by hand.
+
+(e) Find the eigenvalues of $M$.
+
+(f) Using (e), estimate how many years it takes for the error to shrink by a factor of 1000.
+
+(g) Suppose instead that no fish die, so that each column of $M$ sums to 1. Show that $I - M$ is singular.
+
+(h) With the columns of (g), show that the total number of fish grows by 180 every year.
+
+(i) In the case of (g), which hypothesis of [[thm:ch5-stationary]] fails?
 
 <details><summary>Solution</summary>
 
-(a) Column $j$ adds the fractions of the fish in lake $j$ that are alive somewhere next year: $0.8$ for both lakes. $\|M\|_1$ is the largest absolute column sum, $0.8 < 1$, so the iteration converges from every start, with $\|\mathbf x_k - \mathbf x^*\|_1 \le 0.8^k\,\|\mathbf x_0 - \mathbf x^*\|_1$.
+(a) Column $j$ adds the fractions of the fish in lake $j$ that are alive somewhere next year: $0.8$ for both lakes.
 
-(b) $(I - M)\mathbf x = \mathbf c$ is $\begin{pmatrix} 0.5 & -0.2\\ -0.3 & 0.4\end{pmatrix}\mathbf x = \begin{pmatrix} 100\\ 80\end{pmatrix}$, with determinant $0.2 - 0.06 = 0.14$. So $\mathbf x = \frac{1}{0.14}\begin{pmatrix} 0.4\cdot100 + 0.2\cdot80\\ 0.3\cdot100 + 0.5\cdot80\end{pmatrix} = \frac{1}{0.14}\begin{pmatrix} 56\\ 70\end{pmatrix} = \begin{pmatrix} 400\\ 500\end{pmatrix}$. The eigenvalues solve $\lambda^2 - 1.1\lambda + 0.24 = 0$, so $\lambda = (1.1 \pm 0.5)/2 = 0.8$ and $0.3$. The error shrinks like $0.8^k$, and $0.8^k = 10^{-3}$ at $k = \ln 10^{-3}/\ln 0.8 \approx 31$ years.
+(b) $\|M\|_1$ is the largest absolute column sum, $0.8$.
 
-(c) With columns that sum to 1, $\mathbf 1^{\mathsf T}M = \mathbf 1^{\mathsf T}$, so $\mathbf 1^{\mathsf T}(I - M) = \mathbf 0^{\mathsf T}$: the rows of $I - M$ add to zero, and it is singular. The total $T_k = \mathbf 1^{\mathsf T}\mathbf x_k$ obeys $T_{k+1} = \mathbf 1^{\mathsf T}M\mathbf x_k + \mathbf 1^{\mathsf T}\mathbf c = T_k + 180$. The theorem assumes a fixed point $\mathbf x^*$, and there is none: $\mathbf 1^{\mathsf T}(I - M)\mathbf x^* = 0 \ne 180 = \mathbf 1^{\mathsf T}\mathbf c$. Also $\rho(M) \ge 1$, since $1$ is an eigenvalue of $M^{\mathsf T}$ and so of $M$.
+(c) $\|M\|_1 = 0.8 < 1$, so the iteration converges from every start, with $\|\mathbf x_k - \mathbf x^*\|_1 \le 0.8^k\,\|\mathbf x_0 - \mathbf x^*\|_1$.
+
+(d) $(I - M)\mathbf x = \mathbf c$ is $\begin{pmatrix} 0.5 & -0.2\\ -0.3 & 0.4\end{pmatrix}\mathbf x = \begin{pmatrix} 100\\ 80\end{pmatrix}$, with determinant $0.2 - 0.06 = 0.14$. So $\mathbf x = \frac{1}{0.14}\begin{pmatrix} 0.4\cdot100 + 0.2\cdot80\\ 0.3\cdot100 + 0.5\cdot80\end{pmatrix} = \frac{1}{0.14}\begin{pmatrix} 56\\ 70\end{pmatrix} = \begin{pmatrix} 400\\ 500\end{pmatrix}$.
+
+(e) The eigenvalues solve $\lambda^2 - 1.1\lambda + 0.24 = 0$, so $\lambda = (1.1 \pm 0.5)/2 = 0.8$ and $0.3$.
+
+(f) The error shrinks like $0.8^k$, and $0.8^k = 10^{-3}$ at $k = \ln 10^{-3}/\ln 0.8 \approx 31$ years.
+
+(g) With columns that sum to 1, $\mathbf 1^{\mathsf T}M = \mathbf 1^{\mathsf T}$, so $\mathbf 1^{\mathsf T}(I - M) = \mathbf 0^{\mathsf T}$: the rows of $I - M$ add to zero, and it is singular.
+
+(h) The total $T_k = \mathbf 1^{\mathsf T}\mathbf x_k$ obeys $T_{k+1} = \mathbf 1^{\mathsf T}M\mathbf x_k + \mathbf 1^{\mathsf T}\mathbf c = T_k + 180$.
+
+(i) The theorem assumes a fixed point $\mathbf x^*$, and there is none: $\mathbf 1^{\mathsf T}(I - M)\mathbf x^* = 0 \ne 180 = \mathbf 1^{\mathsf T}\mathbf c$. Also $\rho(M) \ge 1$, since $1$ is an eigenvalue of $M^{\mathsf T}$ and so of $M$.
 
 </details>
 
@@ -730,15 +985,19 @@ $$ M = \begin{pmatrix} 0.5 & 0.2\\ 0.3 & 0.6\end{pmatrix}, \qquad \mathbf c = \b
 
 $$ a\,\mathrm{Cu} + b\,\mathrm{HNO_3} \to c\,\mathrm{Cu(NO_3)_2} + d\,\mathrm{NO} + e\,\mathrm{H_2O}. $$
 
-(a) Write one equation for each element (Cu, H, N, O). Set $c = 3$, and show that $(b, d, e)$ then solve
+(a) Write one equation for each element (Cu, H, N, O).
+
+(b) Set $c = 3$, and show that $(b, d, e)$ then solve
 
 $$ \begin{pmatrix} 1 & 0 & -2\\ 1 & -1 & 0\\ 3 & -1 & -1\end{pmatrix}\begin{pmatrix} b\\ d\\ e\end{pmatrix} = \begin{pmatrix} 0\\ 6\\ 18\end{pmatrix}, $$
 
 with the rows in the order H, N, O.
 
-(b) Solve the system by Gaussian elimination with partial pivoting, by hand. Give $P$, $L$ and $U$, and the balanced equation.
+(c) Do Gaussian elimination with partial pivoting on the system above, by hand. Give $P$, $L$ and $U$.
 
-(c) A classmate orders the unknowns as $(d, e, b)$, keeps the rows in the order H, N, O, and runs the chapter's `lu_no_pivot`:
+(d) Using the factors $P$, $L$ and $U$, find the balanced equation.
+
+(e) A classmate orders the unknowns as $(d, e, b)$, keeps the rows in the order H, N, O, and runs the chapter's `lu_no_pivot`:
 
 ```python
 A = np.array([[0, -2, 1], [-1, 0, 1], [-1, -1, 3]])   # unknowns (d, e, b); rows H, N, O
@@ -754,19 +1013,60 @@ NumPy warns about division by zero and prints
  [  0.   0.  nan]]
 ```
 
-Explain this output with [[thm:ch5-lu]]. Why does `np.linalg.solve(A, [0, 6, 18])` have no trouble?
+Explain this output with [[thm:ch5-lu]].
+
+(f) Why does `np.linalg.solve(A, [0, 6, 18])`, with the classmate's matrix `A`, have no trouble?
 
 <details><summary>Solution</summary>
 
-(a) Cu: $a = c$. H: $b = 2e$. N: $b = 2c + d$. O: $3b = 6c + d + e$. With $c = 3$ (so $a = 3$): $b - 2e = 0$, $b - d = 6$ and $3b - d - e = 18$.
+(a) Cu: $a = c$. H: $b = 2e$. N: $b = 2c + d$. O: $3b = 6c + d + e$.
 
-(b) Column 1: the largest entry is the 3 in the O row, so exchange it to the top, giving the order O, N, H. The multipliers are $1/3$ and $1/3$. The N row becomes $(0, -\tfrac23, \tfrac13 \mid 0)$ and the H row becomes $(0, \tfrac13, -\tfrac53 \mid -6)$. Column 2: $|-\tfrac23| > |\tfrac13|$, so no exchange, and the multiplier is $\tfrac13/(-\tfrac23) = -\tfrac12$. The H row becomes $(0, 0, -\tfrac32 \mid -6)$. So
+(b) With $c = 3$ (so $a = 3$): $b - 2e = 0$, $b - d = 6$ and $3b - d - e = 18$.
+
+(c) Column 1: the largest entry is the 3 in the O row, so exchange it to the top, giving the order O, N, H. The multipliers are $1/3$ and $1/3$. The N row becomes $(0, -\tfrac23, \tfrac13 \mid 0)$ and the H row becomes $(0, \tfrac13, -\tfrac53 \mid -6)$. Column 2: $|-\tfrac23| > |\tfrac13|$, so no exchange, and the multiplier is $\tfrac13/(-\tfrac23) = -\tfrac12$. The H row becomes $(0, 0, -\tfrac32 \mid -6)$. So
 
 $$ P = \begin{pmatrix} 0 & 0 & 1\\ 0 & 1 & 0\\ 1 & 0 & 0\end{pmatrix}, \quad L = \begin{pmatrix} 1 & 0 & 0\\ \tfrac13 & 1 & 0\\ \tfrac13 & -\tfrac12 & 1\end{pmatrix}, \quad U = \begin{pmatrix} 3 & -1 & -1\\ 0 & -\tfrac23 & \tfrac13\\ 0 & 0 & -\tfrac32\end{pmatrix}. $$
 
-Back substitution: $e = 4$, then $-\tfrac23d + \tfrac43 = 0$ gives $d = 2$, then $3b - 2 - 4 = 18$ gives $b = 8$. The balanced equation is $3\,\mathrm{Cu} + 8\,\mathrm{HNO_3} \to 3\,\mathrm{Cu(NO_3)_2} + 2\,\mathrm{NO} + 4\,\mathrm{H_2O}$. Check, oxygen: $24 = 18 + 2 + 4$.
+(d) Back substitution: $e = 4$, then $-\tfrac23d + \tfrac43 = 0$ gives $d = 2$, then $3b - 2 - 4 = 18$ gives $b = 8$. The balanced equation is $3\,\mathrm{Cu} + 8\,\mathrm{HNO_3} \to 3\,\mathrm{Cu(NO_3)_2} + 2\,\mathrm{NO} + 4\,\mathrm{H_2O}$. Check, oxygen: $24 = 18 + 2 + 4$.
 
-(c) The H equation does not contain $d$, so $a_{11} = 0$ and $\det A_1 = 0$. By [[thm:ch5-lu]](a) this matrix has no LU factorization without exchanges. The code divides by the zero pivot: both multipliers in column 1 are $-1/0 = -\infty$, so rows 2 and 3 pick up $\pm\infty$ (the products $-\infty\cdot0$ in column 1 are `nan`, but the code then overwrites those entries with 0). In column 2 the next multiplier is $-\infty/-\infty$, which is `nan`, and it spreads through row 3. The matrix itself is nonsingular ($\det A = -3$), so by [[thm:ch5-lu]](b) partial pivoting always finds a nonzero pivot, and `np.linalg.solve`, which pivots, returns $(d, e, b) = (2, 4, 8)$.
+(e) The H equation does not contain $d$, so $a_{11} = 0$ and $\det A_1 = 0$. By [[thm:ch5-lu]](a) this matrix has no LU factorization without exchanges. The code divides by the zero pivot: both multipliers in column 1 are $-1/0 = -\infty$, so rows 2 and 3 pick up $\pm\infty$ (the products $-\infty\cdot0$ in column 1 are `nan`, but the code then overwrites those entries with 0). In column 2 the next multiplier is $-\infty/-\infty$, which is `nan`, and it spreads through row 3.
+
+(f) The matrix itself is nonsingular ($\det A = -3$), so by [[thm:ch5-lu]](b) partial pivoting always finds a nonzero pivot, and `np.linalg.solve`, which pivots, returns $(d, e, b) = (2, 4, 8)$.
+
+</details>
+
+**Problem 7 (Hydrology: groundwater under steady recharge).** A square aquifer is bounded on all four sides by rivers that hold the water table at height $0$, and rain recharges it evenly. A simple linear model, in suitable units, gives the same equation as for the plate: the height $u$ of the water table satisfies $-(u_{xx} + u_{yy}) = f$, with $f = 18$. Use the five-point formula [[eq:plate]] on the unit square with $m = 2$. Then $h = \tfrac13$ and $h^2 f = 2$, and there are four unknowns, numbered $k = i + 2j$.
+
+(a) Multiply [[eq:plate]] by $h^2$ and write the $4 \times 4$ system $B\mathbf u = \mathbf c$, where $B = h^2A$.
+
+(b) Give the CSR arrays `data`, `indices` and `indptr` of $B$, counting from 0. Check the number of nonzeros against $5m^2 - 4m$.
+
+(c) Explain why all four heights are equal.
+
+(d) Using (c), find the four heights. Then check your answer with the CSR product of [[alg:csr]].
+
+(e) Eliminate the first column of $B$ without pivoting.
+
+(f) Which zero entries of $B$ fill in during the step of (e)?
+
+(g) After the step of (e), does any further fill occur?
+
+<details><summary>Solution</summary>
+
+(a) Unknown 0 is at $(i, j) = (0, 0)$, with neighbors 1 (to the right) and 2 (above); unknown 3 is opposite it. So
+$$ B = \begin{pmatrix} 4 & -1 & -1 & 0\\ -1 & 4 & 0 & -1\\ -1 & 0 & 4 & -1\\ 0 & -1 & -1 & 4 \end{pmatrix}, \qquad \mathbf c = (2, 2, 2, 2). $$
+
+(b) `data` $= [4, -1, -1, -1, 4, -1, -1, 4, -1, -1, -1, 4]$, `indices` $= [0, 1, 2, 0, 1, 3, 0, 2, 3, 1, 2, 3]$, `indptr` $= [0, 3, 6, 9, 12]$. There are $12 = 5\cdot4 - 4\cdot2$ nonzeros.
+
+(c) The square, the recharge and the edge values are unchanged by reflecting across either center line, and these reflections carry the four grid points onto one another. A reflected solution is again a solution. There is only one solution, because every row of $B$ has $4 > 1 + 1$, so $B$ is strictly diagonally dominant and therefore nonsingular by [[thm:ch5-jacobi]]. So the four heights are equal.
+
+(d) With all four heights equal, each row reads $4u - u - u = 2$, so $u = 1$: all four heights are 1. Check: with $\mathbf x = (1, 1, 1, 1)$, the CSR loop adds the three stored values of each row, $4 - 1 - 1 = 2$, which is $\mathbf c$.
+
+(e) The multiplier for rows 1 and 2 is $-\tfrac14$, so add $\tfrac14$ of row 0 to each of them. Row 1 becomes $(0, 3.75, -0.25, -1)$. Row 2 becomes $(0, -0.25, 3.75, -1)$. Row 3 has no entry in column 0 and is unchanged.
+
+(f) In row 1 the zero in column 2 fills, and in row 2 the zero in column 1 fills. So two entries fill in, at positions $(1, 2)$ and $(2, 1)$.
+
+(g) No. The remaining $3 \times 3$ block, rows and columns 1–3, is now full, so later steps cannot fill anything more.
 
 </details>
 

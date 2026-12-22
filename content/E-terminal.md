@@ -76,7 +76,7 @@ Windows writes paths with `\` and macOS and Linux with `/`. PowerShell accepts b
 | Open the folder in the file browser | `open .` (macOS), `xdg-open .` (Linux) | `explorer .` |
 | Clear the screen | `clear` | `clear` |
 
-PowerShell understands `ls`, `cp`, `mv`, `rm` and `cat` because they are built in **aliases** for its own commands, such as `Get-ChildItem` for `ls`. The aliases accept PowerShell's options, not the Unix ones. Some Unix habits still work by luck (`rm -r` matches PowerShell's `-Recurse`), and others fail (`ls -la`), which is why they differ in the table.
+PowerShell understands `ls`, `cp`, `mv`, `rm` and `cat` because they are built-in **aliases** for its own commands, such as `Get-ChildItem` for `ls`. The aliases accept PowerShell's options, not the Unix ones. Some Unix habits still work by luck: `rm -r` matches PowerShell's `-Recurse`. Others fail, such as `ls -la`. That is why the two columns of the table differ.
 
 ::: {.callout .warning title="Deleting is permanent"}
 `rm` does not use the recycle bin or the trash. There is no undo. Before you delete, run `ls` on the same name to see exactly what would go, and never delete with a wildcard such as `*` until you have checked what it matches.
@@ -221,6 +221,7 @@ Each of these takes a few minutes. Answers are below each one.
 <details><summary>Answer</summary>
 
 ```text
+> pwd
 > cd ~
 > mkdir math3350_practice
 > cd math3350_practice
@@ -260,5 +261,5 @@ The terminal's working directory is a different folder, and relative paths start
 
 <details><summary>Answer</summary>
 
-Leave the folder first with `cd ..`, then `ls math3350_practice`, then `rm -r math3350_practice` (PowerShell: `Remove-Item -Recurse math3350_practice`).
+Leave the folder first with `cd ..`. Then check its contents with `ls math3350_practice`, and delete it with `rm -r math3350_practice` (PowerShell: `Remove-Item -Recurse math3350_practice`).
 </details>

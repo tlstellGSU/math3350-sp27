@@ -51,15 +51,39 @@ Grade of C or higher in Math 2215 or Math 2641.
 \hypertarget{course-description}{%
 \section{Course description}\label{course-description}}
 
-Scientific computing combines \textbf{model-driven} tasks, which start
-from equations that describe a mechanism, with \textbf{data-driven}
-tasks, which start from measurements, to answer scientific questions in
-a way that others can \textbf{verify}. The course covers Python,
-floating-point arithmetic and the cost of computation; numerical methods
-for equations, data, integrals, matrices and optimization; differential
-equations for systems that change in time and space; and Markov chains
-for systems that change by chance. Every chapter includes a model-driven
-problem, a data-driven problem and a way to check the answer.
+From the course catalog:
+
+\begin{quote}
+Introduction to solving mathematical problems by computer simulation as
+opposed to analytic methods using Python. The topics includes basic
+programming and computing concepts, matrix manipulations, linear algebra
+functions, simple symbolic derivations, plotting and visualizing
+functions, ordinary differential equations, basic statistical analyses,
+and machine learning/deep learning tools. At the end of the class
+students should be able to use computational tools to address a variety
+of mathematical and statistical problems.
+\end{quote}
+
+\textbf{Where each topic is taught.} Basic programming and computing
+concepts: Chapter 1, Assignment 0 and Appendix B. Matrix manipulations
+and linear algebra functions: Chapters 5 and 6, and Appendix B.6. Simple
+symbolic derivations: SymPy in Chapter 4. Plotting and visualizing
+functions: every chapter. Ordinary differential equations: Chapters 8
+and 9. Basic statistical analyses: confidence intervals, p-values and
+permutation tests in Chapter 3, Monte Carlo and the bootstrap in
+Chapters 4 and 10, and principal components in Chapter 6. Machine
+learning and deep learning tools are taught through the numerical
+methods they are built on: least squares and overfitting (Chapter 3),
+regularization (Chapter 5), principal components (Chapter 6) and
+stochastic gradient descent (Chapter 7). The course does not use a
+machine-learning library.
+
+\textbf{How the course is organized.} Scientific computing combines
+\textbf{model-driven} tasks, which start from equations that describe a
+mechanism, with \textbf{data-driven} tasks, which start from
+measurements, to answer scientific questions in a way that others can
+\textbf{verify}. Every chapter includes a model-driven problem, a
+data-driven problem and a way to check the answer.
 
 \hypertarget{learning-outcomes}{%
 \section{Learning outcomes}\label{learning-outcomes}}
@@ -74,12 +98,15 @@ By the end of this course, you will be able to:
   floating-point arithmetic and the time and memory that a computation
   needs;
 \item
-  write, test and debug short Python programs for computing, data
-  processing and visualization;
+  write, test and debug short Python programs for computing, simple
+  symbolic derivations, data processing and visualization;
 \item
   choose and use numerical methods for root-finding, fitting,
   differentiation, integration, linear algebra, optimization and
   differential equations;
+\item
+  carry out basic statistical analyses of data, including standard
+  errors, confidence intervals and tests, and check them by simulation;
 \item
   combine model-driven and data-driven methods to answer a scientific
   question, and verify the result; and
@@ -185,6 +212,25 @@ full project credit, you must submit at least 7 of the eight assignments
 your course grade is F, whatever your weighted average. An assignment
 submitted too late to be graded does not count toward this minimum.
 
+\protect\hypertarget{grading-mistakes}{}{}\textbf{Grading mistakes.} I
+want every grading mistake found, so please tell me about any you see,
+on any graded work. Reporting one can never lower your grade:
+
+\begin{itemize}
+\tightlist
+\item
+  If a mistake cost you points, I will correct it and give the points
+  back.
+\item
+  If a mistake gave you points you should not have received, I will not
+  take them away, whether you point it out or I find it myself. Once
+  your work is returned, its score can only go up.
+\end{itemize}
+
+This applies to grading mistakes only. It does not protect points
+obtained through academic dishonesty, which is handled as described
+under \protect\hyperlink{honesty}{Academic honesty}.
+
 \hypertarget{participation}{%
 \section{Participation and attendance}\label{participation}}
 
@@ -196,10 +242,10 @@ meeting.
 \item
   \textbf{Attendance (5\%).} You may miss 3 classes for any reason, with
   no documentation and no penalty. Excused absences do not count toward
-  those 3. Your score is the number of classes you attended divided by
-  the number you were required to attend (all 28 meetings, or all those
-  held after you enrolled, minus 3 and minus excused absences), up to
-  100\%.
+  those 3. Your score is the number of classes you attended, divided by
+  the number you were required to attend, up to 100\%. The number
+  required is all 28 meetings (or all those held after you enrolled),
+  minus 3, minus your excused absences.
 \item
   \textbf{Vocal participation (5\%).} Speak up in class: ask a question,
   answer one, or explain your code or reasoning. Your score is the
@@ -219,11 +265,12 @@ absences.
 \textbf{Roll verification.} To be considered as attending, you must do
 both of the following: attend at least one class meeting during your
 first week of enrollment, and submit Part A of the ungraded Assignment
-0, the Setup Check (a short notebook, linked on the course website, that
-you run and upload with its output), in iCollege by Fri,~Jan~15 at 11:59
-PM. If you do not do both, you may be withdrawn for ``never attended''
-during roll verification. If you enroll after Tue,~Jan~12, you have
-seven days from the day you enroll to submit the Setup Check.
+0, the Setup Check, in iCollege by Fri,~Jan~15 at 11:59 PM. The Setup
+Check is a short notebook, linked on the course website, that you run
+and upload with its output. If you do not do both, you may be withdrawn
+for ``never attended'' during roll verification. If you enroll after
+Tue,~Jan~12, you have seven days from the day you enroll to submit the
+Setup Check.
 
 \hypertarget{assignments}{%
 \section{Assignments}\label{assignments}}
@@ -243,13 +290,14 @@ two chapters, in one notebook. Each is due at the start of class (12:45
 PM) on the date in the \protect\hyperlink{schedule}{course schedule}.
 
 Assignments are graded for completion, with the
-\href{assignment-rubric.html}{assignment rubric} posted on the course
-website. Your score is the percentage of the required parts that you
-attempted in good faith. A good-faith attempt shows your own code or
-reasoning for that part, even if the result is wrong. Each assignment
-includes one written theory part, a short proof or derivation, answered
-in a Markdown cell; for that part, a good-faith attempt is an argument
-in your own words, not only a final answer.
+\href{https://tlstellgsu.github.io/math3350-sp27/assignment-rubric.html}{assignment
+rubric} posted on the course website. Your score is the percentage of
+the required parts that you attempted in good faith. A good-faith
+attempt shows your own code or reasoning for that part, even if the
+result is wrong. Each assignment includes one written theory part: a
+short proof or derivation, answered in a Markdown cell. For that part, a
+good-faith attempt is an argument in your own words, not only a final
+answer.
 
 \textbf{Late policy.} Anything submitted after 12:45 PM on the due date
 is late.
@@ -315,8 +363,8 @@ one, you can earn a point:
   exam or on different ones, and a point earned after an exam is graded
   is still added to it.
 \item
-  Errors on an exam during the exam are not eligible; ask about a
-  confusing question at the time instead.
+  Errors that you find on an exam while taking it are not eligible. Ask
+  about a confusing question at the time instead.
 \end{itemize}
 
 I will fix every confirmed error on the website and announce the fix in

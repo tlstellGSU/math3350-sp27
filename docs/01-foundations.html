@@ -220,7 +220,7 @@ truth:          29.5 min
 Answers
 </summary>
 <ol type="1">
-<li>A fit is judged on the data it was built from, and the parabola has three free coefficients that can follow those points whatever the mechanism. Nothing makes it keep falling toward <span class="math inline">\(T_r\)</span>, and it turns back up. Only data that were not used in the fit can test a prediction.</li>
+<li>A fit is judged on the data it was built from. The parabola has three free coefficients, so it can follow those points whatever the mechanism. Nothing makes it keep falling toward <span class="math inline">\(T_r\)</span>, and it turns back up. Only data that were not used in the fit can test a prediction.</li>
 <li>Comparing with an exact solution is verification: it checks that the equations are solved correctly. Comparing with held-back measurements is validation: it checks whether the equations describe the coffee.</li>
 <li>The room temperature <span class="math inline">\(T_r\)</span>. Without it, <span class="math inline">\(\ln(T - T_r)\)</span> cannot be computed.</li>
 </ol>
@@ -333,7 +333,7 @@ Proof
 </summary>
 <p>The function <span class="math inline">\(x^{-p}\)</span> is decreasing for <span class="math inline">\(x &gt; 0\)</span>. On <span class="math inline">\([k-1, k]\)</span> it is at least <span class="math inline">\(k^{-p}\)</span>, and on <span class="math inline">\([k, k+1]\)</span> it is at most <span class="math inline">\(k^{-p}\)</span>, so <span class="math display">\[ \int_k^{k+1} \frac{dx}{x^p} \;\le\; \frac{1}{k^p} \;\le\; \int_{k-1}^{k} \frac{dx}{x^p}. \]</span> Add these inequalities for <span class="math inline">\(k = n+1, n+2, \ldots\)</span>. The intervals fit together, so the sums of the integrals are <span class="math inline">\(\int_{n+1}^\infty x^{-p}\,dx = \dfrac{(n+1)^{1-p}}{p-1}\)</span> on the left and <span class="math inline">\(\int_{n}^\infty x^{-p}\,dx = \dfrac{n^{1-p}}{p-1}\)</span> on the right. Both are finite because <span class="math inline">\(p &gt; 1\)</span>.</p>
 </details>
-<p>For <span class="math inline">\(p = 2\)</span> the tail lies between <span class="math inline">\(1/(n+1)\)</span> and <span class="math inline">\(1/n\)</span>, which makes <a href="#eq-tail">(1.4)</a> precise. The bound needs only <span class="math inline">\(n\)</span>, so it tells you in advance how many terms an accuracy requires.</p>
+<p>For <span class="math inline">\(p = 2\)</span> the tail lies between <span class="math inline">\(1/(n+1)\)</span> and <span class="math inline">\(1/n\)</span>, which makes <a href="#eq-tail">(1.4)</a> precise. The bound needs only <span class="math inline">\(n\)</span>, so it tells you in advance how many terms a given accuracy requires.</p>
 <div class="callout quiz"><p class="callout-title">Check yourself</p><ol type="1">
 <li>The <code>while</code> loop above stopped after 1001 terms. Use <a href="#thm-series-tail">Theorem 1.1</a> to give an interval that contains its error.</li>
 <li>How many terms of <span class="math inline">\(\sum 1/k^3\)</span> make the tail smaller than <span class="math inline">\(10^{-6}\)</span>?</li>
@@ -524,7 +524,7 @@ Proof
 <li><em>Normalize.</em> The result already has the form <span class="math inline">\(1.\ldots\)</span>; if the sum had reached 2 or more, we would shift right once and add 1 to the exponent.</li>
 <li><em>Round to 3 fraction bits.</em> <span class="math inline">\(1.110\,|\,01\)</span>: the bits cut off, <span class="math inline">\(01\)</span>, are less than half of the last place (<span class="math inline">\(10\)</span>), so round down. <span class="math inline">\(\operatorname{fl}(x + y) = (1.110)_2 \times 2^1 = 3.5\)</span>.</li>
 </ol>
-<p>The relative error is <span class="math inline">\(0.0625/3.5625 \approx 0.018 \le u = 0.0625\)</span>, as the rule promises. The error came from step 1: aligning pushed the last bits of <span class="math inline">\(y\)</span> past the end of the significand. If <span class="math inline">\(y\)</span> is smaller than half a gap of <span class="math inline">\(x\)</span>, all of its bits are pushed out and <span class="math inline">\(\operatorname{fl}(x + y) = x\)</span>.</p>
+<p>The relative error is <span class="math inline">\(0.0625/3.5625 \approx 0.018 \le u = 0.0625\)</span>, as the rule promises. The error came from step 1: aligning pushed the last bits of <span class="math inline">\(y\)</span> past the end of the significand. If <span class="math inline">\(y\)</span> is less than half the gap at <span class="math inline">\(x\)</span>, all of its bits are pushed out and <span class="math inline">\(\operatorname{fl}(x + y) = x\)</span>.</p>
 <p><strong>Multiplication.</strong> Multiply <span class="math inline">\(x = (1.011)_2 \times 2^0 = 1.375\)</span> by <span class="math inline">\(y = (1.101)_2 \times 2^1 = 3.25\)</span>. No alignment is needed.</p>
 <ol type="1">
 <li><em>Add the exponents:</em> <span class="math inline">\(0 + 1 = 1\)</span>.</li>
@@ -552,7 +552,7 @@ for label, exact in [(&quot;2.75 + 0.8125&quot;, 2.75 + 0.8125), (&quot;1.375 * 
 1.75 + 1.375   exact  3.12500   fl 3.000   relative error 0.0400 &lt;= u = 0.0625
 </pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
 <p>The last line is a tie: <span class="math inline">\(1.75 + 1.375 = 3.125 = (1.1001)_2 \times 2^1\)</span>, exactly halfway between <span class="math inline">\(3.0\)</span> and <span class="math inline">\(3.25\)</span>, and it rounds to the even neighbor <span class="math inline">\((1.100)_2 \times 2^1 = 3\)</span>.</p>
-<p>Near <span class="math inline">\(10^{16}\)</span> the gap is 2, so adding 1 changes nothing: 1 is exactly half the gap, and a tie is rounded to the neighbor whose last bit is 0, which is <span class="math inline">\(10^{16}\)</span> itself. Because each operation rounds, even the order of addition matters:</p>
+<p>Near <span class="math inline">\(10^{16}\)</span> the gap is 2, so adding 1 changes nothing. The 1 is exactly half the gap, and a tie is rounded to the neighbor whose last bit is 0, which is <span class="math inline">\(10^{16}\)</span> itself. Because each operation rounds, even the order of addition matters:</p>
 <pre class="python live"><code>print((1e16 + 1.0) - 1e16, &quot;versus&quot;, (1e16 - 1e16) + 1.0)
 
 total = 0.0
@@ -575,7 +575,7 @@ Proof
 <p>Since <span class="math inline">\(\gamma_m\)</span> increases with <span class="math inline">\(m\)</span>, every <span class="math inline">\(|P_i - 1| \le \gamma_{n-1}\)</span>, and <span class="math inline">\(|\hat s - s| \le \gamma_{n-1}\sum_i |x_i|\)</span>. Finally, <span class="math inline">\(\gamma_{n-1} - (n-1)u = \dfrac{(n-1)^2u^2}{1 - (n-1)u}\)</span>, which is <span class="math inline">\(O(u^2)\)</span> for fixed <span class="math inline">\(n\)</span>.</p>
 </details>
 <p>For positive numbers <span class="math inline">\(\sum|x_i| = s\)</span>, so the relative error is at most <span class="math inline">\(\gamma_{n-1} \approx (n-1)u\)</span>. Two remarks. First, <span class="math inline">\(s\)</span> is the exact sum of the <em>stored</em> numbers: the error made when 0.1 is first rounded to a double is separate. Second, this is a worst case. Adding 0.1 a million times, in the box below, gives an error of <span class="math inline">\(1.3\times10^{-6}\)</span>, while the bound is <span class="math inline">\(1.1\times10^{-5}\)</span>.</p>
-<p>Two methods do much better. Adding in pairs, like a tournament, gives a bound that grows like <span class="math inline">\(u\log_2 n\)</span>, and it is what <code>np.sum</code> uses on long arrays. <strong>Compensated summation</strong> tracks the lost digits and adds them back:</p>
+<p>Two methods do much better. Adding in pairs, like a tournament, gives a bound that grows like <span class="math inline">\(u\log_2 n\)</span>. This pairwise method is what <code>np.sum</code> uses on long arrays. <strong>Compensated summation</strong> tracks the lost digits and adds them back:</p>
 <div id="alg-kahan" class="algorithm">
 <p><span class="alg-title"><strong>Algorithm 1.1</strong> Compensated (Kahan) summation</span></p>
 <p><strong>Input:</strong> numbers <span class="math inline">\(x_1, \ldots, x_n\)</span><br />
@@ -678,7 +678,7 @@ Proof
 <div class="callout quiz"><p class="callout-title">Check yourself</p><ol type="1">
 <li>Why is <code>0.5 + 0.25 == 0.75</code> true, while <code>0.1 + 0.2 == 0.3</code> is false?</li>
 <li>You add <span class="math inline">\(10^6\)</span> positive doubles from left to right. What does <a href="#thm-recursive-sum">Theorem 1.3</a> say about the relative error?</li>
-<li>Both <span class="math inline">\(1 - \cos x\)</span> at <span class="math inline">\(x = 10^{-4}\)</span> and <span class="math inline">\(\ln x\)</span> at <span class="math inline">\(x = 1.001\)</span>, where <span class="math inline">\(x\)</span> is given to full double precision, lose digits when computed directly. Which one can a better formula fix, and why?</li>
+<li>Suppose <span class="math inline">\(x\)</span> is given to full double precision. Computed directly, both <span class="math inline">\(1 - \cos x\)</span> at <span class="math inline">\(x = 10^{-4}\)</span> and <span class="math inline">\(\ln x\)</span> at <span class="math inline">\(x = 1.001\)</span> lose digits. Which one can a better formula fix, and why?</li>
 </ol>
 <details>
 <summary>
@@ -692,7 +692,7 @@ Answers
 </details>
 </div>
 <h2 id="complexity">Time complexity</h2>
-<p>Two programs can give the same answer with very different amounts of work. We count basic arithmetic operations as a function of the problem size <span class="math inline">\(n\)</span>, and keep only the term that grows fastest. An algorithm is <span class="math inline">\(O(g(n))\)</span> if, for large <span class="math inline">\(n\)</span>, its work is at most a constant times <span class="math inline">\(g(n)\)</span>. Dropping the slower terms is justified by <strong>little-o</strong>: a term <span class="math inline">\(t(n)\)</span> is <span class="math inline">\(o(g(n))\)</span> when <span class="math inline">\(t(n)/g(n) \to 0\)</span>, so for <span class="math inline">\(n^2 + 100n\)</span> the <span class="math inline">\(100n\)</span> is <span class="math inline">\(o(n^2)\)</span> and becomes a negligible fraction of the work (<a href="A-calculus.html#big-o">Appendix A.1</a> has both definitions).</p>
+<p>Two programs can give the same answer with very different amounts of work. We count basic arithmetic operations as a function of the problem size <span class="math inline">\(n\)</span>, and keep only the term that grows fastest. An algorithm is <span class="math inline">\(O(g(n))\)</span> if, for large <span class="math inline">\(n\)</span>, its work is at most a constant times <span class="math inline">\(g(n)\)</span>. Dropping the slower terms is justified by <strong>little-o</strong>: a term <span class="math inline">\(t(n)\)</span> is <span class="math inline">\(o(g(n))\)</span> when <span class="math inline">\(t(n)/g(n) \to 0\)</span>. For example, in <span class="math inline">\(n^2 + 100n\)</span> the term <span class="math inline">\(100n\)</span> is <span class="math inline">\(o(n^2)\)</span>, so it becomes a negligible fraction of the work (<a href="A-calculus.html#big-o">Appendix A.1</a> has both definitions).</p>
 <div class="table"><table>
 <thead>
 <tr class="header">
@@ -875,7 +875,7 @@ Answers
 <li><strong>Google Colab.</strong> Upload a chapter notebook to read and run, or start a new notebook for an assignment (<a href="I-colab.html">Appendix B.3</a>). There is nothing to install.</li>
 <li><strong>A local installation.</strong> Download the <a href="files/starter-kit.zip">starter kit</a> and follow <a href="F-vscode.html">Appendix B.2</a>, which sets up Python, VS Code and a virtual environment step by step. <a href="E-terminal.html">Appendix B.1</a> introduces the terminal, if you have not used one.</li>
 </ul>
-<div class="callout next"><p class="callout-title">Where this leads</p><p>The rule <a href="#eq-rounding">(1.5)</a> is the starting point of <strong>backward error analysis</strong>, which asks for which nearby input a computed answer is exactly right. Together with the condition number, it separates the error caused by the problem from the error caused by the method. The condition of a root limits every root-finder in <a href="02-roots.html">Chapter 2</a>, rounding error competes with the error of the formula when you choose a step size in <a href="04-calculus.html#vcurve">Chapter 4</a>, and the condition number of a matrix predicts how many digits a linear solve loses in <a href="05-linear.html">Chapter 5</a>. The standard reference is N. J. Higham, <em>Accuracy and Stability of Numerical Algorithms</em> (2nd edition, SIAM, 2002), whose Chapter 4 treats summation in depth.</p>
+<div class="callout next"><p class="callout-title">Where this leads</p><p>The rule <a href="#eq-rounding">(1.5)</a> is the starting point of <strong>backward error analysis</strong>, which asks for which nearby input a computed answer is exactly right. Together with the condition number, it separates the error caused by the problem from the error caused by the method. In <a href="02-roots.html">Chapter 2</a>, the condition of a root limits every root-finder. In <a href="04-calculus.html#vcurve">Chapter 4</a>, rounding error competes with the error of the formula when you choose a step size. In <a href="05-linear.html">Chapter 5</a>, the condition number of a matrix predicts how many digits a linear solve loses. The standard reference is N. J. Higham, <em>Accuracy and Stability of Numerical Algorithms</em> (2nd edition, SIAM, 2002), whose Chapter 4 treats summation in depth.</p>
 </div>
 <h2 id="summary">Summary</h2>
 <div class="table"><table>
@@ -909,9 +909,10 @@ Answers
 <p>These problems are similar in scope to exam questions: about 10–15 minutes each, by hand with a calculator, without a computer. A solution is hidden under each one.</p>
 <p><span id="problem-1"></span><strong>Problem 1 (Physics: relativistic kinetic energy).</strong> A particle with speed <span class="math inline">\(v\)</span> has kinetic energy <span class="math inline">\(K = mc^2(\gamma - 1)\)</span>, where <span class="math inline">\(\gamma = 1/\sqrt{1 - \beta^2}\)</span> and <span class="math inline">\(\beta = v/c\)</span>. At everyday speeds <span class="math inline">\(\gamma\)</span> is very close to 1.</p>
 <ol type="a">
-<li><p>Show that <span class="math inline">\(\gamma - 1 = \dfrac{\beta^2\gamma^2}{\gamma + 1}\)</span>, and explain why this form does not suffer from cancellation.</p></li>
-<li><p>Use <a href="#eq-cancellation">(1.6)</a> to estimate the relative error of computing <span class="math inline">\(\gamma - 1\)</span> directly when <span class="math inline">\(v = 30\)</span> m/s. Use <span class="math inline">\(c \approx 3\times10^8\)</span> m/s, <span class="math inline">\(\gamma - 1 \approx \beta^2/2\)</span> and <span class="math inline">\(u \approx 1.1\times10^{-16}\)</span>.</p></li>
-<li><p>This code computes <span class="math inline">\(\gamma - 1\)</span> both ways, and prints the lines below it. Which column do you trust at <span class="math inline">\(v = 30\)</span> m/s? How many digits of the other column are correct there, and does that agree with (b)?</p></li>
+<li><p>Show that <span class="math inline">\(\gamma - 1 = \dfrac{\beta^2\gamma^2}{\gamma + 1}\)</span>.</p></li>
+<li><p>Explain why the form in (a) does not suffer from cancellation.</p></li>
+<li><p>Let <span class="math inline">\(v = 30\)</span> m/s, and take <span class="math inline">\(c \approx 3\times10^8\)</span> m/s, <span class="math inline">\(\gamma - 1 \approx \beta^2/2\)</span> and <span class="math inline">\(u \approx 1.1\times10^{-16}\)</span>. Use <a href="#eq-cancellation">(1.6)</a> to estimate the relative error of computing <span class="math inline">\(\gamma - 1\)</span> directly.</p></li>
+<li><p>The code below computes <span class="math inline">\(\gamma - 1\)</span> both ways, and its printed output follows it.</p></li>
 </ol>
 <pre class="python"><code>c = 2.99792458e8                     # speed of light, m/s
 for v in [3e7, 3e5, 3e3, 3e1]:
@@ -922,42 +923,58 @@ for v in [3e7, 3e5, 3e3, 3e1]:
  3e+05  5.006929e-07  5.006929e-07
  3e+03  5.006928e-11  5.006925e-11
  3e+01  5.107026e-15  5.006925e-15</code></pre>
+<p>Which column do you trust at <span class="math inline">\(v = 30\)</span> m/s?</p>
+<ol start="5" type="a">
+<li><p>How many digits of the other column are correct at <span class="math inline">\(v = 30\)</span> m/s?</p></li>
+<li><p>Does your answer to (e) agree with the estimate in (c)?</p></li>
+</ol>
 <details>
 <summary>
 Solution
 </summary>
 <ol type="a">
-<li><p>From <span class="math inline">\(\gamma^2(1 - \beta^2) = 1\)</span> we get <span class="math inline">\(\gamma^2 - 1 = \beta^2\gamma^2\)</span>. Then <span class="math inline">\(\gamma - 1 = \dfrac{\gamma^2 - 1}{\gamma + 1} = \dfrac{\beta^2\gamma^2}{\gamma + 1}\)</span>. This form only multiplies, divides and adds positive numbers. Its one subtraction, <span class="math inline">\(1 - \beta^2\)</span>, takes a tiny number from 1, so <span class="math inline">\(|a| + |b| \approx |a - b|\)</span> in <a href="#eq-cancellation">(1.6)</a> and nothing is amplified.</p></li>
+<li><p>From <span class="math inline">\(\gamma^2(1 - \beta^2) = 1\)</span> we get <span class="math inline">\(\gamma^2 - 1 = \beta^2\gamma^2\)</span>. Then <span class="math inline">\(\gamma - 1 = \dfrac{\gamma^2 - 1}{\gamma + 1} = \dfrac{\beta^2\gamma^2}{\gamma + 1}\)</span>.</p></li>
+<li><p>Apart from <span class="math inline">\(1 - \beta^2\)</span> inside <span class="math inline">\(\gamma\)</span>, this form only multiplies, divides and adds positive numbers. That one subtraction takes a tiny number from 1, so <span class="math inline">\(|a| + |b| \approx |a - b|\)</span> in <a href="#eq-cancellation">(1.6)</a> and nothing is amplified.</p></li>
 <li><p><span class="math inline">\(\beta = 10^{-7}\)</span>, so <span class="math inline">\(\gamma - 1 \approx 5\times10^{-15}\)</span>. In <a href="#eq-cancellation">(1.6)</a>, <span class="math inline">\(a = \gamma \approx 1\)</span> and <span class="math inline">\(b = 1\)</span>, so the factor is <span class="math inline">\(2/(5\times10^{-15}) = 4\times10^{14}\)</span>, and the relative error can be up to about <span class="math inline">\(4\times10^{14} \times 1.1\times10^{-16} \approx 0.04\)</span>, or 4%.</p></li>
-<li><p>Trust the last column, the stable form. At 30 m/s the direct form gives <span class="math inline">\(5.107\)</span> instead of <span class="math inline">\(5.007\)</span>: an error of 2%, so only the first digit is right. That is within the estimate of about 4% from (b). At 3000 m/s the direct form is off in the seventh digit, a relative error of about <span class="math inline">\(6\times10^{-7}\)</span>, again within the estimate <span class="math inline">\(4u/\beta^2 \approx 4\times10^{-6}\)</span>.</p></li>
+<li><p>Trust the last column, the stable form.</p></li>
+<li><p>At 30 m/s the direct form gives <span class="math inline">\(5.107\)</span> instead of <span class="math inline">\(5.007\)</span>: an error of 2%, so only the first digit is right.</p></li>
+<li><p>Yes. That is within the estimate of about 4% from (c). At 3000 m/s the direct form is off in the seventh digit, a relative error of about <span class="math inline">\(6\times10^{-7}\)</span>, again within the estimate <span class="math inline">\(4u/\beta^2 \approx 4\times10^{-6}\)</span>.</p></li>
 </ol>
 </details>
 <p><span id="problem-2"></span><strong>Problem 2 (Astronomy: positions in single precision).</strong> A solar-system code measures positions from the Sun in meters. Earth is about <span class="math inline">\(1.496\times10^{11}\)</span> m away, and <span class="math inline">\(2^{37} \approx 1.374\times10^{11}\)</span>.</p>
 <ol type="a">
-<li><p>Find the gap between consecutive doubles near <span class="math inline">\(1.496\times10^{11}\)</span>. NumPy’s <code>float32</code> (single precision) has 23 fraction bits instead of 52. Find its gap there.</p></li>
+<li><p>Find the gap between consecutive doubles near <span class="math inline">\(1.496\times10^{11}\)</span>.</p></li>
+<li><p>NumPy’s <code>float32</code> (single precision) has 23 fraction bits instead of 52. Find its gap near <span class="math inline">\(1.496\times10^{11}\)</span>.</p></li>
 <li><p>The argument of <a href="#thm-fp-rounding">Theorem 1.2</a> with 23 fraction bits gives <span class="math inline">\(u = 2^{-24} \approx 6.0\times10^{-8}\)</span> for single precision. Bound the error, in meters, of storing Earth’s distance in each format.</p></li>
-<li><p>This code moves a body 1 km at a time, 1000 times, and prints <code>0.0</code>. Explain why, and suggest two fixes.</p></li>
+<li><p>This code moves a body 1 km at a time, 1000 times, and prints <code>0.0</code>.</p></li>
 </ol>
 <pre class="python"><code>x = np.float32(1.495978707e11)   # Earth-Sun distance in meters, single precision
 start = x
 for _ in range(1000):
     x = x + np.float32(1000.0)   # move 1 km at a time
 print(x - start)</code></pre>
+<p>Explain why it prints <code>0.0</code>.</p>
+<ol start="5" type="a">
+<li>Suggest two fixes.</li>
+</ol>
 <details>
 <summary>
 Solution
 </summary>
 <ol type="a">
-<li><p>Since <span class="math inline">\(2^{37} \le 1.496\times10^{11} &lt; 2^{38}\)</span>, the number is <span class="math inline">\((1.b_1b_2\ldots)_2 \times 2^{37}\)</span>. With 52 fraction bits the gap is <span class="math inline">\(2^{37-52} = 2^{-15} \approx 3.05\times10^{-5}\)</span> m, about 30 micrometers. With 23 bits it is <span class="math inline">\(2^{37-23} = 2^{14} = 16384\)</span> m.</p></li>
-<li><p>Double: <span class="math inline">\(u|x| \approx 1.1\times10^{-16} \times 1.5\times10^{11} \approx 1.7\times10^{-5}\)</span> m. Single: <span class="math inline">\(6.0\times10^{-8} \times 1.5\times10^{11} \approx 9\times10^{3}\)</span> m. Both are consistent with half the gap from (a), <span class="math inline">\(1.5\times10^{-5}\)</span> m and 8192 m: the bound is slightly larger, as a bound must be.</p></li>
-<li><p>Each step adds 1000 m to a number whose neighbors are 16384 m away. Since 1000 m is less than half the gap, <span class="math inline">\(x + 1000\)</span> rounds back to <span class="math inline">\(x\)</span>, and after 1000 steps nothing has moved, although the true displacement is <span class="math inline">\(10^6\)</span> m. Fixes: store the position in double precision, where the gap is <span class="math inline">\(3\times10^{-5}\)</span> m; or keep the large distance fixed and add up the small displacement in a separate variable, <code>d = d + 1000.0</code>, so that the small numbers are added to each other.</p></li>
+<li><p>Since <span class="math inline">\(2^{37} \le 1.496\times10^{11} &lt; 2^{38}\)</span>, the number is <span class="math inline">\((1.b_1b_2\ldots)_2 \times 2^{37}\)</span>. With 52 fraction bits the gap is <span class="math inline">\(2^{37-52} = 2^{-15} \approx 3.05\times10^{-5}\)</span> m, about 30 micrometers.</p></li>
+<li><p>As in (a), with 23 bits the gap is <span class="math inline">\(2^{37-23} = 2^{14} = 16384\)</span> m.</p></li>
+<li><p>Double: <span class="math inline">\(u|x| \approx 1.1\times10^{-16} \times 1.5\times10^{11} \approx 1.7\times10^{-5}\)</span> m. Single: <span class="math inline">\(6.0\times10^{-8} \times 1.5\times10^{11} \approx 9\times10^{3}\)</span> m. Each is slightly larger than half the gap from (a) and (b), <span class="math inline">\(1.5\times10^{-5}\)</span> m and 8192 m, as a bound must be.</p></li>
+<li><p>Each step adds 1000 m to a number whose neighbors are 16384 m away. Since 1000 m is less than half the gap, <span class="math inline">\(x + 1000\)</span> rounds back to <span class="math inline">\(x\)</span>, and after 1000 steps nothing has moved, although the true displacement is <span class="math inline">\(10^6\)</span> m.</p></li>
+<li><p>There are two fixes. Store the position in double precision, where the gap is <span class="math inline">\(3\times10^{-5}\)</span> m. Or keep the large distance fixed and add up the small displacement in a separate variable, <code>d = d + 1000.0</code>, so that small numbers are added to each other.</p></li>
 </ol>
 </details>
 <p><span id="problem-3"></span><strong>Problem 3 (Chemistry: how accurate is a pH?).</strong> The pH of a solution is <span class="math inline">\(\mathrm{pH} = -\log_{10} c\)</span>, where <span class="math inline">\(c\)</span> is the hydrogen-ion concentration in mol/L (treating activity as concentration).</p>
 <ol type="a">
 <li><p>Use <a href="#thm-rel-condition">Theorem 1.4</a> to show that the relative condition number of the pH, as a function of <span class="math inline">\(c\)</span>, is <span class="math inline">\(\kappa = 1/|\ln c| = 1/(|\mathrm{pH}|\ln 10)\)</span>.</p></li>
-<li><p>A concentration near <span class="math inline">\(1.0\times10^{-7}\)</span> mol/L is known to within 5%. Estimate the relative error and the absolute error of the pH. Use <span class="math inline">\(\ln 10 \approx 2.30\)</span>.</p></li>
-<li><p>At <span class="math inline">\(c = 0.9\)</span> mol/L, with the same 5% uncertainty, the pH is about <span class="math inline">\(0.046\)</span> and <span class="math inline">\(\kappa \approx 9.5\)</span>. Does that make the pH of a strong acid hard to determine? Explain with the absolute error.</p></li>
+<li><p>A concentration near <span class="math inline">\(1.0\times10^{-7}\)</span> mol/L is known to within 5%. Estimate the relative error of the pH. Use <span class="math inline">\(\ln 10 \approx 2.30\)</span>.</p></li>
+<li><p>Estimate the absolute error of the pH in (b), in pH units.</p></li>
+<li><p>At <span class="math inline">\(c = 0.9\)</span> mol/L, with the same 5% uncertainty, the pH is about <span class="math inline">\(0.046\)</span> and <span class="math inline">\(\kappa \approx 9.5\)</span>. Does that make the pH of a strong acid hard to determine? Explain your answer using the absolute error.</p></li>
 </ol>
 <details>
 <summary>
@@ -965,7 +982,8 @@ Solution
 </summary>
 <ol type="a">
 <li><p><span class="math inline">\(f(c) = -\ln c/\ln 10\)</span>, so <span class="math inline">\(f&#39;(c) = -1/(c\ln 10)\)</span> and <span class="math display">\[ \kappa = \left|\frac{c\,f&#39;(c)}{f(c)}\right| = \left|\frac{-1/\ln 10}{-\ln c/\ln 10}\right| = \frac{1}{|\ln c|}. \]</span> Since <span class="math inline">\(\ln c = -\mathrm{pH}\cdot\ln 10\)</span>, this equals <span class="math inline">\(1/(|\mathrm{pH}|\ln 10)\)</span>. The theorem needs <span class="math inline">\(c &gt; 0\)</span> and <span class="math inline">\(f(c) \ne 0\)</span>, that is <span class="math inline">\(c \ne 1\)</span>.</p></li>
-<li><p>At pH 7, <span class="math inline">\(\kappa = 1/(7 \times 2.30) \approx 0.062\)</span>. A 5% error in <span class="math inline">\(c\)</span> gives a relative error of about <span class="math inline">\(0.062 \times 5\% \approx 0.31\%\)</span> in the pH, which is <span class="math inline">\(0.0031 \times 7 \approx 0.02\)</span> pH units.</p></li>
+<li><p>At pH 7, <span class="math inline">\(\kappa = 1/(7 \times 2.30) \approx 0.062\)</span>. A 5% error in <span class="math inline">\(c\)</span> gives a relative error of about <span class="math inline">\(0.062 \times 5\% \approx 0.31\%\)</span> in the pH.</p></li>
+<li><p>The absolute error is the relative error from (b) times the pH, <span class="math inline">\(0.0031 \times 7 \approx 0.02\)</span> pH units.</p></li>
 <li><p>No. The absolute error of the pH is <span class="math inline">\(|f&#39;(c)|\,|\Delta c| = \dfrac{1}{\ln 10}\,\dfrac{|\Delta c|}{c} \approx 0.05/2.30 \approx 0.02\)</span> at every concentration. The condition number is large only because the pH itself is close to 0, so a fixed absolute error is a large fraction of it. A relative condition number is the wrong measure for an output near zero.</p></li>
 </ol>
 </details>
@@ -976,9 +994,11 @@ for _ in range(864_000):      # one day of samples at 10 per second
 print(t, t - 86400)</code></pre>
 <pre><code>86400.00000054126 5.412584869191051e-07</code></pre>
 <ol type="a">
-<li><p>Use <a href="#thm-recursive-sum">Theorem 1.3</a> to bound the error of <code>t</code>. Take <span class="math inline">\(u \approx 1.1\times10^{-16}\)</span>, and treat each step as adding the stored double nearest to <span class="math inline">\(0.1\)</span>.</p></li>
-<li><p>Compare the printed error with your bound. By what factor does the bound grow if the logger runs for 100 days?</p></li>
-<li><p>Rewrite the loop so that the time of sample <code>k</code> (for <span class="math inline">\(k = 1, 2, \ldots\)</span>) has a relative error of at most <span class="math inline">\(u\)</span>. Explain why your version achieves this.</p></li>
+<li><p>Take <span class="math inline">\(u \approx 1.1\times10^{-16}\)</span>, and treat each step as adding the stored double nearest to <span class="math inline">\(0.1\)</span>. Use <a href="#thm-recursive-sum">Theorem 1.3</a> to bound the error of <code>t</code>.</p></li>
+<li><p>Compare the printed error with your bound.</p></li>
+<li><p>By what factor does the bound grow if the logger runs for 100 days?</p></li>
+<li><p>Rewrite the loop so that the time of sample <code>k</code> (for <span class="math inline">\(k = 1, 2, \ldots\)</span>) has a relative error of at most <span class="math inline">\(u\)</span>.</p></li>
+<li><p>Explain why your version in (d) achieves this.</p></li>
 </ol>
 <details>
 <summary>
@@ -986,12 +1006,15 @@ Solution
 </summary>
 <ol type="a">
 <li><p>There are <span class="math inline">\(n \approx 8.64\times10^5\)</span> additions, and <span class="math inline">\(\sum|x_i| \approx 8.64\times10^4\)</span>. The bound is about <span class="math inline">\(n\,u\sum|x_i| \approx 8.64\times10^5 \times 1.1\times10^{-16} \times 8.64\times10^4 \approx 8\times10^{-6}\)</span> s. Storing <span class="math inline">\(0.1\)</span> adds a separate error of about <span class="math inline">\(5.6\times10^{-18}\)</span> per step, only <span class="math inline">\(5\times10^{-12}\)</span> s in total.</p></li>
-<li><p>The printed error, <span class="math inline">\(5.4\times10^{-7}\)</span> s, is within the bound and about 15 times smaller, because the bound is a worst case. Both <span class="math inline">\(n\)</span> and <span class="math inline">\(\sum|x_i|\)</span> grow by 100, so the bound grows by <span class="math inline">\(10^4\)</span>, to about <span class="math inline">\(0.08\)</span> s.</p></li>
+<li><p>The printed error, <span class="math inline">\(5.4\times10^{-7}\)</span> s, is within the bound and about 15 times smaller, because the bound is a worst case.</p></li>
+<li><p>Both <span class="math inline">\(n\)</span> and <span class="math inline">\(\sum|x_i|\)</span> grow by 100, so the bound grows by <span class="math inline">\(10^4\)</span>, to about <span class="math inline">\(0.08\)</span> s.</p></li>
 <li><p>Count samples with an integer and compute the time from the count:</p></li>
 </ol>
 <pre class="python"><code>for k in range(1, 864_001):
     t = k / 10</code></pre>
-<p>The integer <code>k</code> is exact (any integer below <span class="math inline">\(2^{53}\)</span> is a double), and <span class="math inline">\(10\)</span> is exact, so the only rounding is the one division, with relative error at most <span class="math inline">\(u\)</span> by <a href="#eq-rounding">(1.5)</a>. The error no longer grows with the number of samples.</p>
+<ol start="5" type="a">
+<li>The integer <code>k</code> is exact (any integer below <span class="math inline">\(2^{53}\)</span> is a double), and <span class="math inline">\(10\)</span> is exact, so the only rounding is the one division, with relative error at most <span class="math inline">\(u\)</span> by <a href="#eq-rounding">(1.5)</a>. The error no longer grows with the number of samples.</li>
+</ol>
 </details>
 <p><span id="problem-5"></span><strong>Problem 5 (Biology: comparing DNA sequences).</strong> A study compares <span class="math inline">\(n\)</span> DNA sequences, each <span class="math inline">\(L\)</span> letters long, by counting the positions where two sequences differ:</p>
 <pre class="python"><code>def all_distances(seqs):
@@ -1004,24 +1027,28 @@ Solution
             D[j, i] = D[i, j]
     return D</code></pre>
 <ol type="a">
-<li><p>How many letter comparisons does <code>all_distances</code> make? Give the exact count and its order in <span class="math inline">\(n\)</span> and <span class="math inline">\(L\)</span>.</p></li>
+<li><p>How many letter comparisons does <code>all_distances</code> make? Give the exact count.</p></li>
+<li><p>What is the order of the count in (a), in terms of <span class="math inline">\(n\)</span> and <span class="math inline">\(L\)</span>?</p></li>
 <li><p>Assume <span class="math inline">\(10^8\)</span> comparisons per second. Estimate the time for <span class="math inline">\(n = 1000\)</span>, <span class="math inline">\(L = 500\)</span>, and for <span class="math inline">\(n = 10^5\)</span>, <span class="math inline">\(L = 500\)</span>.</p></li>
-<li><p>How much memory does <code>D</code> need for <span class="math inline">\(n = 10^5\)</span>? Describe a way to store the same information in about 10 GB.</p></li>
+<li><p>How much memory does <code>D</code> need for <span class="math inline">\(n = 10^5\)</span>?</p></li>
+<li><p>Describe a way to store the same information in about 10 GB.</p></li>
 </ol>
 <details>
 <summary>
 Solution
 </summary>
 <ol type="a">
-<li><p>The inner loop runs once for each pair <span class="math inline">\(i &lt; j\)</span>, which is <span class="math inline">\(n(n-1)/2\)</span> pairs, and each pair compares <span class="math inline">\(L\)</span> letters. The count is <span class="math inline">\(L\,n(n-1)/2\)</span>, which is <span class="math inline">\(O(n^2L)\)</span>.</p></li>
+<li><p>The inner loop runs once for each pair <span class="math inline">\(i &lt; j\)</span>, which is <span class="math inline">\(n(n-1)/2\)</span> pairs, and each pair compares <span class="math inline">\(L\)</span> letters. The count is <span class="math inline">\(L\,n(n-1)/2\)</span>.</p></li>
+<li><p>The count in (a) is <span class="math inline">\(O(n^2L)\)</span>.</p></li>
 <li><p>For <span class="math inline">\(n = 1000\)</span>: <span class="math inline">\(500 \times 499\,500 \approx 2.5\times10^8\)</span> comparisons, about 2.5 s. For <span class="math inline">\(n = 10^5\)</span>: about <span class="math inline">\(500 \times 5\times10^9 = 2.5\times10^{12}\)</span> comparisons, about <span class="math inline">\(2.5\times10^4\)</span> s, or 7 hours. The time grows by <span class="math inline">\(10^4\)</span> when <span class="math inline">\(n\)</span> grows by 100, as <span class="math inline">\(O(n^2)\)</span> predicts.</p></li>
-<li><p><span class="math inline">\(8n^2 = 8\times10^{10}\)</span> bytes, 80 GB. <code>D</code> is symmetric with zeros on the diagonal, so only the <span class="math inline">\(n(n-1)/2 \approx 5\times10^9\)</span> entries above the diagonal are needed. They are integers from 0 to 500, which fit in 2-byte integers (<code>np.int16</code>). That needs <span class="math inline">\(5\times10^9 \times 2 = 10^{10}\)</span> bytes, 10 GB.</p></li>
+<li><p><span class="math inline">\(8n^2 = 8\times10^{10}\)</span> bytes, 80 GB.</p></li>
+<li><p><code>D</code> is symmetric with zeros on the diagonal, so only the <span class="math inline">\(n(n-1)/2 \approx 5\times10^9\)</span> entries above the diagonal are needed. They are integers from 0 to 500, which fit in 2-byte integers (<code>np.int16</code>). That needs <span class="math inline">\(5\times10^9 \times 2 = 10^{10}\)</span> bytes, 10 GB.</p></li>
 </ol>
 </details>
-<p><span id="problem-6"></span><strong>Problem 6 (Engineering: a calibration polynomial).</strong> A temperature sensor is calibrated by <span class="math inline">\(T(v) = 1 + 25v - 0.5v^2 + 0.1v^3\)</span>, with <span class="math inline">\(v\)</span> in mV and <span class="math inline">\(T\)</span> in °C. (The coefficients are made up.)</p>
+<p><span id="problem-6"></span><strong>Problem 6 (Engineering: a calibration polynomial).</strong> A temperature sensor is calibrated by <span class="math inline">\(T(v) = 1 + 25v - 0.5v^2 + 0.1v^3\)</span>, with <span class="math inline">\(v\)</span> in mV and <span class="math inline">\(T\)</span> in °C. (The coefficients are hypothetical.)</p>
 <ol type="a">
 <li><p>Evaluate <span class="math inline">\(T(2)\)</span> by Horner’s method <a href="#alg-horner">Algorithm 1.2</a>, showing each step.</p></li>
-<li><p>A student’s version prints <code>107.1</code>. Explain what it computed, and write the corrected line.</p></li>
+<li><p>A student’s version, below, prints <code>107.1</code>.</p></li>
 </ol>
 <pre class="python"><code>def horner(a, x):
     &quot;&quot;&quot;Evaluate a[0] + a[1] x + ... + a[n] x**n.&quot;&quot;&quot;
@@ -1031,8 +1058,11 @@ Solution
     return s
 
 print(horner([1.0, 25.0, -0.5, 0.1], 2.0))</code></pre>
+<p>Explain what it computed.</p>
 <ol start="3" type="a">
-<li>A logger applies a degree-9 calibration polynomial to <span class="math inline">\(10^6\)</span> readings. How many multiplications does computing each power from scratch take, and how many does Horner’s method take?</li>
+<li><p>Write the corrected line of the student’s code.</p></li>
+<li><p>A logger applies a degree-9 calibration polynomial to <span class="math inline">\(10^6\)</span> readings. How many multiplications does computing each power from scratch take?</p></li>
+<li><p>How many multiplications does Horner’s method take for the same readings?</p></li>
 </ol>
 <details>
 <summary>
@@ -1040,14 +1070,16 @@ Solution
 </summary>
 <ol type="a">
 <li><p>Start with <span class="math inline">\(s = 0.1\)</span>. Then <span class="math inline">\(s = 0.1 \cdot 2 - 0.5 = -0.3\)</span>, then <span class="math inline">\(s = -0.3 \cdot 2 + 25 = 24.4\)</span>, then <span class="math inline">\(s = 24.4 \cdot 2 + 1 = 49.8\)</span>. So <span class="math inline">\(T(2) = 49.8\)</span>°C.</p></li>
-<li><p>The loop starts from <code>a[0]</code>, so <code>a[0]</code> is multiplied by <span class="math inline">\(x\)</span> most often. It computes <span class="math inline">\(a_0x^3 + a_1x^2 + a_2x + a_3 = 8 + 100 - 1 + 0.1 = 107.1\)</span>: the polynomial with its coefficients reversed. The corrected line is</p></li>
+<li><p>The loop starts from <code>a[0]</code>, so <code>a[0]</code> is multiplied by <span class="math inline">\(x\)</span> most often. It computes <span class="math inline">\(a_0x^3 + a_1x^2 + a_2x + a_3 = 8 + 100 - 1 + 0.1 = 107.1\)</span>: the polynomial with its coefficients reversed.</p></li>
+<li><p>The corrected line is</p></li>
 </ol>
 <pre class="python"><code>    for ak in reversed(a):</code></pre>
-<ol start="3" type="a">
-<li>From scratch: <span class="math inline">\((n+1)(n+2)/2 = 55\)</span> multiplications per reading, so <span class="math inline">\(5.5\times10^7\)</span>. Horner: <span class="math inline">\(n = 9\)</span> per reading, so <span class="math inline">\(9\times10^6\)</span> (or <span class="math inline">\(10^7\)</span> if the loop starts from <span class="math inline">\(s = 0\)</span>, as here).</li>
+<ol start="4" type="a">
+<li><p>From scratch: <span class="math inline">\((n+1)(n+2)/2 = 55\)</span> multiplications per reading, so <span class="math inline">\(5.5\times10^7\)</span>.</p></li>
+<li><p>Horner: <span class="math inline">\(n = 9\)</span> per reading, so <span class="math inline">\(9\times10^6\)</span> (or <span class="math inline">\(10^7\)</span> if the loop starts from <span class="math inline">\(s = 0\)</span>, as here).</p></li>
 </ol>
 </details>
-<p><span id="problem-7"></span><strong>Problem 7 (Physics: the Stefan–Boltzmann constant).</strong> The power radiated by a black body is <span class="math inline">\(\sigma T^4\)</span>, and the constant <span class="math inline">\(\sigma\)</span> contains the integral <span class="math display">\[ \int_0^\infty \frac{x^3}{e^x - 1}\,dx = 6\sum_{k=1}^\infty \frac{1}{k^4} = \frac{\pi^4}{15}. \]</span> A student sums the series until a term is below <span class="math inline">\(10^{-9}\)</span>:</p>
+<p><span id="problem-7"></span><strong>Problem 7 (Physics: the Stefan–Boltzmann constant).</strong> The power radiated per unit area by a black body is <span class="math inline">\(\sigma T^4\)</span>, and the constant <span class="math inline">\(\sigma\)</span> contains the integral <span class="math display">\[ \int_0^\infty \frac{x^3}{e^x - 1}\,dx = 6\sum_{k=1}^\infty \frac{1}{k^4} = \frac{\pi^4}{15}. \]</span> A student sums the series until a term is below <span class="math inline">\(10^{-9}\)</span>:</p>
 <pre class="python"><code>tol, k, total = 1e-9, 0, 0.0
 while True:
     k += 1
@@ -1058,34 +1090,46 @@ while True:
 print(k, term, np.pi**4 / 90 - total)</code></pre>
 <pre><code>178 9.961391082604142e-10 5.860805019075599e-08</code></pre>
 <ol type="a">
-<li><p>Use <a href="#thm-series-tail">Theorem 1.1</a> to explain the printed error from the value of <span class="math inline">\(k\)</span> alone. Why is the error about 60 times the tolerance?</p></li>
+<li><p>Use <a href="#thm-series-tail">Theorem 1.1</a> to explain the printed error from the value of <span class="math inline">\(k\)</span> alone.</p></li>
+<li><p>Why is the error about 60 times the tolerance?</p></li>
 <li><p>Show that <span class="math inline">\(n = 700\)</span> terms guarantee a tail below <span class="math inline">\(10^{-9}\)</span>.</p></li>
-<li><p>Use <a href="#thm-series-tail">Theorem 1.1</a> with <span class="math inline">\(n = 2\)</span> to bracket <span class="math inline">\(\sum 1/k^4\)</span> by hand, and check that <span class="math inline">\(\pi^4/90 \approx 1.0823\)</span> lies in your interval.</p></li>
+<li><p>Use <a href="#thm-series-tail">Theorem 1.1</a> with <span class="math inline">\(n = 2\)</span> to bracket <span class="math inline">\(\sum 1/k^4\)</span> by hand.</p></li>
+<li><p>Check that <span class="math inline">\(\pi^4/90 \approx 1.0823\)</span> lies in your interval from (d).</p></li>
 </ol>
 <details>
 <summary>
 Solution
 </summary>
 <ol type="a">
-<li><p>With <span class="math inline">\(p = 4\)</span> the tail after <span class="math inline">\(n = 178\)</span> terms lies between <span class="math inline">\(1/\big(3 \cdot 179^3\big) \approx 5.81\times10^{-8}\)</span> and <span class="math inline">\(1/\big(3 \cdot 178^3\big) \approx 5.91\times10^{-8}\)</span>, and the printed error <span class="math inline">\(5.86\times10^{-8}\)</span> is between them. The loop stops when the <em>last term</em> <span class="math inline">\(1/k^4\)</span> is small, but the error is the <em>tail</em>, about <span class="math inline">\(1/(3k^3)\)</span>. Their ratio is about <span class="math inline">\(k/3 \approx 60\)</span>.</p></li>
+<li><p>With <span class="math inline">\(p = 4\)</span> the tail after <span class="math inline">\(n = 178\)</span> terms lies between <span class="math inline">\(1/\big(3 \cdot 179^3\big) \approx 5.81\times10^{-8}\)</span> and <span class="math inline">\(1/\big(3 \cdot 178^3\big) \approx 5.91\times10^{-8}\)</span>, and the printed error <span class="math inline">\(5.86\times10^{-8}\)</span> is between them.</p></li>
+<li><p>The loop stops when the <em>last term</em> <span class="math inline">\(1/k^4\)</span> is small, but the error is the <em>tail</em>, about <span class="math inline">\(1/(3k^3)\)</span>. Their ratio is about <span class="math inline">\(k/3 \approx 60\)</span>.</p></li>
 <li><p><span class="math inline">\(700^3 = 3.43\times10^8\)</span>, so the tail is at most <span class="math inline">\(1/(3 \times 3.43\times10^8) \approx 9.7\times10^{-10} &lt; 10^{-9}\)</span>.</p></li>
-<li><p><span class="math inline">\(1 + \tfrac1{16} = 1.0625\)</span>. The tail is between <span class="math inline">\(1/(3 \cdot 3^3) = 1/81 \approx 0.0123\)</span> and <span class="math inline">\(1/(3 \cdot 2^3) = 1/24 \approx 0.0417\)</span>. So the sum lies in <span class="math inline">\([1.0748, 1.1042]\)</span>, which contains <span class="math inline">\(1.0823\)</span>.</p></li>
+<li><p><span class="math inline">\(1 + \tfrac1{16} = 1.0625\)</span>. The tail is between <span class="math inline">\(1/(3 \cdot 3^3) = 1/81 \approx 0.0123\)</span> and <span class="math inline">\(1/(3 \cdot 2^3) = 1/24 \approx 0.0417\)</span>. So the sum lies in <span class="math inline">\([1.0748, 1.1042]\)</span>.</p></li>
+<li><p>The interval from (d) contains <span class="math inline">\(1.0823\)</span>.</p></li>
 </ol>
 </details>
 <p><span id="problem-8"></span><strong>Problem 8 (Engineering: arithmetic on a low-precision chip).</strong> Very small sensor chips sometimes use short floating-point formats to save memory and power. Take the toy format of <a href="#fp-arithmetic">How a computer adds and multiplies</a>: numbers <span class="math inline">\((1.b_1b_2b_3)_2 \times 2^e\)</span> with 3 fraction bits, rounding to nearest with ties to even, and (for this problem) no limit on <span class="math inline">\(e\)</span>. Here <span class="math inline">\(u = 2^{-4}\)</span>.</p>
 <ol type="a">
-<li><p>Compute <span class="math inline">\(\operatorname{fl}(x + y)\)</span> for <span class="math inline">\(x = (1.001)_2 \times 2^1\)</span> and <span class="math inline">\(y = (1.111)_2 \times 2^{-2}\)</span>, showing the alignment, the exact sum in binary and the rounding. Check that the relative error is at most <span class="math inline">\(u\)</span>.</p></li>
-<li><p>Compute <span class="math inline">\(\operatorname{fl}(x^2)\)</span> for <span class="math inline">\(x = (1.111)_2 \times 2^0\)</span> the same way.</p></li>
-<li><p>Compute <span class="math inline">\(\operatorname{fl}\big(\operatorname{fl}(1 + \tfrac1{16}) + \tfrac1{16}\big)\)</span> and <span class="math inline">\(\operatorname{fl}\big(1 + \operatorname{fl}(\tfrac1{16} + \tfrac1{16})\big)\)</span>. What does this show about the order of addition, and which order is better?</p></li>
+<li><p>Compute <span class="math inline">\(\operatorname{fl}(x + y)\)</span> for <span class="math inline">\(x = (1.001)_2 \times 2^1\)</span> and <span class="math inline">\(y = (1.111)_2 \times 2^{-2}\)</span>, showing the alignment, the exact sum in binary and the rounding.</p></li>
+<li><p>Check that the relative error of the result in (a) is at most <span class="math inline">\(u\)</span>.</p></li>
+<li><p>Compute <span class="math inline">\(\operatorname{fl}(x^2)\)</span> for <span class="math inline">\(x = (1.111)_2 \times 2^0\)</span>, showing each step as in (a).</p></li>
+<li><p>Check that the relative error of the result in (c) is at most <span class="math inline">\(u\)</span>.</p></li>
+<li><p>Compute <span class="math inline">\(\operatorname{fl}\big(\operatorname{fl}(1 + \tfrac1{16}) + \tfrac1{16}\big)\)</span> and <span class="math inline">\(\operatorname{fl}\big(1 + \operatorname{fl}(\tfrac1{16} + \tfrac1{16})\big)\)</span>.</p></li>
+<li><p>What do the two results in (e) show about the order of addition?</p></li>
+<li><p>Which order is better?</p></li>
 </ol>
 <details>
 <summary>
 Solution
 </summary>
 <ol type="a">
-<li><p><span class="math inline">\(x = 2.25\)</span> and <span class="math inline">\(y = 0.46875\)</span>. Align <span class="math inline">\(y\)</span> to exponent 1 by shifting 3 places: <span class="math inline">\(y = (0.001111)_2 \times 2^1\)</span>. Add: <span class="math inline">\((1.001000)_2 + (0.001111)_2 = (1.010111)_2\)</span>, so the exact sum is <span class="math inline">\((1.010111)_2 \times 2^1 = 2.71875\)</span>. Round: <span class="math inline">\(1.010\,|\,111\)</span>; the cut-off bits are more than half, so round up to <span class="math inline">\((1.011)_2 \times 2^1 = 2.75\)</span>. Relative error <span class="math inline">\(0.03125/2.71875 \approx 0.0115 \le 0.0625\)</span>.</p></li>
-<li><p><span class="math inline">\(x = 1.875\)</span>. Exponents: <span class="math inline">\(0 + 0 = 0\)</span>. Significands: <span class="math inline">\(1.875^2 = 3.515625 = (11.100001)_2\)</span>. Normalize: <span class="math inline">\((1.1100001)_2 \times 2^1\)</span>. Round: <span class="math inline">\(1.110\,|\,0001\)</span>, less than half, so round down to <span class="math inline">\((1.110)_2 \times 2^1 = 3.5\)</span>. Relative error <span class="math inline">\(0.015625/3.515625 \approx 0.0044 \le u\)</span>.</p></li>
-<li><p><span class="math inline">\(1 + \tfrac1{16} = (1.0001)_2\)</span> is exactly halfway between <span class="math inline">\(1 = (1.000)_2\)</span> and <span class="math inline">\(1.125 = (1.001)_2\)</span>; ties go to the even neighbor, <span class="math inline">\(1\)</span>. Adding <span class="math inline">\(\tfrac1{16}\)</span> again gives <span class="math inline">\(1\)</span> for the same reason. So the first order gives <span class="math inline">\(1\)</span>. In the second order, <span class="math inline">\(\tfrac1{16} + \tfrac1{16} = \tfrac18 = (1.000)_2 \times 2^{-3}\)</span> exactly, and <span class="math inline">\(1 + \tfrac18 = (1.001)_2\)</span> is representable, so the result is <span class="math inline">\(1.125\)</span>, the exact answer. Floating-point addition is not associative: adding the small numbers first keeps them from being lost one at a time against the large one. This is why sums are more accurate when the small terms are added first. Pairwise summation, which <code>np.sum</code> uses, attacks the same loss differently: it keeps the numbers being added of similar size.</p></li>
+<li><p><span class="math inline">\(x = 2.25\)</span> and <span class="math inline">\(y = 0.46875\)</span>. Align <span class="math inline">\(y\)</span> to exponent 1 by shifting 3 places: <span class="math inline">\(y = (0.001111)_2 \times 2^1\)</span>. Add: <span class="math inline">\((1.001000)_2 + (0.001111)_2 = (1.010111)_2\)</span>, so the exact sum is <span class="math inline">\((1.010111)_2 \times 2^1 = 2.71875\)</span>. Round: <span class="math inline">\(1.010\,|\,111\)</span>; the cut-off bits are more than half, so round up to <span class="math inline">\((1.011)_2 \times 2^1 = 2.75\)</span>.</p></li>
+<li><p>Relative error <span class="math inline">\(0.03125/2.71875 \approx 0.0115 \le 0.0625\)</span>.</p></li>
+<li><p><span class="math inline">\(x = 1.875\)</span>. Exponents: <span class="math inline">\(0 + 0 = 0\)</span>. Significands: <span class="math inline">\(1.875^2 = 3.515625 = (11.100001)_2\)</span>. Normalize: <span class="math inline">\((1.1100001)_2 \times 2^1\)</span>. Round: <span class="math inline">\(1.110\,|\,0001\)</span>, less than half, so round down to <span class="math inline">\((1.110)_2 \times 2^1 = 3.5\)</span>.</p></li>
+<li><p>Relative error <span class="math inline">\(0.015625/3.515625 \approx 0.0044 \le u\)</span>.</p></li>
+<li><p><span class="math inline">\(1 + \tfrac1{16} = (1.0001)_2\)</span> is exactly halfway between <span class="math inline">\(1 = (1.000)_2\)</span> and <span class="math inline">\(1.125 = (1.001)_2\)</span>; ties go to the even neighbor, <span class="math inline">\(1\)</span>. Adding <span class="math inline">\(\tfrac1{16}\)</span> again gives <span class="math inline">\(1\)</span> for the same reason. So the first order gives <span class="math inline">\(1\)</span>. In the second order, <span class="math inline">\(\tfrac1{16} + \tfrac1{16} = \tfrac18 = (1.000)_2 \times 2^{-3}\)</span> exactly, and <span class="math inline">\(1 + \tfrac18 = (1.001)_2\)</span> is representable, so the result is <span class="math inline">\(1.125\)</span>, the exact answer.</p></li>
+<li><p>Floating-point addition is not associative.</p></li>
+<li><p>Adding the small numbers first keeps them from being lost one at a time against the large one, which is why sums are more accurate when the small terms are added first. Pairwise summation, which <code>np.sum</code> uses, attacks the same loss differently: it keeps the numbers being added of similar size.</p></li>
 </ol>
 </details>
 <h2 id="assignment">Assignment 1</h2>

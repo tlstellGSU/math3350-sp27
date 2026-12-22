@@ -168,7 +168,7 @@ for $n = 0, 1, \ldots, n_{\max} - 1$ do
 fail: no convergence after $n_{\max}$ steps
 :::
 
-For $x = \cos x$, this is pressing the cosine key on a calculator over and over. The animation shows the iteration as a path that alternates between the curve $y = \cos x$ and the line $y = x$, a **cobweb** diagram. The example box below draws the same picture from any start you choose.
+For $x = \cos x$, this is pressing the cosine key on a calculator over and over. The animation shows the iteration as a **cobweb** diagram: a path that alternates between the curve $y = \cos x$ and the line $y = x$. The example box below draws the same picture from any start you choose.
 
 ![Fixed-point iteration for $x = \cos x$ from $x_0 = -1$. Step through it. Going vertically to the curve applies $g$; going horizontally to the line $y = x$ makes the result the next input.](anim:cobweb-cos)
 
@@ -218,7 +218,8 @@ $$ |x_n - r| \le L^n\,|x_0 - r| \le \frac{L^n}{1 - L}\,|x_1 - x_0|. $$
 The last bound uses only quantities you can compute, $x_0$, $x_1$ and $L$, so it tells you in advance how many steps are enough.
 
 ![The same iteration with four different slopes at the fixed point. The path alternates between the curve and the line $y = x$. It settles when the slope is between $-1$ and $1$. A negative slope makes it spiral.](fig:cobweb)
- For $g = \cos$, $g'(r) = -\sin(0.739) \approx -0.67$, so each step multiplies the error by about $-0.67$: it shrinks to about two-thirds of its size and changes sign, which draws the spiral.
+
+For $g = \cos$, $g'(r) = -\sin(0.739) \approx -0.67$, so each step multiplies the error by about $-0.67$: it shrinks to about two-thirds of its size and changes sign, which draws the spiral.
 
 There are many ways to write $x = g(x)$, and they behave very differently. For $x^2 = 2$, try $g(x) = 2/x$, then $g(x) = \tfrac12(x + 2/x)$:
 
@@ -311,7 +312,7 @@ Finally, $\xi_n$ lies between $x_n$ and $r$, so $\xi_n \to r$ and $x_n \to r$. B
 
 The theorem is *local*: it promises nothing about how close "close enough" is. The failures below all start outside that neighborhood.
 
-An error of $10^{-3}$ becomes about $10^{-6}$, then $10^{-12}$. The price is that you need $f'$, and a starting guess that is close enough. Newton's method can fail when:
+When Newton's method works, it is fast: an error of $10^{-3}$ becomes about $10^{-6}$, then $10^{-12}$. The price is that you need $f'$ and a starting guess that is close enough. Newton's method can fail when:
 
 - the starting guess is poor, so that it jumps away or cycles;
 - $f'(x_n)$ is zero or nearly zero;
@@ -413,7 +414,7 @@ return the endpoint with the smaller $|f|$
 ::: {.callout .quiz title="Check yourself"}
 1. Write Newton's method for $f(x) = x^2 - a$ with $a > 0$. What does $e_{n+1}/e_n^2$ approach?
 2. Newton's method is applied to $f(x) = (x - 2)^3$. How fast does it converge, and which hypothesis of [[thm:newton]] fails?
-3. Each evaluation of $f$ takes a minute and $f'$ takes as long as $f$. Which needs less time to reach full accuracy from a good start, Newton or secant?
+3. Each evaluation of $f$ takes a minute, and so does each evaluation of $f'$. Which needs less time to reach full accuracy from a good start, Newton or secant?
 
 <details><summary>Answers</summary>
 
@@ -493,7 +494,7 @@ Use both tests, set a maximum number of steps, and report failure clearly. A bra
 ::: {.callout .quiz title="Check yourself"}
 1. Three successive errors are $10^{-2}$, $10^{-4}$ and $10^{-8}$. What order does [[eq:observed-order]] give?
 2. For $p(x) = (x - 1)^5$, the point $x = 1.01$ has residual $10^{-10}$ and error $10^{-2}$. Which hypothesis of [[thm:root-conditioning]] fails?
-3. $f$ is computed with errors up to $10^{-12}$, and $|f'| \ge 10^{-4}$ near a root. How accurately can any method locate the root?
+3. A function $f$ is computed with errors up to $10^{-12}$, and $|f'| \ge 10^{-4}$ near a root. How accurately can any method locate the root?
 
 <details><summary>Answers</summary>
 
@@ -658,11 +659,15 @@ These problems are similar in scope to exam questions: about 10–15 minutes eac
 
 **Problem 1 (Astronomy: Kepler's equation).** An orbit has eccentricity $e = 0.2$. (In this problem $e$ is the eccentricity, as in the section on [Kepler's equation](#kepler).) We want the eccentric anomaly $E$ at mean anomaly $M = \pi/2$, the root of $f(E) = E - e\sin E - M$.
 
-(a) Show that $f$ has exactly one root for any $M$ and any $0 \le e < 1$. *Hint:* $f'(E) \ge 1 - e > 0$, so $f$ is increasing; for existence, use the intermediate value theorem on $[M - e, M + e]$, as in the Kepler section. Write Newton's iteration for $f$, and show that its first step from $E_0 = M$ is $E_1 = M + \dfrac{e\sin M}{1 - e\cos M}$.
+(a) Show that $f$ has exactly one root for any $M$ and any $0 \le e < 1$. *Hint:* $f'(E) \ge 1 - e > 0$, so $f$ is increasing. For existence, use the intermediate value theorem on $[M - e, M + e]$, as in the Kepler section.
 
-(b) Compute $E_1$ for $M = \pi/2$, using $\pi/2 \approx 1.5708$.
+(b) Write Newton's iteration for $f$.
 
-(c) This code prints $n$, $E_n$ and the size of the step $|E_n - E_{n-1}|$. What order of convergence do the steps show? Estimate the limit of $|E_{n+1} - r|/|E_n - r|^2$ from the output (the step $|E_{n+1} - E_n|$ is close to the error $|E_n - r|$), and compare it with the value [[thm:newton]] predicts. At the root, $\sin r \approx 0.981$ and $\cos r \approx -0.195$.
+(c) Show that the first step of the iteration in (b) from $E_0 = M$ is $E_1 = M + \dfrac{e\sin M}{1 - e\cos M}$.
+
+(d) Compute $E_1$ for $M = \pi/2$, using $\pi/2 \approx 1.5708$.
+
+(e) This code prints $n$, $E_n$ and the size of the step $|E_n - E_{n-1}|$.
 
 ```python
 e, M = 0.2, np.pi / 2
@@ -680,21 +685,37 @@ for n in range(1, 5):
 4  1.766960607982739  1.82e-13
 ```
 
+What order of convergence do the steps show?
+
+(f) The step $|E_{n+1} - E_n|$ is close to the error $|E_n - r|$. Use the output in (e) to estimate the limit of $|E_{n+1} - r|/|E_n - r|^2$.
+
+(g) At the root, $\sin r \approx 0.981$ and $\cos r \approx -0.195$. Compare your estimate from (f) with the value [[thm:newton]] predicts.
+
 <details><summary>Solution</summary>
 
-(a) $f'(E) = 1 - e\cos E \ge 1 - e > 0$, so $f$ is strictly increasing and has at most one root. Since $|e\sin E| \le e$, $f(M - e) \le 0 \le f(M + e)$, and the intermediate value theorem gives a root in $[M - e, M + e]$. Newton's iteration is $E_{n+1} = E_n - \dfrac{E_n - e\sin E_n - M}{1 - e\cos E_n}$. At $E_0 = M$ the numerator is $-e\sin M$, which gives the formula.
+(a) $f'(E) = 1 - e\cos E \ge 1 - e > 0$, so $f$ is strictly increasing and has at most one root. Since $|e\sin E| \le e$, $f(M - e) \le 0 \le f(M + e)$, and the intermediate value theorem gives a root in $[M - e, M + e]$.
 
-(b) $\sin(\pi/2) = 1$ and $\cos(\pi/2) = 0$, so $E_1 = \pi/2 + 0.2 \approx 1.7708$, as printed.
+(b) Newton's iteration is $E_{n+1} = E_n - \dfrac{E_n - e\sin E_n - M}{1 - e\cos E_n}$.
 
-(c) Quadratic: the step sizes go $3.8\times10^{-3}$, $1.4\times10^{-6}$, $1.8\times10^{-13}$, so the exponent roughly doubles each time. The ratios are $1.39\times10^{-6}/(3.83\times10^{-3})^2 \approx 0.095$ and $1.82\times10^{-13}/(1.39\times10^{-6})^2 \approx 0.094$. [[thm:newton]] predicts $\dfrac{f''(r)}{2f'(r)} = \dfrac{e\sin r}{2(1 - e\cos r)} \approx \dfrac{0.2 \times 0.981}{2(1 + 0.2 \times 0.194)} \approx \dfrac{0.196}{2.08} \approx 0.094$. They agree.
+(c) At $E_0 = M$ the numerator is $-e\sin M$, which gives the formula.
+
+(d) $\sin(\pi/2) = 1$ and $\cos(\pi/2) = 0$, so $E_1 = \pi/2 + 0.2 \approx 1.7708$, as printed.
+
+(e) Quadratic: the step sizes go $3.8\times10^{-3}$, $1.4\times10^{-6}$, $1.8\times10^{-13}$, so the exponent roughly doubles each time.
+
+(f) The ratios are $1.39\times10^{-6}/(3.83\times10^{-3})^2 \approx 0.095$ and $1.82\times10^{-13}/(1.39\times10^{-6})^2 \approx 0.094$.
+
+(g) [[thm:newton]] predicts $\dfrac{f''(r)}{2f'(r)} = \dfrac{e\sin r}{2(1 - e\cos r)} \approx \dfrac{0.2 \times 0.981}{2(1 + 0.2 \times 0.195)} \approx \dfrac{0.196}{2.08} \approx 0.094$. They agree.
 
 </details>
 
 **Problem 2 (Chemistry: the van der Waals equation).** The molar volume $v$ (L/mol) of a gas at pressure $P$ and temperature $T$ satisfies the van der Waals equation, $f(v) = \left(P + \dfrac{a}{v^2}\right)(v - b) - RT = 0$, where $a, b > 0$ depend on the gas and only $v > b$ is physical. For CO₂, $a = 3.640$ L²·bar/mol² and $b = 0.04267$ L/mol, and $R = 0.083145$ L·bar/(mol·K).
 
-(a) Show that every root with $v > b$ lies in the interval $(b,\; b + RT/P)$, and that $f$ changes sign on it. *Hint:* for $v \ge b + RT/P$, dropping the $a/v^2$ term can only make $f$ smaller, so compare $f(v)$ with $P(v - b) - RT$.
+(a) Show that every root with $v > b$ lies in the interval $(b,\; b + RT/P)$. *Hint:* for $v \ge b + RT/P$, dropping the $a/v^2$ term can only make $f$ smaller, so compare $f(v)$ with $P(v - b) - RT$.
 
-(b) For $T = 320$ K and $P = 20$ bar, Newton's method started from the ideal-gas volume $v_0 = RT/P$ prints the iterates below. Taking $v_3$ as the root, compute the errors $e_0, e_1, e_2$, then the ratios $|e_{n+1}|/|e_n|$ and $|e_{n+1}|/|e_n|^2$, and the observed order [[eq:observed-order]]. What order and rate do they show?
+(b) Show that $f$ changes sign on the interval in (a).
+
+(c) For $T = 320$ K and $P = 20$ bar, Newton's method started from the ideal-gas volume $v_0 = RT/P$ prints the iterates below.
 
 ```
 n = 0   v = 1.330320000000
@@ -703,7 +724,15 @@ n = 2   v = 1.230175358815
 n = 3   v = 1.230175289988
 ```
 
-(c) A student's bisection for $T = 320$ K and $P = 20$ bar prints `0.04267 -26.6064`. Explain what went wrong, and correct the code.
+Take $v_3$ as the root. Compute the errors $e_0, e_1, e_2$.
+
+(d) Compute the ratios $|e_{n+1}|/|e_n|$ and $|e_{n+1}|/|e_n|^2$ from the errors in (c).
+
+(e) Compute the observed order [[eq:observed-order]].
+
+(f) What order and rate do the results of (d) and (e) show?
+
+(g) A student's bisection for $T = 320$ K and $P = 20$ bar prints `0.04267 -26.6064`.
 
 ```python
 a, b, R = 3.640, 0.04267, 0.083145   # CO2: L^2 bar/mol^2, L/mol, L bar/(mol K)
@@ -720,13 +749,27 @@ for _ in range(60):
 print(mid, f(mid))
 ```
 
+Explain what went wrong.
+
+(h) Correct the code in (g).
+
 <details><summary>Solution</summary>
 
-(a) $f(b) = -RT < 0$. For $v \ge b + RT/P$, $f(v) \ge P(v - b) + \dfrac{a}{v^2}(v - b) - RT \ge \dfrac{a}{v^2}(v - b) > 0$, so there is no root there, and in particular $f(b + RT/P) > 0$. The function is continuous for $v > 0$, so a root lies in $(b, b + RT/P)$.
+(a) For $v \ge b + RT/P$, $f(v) \ge P(v - b) + \dfrac{a}{v^2}(v - b) - RT \ge \dfrac{a}{v^2}(v - b) > 0$, so there is no root there.
 
-(b) The errors are $e_0 \approx 1.0014\times10^{-1}$, $e_1 \approx 8.360\times10^{-4}$ and $e_2 \approx 6.883\times10^{-8}$. The ratios $|e_{n+1}|/|e_n|$ are $8.3\times10^{-3}$ and $8.2\times10^{-5}$: they shrink toward 0, so the convergence is faster than linear. The ratios $|e_{n+1}|/|e_n|^2$ are $0.083$ and $0.098$, roughly constant, and [[eq:observed-order]] gives $p \approx \ln(8.23\times10^{-5})/\ln(8.35\times10^{-3}) \approx 1.97$. So the order is 2 with rate $C \approx 0.1$, as expected for Newton's method at a simple root: the theory gives $C = |f''(r)/(2f'(r))| \approx 0.0986$. The number of correct digits roughly doubles, from 1 to 3 to 7. (The error of $v_3$ itself is about $5\times10^{-16}$, so using it as the root is safe.)
+(b) $f(b) = -RT < 0$, and by (a), $f(b + RT/P) > 0$. The function is continuous for $v > 0$, so a root lies in $(b, b + RT/P)$.
 
-(c) The two branches are swapped. When `f(lo)` and `f(mid)` have opposite signs, the root is in the *left* half, so `hi` should move. Here the root is to the right of the first midpoint, so `f(lo) * f(mid) > 0` and the code sets `hi = mid`, throwing away the half with the root. The interval then shrinks onto $v = b$, where $f(b) = -RT = -26.6064$. The printed residual shows the failure at once. The correction is
+(c) The errors are $e_0 \approx 1.0014\times10^{-1}$, $e_1 \approx 8.360\times10^{-4}$ and $e_2 \approx 6.883\times10^{-8}$. (The error of $v_3$ itself is about $5\times10^{-16}$, so using it as the root is safe.)
+
+(d) The ratios $|e_{n+1}|/|e_n|$ are $8.3\times10^{-3}$ and $8.2\times10^{-5}$: they shrink toward 0, so the convergence is faster than linear. The ratios $|e_{n+1}|/|e_n|^2$ are $0.083$ and $0.098$, roughly constant.
+
+(e) [[eq:observed-order]] gives $p \approx \ln(8.23\times10^{-5})/\ln(8.35\times10^{-3}) \approx 1.97$.
+
+(f) The order is 2 with rate $C \approx 0.1$, as expected for Newton's method at a simple root: the theory gives $C = |f''(r)/(2f'(r))| \approx 0.0986$. The number of correct digits roughly doubles, from 1 to 3 to 7.
+
+(g) The two branches are swapped. When `f(lo)` and `f(mid)` have opposite signs, the root is in the *left* half, so `hi` should move. Here the root is to the right of the first midpoint, so `f(lo) * f(mid) > 0` and the code sets `hi = mid`, throwing away the half with the root. The interval then shrinks onto $v = b$, where $f(b) = -RT = -26.6064$. The printed residual shows the failure at once.
+
+(h) The correction is
 
 ```python
     if f(lo) * f(mid) < 0:
@@ -741,7 +784,7 @@ after which the code prints $v \approx 1.2302$ L/mol, a little below the ideal-g
 
 **Problem 3 (Geology: a lead–lead age).** In an old mineral, uranium-238 decays to lead-206 and uranium-235 decays to lead-207. After $t$ years the ratio of the two kinds of radiogenic lead is
 $$ R(t) = \frac{1}{137.88}\,\frac{e^{\lambda_5 t} - 1}{e^{\lambda_8 t} - 1}, $$
-with decay constants $\lambda_8 = 1.55125\times10^{-10}$ and $\lambda_5 = 9.8485\times10^{-10}$ per year; $137.88$ is the conventional present-day ratio of uranium-238 to uranium-235. There is no formula for $t$ in terms of $R$. This code tabulates $R$ and a difference estimate of its slope:
+with decay constants $\lambda_8 = 1.55125\times10^{-10}$ per year for uranium-238 and $\lambda_5 = 9.8485\times10^{-10}$ per year for uranium-235. The number $137.88$ is the conventional present-day ratio of uranium-238 to uranium-235. There is no formula for $t$ in terms of $R$. This code tabulates $R$ and a difference estimate of its slope:
 
 ```python
 lam238, lam235, U = 1.55125e-10, 9.8485e-10, 137.88     # 1/yr, 1/yr, 238U/235U today
@@ -766,30 +809,48 @@ nan
 
 (NumPy also prints `RuntimeWarning: invalid value encountered in scalar divide`.)
 
-(a) Show that $R(t) \to \lambda_5/(137.88\,\lambda_8) \approx 0.046$ as $t \to 0$. Why does the last line print `nan`, and what goes wrong if you call `brentq` on the bracket $[0, 4.6\times10^9]$?
+(a) Show that $R(t) \to \lambda_5/(137.88\,\lambda_8) \approx 0.046$ as $t \to 0$.
 
-(b) A mineral has a measured ratio of $0.2227$ (a hypothetical sample). Use the table to bracket its age. How many bisection midpoints locate the age within $10^6$ years, starting from that bracket?
+(b) Why does the last line print `nan`?
 
-(c) The ratio is uncertain by $\pm 0.0010$. Use [[thm:root-conditioning]] to estimate the resulting uncertainty in the age.
+(c) What goes wrong if you call `brentq` to find an age on the bracket $[0, 4.6\times10^9]$?
+
+(d) A mineral has a measured ratio of $0.2227$ (a hypothetical sample). Use the table to bracket its age.
+
+(e) How many bisection midpoints locate the age within $10^6$ years, starting from the bracket in (d)?
+
+(f) The ratio is uncertain by $\pm 0.0010$. Use [[thm:root-conditioning]] to estimate the resulting uncertainty in the age.
 
 <details><summary>Solution</summary>
 
-(a) For small $t$, $e^{\lambda t} - 1 = \lambda t + O(t^2)$, so $R(t) = \dfrac{1}{137.88}\cdot\dfrac{\lambda_5 t + O(t^2)}{\lambda_8 t + O(t^2)} \to \dfrac{\lambda_5}{137.88\,\lambda_8} = \dfrac{6.349}{137.88} \approx 0.046$. At $t = 0$ the code computes $0/0$, which is `nan`. `brentq` checks the end values first and stops with an error, because `nan` has no sign. Start the bracket at a small positive age instead, such as $10^6$ years, where $R \approx 0.046$ is below any ratio of interest.
+(a) For small $t$, $e^{\lambda t} - 1 = \lambda t + O(t^2)$, so $R(t) = \dfrac{1}{137.88}\cdot\dfrac{\lambda_5 t + O(t^2)}{\lambda_8 t + O(t^2)} \to \dfrac{\lambda_5}{137.88\,\lambda_8} = \dfrac{6.349}{137.88} \approx 0.046$.
 
-(b) $R(3\times10^9) = 0.22266 < 0.2227 < 0.42501 = R(4\times10^9)$, so the age is in $[3\times10^9, 4\times10^9]$ years, just above $3\times10^9$. With width $10^9$ and $\delta = 10^6$, [[eq:bisection-steps]] gives $n > \log_2 1000 - 1 \approx 8.97$, so $n = 9$: 10 midpoints.
+(b) At $t = 0$ the code computes $0/0$, which is `nan`.
 
-(c) The root of $R(t) - 0.2227$ moves when the data change by $\eta = 0.0010$. By [[thm:root-conditioning]], to first order the age moves by $\eta/|R'(t)| \approx 0.0010/(1.385\times10^{-10}) \approx 7\times10^6$ years. So the age is about 3.00 billion years, $\pm 7$ million years. (Solving for the ratios $0.2217$ and $0.2237$ gives ages $7.2$ million years below and above.)
+(c) `brentq` checks the end values first and stops with an error, because `nan` has no sign. Start the bracket at a small positive age instead, such as $10^6$ years, where $R \approx 0.046$ is below any ratio of interest.
+
+(d) $R(3\times10^9) = 0.22266 < 0.2227 < 0.42501 = R(4\times10^9)$, so the age is in $[3\times10^9, 4\times10^9]$ years, just above $3\times10^9$.
+
+(e) With width $10^9$ and $\delta = 10^6$, [[eq:bisection-steps]] gives $n > \log_2 1000 - 1 \approx 8.97$, so $n = 9$: 10 midpoints.
+
+(f) The root of $R(t) - 0.2227$ moves when the data change by $\eta = 0.0010$. By [[thm:root-conditioning]], to first order the age moves by $\eta/|R'(t)| \approx 0.0010/(1.385\times10^{-10}) \approx 7\times10^6$ years. So the age is about 3.00 billion years, $\pm 7$ million years. (Solving for the ratios $0.2217$ and $0.2237$ gives ages $7.2$ million years below and above.)
 
 </details>
 
-**Problem 4 (Climate science: an ice–albedo feedback).** In a simple energy-balance model, a planet absorbs sunlight $\tfrac14S\,(1 - \alpha)$ per square meter and radiates $\epsilon\sigma T^4$, where $S = 1361$ W/m² is the solar constant, $\sigma = 5.67\times10^{-8}$ W/(m²·K⁴), and the effective emissivity $\epsilon = 0.61$ (not machine epsilon) stands in for the greenhouse effect. The **albedo** $\alpha$, the fraction of sunlight reflected, depends on temperature: ice reflects more than ocean. Take the made-up but typical shape $\alpha(T) = 0.5 - 0.2\tanh\big((T - 265)/10\big)$, which runs from $0.7$ (ice-covered) to $0.3$ (ice-free). An equilibrium temperature solves $T = g(T)$ with
+**Problem 4 (Climate science: an ice–albedo feedback).** In a simple energy-balance model, a planet absorbs sunlight $\tfrac14S\,(1 - \alpha)$ per square meter and radiates $\epsilon\sigma T^4$. Here $S = 1361$ W/m² is the solar constant, $\sigma = 5.67\times10^{-8}$ W/(m²·K⁴), and the effective emissivity $\epsilon = 0.61$ (not machine epsilon) stands in for the greenhouse effect. The **albedo** $\alpha$, the fraction of sunlight reflected, depends on temperature: ice reflects more than ocean. Take the hypothetical but typical shape $\alpha(T) = 0.5 - 0.2\tanh\big((T - 265)/10\big)$, which runs from $0.7$ (ice-covered) to $0.3$ (ice-free). An equilibrium temperature solves $T = g(T)$ with
 $$ g(T) = \left(\frac{S\,(1 - \alpha(T))}{4\epsilon\sigma}\right)^{1/4}. $$
 
-(a) Show that $g'(T) = \dfrac{g(T)}{4}\cdot\dfrac{-\alpha'(T)}{1 - \alpha(T)}$ with $-\alpha'(T) = 0.02\,\operatorname{sech}^2\big((T - 265)/10\big)$, so $g$ is increasing. Then show that $0 < g'(T) \le 0.4$ for $T \ge 280$ K. (Use $g(T) < 288.1$ K, $\operatorname{sech}^2(1.5) \approx 0.181$ and $\alpha(280) \approx 0.319$.)
+(a) Show that $g'(T) = \dfrac{g(T)}{4}\cdot\dfrac{-\alpha'(T)}{1 - \alpha(T)}$ with $-\alpha'(T) = 0.02\,\operatorname{sech}^2\big((T - 265)/10\big)$.
 
-(b) $g(280) \approx 286.1$ and $g(320) \approx 288.1$. Show that [[thm:contraction]] applies on $[280, 320]$, and find a number of iterations that guarantees an error below $10^{-6}$ K from any start there. ($0.4^{20} \approx 1.1\times10^{-8}$.)
+(b) Show that $g$ is increasing.
 
-(c) The code below prints the first iterates from $T_0 = 300$ K, and where four different starts end up. How fast do the steps shrink, and why do the iterates approach from one side only? The model has a third equilibrium near $265.1$ K, where $g' \approx 2.64$. Why does the iteration never find it, and what does that say about that climate?
+(c) Show that $0 < g'(T) \le 0.4$ for $T \ge 280$ K. (Use $g(T) < 288.1$ K, $\operatorname{sech}^2(1.5) \approx 0.181$ and $\alpha(280) \approx 0.319$.)
+
+(d) You are given $g(280) \approx 286.1$ and $g(320) \approx 288.1$. Show that [[thm:contraction]] applies on $[280, 320]$.
+
+(e) Find a number of iterations that guarantees an error below $10^{-6}$ K from any start in $[280, 320]$. ($0.4^{20} \approx 1.1\times10^{-8}$.)
+
+(f) The code below prints the first iterates from $T_0 = 300$ K, and where four different starts end up.
 
 ```python
 S, eps, sigma = 1361.0, 0.61, 5.670e-8
@@ -820,27 +881,47 @@ start 266.0 K -> 287.63 K
 start 264.0 K -> 233.21 K
 ```
 
+How fast do the steps shrink?
+
+(g) Why do the iterates approach the root from one side only?
+
+(h) The model also has a third equilibrium, near $265.1$ K, where $g' \approx 2.64$. Why does the iteration never find this equilibrium?
+
+(i) What does your answer to (h) say about that climate?
+
 <details><summary>Solution</summary>
 
-(a) $g = c\,(1 - \alpha)^{1/4}$ with $c$ constant, so $g' = \tfrac14c\,(1 - \alpha)^{-3/4}(-\alpha') = \dfrac{g}{4}\cdot\dfrac{-\alpha'}{1 - \alpha}$. Differentiating $\alpha$ gives $-\alpha' = \tfrac{0.2}{10}\operatorname{sech}^2\big((T - 265)/10\big) > 0$, so $g' > 0$. For $T \ge 280$: $\operatorname{sech}^2$ is decreasing in $T$ there, so $-\alpha' \le 0.02 \times 0.181 = 0.0036$; $\alpha$ is decreasing, so $1 - \alpha \ge 1 - 0.319 = 0.681$; and $g < 288.1$. Hence $g' \le \dfrac{288.1}{4}\cdot\dfrac{0.0036}{0.681} \approx 0.38 \le 0.4$.
+(a) $g = c\,(1 - \alpha)^{1/4}$ with $c$ constant, so $g' = \tfrac14c\,(1 - \alpha)^{-3/4}(-\alpha') = \dfrac{g}{4}\cdot\dfrac{-\alpha'}{1 - \alpha}$. Differentiating $\alpha$ gives $-\alpha' = \tfrac{0.2}{10}\operatorname{sech}^2\big((T - 265)/10\big)$.
 
-(b) $g$ is increasing, so it maps $[280, 320]$ onto $[g(280), g(320)] \approx [286.1, 288.1]$, inside $[280, 320]$. With $L = 0.4$ the theorem gives one fixed point there and $|T_n - r| \le 0.4^n|T_0 - r| \le 40 \times 0.4^n$. This is below $10^{-6}$ when $0.4^n < 2.5\times10^{-8}$; since $0.4^{20} \approx 1.1\times10^{-8}$, $n = 20$ iterations are enough.
+(b) By (a), $-\alpha' > 0$, so $g' > 0$.
 
-(c) The steps shrink by about $0.084$, then $0.087$, then $0.0875$ per iteration: linear convergence, much faster than the bound $0.4$, because the factor near the root is $g'(r) \approx 0.088$ at $r = 287.63$ K. Since $g' > 0$, the error $e_{n+1} \approx g'(r)\,e_n$ keeps its sign, so the iterates come down from above without crossing. (When $g'(r) < 0$ the error changes sign at each step instead, and the iterates alternate around the root.) At the middle equilibrium $|g'| \approx 2.64 > 1$, so a small error grows by a factor of about $2.6$ per step, and the iteration moves away from it, to the warm climate from $266$ K and to the ice-covered one, $233.2$ K, from $264$ K. Physically, the middle climate is unstable: a small warming melts ice, which lowers the albedo and warms the planet further. Finding it needs a method that does not depend on $|g'| < 1$, such as bisection on $g(T) - T$ over $[260, 270]$.
+(c) For $T \ge 280$: $\operatorname{sech}^2$ is decreasing in $T$ there, so $-\alpha' \le 0.02 \times 0.181 = 0.0036$; $\alpha$ is decreasing, so $1 - \alpha \ge 1 - 0.319 = 0.681$; and $g < 288.1$. Hence $g' \le \dfrac{288.1}{4}\cdot\dfrac{0.0036}{0.681} \approx 0.38 \le 0.4$.
+
+(d) $g$ is increasing, so it maps $[280, 320]$ onto $[g(280), g(320)] \approx [286.1, 288.1]$, inside $[280, 320]$. With $L = 0.4$ the theorem gives one fixed point there.
+
+(e) The theorem with $L = 0.4$ also gives $|T_n - r| \le 0.4^n|T_0 - r| \le 40 \times 0.4^n$. This is below $10^{-6}$ when $0.4^n < 2.5\times10^{-8}$; since $0.4^{20} \approx 1.1\times10^{-8}$, $n = 20$ iterations are enough.
+
+(f) The steps shrink by a factor of about $0.084$, then $0.087$, then $0.0875$ per iteration: linear convergence, much faster than the bound $0.4$, because the factor near the root is $g'(r) \approx 0.088$ at $r = 287.63$ K.
+
+(g) Since $g' > 0$, the error $e_{n+1} \approx g'(r)\,e_n$ keeps its sign, so the iterates come down from above without crossing. (When $g'(r) < 0$ the error changes sign at each step instead, and the iterates alternate around the root.)
+
+(h) At the middle equilibrium $|g'| \approx 2.64 > 1$, so a small error grows by a factor of about $2.6$ per step, and the iteration moves away from it. From $266$ K it goes to the warm climate, and from $264$ K to the ice-covered one, $233.2$ K. Finding the middle equilibrium needs a method that does not depend on $|g'| < 1$, such as bisection on $g(T) - T$ over $[260, 270]$.
+
+(i) Physically, the middle climate is unstable: a small warming melts ice, which lowers the albedo and warms the planet further.
 
 </details>
 
 **Problem 5 (Neuroscience: a resting potential).** In the Goldman–Hodgkin–Katz (GHK) model, the current of an ion with charge $+1$ through a membrane at potential $V$ is
 $$ I = P\,F\,u\,\frac{c_{\text{in}} - c_{\text{out}}\,e^{-u}}{1 - e^{-u}}, \qquad u = \frac{FV}{RT}, $$
-where $P$ is the membrane's permeability to the ion and $c_{\text{in}}$, $c_{\text{out}}$ are its concentrations inside and outside. The resting potential is the $V$ at which the potassium and sodium currents add to zero.
+where $P$ is the membrane's permeability to the ion, $c_{\text{in}}$ and $c_{\text{out}}$ are its concentrations inside and outside, $F$ is Faraday's constant, $R$ is the gas constant and $T$ is the temperature. The resting potential is the $V$ at which the potassium and sodium currents add to zero.
 
 (a) The two currents share the factor $F\,u/(1 - e^{-u})$, which you may assume is never zero. Show that the total current $I_K + I_{Na}$ is zero exactly when
 $$ V = \frac{RT}{F}\ln\frac{P_K[\mathrm K]_{\text{out}} + P_{Na}[\mathrm{Na}]_{\text{out}}}{P_K[\mathrm K]_{\text{in}} + P_{Na}[\mathrm{Na}]_{\text{in}}}, $$
 the GHK voltage equation.
 
-(b) Take representative values $[\mathrm K]_{\text{out}} = 5$, $[\mathrm K]_{\text{in}} = 140$, $[\mathrm{Na}]_{\text{out}} = 145$ and $[\mathrm{Na}]_{\text{in}} = 10$ mM, with $P_{Na}/P_K = 0.05$, at 37°C, where $RT/F \approx 26.7$ mV. Compute $V$ by hand. You may use $\ln(12.25/140.5) \approx -2.44$.
+(b) Take representative values $[\mathrm K]_{\text{out}} = 5$, $[\mathrm K]_{\text{in}} = 140$, $[\mathrm{Na}]_{\text{out}} = 145$ and $[\mathrm{Na}]_{\text{in}} = 10$ mM, with $P_{Na}/P_K = 0.05$. At 37°C, $RT/F \approx 26.7$ mV. Compute $V$ by hand. You may use $\ln(12.25/140.5) \approx -2.44$.
 
-(c) A student checks (b) by finding the root of the total current with `brentq`. The code stops with `ValueError: f(a) and f(b) must have different signs`. Find the bug, write the corrected line, and explain why the bracket failed.
+(c) A student checks (b) by finding the root of the total current with `brentq`. The code stops with `ValueError: f(a) and f(b) must have different signs`.
 
 ```python
 from scipy.optimize import brentq
@@ -858,21 +939,29 @@ V_rest = brentq(total, -120.0, -10.0)
 print(f"resting potential: {V_rest:.1f} mV")
 ```
 
+Find the bug.
+
+(d) Write the corrected line.
+
+(e) Explain why the bracket in (c) failed.
+
 <details><summary>Solution</summary>
 
 (a) Both currents share the factor $F\,u/(1 - e^{-u})$:
 $$ I_K + I_{Na} = \frac{F\,u}{1 - e^{-u}}\Big[\big(P_K[\mathrm K]_{\text{in}} + P_{Na}[\mathrm{Na}]_{\text{in}}\big) - \big(P_K[\mathrm K]_{\text{out}} + P_{Na}[\mathrm{Na}]_{\text{out}}\big)e^{-u}\Big]. $$
-For $u \ne 0$, $u$ and $1 - e^{-u}$ have the same sign, so the factor is positive; and $u/(1 - e^{-u}) \to 1$ as $u \to 0$, so it stays positive at $u = 0$ too, where the formula has a removable $0/0$. The total is therefore zero exactly when the bracket is zero, that is when $e^{-u} = \dfrac{P_K[\mathrm K]_{\text{in}} + P_{Na}[\mathrm{Na}]_{\text{in}}}{P_K[\mathrm K]_{\text{out}} + P_{Na}[\mathrm{Na}]_{\text{out}}}$. Take logarithms and multiply by $RT/F$.
+For $u \ne 0$, $u$ and $1 - e^{-u}$ have the same sign, so the factor is positive. At $u = 0$ the formula is a removable $0/0$, and $u/(1 - e^{-u}) \to 1$ as $u \to 0$, so the factor stays positive there too. The total is therefore zero exactly when the bracket is zero, that is when $e^{-u} = \dfrac{P_K[\mathrm K]_{\text{in}} + P_{Na}[\mathrm{Na}]_{\text{in}}}{P_K[\mathrm K]_{\text{out}} + P_{Na}[\mathrm{Na}]_{\text{out}}}$. Take logarithms and multiply by $RT/F$.
 
 (b) The numerator is $5 + 0.05 \times 145 = 12.25$ and the denominator is $140 + 0.05 \times 10 = 140.5$. So $V \approx 26.7 \times (-2.44) \approx -65$ mV.
 
-(c) The temperature must be in kelvin:
+(c) The temperature must be in kelvin.
+
+(d) The corrected line is
 
 ```python
 R, F, T = 8.314, 96485.0, 310.15                  # J/(mol K), C/mol, K
 ```
 
-With $T = 37$, the code uses $RT/F \approx 3.19$ mV instead of $26.7$ mV, so the zero of the total current moves to about $3.19 \times (-2.44) \approx -7.8$ mV. That is outside $[-120, -10]$, so the total current has the same sign at both ends and `brentq` refuses to start. With the correction it prints `resting potential: -65.2 mV`, which agrees with (b): the closed form verifies the root-finder.
+(e) With $T = 37$, the code uses $RT/F \approx 3.19$ mV instead of $26.7$ mV, so the zero of the total current moves to about $3.19 \times (-2.44) \approx -7.8$ mV. That is outside $[-120, -10]$, so the total current has the same sign at both ends and `brentq` refuses to start. With the correction it prints `resting potential: -65.2 mV`, which agrees with (b): the closed form verifies the root-finder.
 
 </details>
 
@@ -880,11 +969,13 @@ With $T = 37$, the code uses $RT/F \approx 3.19$ mV instead of $26.7$ mV, so the
 $$ x = \cos\theta_1 + \cos(\theta_1 + \theta_2), \qquad y = \sin\theta_1 + \sin(\theta_1 + \theta_2). $$
 To reach a target $(x^*, y^*)$, solve $\mathbf F(\theta_1, \theta_2) = (x - x^*,\; y - y^*) = \mathbf 0$.
 
-(a) Find the Jacobian $J(\theta_1, \theta_2)$, and show that $\det J = \sin\theta_2$.
+(a) Find the Jacobian $J(\theta_1, \theta_2)$.
 
-(b) The target is $(0.9, 1.2)$. Starting from $(\theta_1, \theta_2) = (0, \pi/2)$, take one Newton step by hand.
+(b) Show that $\det J = \sin\theta_2$.
 
-(c) This code runs Newton's method from $(0, \pi/2)$ toward two targets and prints $|\mathbf F|$ after each step. Explain the difference between the two rows, using [[thm:newton-system]].
+(c) The target is $(0.9, 1.2)$. Starting from $(\theta_1, \theta_2) = (0, \pi/2)$, take one Newton step by hand.
+
+(d) This code runs Newton's method from $(0, \pi/2)$ toward two targets and prints $|\mathbf F|$ after each step.
 
 ```python
 def F(th, target):
@@ -910,14 +1001,19 @@ for target in [np.array([0.9, 1.2]), np.array([0.0, 2.0])]:
 [0. 2.] 6.9e-01  2.3e-01  4.6e-02  1.1e-02  2.7e-03  6.7e-04
 ```
 
+Explain the difference between the two rows, using [[thm:newton-system]].
+
 <details><summary>Solution</summary>
 
 (a) Write $s_1 = \sin\theta_1$, $c_1 = \cos\theta_1$, $s_{12} = \sin(\theta_1 + \theta_2)$ and $c_{12} = \cos(\theta_1 + \theta_2)$. Then
-$$ J = \begin{pmatrix} -s_1 - s_{12} & -s_{12}\\ c_1 + c_{12} & c_{12}\end{pmatrix}, \qquad \det J = (-s_1 - s_{12})\,c_{12} + s_{12}(c_1 + c_{12}) = s_{12}c_1 - s_1c_{12} = \sin\theta_2. $$
+$$ J = \begin{pmatrix} -s_1 - s_{12} & -s_{12}\\ c_1 + c_{12} & c_{12}\end{pmatrix}. $$
 
-(b) At $(0, \pi/2)$ the hand is at $(1, 1)$, so $\mathbf F = (0.1, -0.2)$, and $J = \begin{pmatrix} -1 & -1\\ 1 & 0\end{pmatrix}$. Solve $J\mathbf d = -\mathbf F = (-0.1, 0.2)$ for the step $\mathbf d = (d_1, d_2)$: the second row gives $d_1 = 0.2$, and the first gives $-0.2 - d_2 = -0.1$, so $d_2 = -0.1$. The new angles are $(0.2,\; \pi/2 - 0.1) \approx (0.2, 1.471)$.
+(b) With $J$ from (a),
+$$ \det J = (-s_1 - s_{12})\,c_{12} + s_{12}(c_1 + c_{12}) = s_{12}c_1 - s_1c_{12} = \sin\theta_2. $$
 
-(c) For $(0.9, 1.2)$ the residual squares at each step, $2\times10^{-4}$, $2\times10^{-8}$, $2\times10^{-16}$: quadratic convergence. The solution has $\theta_2 \approx 1.45$, so $\det J = \sin\theta_2 \ne 0$ and [[thm:newton-system]] applies. The target $(0, 2)$ is at full reach, where the only solution is $\theta_2 = 0$ and $\det J = 0$, so the hypothesis fails. The residual falls only by a factor of about 4 per step: linear convergence. Near full reach the residual is proportional to $\theta_2^2$, so the angle error is only halving at each step, like Newton's method at a double root.
+(c) At $(0, \pi/2)$ the hand is at $(1, 1)$, so $\mathbf F = (0.1, -0.2)$, and $J = \begin{pmatrix} -1 & -1\\ 1 & 0\end{pmatrix}$. Solve $J\mathbf d = -\mathbf F = (-0.1, 0.2)$ for the step $\mathbf d = (d_1, d_2)$: the second row gives $d_1 = 0.2$, and the first gives $-0.2 - d_2 = -0.1$, so $d_2 = -0.1$. The new angles are $(0.2,\; \pi/2 - 0.1) \approx (0.2, 1.471)$.
+
+(d) For $(0.9, 1.2)$ the residual squares at each step, $2\times10^{-4}$, $2\times10^{-8}$, $2\times10^{-16}$: quadratic convergence. The solution has $\theta_2 \approx 1.45$, so $\det J = \sin\theta_2 \ne 0$ and [[thm:newton-system]] applies. The target $(0, 2)$ is at full reach, where the only solution is $\theta_2 = 0$ and $\det J = 0$, so the hypothesis fails. The residual falls only by a factor of about 4 per step: linear convergence. Near full reach the residual is proportional to $\theta_2^2$, so the angle error is only halving at each step, like Newton's method at a double root.
 
 </details>
 

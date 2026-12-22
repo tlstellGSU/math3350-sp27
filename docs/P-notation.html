@@ -130,7 +130,7 @@
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><span class="math inline">\(\delta\)</span></td>
-<td style="text-align: left;">a tolerance in an algorithm box; in Chapter 1, a relative rounding error</td>
+<td style="text-align: left;">a tolerance in an algorithm box; in Chapter 1 and <a href="N-error-analysis.html">A.6</a>, a relative rounding error</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><span class="math inline">\(k_{\max}\)</span></td>
@@ -325,26 +325,6 @@
 <td style="text-align: left;">1, 4, <a href="N-error-analysis.html">A.6</a></td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;"><span class="math inline">\(\ell\)</span></td>
-<td style="text-align: left;">a length: of a pendulum, a fin, a cable or a layer of crust</td>
-<td style="text-align: left;">8, 9</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"></td>
-<td style="text-align: left;">the number of transient states of an absorbing chain</td>
-<td style="text-align: left;">10</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;"><span class="math inline">\(u_a, u_b\)</span></td>
-<td style="text-align: left;">the boundary values <span class="math inline">\(u(a) = u_a\)</span>, <span class="math inline">\(u(b) = u_b\)</span></td>
-<td style="text-align: left;">8</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><span class="math inline">\(W\)</span></td>
-<td style="text-align: left;">the fundamental matrix <span class="math inline">\((I - Q)^{-1}\)</span> of an absorbing chain; <span class="math inline">\(W_{ij}\)</span> is the expected number of visits to <span class="math inline">\(i\)</span> from <span class="math inline">\(j\)</span></td>
-<td style="text-align: left;">10</td>
-</tr>
-<tr class="odd">
 <td style="text-align: left;"></td>
 <td style="text-align: left;">the largest eigenvalue of a Hessian</td>
 <td style="text-align: left;">7</td>
@@ -360,74 +340,104 @@
 <td style="text-align: left;">6</td>
 </tr>
 <tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\ell\)</span></td>
+<td style="text-align: left;">a length: of a pendulum, a fin, a cable or a layer of crust</td>
+<td style="text-align: left;">8, 9</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">the number of transient states of an absorbing chain</td>
+<td style="text-align: left;">10</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">the loss on one data point, <span class="math inline">\(\ell_i(\mathbf c)\)</span></td>
+<td style="text-align: left;">7</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(u_a, u_b\)</span></td>
+<td style="text-align: left;">the boundary values <span class="math inline">\(u(a) = u_a\)</span>, <span class="math inline">\(u(b) = u_b\)</span></td>
+<td style="text-align: left;">8</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(W\)</span></td>
+<td style="text-align: left;">the fundamental matrix <span class="math inline">\((I - Q)^{-1}\)</span> of an absorbing chain; <span class="math inline">\(W_{ij}\)</span> is the expected number of visits to <span class="math inline">\(i\)</span> from <span class="math inline">\(j\)</span></td>
+<td style="text-align: left;">10</td>
+</tr>
+<tr class="odd">
 <td style="text-align: left;"><span class="math inline">\(K\)</span></td>
 <td style="text-align: left;">the second-difference matrix, with 2 on the diagonal and <span class="math inline">\(-1\)</span> beside it</td>
 <td style="text-align: left;">5, 6</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"></td>
 <td style="text-align: left;">Holling’s half-saturation constant, <span class="math inline">\(v = VS/(K + S)\)</span></td>
 <td style="text-align: left;">7</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"></td>
 <td style="text-align: left;">a carrying capacity in the logistic equation</td>
 <td style="text-align: left;">8</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"></td>
 <td style="text-align: left;">the number of steps in the Lyapunov-exponent algorithm</td>
 <td style="text-align: left;">9</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"><span class="math inline">\(S\)</span></td>
 <td style="text-align: left;">a cubic spline</td>
 <td style="text-align: left;">3</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"></td>
 <td style="text-align: left;">the sum of squares in a linear fit</td>
 <td style="text-align: left;">3</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"></td>
 <td style="text-align: left;">prey density</td>
 <td style="text-align: left;">7</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"></td>
 <td style="text-align: left;">the number of susceptible people</td>
 <td style="text-align: left;">8</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"><span class="math inline">\(\Phi\)</span></td>
 <td style="text-align: left;">the least-squares objective <span class="math inline">\(\tfrac12\|\mathbf r(\mathbf p)\|^2\)</span></td>
 <td style="text-align: left;">7</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"><span class="math inline">\(\Psi\)</span></td>
 <td style="text-align: left;">the increment function of a one-step ODE method</td>
 <td style="text-align: left;">8</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"><span class="math inline">\(R\)</span></td>
 <td style="text-align: left;">the upper triangular factor in <span class="math inline">\(A = QR\)</span></td>
 <td style="text-align: left;">6</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"></td>
 <td style="text-align: left;">the number of recovered people; <span class="math inline">\(R_0\)</span> the basic reproduction number</td>
 <td style="text-align: left;">8</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"></td>
 <td style="text-align: left;">a resistance, and the gas constant</td>
 <td style="text-align: left;">5, 9</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"></td>
 <td style="text-align: left;">the block of moves from transient to absorbing states in an absorbing chain</td>
 <td style="text-align: left;">10</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(R^2\)</span></td>
+<td style="text-align: left;">the coefficient of determination of a fit, <a href="03-fitting.html#eq-r-squared">(3.13)</a></td>
+<td style="text-align: left;">3</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><span class="math inline">\(R(z)\)</span></td>
@@ -545,69 +555,79 @@
 <td style="text-align: left;">9</td>
 </tr>
 <tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">the average loss over the data, <span class="math inline">\(F(\mathbf c) = \tfrac1m\sum_i\ell_i(\mathbf c)\)</span></td>
+<td style="text-align: left;">7</td>
+</tr>
+<tr class="even">
 <td style="text-align: left;"><span class="math inline">\(\mathcal F\)</span></td>
 <td style="text-align: left;">Faraday’s constant (written <span class="math inline">\(\mathcal F\)</span> where <span class="math inline">\(F\)</span> is already the forcing)</td>
 <td style="text-align: left;">9</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"><span class="math inline">\(g\)</span></td>
 <td style="text-align: left;">the function in a fixed-point iteration <span class="math inline">\(x = g(x)\)</span></td>
 <td style="text-align: left;">2, <a href="A-calculus.html">A.1</a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"></td>
 <td style="text-align: left;">the gradient vector in an algorithm box, <span class="math inline">\(\mathbf g = \nabla f\)</span>, and a constraint <span class="math inline">\(g(\mathbf x) = 0\)</span></td>
 <td style="text-align: left;">7</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"></td>
 <td style="text-align: left;">the right-hand side of a finite-difference system</td>
 <td style="text-align: left;">8</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"></td>
 <td style="text-align: left;">the acceleration of gravity</td>
 <td style="text-align: left;">9</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"></td>
 <td style="text-align: left;">a conductance, as in <span class="math inline">\(\bar g_{\text{Na}}\)</span></td>
 <td style="text-align: left;">9</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"><span class="math inline">\(w\)</span></td>
 <td style="text-align: left;">the share kept by golden-section search, <span class="math inline">\((\sqrt5 - 1)/2\)</span></td>
 <td style="text-align: left;">7</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"></td>
 <td style="text-align: left;">the slow variable of the FitzHugh–Nagumo model</td>
 <td style="text-align: left;">9</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"><span class="math inline">\(h\)</span></td>
 <td style="text-align: left;">a step size (see above); also a height, and the inactivation gate of Hodgkin–Huxley</td>
 <td style="text-align: left;">7, 9</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"><span class="math inline">\(r\)</span></td>
 <td style="text-align: left;">a root</td>
 <td style="text-align: left;">2</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"></td>
 <td style="text-align: left;">a residual vector, <span class="math inline">\(\mathbf r = \mathbf b - A\hat{\mathbf x}\)</span></td>
 <td style="text-align: left;">3, 5, 7</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"></td>
 <td style="text-align: left;">a rank</td>
 <td style="text-align: left;">6</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"></td>
 <td style="text-align: left;">the coefficient in <span class="math inline">\(-u&#39;&#39; + r(x)u = f\)</span></td>
 <td style="text-align: left;">8</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">the correlation coefficient of <span class="math inline">\(x\)</span> and <span class="math inline">\(y\)</span></td>
+<td style="text-align: left;">3</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><span class="math inline">\(q\)</span></td>
@@ -693,6 +713,26 @@
 <td style="text-align: left;"></td>
 <td style="text-align: left;">a tension</td>
 <td style="text-align: left;">8</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(t\)</span></td>
+<td style="text-align: left;">time</td>
+<td style="text-align: left;">1, 4, 8, 9, 10</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">the <span class="math inline">\(t\)</span> statistic <span class="math inline">\(c_1/\mathrm{se}_1\)</span>, and <span class="math inline">\(t^*\)</span>, the 97.5th percentile of the <span class="math inline">\(t\)</span> distribution</td>
+<td style="text-align: left;">3</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(b\)</span></td>
+<td style="text-align: left;">the right-hand side <span class="math inline">\(\mathbf b\)</span> of <span class="math inline">\(A\mathbf x = \mathbf b\)</span></td>
+<td style="text-align: left;">5, 6</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">the batch size in stochastic gradient descent</td>
+<td style="text-align: left;">7</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><span class="math inline">\(V\)</span></td>

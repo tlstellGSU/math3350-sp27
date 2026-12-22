@@ -24,10 +24,10 @@ Department of Mathematics and Statistics, Georgia State University
 This rubric applies to every graded assignment. It is posted on the
 course website, with a printable
 \href{files/Math3350_S27_Assignment_Rubric.pdf}{PDF}. It explains the
-\href{syllabus.html\#assignments}{syllabus} rule: \textbf{assignments
-are graded for completion, not for correct answers.} You earn credit for
-an honest attempt that shows your own work, even when the result is
-wrong.
+\href{https://tlstellgsu.github.io/math3350-sp27/syllabus.html\#assignments}{syllabus}
+rule: \textbf{assignments are graded for completion, not for correct
+answers.} You earn credit for an honest attempt that shows your own
+work, even when the result is wrong.
 
 \hypertarget{how-your-score-is-computed}{%
 \section{How your score is computed}\label{how-your-score-is-computed}}
@@ -47,8 +47,66 @@ with the AI Acknowledgement. Each Part is either \textbf{complete} or
   6 of 7 complete Parts is 86\%.
 \item
   Late penalties, if any, are then subtracted, as in the
-  \href{syllabus.html\#assignments}{syllabus late policy}.
+  \href{https://tlstellgsu.github.io/math3350-sp27/syllabus.html\#assignments}{syllabus
+  late policy}.
+\item
+  If you think a Part was graded wrongly, tell me. A grading mistake
+  that cost you points is corrected; one in your favor is never taken
+  back
+  (\href{https://tlstellgsu.github.io/math3350-sp27/syllabus.html\#grading-mistakes}{syllabus}).
 \end{itemize}
+
+\hypertarget{format}{%
+\section{How the questions are written}\label{format}}
+
+Every assignment uses the same layout, so you always know what is being
+asked.
+
+\begin{itemize}
+\tightlist
+\item
+  Each Part starts with a bold title, such as \textbf{Part 4.
+  Model-driven: Kepler's equation.} Most assignments have a model-driven
+  Part, a data-driven Part and a theory Part, and the title says which.
+  The AI Acknowledgement is always the last Part.
+\item
+  A short paragraph then gives the setting: the situation, the data and
+  what the start cell provides. It does not ask anything.
+\item
+  The questions follow as lettered items (a), (b), (c). \textbf{Each
+  lettered item asks for exactly one thing}, and it starts with a tag
+  that says what kind of answer is wanted:
+\end{itemize}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.7500}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Tag
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+What to hand in
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\emph{Code.} & Code that you wrote or completed, run, with its output
+showing \\
+\emph{Run.} & The output of code that is given or already finished, and
+the number or result it asks you to report \\
+\emph{Plot.} & A figure with labeled axes \\
+\emph{Explain.} & A few sentences in a text cell, referring to your own
+output \\
+\emph{By hand.} & A computation with its steps shown, in a text cell \\
+\emph{Fill in the missing step.} & The missing step of a numbered
+argument, with its reason \\
+\emph{Proof.} & A short argument in your own words \\
+\end{longtable}
+
+Put each answer under a heading or comment with its label, for example
+\texttt{\#\ Part\ 4(a):\ your\ code} in a code cell, or \textbf{Part
+4(b)} at the top of a text cell.
 
 \hypertarget{what-a-good-faith-attempt-looks-like}{%
 \section{What a good-faith attempt looks
@@ -77,24 +135,28 @@ Not complete
 \textbf{Code with \texttt{\#\ TODO} lines} & Every \texttt{TODO} is
 replaced with your own code, and the cell has been run. If it stops with
 an error or a failed check, a sentence says what you think is wrong and
-what you tried. & A \texttt{TODO} is still \texttt{None} or
-\texttt{...}; the cell was never run; or there is output with no code
-that produced it. \\
-\textbf{Check cells} & Copied and run, with its output kept, whether it
-passes or not. & Missing, or not run. \\
+what you tried. & A \texttt{TODO} is still a placeholder (\texttt{None},
+\texttt{...}, \texttt{pass} or \texttt{raise\ NotImplementedError}); the
+cell was never run; or there is output with no code that produced it. \\
+\textbf{\emph{Run.} and \emph{Plot.} questions} & The output or figure
+is showing in the saved notebook, a figure has labeled axes, and any
+number the question asks for is written down. & No output or figure; a
+figure with no axis labels. \\
+\textbf{Check cells} & Each one copied and run, with its output kept,
+whether it passes or not. & Missing, or not run. \\
 \textbf{Written questions} (``Explain'', ``Why'', ``What does this
 show?'') & A few sentences in your own words that refer to your own
 output or numbers. & Blank; one word or a bare number; a restatement of
 the question. \\
-\textbf{Theory part} (Markdown cell) & Every step written out: the
-computation with its work, or the missing step of the argument, in your
-own words and math. A wrong step that shows your reasoning still counts.
-& Only a final answer; an argument copied from somewhere without being
+\textbf{Theory part} (Markdown cell) & Every step written out in your
+own words and math: the computation with its work, or the missing step
+of the argument. A wrong step that shows your reasoning still counts. &
+Only a final answer; an argument copied from somewhere without being
 worked through. \\
 \textbf{AI Acknowledgement} & The three things the
-\href{syllabus.html\#ai}{syllabus} asks for: which AI tools you used,
-what they helped with, and how you checked the result. Or ``AI
-Acknowledgement: none.'' & Missing. \\
+\href{https://tlstellgsu.github.io/math3350-sp27/syllabus.html\#ai}{syllabus}
+asks for: which AI tools you used, what they helped with, and how you
+checked the result. Or ``AI Acknowledgement: none.'' & Missing. \\
 \end{longtable}
 
 \hypertarget{what-every-notebook-needs}{%
@@ -109,8 +171,9 @@ Acknowledgement: none.'' & Missing. \\
   chapter notebook, a screenshot or a PDF.
 \item
   \textbf{Your name, the assignment number and the date} in a text cell
-  at the top (\href{I-colab.html\#own-notebook}{Appendix B.3} shows the
-  layout).
+  at the top
+  (\href{https://tlstellgsu.github.io/math3350-sp27/I-colab.html\#own-notebook}{Appendix
+  B.3} shows the layout).
 \item
   \textbf{The start cell} from the assignment page, first.
 \item
@@ -149,7 +212,9 @@ point}\label{find-a-mistake-earn-a-point}}
 If you find a mathematical error or a bug in the course materials, and
 you can say both \textbf{why it is wrong} and \textbf{how to fix it},
 report it by email for one extra percentage point on a midterm exam of
-your choice. The \href{syllabus.html\#exams}{syllabus} has the details.
+your choice. The
+\href{https://tlstellgsu.github.io/math3350-sp27/syllabus.html\#exams}{syllabus}
+has the details.
 
 \hypertarget{honesty-and-ai}{%
 \section{Honesty and AI}\label{honesty-and-ai}}
@@ -157,7 +222,8 @@ your choice. The \href{syllabus.html\#exams}{syllabus} has the details.
 \begin{itemize}
 \tightlist
 \item
-  Generative AI is permitted, as the \href{syllabus.html\#ai}{syllabus}
+  Generative AI is permitted, as the
+  \href{https://tlstellgsu.github.io/math3350-sp27/syllabus.html\#ai}{syllabus}
   explains, and must be acknowledged in the AI Acknowledgement Part.
 \item
   You are responsible for everything in your notebook. If you cannot
@@ -165,7 +231,9 @@ your choice. The \href{syllabus.html\#exams}{syllabus} has the details.
   your work.
 \item
   Submitting another student's work as your own is cheating, under the
-  syllabus's \href{syllabus.html\#honesty}{academic honesty policy}.
+  syllabus's
+  \href{https://tlstellgsu.github.io/math3350-sp27/syllabus.html\#honesty}{academic
+  honesty policy}.
 \end{itemize}
 
 \hypertarget{before-you-submit-a-checklist}{%

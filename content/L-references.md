@@ -28,6 +28,11 @@ The books, papers, data and software used in these notes. Each chapter ends with
 - []{#gardner-toggle}Gardner, T. S., Cantor, C. R. and Collins, J. J. "Construction of a genetic toggle switch in *Escherichia coli*." *Nature* 403(6767), 339–342 (2000). [doi:10.1038/35002131](https://doi.org/10.1038/35002131). The toggle-switch model of [Assignment 8](assignment-8.html), Part 2.
 - []{#census}U.S. Census Bureau. Resident population of the United States at each census. <https://www.census.gov/data/tables/time-series/dec/popchange-data-text.html>. The data of [Chapter 3](03-fitting.html).
 - []{#lauchli}Läuchli, P. "Jordan-Elimination und Ausgleichung nach kleinsten Quadraten." *Numerische Mathematik* 3, 226–240 (1961). [doi:10.1007/BF01386022](https://doi.org/10.1007/BF01386022). The source usually cited for the $3 \times 2$ matrix of [Assignment 6](assignment-6.html), Part 4.
+- []{#whittaker}Whittaker, E. T. "On a new method of graduation." *Proceedings of the Edinburgh Mathematical Society* 41, 63–75 (1923). [doi:10.1017/S0013091500077853](https://doi.org/10.1017/S0013091500077853). The smoother of [Chapter 5](05-linear.html#smoothing); Whittaker penalizes third differences (p. 64).
+- []{#yannakakis}Yannakakis, M. "Computing the minimum fill-in is NP-complete." *SIAM Journal on Algebraic and Discrete Methods* 2(1), 77–79 (1981). [doi:10.1137/0602010](https://doi.org/10.1137/0602010). The fill-in remark of [Chapter 5](05-linear.html#fill-in).
+- []{#eilers}Eilers, P. H. C. "A perfect smoother." *Analytical Chemistry* 75(14), 3631–3636 (2003). [doi:10.1021/ac034173t](https://doi.org/10.1021/ac034173t). The modern, sparse-matrix form of the smoother of [Chapter 5](05-linear.html#smoothing).
+- []{#student}Student [W. S. Gosset]. "The probable error of a mean." *Biometrika* 6(1), 1–25 (1908). [doi:10.2307/2331554](https://doi.org/10.2307/2331554). The $t$ distribution of [Chapter 3](03-fitting.html#inference).
+- []{#robbins-monro}Robbins, H. and Monro, S. "A stochastic approximation method." *The Annals of Mathematical Statistics* 22(3), 400–407 (1951). [doi:10.1214/aoms/1177729586](https://doi.org/10.1214/aoms/1177729586). The origin of the stochastic gradient method of [Chapter 7](07-optimization.html#sgd).
 
 ## Further reading cited in the theorems {#further}
 
@@ -38,6 +43,7 @@ The theorem boxes state some results without a full proof and point to one of th
 - []{#higham}Higham, N. J. *Accuracy and Stability of Numerical Algorithms*, 2nd edition. Philadelphia: SIAM, 2002.
 - []{#trefethen-bau}Trefethen, L. N. and Bau, D. *Numerical Linear Algebra*. Philadelphia: SIAM, 1997.
 - []{#golub-van-loan}Golub, G. H. and Van Loan, C. F. *Matrix Computations*, 4th edition. Baltimore: Johns Hopkins University Press, 2013.
+- []{#davis-sparse}Davis, T. A. *Direct Methods for Sparse Linear Systems*. Philadelphia: SIAM, 2006. Sparse storage and fill-reducing orderings, for [Chapter 5](05-linear.html#sparse).
 - []{#horn-johnson}Horn, R. A. and Johnson, C. R. *Matrix Analysis*, 2nd edition. Cambridge: Cambridge University Press, 2013.
 - []{#wilkinson}Wilkinson, J. H. "Error analysis of direct methods of matrix inversion." *Journal of the ACM* 8(3), 281–330 (1961).
 - []{#eckart-young}Eckart, C. and Young, G. "The approximation of one matrix by another of lower rank." *Psychometrika* 1(3), 211–218 (1936).
@@ -81,6 +87,8 @@ The theorem boxes state some results without a full proof and point to one of th
 - []{#matplotlib}Hunter, J. D. "Matplotlib: A 2D Graphics Environment." *Computing in Science & Engineering* 9(3), 90–95 (2007). [doi:10.1109/MCSE.2007.55](https://doi.org/10.1109/MCSE.2007.55)
 - []{#numpy}Harris, C. R., Millman, K. J., van der Walt, S. J. et al. "Array programming with NumPy." *Nature* 585(7825), 357–362 (2020). [doi:10.1038/s41586-020-2649-2](https://doi.org/10.1038/s41586-020-2649-2)
 - []{#scipy}Virtanen, P. et al. "SciPy 1.0: Fundamental Algorithms for Scientific Computing in Python." *Nature Methods* 17(3), 261–272 (2020). [doi:10.1038/s41592-019-0686-2](https://doi.org/10.1038/s41592-019-0686-2)
+- []{#sympy}Meurer, A., Smith, C. P., Paprocki, M. et al. "SymPy: symbolic computing in Python." *PeerJ Computer Science* 3, e103 (2017). [doi:10.7717/peerj-cs.103](https://doi.org/10.7717/peerj-cs.103)
+- []{#pandas}McKinney, W. "Data structures for statistical computing in Python." *Proceedings of the 9th Python in Science Conference*, 56–61 (2010). [doi:10.25080/Majora-92bf1922-00a](https://doi.org/10.25080/Majora-92bf1922-00a)
 - []{#pyodide}Pyodide, Python in the web browser, which runs the example boxes on this site. <https://pyodide.org>
 
 ## Figures {#figures}

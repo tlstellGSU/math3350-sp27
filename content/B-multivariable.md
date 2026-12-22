@@ -43,7 +43,7 @@ The subscript $\mathbf c$ says which variable the derivatives are taken in. Thes
 
 The same bookkeeping works in any number of variables. For example, $S(\mathbf c) = \mathbf y^{\mathsf T}\mathbf y - 2(A^{\mathsf T}\mathbf y)^{\mathsf T}\mathbf c + \mathbf c^{\mathsf T}(A^{\mathsf T}A)\mathbf c$ has gradient $-2A^{\mathsf T}\mathbf y + 2A^{\mathsf T}A\,\mathbf c$, using $\mathbf b = A^{\mathsf T}\mathbf y$ and $M = A^{\mathsf T}A$, which is symmetric. Setting it to zero gives the normal equations of Chapter 3.
 
-If the partial derivatives are continuous near $\mathbf x$, then $f$ is **differentiable** there, which means $f(\mathbf x + \mathbf s) = f(\mathbf x) + \nabla f(\mathbf x)^{\mathsf T}\mathbf s + o(\|\mathbf s\|)$, where $o(\|\mathbf s\|)$ stands for an error whose ratio to $\|\mathbf s\|$ tends to $0$: the tangent plane approximates $f$ better than linearly as $\mathbf s \to \mathbf 0$. The rate of change in the direction of a unit vector $\mathbf u$ is the **directional derivative**
+If the partial derivatives are continuous near $\mathbf x$, then $f$ is **differentiable** there, which means $f(\mathbf x + \mathbf s) = f(\mathbf x) + \nabla f(\mathbf x)^{\mathsf T}\mathbf s + o(\|\mathbf s\|)$. Here $o(\|\mathbf s\|)$ stands for an error whose ratio to $\|\mathbf s\|$ tends to $0$. So the tangent plane approximates $f$ better than linearly as $\mathbf s \to \mathbf 0$. The rate of change in the direction of a unit vector $\mathbf u$ is the **directional derivative**
 
 $$ D_{\mathbf u} f(\mathbf x) = \nabla f(\mathbf x)^{\mathsf T}\mathbf u. $$ {#eq:directional}
 
@@ -173,7 +173,7 @@ $$ \nabla f(\mathbf x^*) = \lambda\,\nabla g(\mathbf x^*). $$
 
 This is [[eq:lagrange-multiplier]] in Chapter 7. The reason: $\nabla g$ is orthogonal to the constraint set, and at a constrained extremum $\nabla f$ must be orthogonal to it too. Otherwise moving along the set would change $f$ to first order.
 
-The hypothesis $\nabla g(\mathbf x^*) \ne \mathbf 0$ is necessary. Minimize $f(x, y) = x$ on the curve $g(x, y) = y^2 - x^3 = 0$. On the curve $x = y^{2/3} \ge 0$, so the minimum is at the origin. There $\nabla f = (1, 0)$, but $\nabla g = (-3x^2, 2y) = (0, 0)$, and no $\lambda$ works. The curve has a cusp at the origin, and the method of Lagrange misses it. When you solve the Lagrange equations, also check the points where $\nabla g = \mathbf 0$.
+The hypothesis $\nabla g(\mathbf x^*) \ne \mathbf 0$ is necessary. Minimize $f(x, y) = x$ on the curve $g(x, y) = y^2 - x^3 = 0$. On the curve, $x = y^{2/3} \ge 0$, so the minimum is at the origin. There $\nabla f = (1, 0)$, but $\nabla g = (-3x^2, 2y) = (0, 0)$, and no $\lambda$ works. The curve has a cusp at the origin, and the method of Lagrange misses it. When you solve the Lagrange equations, also check the points where $\nabla g = \mathbf 0$.
 
 **Example.** Find the rectangle of largest area with perimeter $P$. Maximize $f = xy$ subject to $g = 2x + 2y - P = 0$. Then $\nabla f = (y, x) = \lambda(2, 2)$ gives $x = y = P/4$: a square, with $\lambda = P/8$. The multiplier has a meaning: it is the rate at which the best area grows with the constraint level, $d(P^2/16)/dP = P/8$.
 
@@ -237,7 +237,7 @@ $\nabla f = (4x^3 - 4y,\ 4y^3 - 4x) = \mathbf 0$ gives $y = x^3$ and $x^9 = x$, 
 $-\nabla f(2, 1) = (-4, -8)$, but the minimum is in the direction $(-2, -1)$. The angle between them is about $37°$. With $y = z/2$, $f = x^2 + z^2$, and at the same point $(x, z) = (2, 2)$ the negative gradient $(-4, -4)$ points exactly at the minimum. Rescaling the variables is a simple form of preconditioning.
 </details>
 
-**4.** Let $I = \int_{-\infty}^{\infty} e^{-x^2}\,dx$. Multiplying two copies of $I$, one written in $x$ and one in $y$, and using Fubini gives the starting point
+**4.** Let $I = \int_{-\infty}^{\infty} e^{-x^2}\,dx$. Write one copy of $I$ in $x$ and one in $y$. Multiplying them and using Fubini gives the starting point
 $$ I^2 = \iint_{\mathbb R^2} e^{-(x^2 + y^2)}\,dA. $$
 Take this as given. Evaluate the double integral in polar coordinates, and conclude that $I = \sqrt\pi$.
 
@@ -252,68 +252,92 @@ Let $I$ be the integral. In polar coordinates $x^2 + y^2 = r^2$ and $dA = r\,dr\
 
 (b) Check the hypothesis of the theorem at the solution.
 
-(c) For $V = 1$ m³, find $r$, $h$, the area and $\lambda$ (use $(2\pi)^{-1/3} \approx 0.542$). Show that $\lambda = dA^*/dV$, where $A^*(V)$ is the smallest area.
+(c) For $V = 1$ m³, find $r$, $h$, the area and $\lambda$ (use $(2\pi)^{-1/3} \approx 0.542$).
+
+(d) Show that $\lambda = dA^*/dV$, where $A^*(V)$ is the smallest area.
 
 <details><summary>Answer</summary>
 
-(a) $\nabla A = (4\pi r + 2\pi h,\ 2\pi r)$ and $\nabla g = (2\pi rh,\ \pi r^2)$. The second components give $2\pi r = \lambda\pi r^2$, so $\lambda = 2/r$. The first then gives $4\pi r + 2\pi h = (2/r)(2\pi rh) = 4\pi h$, so $h = 2r$: the height equals the diameter. The multiplier condition is only necessary, so check that this is the minimum: on the constraint, $h = V/(\pi r^2)$ and $A = 2\pi r^2 + 2V/r$, which tends to $\infty$ as $r \to 0^+$ and as $r \to \infty$. So $A$ has a global minimum for some $r > 0$, and it must be the only critical point.
+(a) $\nabla A = (4\pi r + 2\pi h,\ 2\pi r)$ and $\nabla g = (2\pi rh,\ \pi r^2)$. The second components give $2\pi r = \lambda\pi r^2$, so $\lambda = 2/r$. The first then gives $4\pi r + 2\pi h = (2/r)(2\pi rh) = 4\pi h$, so $h = 2r$: the height equals the diameter. The multiplier condition is only necessary, so check that this is the minimum: on the constraint, $h = V/(\pi r^2)$ and $A = 2\pi r^2 + 2V/r$, which tends to $\infty$ as $r \to 0^+$ and as $r \to \infty$. So $A$ has a global minimum at some $r > 0$, and that minimum must be at the only critical point.
 
 (b) $\nabla g = (2\pi rh, \pi r^2) \ne \mathbf 0$ for every $r > 0$, so the theorem applies.
 
-(c) $V = \pi r^2(2r) = 2\pi r^3$, so $r = (V/2\pi)^{1/3} \approx 0.542$ m, $h \approx 1.084$ m, and $A^* = 2\pi r^2 + 4\pi r^2 = 6\pi r^2 \approx 5.536$ m². Also $\lambda = 2/r \approx 3.69$ m⁻¹. With $r^2 = (V/2\pi)^{2/3}$, $A^*(V) = 6\pi(V/2\pi)^{2/3}$, and $dA^*/dV = \tfrac23\cdot 6\pi\,(V/2\pi)^{-1/3}/(2\pi) = 2/r = \lambda$: one more cubic meter costs about $3.69$ m² of material.
+(c) $V = \pi r^2(2r) = 2\pi r^3$, so $r = (V/2\pi)^{1/3} \approx 0.542$ m, $h \approx 1.084$ m, and $A^* = 2\pi r^2 + 4\pi r^2 = 6\pi r^2 \approx 5.536$ m². Also $\lambda = 2/r \approx 3.69$ m⁻¹.
+
+(d) With $r^2 = (V/2\pi)^{2/3}$, $A^*(V) = 6\pi(V/2\pi)^{2/3}$, and $dA^*/dV = \tfrac23\cdot 6\pi\,(V/2\pi)^{-1/3}/(2\pi) = 2/r = \lambda$: one more cubic meter costs about $3.69$ m² of material.
 </details>
 
 **6. (Geology.)** A hypothetical hill has elevation $h(x, y) = 400 - 0.0002x^2 - 0.0008y^2$ meters, where $x$ points east and $y$ points north, both in meters.
 
 (a) Find $\nabla h$ at the point $P = (100, 50)$.
 
-(b) Rain runs off along the direction of steepest descent. Find that unit direction, and the slope there in m per m. (Use $\sqrt{0.008} \approx 0.0894$.)
+(b) Rain runs off along the direction of steepest descent. Find that unit direction. (Use $\sqrt{0.008} \approx 0.0894$.)
 
-(c) A trail leaves $P$ heading northeast. Does it climb or descend, and how steeply?
+(c) Find the slope along the direction from (b), in m per m.
 
-(d) Find a unit vector tangent to the contour line through $P$, and check that it is orthogonal to $\nabla h$.
+(d) A trail leaves $P$ heading northeast. Does it climb or descend, and how steeply?
+
+(e) Find a unit vector tangent to the contour line through $P$.
+
+(f) Check that the vector from (e) is orthogonal to $\nabla h$.
 
 <details><summary>Answer</summary>
 
 (a) $\nabla h = (-0.0004x,\ -0.0016y) = (-0.04,\ -0.08)$ at $P$.
 
-(b) The steepest descent is along $-\nabla h/\lVert\nabla h\rVert = (0.04, 0.08)/0.0894 = (1, 2)/\sqrt5 \approx (0.447, 0.894)$, away from the summit at the origin. The slope is $\lVert\nabla h\rVert = \sqrt{0.0016 + 0.0064} = \sqrt{0.008} \approx 0.0894$ m per m, a gentle slope of about $5°$.
+(b) The steepest descent is along $-\nabla h/\lVert\nabla h\rVert = (0.04, 0.08)/0.0894 = (1, 2)/\sqrt5 \approx (0.447, 0.894)$, away from the summit at the origin.
 
-(c) With $\mathbf u = (1, 1)/\sqrt2$, $D_{\mathbf u}h = \nabla h^{\mathsf T}\mathbf u = (-0.04 - 0.08)/\sqrt2 \approx -0.0849$. It descends, at almost the steepest rate, because the northeast direction $(1, 1)/\sqrt2$ is close to the steepest descent direction $(1, 2)/\sqrt5$: the cosine of the angle between them is $3/\sqrt{10} \approx 0.95$.
+(c) The slope is $\lVert\nabla h\rVert = \sqrt{0.0016 + 0.0064} = \sqrt{0.008} \approx 0.0894$ m per m, a gentle slope of about $5°$.
 
-(d) A vector orthogonal to $(-0.04, -0.08)$ is $(2, -1)/\sqrt5$, and $(-0.04)(2) + (-0.08)(-1) = 0$. The contour is the ellipse $0.0002x^2 + 0.0008y^2 = 4$, on which $h = 396$ m.
+(d) With $\mathbf u = (1, 1)/\sqrt2$, $D_{\mathbf u}h = \nabla h^{\mathsf T}\mathbf u = (-0.04 - 0.08)/\sqrt2 \approx -0.0849$. It descends, at almost the steepest rate, because the northeast direction $(1, 1)/\sqrt2$ is close to the steepest descent direction $(1, 2)/\sqrt5$: the cosine of the angle between them is $3/\sqrt{10} \approx 0.95$.
+
+(e) A vector orthogonal to $(-0.04, -0.08)$ is $(2, -1)/\sqrt5$. The contour is the ellipse $0.0002x^2 + 0.0008y^2 = 4$, on which $h = 396$ m.
+
+(f) $(-0.04)(2) + (-0.08)(-1) = 0$.
 </details>
 
 **7. (Biology.)** A culture's bacterial count is measured every hour. The hypothetical values of $y = \log_{10}(\text{count})$ at $t = 0, 1, 2, 3$ h are $2.0, 2.7, 3.6, 4.3$. Fit the line $y \approx c_0 + c_1t$ by minimizing $S(c_0, c_1) = \sum_i (c_0 + c_1t_i - y_i)^2$.
 
 (a) Set $\nabla S = \mathbf 0$ and solve for $c_0$ and $c_1$.
 
-(b) Find the Hessian of $S$, and show that the critical point is a strict minimum. Why is it the global minimum? (Hint: a quadratic function equals its second-order Taylor expansion exactly.)
+(b) Find the Hessian of $S$.
 
-(c) Estimate the doubling time of the culture.
+(c) Using the Hessian from (b), show that the critical point is a strict minimum.
+
+(d) Why is it the global minimum? (Hint: a quadratic function equals its second-order Taylor expansion exactly.)
+
+(e) Estimate the doubling time of the culture.
 
 <details><summary>Answer</summary>
 
 (a) $\partial S/\partial c_0 = 2\sum(c_0 + c_1t_i - y_i)$ and $\partial S/\partial c_1 = 2\sum t_i(c_0 + c_1t_i - y_i)$. With $\sum t_i = 6$, $\sum t_i^2 = 14$, $\sum y_i = 12.6$ and $\sum t_iy_i = 22.8$, setting both to zero gives $4c_0 + 6c_1 = 12.6$ and $6c_0 + 14c_1 = 22.8$. So $c_1 = 0.78$ per hour and $c_0 = 1.98$.
 
-(b) $H = 2\begin{pmatrix} 4 & 6\\ 6 & 14\end{pmatrix} = \begin{pmatrix} 8 & 12\\ 12 & 28\end{pmatrix}$, with $D = 224 - 144 = 80 > 0$ and $S_{c_0c_0} = 8 > 0$: a strict local minimum. $S$ is a quadratic, so $H$ is the same everywhere, and Taylor's theorem is exact with no remainder: $S(\mathbf c^* + \mathbf s) = S(\mathbf c^*) + \tfrac12\mathbf s^{\mathsf T}H\mathbf s > S(\mathbf c^*)$ for every $\mathbf s \ne \mathbf 0$. So it is the global minimum.
+(b) $H = 2\begin{pmatrix} 4 & 6\\ 6 & 14\end{pmatrix} = \begin{pmatrix} 8 & 12\\ 12 & 28\end{pmatrix}$.
 
-(c) The count grows by the factor $10^{0.78}$ per hour, and doubles when $0.78\,t = \log_{10}2$, that is, after $t \approx 0.301/0.78 \approx 0.386$ h, about $23$ minutes.
+(c) $D = 224 - 144 = 80 > 0$ and $S_{c_0c_0} = 8 > 0$: a strict local minimum.
+
+(d) $S$ is a quadratic, so $H$ is the same everywhere, and Taylor's theorem is exact with no remainder: $S(\mathbf c^* + \mathbf s) = S(\mathbf c^*) + \tfrac12\mathbf s^{\mathsf T}H\mathbf s > S(\mathbf c^*)$ for every $\mathbf s \ne \mathbf 0$. So it is the global minimum.
+
+(e) The count grows by the factor $10^{0.78}$ per hour, and doubles when $0.78\,t = \log_{10}2$, that is, after $t \approx 0.301/0.78 \approx 0.386$ h, about $23$ minutes.
 </details>
 
-**8. (Astronomy.)** The stars in the disk of a spiral galaxy are often modeled with the surface density $\Sigma(r) = \Sigma_0 e^{-r/R_d}$, mass per unit area at distance $r$ from the center, where $R_d$ is the scale length.
+**8. (Astronomy.)** The stars in the disk of a spiral galaxy are often modeled with the surface density $\Sigma(r) = \Sigma_0 e^{-r/R_d}$. This is the mass per unit area at distance $r$ from the center, and $R_d$ is called the scale length.
 
-(a) Use polar coordinates to find the mass $M(R)$ within radius $R$, and the total mass.
+(a) Use polar coordinates to find the mass $M(R)$ within radius $R$.
 
-(b) What fraction of the mass lies within $2R_d$? (Use $e^{-2} \approx 0.135$.)
+(b) Using (a), find the total mass.
 
-(c) For a hypothetical galaxy with $\Sigma_0 = 800$ solar masses per pc² and $R_d = 3$ kpc, find the total mass.
+(c) What fraction of the mass lies within $2R_d$? (Use $e^{-2} \approx 0.135$.)
+
+(d) For a hypothetical galaxy with $\Sigma_0 = 800$ solar masses per pc² and $R_d = 3$ kpc, find the total mass.
 
 <details><summary>Answer</summary>
 
-(a) $M(R) = \int_0^{2\pi}\!\int_0^R \Sigma_0 e^{-r/R_d}\,r\,dr\,d\theta = 2\pi\Sigma_0\int_0^R re^{-r/R_d}\,dr$. By parts, $\int_0^R re^{-r/R_d}\,dr = R_d^2\big(1 - e^{-x}(1 + x)\big)$ with $x = R/R_d$. So $M(R) = 2\pi\Sigma_0R_d^2\big(1 - e^{-x}(1 + x)\big)$, and the total mass, as $x \to \infty$, is $2\pi\Sigma_0R_d^2$.
+(a) $M(R) = \int_0^{2\pi}\!\int_0^R \Sigma_0 e^{-r/R_d}\,r\,dr\,d\theta = 2\pi\Sigma_0\int_0^R re^{-r/R_d}\,dr$. By parts, $\int_0^R re^{-r/R_d}\,dr = R_d^2\big(1 - e^{-x}(1 + x)\big)$ with $x = R/R_d$. So $M(R) = 2\pi\Sigma_0R_d^2\big(1 - e^{-x}(1 + x)\big)$.
 
-(b) $1 - 3e^{-2} \approx 0.594$. (Half the mass lies within about $1.68R_d$.)
+(b) The total mass, as $x \to \infty$, is $2\pi\Sigma_0R_d^2$.
 
-(c) $R_d = 3000$ pc, so the total is $2\pi\cdot 800\cdot 3000^2 \approx 4.5\times10^{10}$ solar masses.
+(c) $1 - 3e^{-2} \approx 0.594$. (Half the mass lies within about $1.68R_d$.)
+
+(d) $R_d = 3000$ pc, so the total is $2\pi\cdot 800\cdot 3000^2 \approx 4.5\times10^{10}$ solar masses.
 </details>

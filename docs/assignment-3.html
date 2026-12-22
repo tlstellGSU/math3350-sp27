@@ -83,15 +83,20 @@
 <span id="py-status" role="status">Python starts when you run a box.</span></div>
 
 <p><strong>Due</strong> Tue, Feb 9, at the start of class. <strong>Covers</strong> <a href="03-fitting.html">Chapter 3</a>. Submit your <code>.ipynb</code> file in iCollege. Graded with the <a href="assignment-rubric.html">assignment rubric</a>.</p>
-<p>This assignment goes with Chapter 3, <em>Interpolation and Least Squares</em>. It is about interpolation: how to compute it, and two ways it is used in science, replacing an expensive function by a cheap one and reading between measurements. Do it in a <strong>new notebook of your own</strong>, not in the chapter notebook. <a href="I-colab.html#own-notebook">Appendix B.3</a> shows how to set it up and name it. Start your notebook with the cell below. It loads the libraries the assignment uses, including <code>brentq</code> from <a href="02-roots.html">Chapter 2</a>, so your notebook runs on its own.</p>
+<p>This assignment goes with Chapter 3, <em>Interpolation and Least Squares</em>. It is about interpolation: how to compute it, and two ways science uses it. One is replacing an expensive function by a cheap one. The other is reading between measurements. Do it in a <strong>new notebook of your own</strong>, not in the chapter notebook. <a href="I-colab.html#own-notebook">Appendix B.3</a> shows how to set it up and name it. Start your notebook with the cell below. It loads the libraries the assignment uses, including <code>brentq</code> from <a href="02-roots.html">Chapter 2</a>, so your notebook runs on its own.</p>
 <pre class="python live start"><code># Start of the notebook: libraries used in this assignment
 import numpy as np
 import matplotlib.pyplot as plt
 from scipy.interpolate import CubicSpline
 from scipy.optimize import brentq</code></pre>
 <p>For each part, add a heading, copy any starter code and check cell shown with it, and write your answer. Submit your <code>.ipynb</code> file in iCollege.</p>
-<p><strong>Part 1. Newton’s form.</strong> Complete the two functions of <a href="03-fitting.html#alg-divided-differences">Algorithm 3.2</a>. <code>newton_coefficients</code> turns the data into the divided differences <span class="math inline">\(c_k = f[x_0, \ldots, x_k]\)</span>, one column of the table at a time; <code>newton_evaluate</code> evaluates <a href="03-fitting.html#eq-newton-form">(3.2)</a> by Horner’s rule. Fill in the two <code># TODO</code> lines. The check uses the chapter’s by-hand example, whose coefficients are <span class="math inline">\(1\)</span>, <span class="math inline">\(2\)</span> and <span class="math inline">\(-\tfrac32\)</span>.</p>
-<pre class="python live exercise"><code>def newton_coefficients(x, y):
+<p><strong>Part 1. Newton’s form.</strong></p>
+<p>This part builds the two functions of <a href="03-fitting.html#alg-divided-differences">Algorithm 3.2</a>. <code>newton_coefficients</code> turns the data into the divided differences <span class="math inline">\(c_k = f[x_0, \ldots, x_k]\)</span>, one column of the table at a time. <code>newton_evaluate</code> evaluates <a href="03-fitting.html#eq-newton-form">(3.2)</a> by Horner’s rule.</p>
+<ol type="a">
+<li><em>Code.</em> Complete the two functions by filling in the two <code># TODO</code> lines. The check uses the chapter’s by-hand example, whose coefficients are <span class="math inline">\(1\)</span>, <span class="math inline">\(2\)</span> and <span class="math inline">\(-\tfrac32\)</span>.</li>
+</ol>
+<pre class="python live exercise"><code># Part 1(a): your code
+def newton_coefficients(x, y):
     &quot;&quot;&quot;Divided differences c_k = f[x_0, ..., x_k] of the data (x, y).&quot;&quot;&quot;
     x = np.asarray(x, dtype=float)
     c = np.array(y, dtype=float)
@@ -113,10 +118,17 @@ assert np.allclose(newton_evaluate(nodes, newton_coefficients(nodes, cubic(nodes
 more = np.array([0.0, 1.0, 2.0, 3.0, 0.5])
 assert np.allclose(newton_coefficients(more, np.exp(more))[:4], newton_coefficients(nodes, np.exp(nodes))), &quot;adding a point keeps the old coefficients&quot;
 print(&quot;All checks passed.&quot;)</code></pre>
-<p>Why does the last check pass? Say in one sentence what it means for a scientist who measures one more point.</p>
-<p><strong>Part 2. Spline error.</strong> Interpolate <span class="math inline">\(f(x) = \sin x\)</span> on <span class="math inline">\([0, \pi]\)</span> with a cubic spline on <span class="math inline">\(n + 1\)</span> equally spaced points, for <span class="math inline">\(n = 4, 8, \ldots, 256\)</span>, so <span class="math inline">\(h = \pi/n\)</span>. Fill in the <code># TODO</code> line, which computes the largest error of the spline on the fine grid <code>xf</code>. The code then prints the observed order from each pair of neighboring rows. You should find orders between 4 and 5 for the larger <span class="math inline">\(h\)</span>, settling at 4.00 for the smallest ones.</p>
-<p>Once the order has settled at 4, by about what factor does the error shrink each time <span class="math inline">\(h\)</span> is halved?</p>
-<pre class="python live exercise"><code>xf = np.linspace(0, np.pi, 100001)                  # fine grid for measuring the error
+<ol start="2" type="a">
+<li><p><em>Explain.</em> Why does the last check pass?</p></li>
+<li><p><em>Explain.</em> Say in one sentence what the last check means for a scientist who measures one more point.</p></li>
+</ol>
+<p><strong>Part 2. Spline error.</strong></p>
+<p>Interpolate <span class="math inline">\(f(x) = \sin x\)</span> on <span class="math inline">\([0, \pi]\)</span> with a cubic spline on <span class="math inline">\(n + 1\)</span> equally spaced points, for <span class="math inline">\(n = 4, 8, \ldots, 256\)</span>, so <span class="math inline">\(h = \pi/n\)</span>. The code below prints the observed order from each pair of neighboring rows.</p>
+<ol type="a">
+<li><em>Code.</em> Fill in the <code># TODO</code> line, which computes the largest error of the spline on the fine grid <code>xf</code>. You should find orders between 4 and 5 for the larger <span class="math inline">\(h\)</span>, settling at 4.00 for the smallest ones.</li>
+</ol>
+<pre class="python live exercise"><code># Part 2(a): your code
+xf = np.linspace(0, np.pi, 100001)                  # fine grid for measuring the error
 ns = [4, 8, 16, 32, 64, 128, 256]
 errors = []
 for n in ns:
@@ -130,9 +142,16 @@ print(&quot;   h          error    observed order&quot;)
 for i, n in enumerate(ns):
     order = &quot;&quot; if i == 0 else f&quot;{np.log2(errors[i - 1] / errors[i]):8.2f}&quot;
     print(f&quot;pi/{n:&lt;4d} {errors[i]:12.3e}   {order}&quot;)</code></pre>
-<p><strong>Part 3. Model-driven: replace an expensive function.</strong> The position of a planet or comet in its orbit needs the eccentric anomaly <span class="math inline">\(E\)</span>, the solution of Kepler’s equation <span class="math inline">\(E - e\sin E = M\)</span> (see Problem 1 of <a href="02-roots.html#practice">Chapter 2</a>). Each value costs a root-finding loop. A program that needs millions of values can instead solve the equation at a few nodes once, and evaluate the interpolating polynomial afterward. The code below does this on <span class="math inline">\([0, \pi]\)</span> with <span class="math inline">\(e = 0.2\)</span>, for degrees <span class="math inline">\(n = 4, 8, \ldots, 40\)</span>, with Chebyshev nodes <a href="03-fitting.html#eq-chebyshev">(3.5)</a> moved from <span class="math inline">\([-1, 1]\)</span> to <span class="math inline">\([0, \pi]\)</span> and with equally spaced nodes. Fill in the two <code># TODO</code> lines. You should find that the Chebyshev error falls to about <span class="math inline">\(10^{-15}\)</span> by <span class="math inline">\(n = 32\)</span>, while the error with equal spacing is never below about <span class="math inline">\(10^{-10}\)</span> and grows again for the highest degrees.</p>
-<p>What is the smallest degree in the table that gives 9 correct digits with each kind of node? Why do the equally spaced nodes stop improving?</p>
-<pre class="python live exercise"><code>ecc = 0.2                                        # eccentricity of the orbit
+<ol start="2" type="a">
+<li><em>Explain.</em> Once the order has settled at 4, by about what factor does the error shrink each time <span class="math inline">\(h\)</span> is halved?</li>
+</ol>
+<p><strong>Part 3. Model-driven: replacing an expensive function.</strong></p>
+<p>Finding the position of a planet or comet in its orbit requires the eccentric anomaly <span class="math inline">\(E\)</span>, the solution of Kepler’s equation <span class="math inline">\(E - e\sin E = M\)</span> (see Problem 1 of <a href="02-roots.html#practice">Chapter 2</a>). Each value costs a root-finding loop. A program that needs millions of values can instead solve the equation at a few nodes once, and evaluate the interpolating polynomial afterward. The code below does this on <span class="math inline">\([0, \pi]\)</span> with <span class="math inline">\(e = 0.2\)</span>, for degrees <span class="math inline">\(n = 4, 8, \ldots, 40\)</span>. It compares two kinds of nodes: Chebyshev nodes <a href="03-fitting.html#eq-chebyshev">(3.5)</a> moved from <span class="math inline">\([-1, 1]\)</span> to <span class="math inline">\([0, \pi]\)</span>, and equally spaced nodes.</p>
+<ol type="a">
+<li><em>Code.</em> Fill in the two <code># TODO</code> lines. You should find that the Chebyshev error falls to about <span class="math inline">\(10^{-15}\)</span> by <span class="math inline">\(n = 32\)</span>, while the error with equal spacing is never below about <span class="math inline">\(10^{-10}\)</span> and grows again for the highest degrees.</li>
+</ol>
+<pre class="python live exercise"><code># Part 3(a): your code
+ecc = 0.2                                        # eccentricity of the orbit
 
 def eccentric_anomaly(M):
     &quot;&quot;&quot;Solve Kepler&#39;s equation E - ecc sin E = M by Newton&#39;s method (Chapter 2), for an array of M.&quot;&quot;&quot;
@@ -154,9 +173,17 @@ for n in [4, 8, 12, 16, 20, 24, 28, 32, 36, 40]:
         c = newton_coefficients(nodes, eccentric_anomaly(nodes))
         row.append(None)   # TODO: the largest |p(M) - E(M)| on M_fine, using newton_evaluate
     print(f&quot;{n:3d}   {row[0]:10.2e}   {row[1]:10.2e}&quot;)</code></pre>
-<p><strong>Part 4. Data-driven: read between measurements.</strong> A chromatograph records a detector signal as a compound passes through it, and the width of the peak at half its height measures how well the instrument separates compounds. The code below simulates readings every minute for 12 minutes, and 12 more readings at the half minutes that are kept back to check the interpolants. (The data are simulated; in practice the true curve is unknown.) Fill in the four <code># TODO</code> lines: the polynomial of degree 12 through all 13 readings, the cubic spline through them, and the two times where the spline crosses half the maximum, <span class="math inline">\(0.5\)</span>, found with <code>brentq</code> on the brackets given. You should find that the polynomial misses the kept-back readings by up to about 1.9, the spline by only about 0.01, and that the width is about 2.13 minutes. (The simulation’s true width is 2.12.)</p>
-<p>Look at the plot. Where does the polynomial go wrong, and which theorem or figure in Chapter 3 predicts it?</p>
-<pre class="python live exercise"><code>rng = np.random.default_rng(3)
+<ol start="2" type="a">
+<li><p><em>Run.</em> What is the smallest degree in the table that gives 9 correct digits with each kind of node?</p></li>
+<li><p><em>Explain.</em> Why do the equally spaced nodes stop improving?</p></li>
+</ol>
+<p><strong>Part 4. Data-driven: reading between measurements.</strong></p>
+<p>A chromatograph records a detector signal as a compound passes through it, and the width of the peak at half its height measures how well the instrument separates compounds. The code below simulates readings every minute for 12 minutes. It also simulates 12 readings at the half minutes, which are kept back to check the interpolants. (The data are simulated; in practice the true curve is unknown.)</p>
+<ol type="a">
+<li><em>Code.</em> Fill in the four <code># TODO</code> lines. They compute the polynomial of degree 12 through all 13 readings, the cubic spline through them, and the two times where the spline crosses half the maximum, <span class="math inline">\(0.5\)</span>. Find the two times with <code>brentq</code> on the brackets given. You should find an RMS error on the kept-back readings of about 0.78 for the polynomial (its largest miss is about 1.9) and only about 0.01 for the spline. The width should be about 2.13 minutes; the simulation’s true width is 2.12.</li>
+</ol>
+<pre class="python live exercise"><code># Part 4(a): your code
+rng = np.random.default_rng(3)
 peak = lambda t: np.exp(-0.5 * ((t - 6) / 0.9)**2)                  # the true signal (unknown in practice)
 t = np.arange(0, 12.5, 1.0)                                          # readings every minute
 s = peak(t) + rng.normal(0, 0.002, t.size)
@@ -180,9 +207,15 @@ plt.plot(tt, newton_evaluate(t, c, tt), label=&quot;one polynomial, degree 12&qu
 plt.plot(tt, spline(tt), label=&quot;cubic spline&quot;)
 plt.plot(t, s, &quot;ko&quot;, label=&quot;readings used&quot;); plt.plot(t_check, s_check, &quot;rx&quot;, label=&quot;readings kept back&quot;)
 plt.ylim(-0.6, 1.4); plt.xlabel(&quot;time (min)&quot;); plt.ylabel(&quot;detector signal&quot;); plt.legend(); plt.tight_layout(); plt.show()</code></pre>
-<p><strong>Part 5. Theory.</strong> This part links divided differences to derivatives. Take the nodes <span class="math inline">\(0\)</span>, <span class="math inline">\(0.5\)</span> and <span class="math inline">\(1\)</span>, and <span class="math inline">\(f(x) = e^x\)</span>, with <span class="math inline">\(e^{0.5} \approx 1.64872\)</span> and <span class="math inline">\(e \approx 2.71828\)</span>.</p>
+<ol start="2" type="a">
+<li><p><em>Explain.</em> Look at the plot. Where does the polynomial go wrong?</p></li>
+<li><p><em>Explain.</em> Which theorem or figure in Chapter 3 predicts what you found in (b)?</p></li>
+</ol>
+<p><strong>Part 5. Theory: divided differences and derivatives.</strong></p>
+<p>This part links divided differences to derivatives. Take the nodes <span class="math inline">\(0\)</span>, <span class="math inline">\(0.5\)</span> and <span class="math inline">\(1\)</span>, and <span class="math inline">\(f(x) = e^x\)</span>, with <span class="math inline">\(e^{0.5} \approx 1.64872\)</span> and <span class="math inline">\(e \approx 2.71828\)</span>.</p>
+<p>Write your answers in a Markdown cell of your notebook; math works between <code>$</code> signs.</p>
 <ol type="a">
-<li><p>Compute the divided-difference table <a href="03-fitting.html#eq-divided-differences">(3.3)</a> by hand: <span class="math inline">\(f[0, 0.5]\)</span>, <span class="math inline">\(f[0.5, 1]\)</span> and <span class="math inline">\(f[0, 0.5, 1]\)</span>.</p></li>
+<li><p><em>By hand.</em> Compute the divided-difference table <a href="03-fitting.html#eq-divided-differences">(3.3)</a>: <span class="math inline">\(f[0, 0.5]\)</span>, <span class="math inline">\(f[0.5, 1]\)</span> and <span class="math inline">\(f[0, 0.5, 1]\)</span>.</p></li>
 <li><p><em>Fill in the missing step.</em> Let <span class="math inline">\(x_0 &lt; x_1 &lt; x_2\)</span>, let <span class="math inline">\(f\)</span> be twice continuously differentiable on <span class="math inline">\([x_0, x_2]\)</span>, and let <span class="math inline">\(p\)</span> be the polynomial of degree at most 2 that interpolates <span class="math inline">\(f\)</span> at the three nodes. Its Newton form <a href="03-fitting.html#eq-newton-form">(3.2)</a> is <span class="math inline">\(p(x) = c_0 + c_1(x - x_0) + c_2(x - x_0)(x - x_1)\)</span> with <span class="math inline">\(c_2 = f[x_0, x_1, x_2]\)</span>. The argument that <span class="math inline">\(f[x_0, x_1, x_2] = f&#39;&#39;(\xi)/2\)</span> for some <span class="math inline">\(\xi\)</span> in <span class="math inline">\([x_0, x_2]\)</span> reads:</p></li>
 </ol>
 <ol type="1">
@@ -193,10 +226,11 @@ plt.ylim(-0.6, 1.4); plt.xlabel(&quot;time (min)&quot;); plt.ylabel(&quot;detect
 </ol>
 <p>Write step 3: apply Rolle’s theorem once more, and say to which function and on which interval.</p>
 <ol start="3" type="a">
-<li>For the example in (a), solve <span class="math inline">\(f&#39;&#39;(\xi)/2 = f[0, 0.5, 1]\)</span> for <span class="math inline">\(\xi\)</span>. Is it in the interval that (b) promises?</li>
+<li><p><em>By hand.</em> For the example in (a), solve <span class="math inline">\(f&#39;&#39;(\xi)/2 = f[0, 0.5, 1]\)</span> for <span class="math inline">\(\xi\)</span>.</p></li>
+<li><p><em>Explain.</em> Is the <span class="math inline">\(\xi\)</span> from (c) in the interval that (b) promises?</p></li>
 </ol>
-<p>Write your answer in a Markdown cell of your notebook; math works between <code>$</code> signs.</p>
-<p><strong>Part 6. AI Acknowledgement.</strong> State which AI tools you used, what they assisted with, and how you verified the result. If you used none, write “AI Acknowledgement: none.”</p>
+<p><strong>Part 6. AI Acknowledgement.</strong></p>
+<p>State which AI tools you used, what they assisted with, and how you verified the result. If you used none, write “AI Acknowledgement: none.”</p>
 <nav class="pager" aria-label="Previous and next page">
 <a href="03-fitting.html">← Interpolation and Least Squares</a>
 <a href="04-calculus.html">Numerical Differentiation and Integration →</a>

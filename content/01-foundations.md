@@ -124,7 +124,7 @@ Press **Run** or Shift+Enter. The first run on a page downloads Python into your
 
 <details><summary>Answers</summary>
 
-1. A fit is judged on the data it was built from, and the parabola has three free coefficients that can follow those points whatever the mechanism. Nothing makes it keep falling toward $T_r$, and it turns back up. Only data that were not used in the fit can test a prediction.
+1. A fit is judged on the data it was built from. The parabola has three free coefficients, so it can follow those points whatever the mechanism. Nothing makes it keep falling toward $T_r$, and it turns back up. Only data that were not used in the fit can test a prediction.
 2. Comparing with an exact solution is verification: it checks that the equations are solved correctly. Comparing with held-back measurements is validation: it checks whether the equations describe the coffee.
 3. The room temperature $T_r$. Without it, $\ln(T - T_r)$ cannot be computed.
 
@@ -243,7 +243,7 @@ Add these inequalities for $k = n+1, n+2, \ldots$. The intervals fit together, s
 
 </details>
 
-For $p = 2$ the tail lies between $1/(n+1)$ and $1/n$, which makes [[eq:tail]] precise. The bound needs only $n$, so it tells you in advance how many terms an accuracy requires.
+For $p = 2$ the tail lies between $1/(n+1)$ and $1/n$, which makes [[eq:tail]] precise. The bound needs only $n$, so it tells you in advance how many terms a given accuracy requires.
 
 ::: {.callout .quiz title="Check yourself"}
 1. The `while` loop above stopped after 1001 terms. Use [[thm:series-tail]] to give an interval that contains its error.
@@ -437,7 +437,7 @@ The rule $\operatorname{fl}(x \circ y) = (x \circ y)(1 + \delta)$ says *how much
 3. *Normalize.* The result already has the form $1.\ldots$; if the sum had reached 2 or more, we would shift right once and add 1 to the exponent.
 4. *Round to 3 fraction bits.* $1.110\,|\,01$: the bits cut off, $01$, are less than half of the last place ($10$), so round down. $\operatorname{fl}(x + y) = (1.110)_2 \times 2^1 = 3.5$.
 
-The relative error is $0.0625/3.5625 \approx 0.018 \le u = 0.0625$, as the rule promises. The error came from step 1: aligning pushed the last bits of $y$ past the end of the significand. If $y$ is smaller than half a gap of $x$, all of its bits are pushed out and $\operatorname{fl}(x + y) = x$.
+The relative error is $0.0625/3.5625 \approx 0.018 \le u = 0.0625$, as the rule promises. The error came from step 1: aligning pushed the last bits of $y$ past the end of the significand. If $y$ is less than half the gap at $x$, all of its bits are pushed out and $\operatorname{fl}(x + y) = x$.
 
 **Multiplication.** Multiply $x = (1.011)_2 \times 2^0 = 1.375$ by $y = (1.101)_2 \times 2^1 = 3.25$. No alignment is needed.
 
@@ -469,7 +469,7 @@ for label, exact in [("2.75 + 0.8125", 2.75 + 0.8125), ("1.375 * 3.25", 1.375 * 
 
 The last line is a tie: $1.75 + 1.375 = 3.125 = (1.1001)_2 \times 2^1$, exactly halfway between $3.0$ and $3.25$, and it rounds to the even neighbor $(1.100)_2 \times 2^1 = 3$.
 
-Near $10^{16}$ the gap is 2, so adding 1 changes nothing: 1 is exactly half the gap, and a tie is rounded to the neighbor whose last bit is 0, which is $10^{16}$ itself. Because each operation rounds, even the order of addition matters:
+Near $10^{16}$ the gap is 2, so adding 1 changes nothing. The 1 is exactly half the gap, and a tie is rounded to the neighbor whose last bit is 0, which is $10^{16}$ itself. Because each operation rounds, even the order of addition matters:
 
 ```{.python .live}
 print((1e16 + 1.0) - 1e16, "versus", (1e16 - 1e16) + 1.0)
@@ -504,7 +504,7 @@ Since $\gamma_m$ increases with $m$, every $|P_i - 1| \le \gamma_{n-1}$, and $|\
 
 For positive numbers $\sum|x_i| = s$, so the relative error is at most $\gamma_{n-1} \approx (n-1)u$. Two remarks. First, $s$ is the exact sum of the *stored* numbers: the error made when 0.1 is first rounded to a double is separate. Second, this is a worst case. Adding 0.1 a million times, in the box below, gives an error of $1.3\times10^{-6}$, while the bound is $1.1\times10^{-5}$.
 
-Two methods do much better. Adding in pairs, like a tournament, gives a bound that grows like $u\log_2 n$, and it is what `np.sum` uses on long arrays. **Compensated summation** tracks the lost digits and adds them back:
+Two methods do much better. Adding in pairs, like a tournament, gives a bound that grows like $u\log_2 n$. This pairwise method is what `np.sum` uses on long arrays. **Compensated summation** tracks the lost digits and adds them back:
 
 ::: {.algorithm #alg:kahan title="Compensated (Kahan) summation"}
 Input: numbers $x_1, \ldots, x_n$
@@ -620,7 +620,7 @@ A large error has two possible causes: an ill-conditioned problem, which no meth
 ::: {.callout .quiz title="Check yourself"}
 1. Why is `0.5 + 0.25 == 0.75` true, while `0.1 + 0.2 == 0.3` is false?
 2. You add $10^6$ positive doubles from left to right. What does [[thm:recursive-sum]] say about the relative error?
-3. Both $1 - \cos x$ at $x = 10^{-4}$ and $\ln x$ at $x = 1.001$, where $x$ is given to full double precision, lose digits when computed directly. Which one can a better formula fix, and why?
+3. Suppose $x$ is given to full double precision. Computed directly, both $1 - \cos x$ at $x = 10^{-4}$ and $\ln x$ at $x = 1.001$ lose digits. Which one can a better formula fix, and why?
 
 <details><summary>Answers</summary>
 
@@ -633,7 +633,7 @@ A large error has two possible causes: an ill-conditioned problem, which no meth
 
 ## Time complexity {#complexity}
 
-Two programs can give the same answer with very different amounts of work. We count basic arithmetic operations as a function of the problem size $n$, and keep only the term that grows fastest. An algorithm is $O(g(n))$ if, for large $n$, its work is at most a constant times $g(n)$. Dropping the slower terms is justified by **little-o**: a term $t(n)$ is $o(g(n))$ when $t(n)/g(n) \to 0$, so for $n^2 + 100n$ the $100n$ is $o(n^2)$ and becomes a negligible fraction of the work ([Appendix A.1](A-calculus.html#big-o) has both definitions).
+Two programs can give the same answer with very different amounts of work. We count basic arithmetic operations as a function of the problem size $n$, and keep only the term that grows fastest. An algorithm is $O(g(n))$ if, for large $n$, its work is at most a constant times $g(n)$. Dropping the slower terms is justified by **little-o**: a term $t(n)$ is $o(g(n))$ when $t(n)/g(n) \to 0$. For example, in $n^2 + 100n$ the term $100n$ is $o(n^2)$, so it becomes a negligible fraction of the work ([Appendix A.1](A-calculus.html#big-o) has both definitions).
 
 | Work | Example | If $n$ doubles, work grows by |
 |:---|:---|:---|
@@ -800,7 +800,7 @@ For assignments you can use either of these:
 - **A local installation.** Download the [starter kit](files/starter-kit.zip) and follow [Appendix B.2](F-vscode.html), which sets up Python, VS Code and a virtual environment step by step. [Appendix B.1](E-terminal.html) introduces the terminal, if you have not used one.
 
 ::: {.callout .next title="Where this leads"}
-The rule [[eq:rounding]] is the starting point of **backward error analysis**, which asks for which nearby input a computed answer is exactly right. Together with the condition number, it separates the error caused by the problem from the error caused by the method. The condition of a root limits every root-finder in [Chapter 2](02-roots.html), rounding error competes with the error of the formula when you choose a step size in [Chapter 4](04-calculus.html#vcurve), and the condition number of a matrix predicts how many digits a linear solve loses in [Chapter 5](05-linear.html). The standard reference is N. J. Higham, *Accuracy and Stability of Numerical Algorithms* (2nd edition, SIAM, 2002), whose Chapter 4 treats summation in depth.
+The rule [[eq:rounding]] is the starting point of **backward error analysis**, which asks for which nearby input a computed answer is exactly right. Together with the condition number, it separates the error caused by the problem from the error caused by the method. In [Chapter 2](02-roots.html), the condition of a root limits every root-finder. In [Chapter 4](04-calculus.html#vcurve), rounding error competes with the error of the formula when you choose a step size. In [Chapter 5](05-linear.html), the condition number of a matrix predicts how many digits a linear solve loses. The standard reference is N. J. Higham, *Accuracy and Stability of Numerical Algorithms* (2nd edition, SIAM, 2002), whose Chapter 4 treats summation in depth.
 :::
 
 ## Summary
@@ -820,11 +820,13 @@ These problems are similar in scope to exam questions: about 10–15 minutes eac
 
 **Problem 1 (Physics: relativistic kinetic energy).** A particle with speed $v$ has kinetic energy $K = mc^2(\gamma - 1)$, where $\gamma = 1/\sqrt{1 - \beta^2}$ and $\beta = v/c$. At everyday speeds $\gamma$ is very close to 1.
 
-(a) Show that $\gamma - 1 = \dfrac{\beta^2\gamma^2}{\gamma + 1}$, and explain why this form does not suffer from cancellation.
+(a) Show that $\gamma - 1 = \dfrac{\beta^2\gamma^2}{\gamma + 1}$.
 
-(b) Use [[eq:cancellation]] to estimate the relative error of computing $\gamma - 1$ directly when $v = 30$ m/s. Use $c \approx 3\times10^8$ m/s, $\gamma - 1 \approx \beta^2/2$ and $u \approx 1.1\times10^{-16}$.
+(b) Explain why the form in (a) does not suffer from cancellation.
 
-(c) This code computes $\gamma - 1$ both ways, and prints the lines below it. Which column do you trust at $v = 30$ m/s? How many digits of the other column are correct there, and does that agree with (b)?
+(c) Let $v = 30$ m/s, and take $c \approx 3\times10^8$ m/s, $\gamma - 1 \approx \beta^2/2$ and $u \approx 1.1\times10^{-16}$. Use [[eq:cancellation]] to estimate the relative error of computing $\gamma - 1$ directly.
+
+(d) The code below computes $\gamma - 1$ both ways, and its printed output follows it.
 
 ```python
 c = 2.99792458e8                     # speed of light, m/s
@@ -841,23 +843,37 @@ for v in [3e7, 3e5, 3e3, 3e1]:
  3e+01  5.107026e-15  5.006925e-15
 ```
 
+Which column do you trust at $v = 30$ m/s?
+
+(e) How many digits of the other column are correct at $v = 30$ m/s?
+
+(f) Does your answer to (e) agree with the estimate in (c)?
+
 <details><summary>Solution</summary>
 
-(a) From $\gamma^2(1 - \beta^2) = 1$ we get $\gamma^2 - 1 = \beta^2\gamma^2$. Then $\gamma - 1 = \dfrac{\gamma^2 - 1}{\gamma + 1} = \dfrac{\beta^2\gamma^2}{\gamma + 1}$. This form only multiplies, divides and adds positive numbers. Its one subtraction, $1 - \beta^2$, takes a tiny number from 1, so $|a| + |b| \approx |a - b|$ in [[eq:cancellation]] and nothing is amplified.
+(a) From $\gamma^2(1 - \beta^2) = 1$ we get $\gamma^2 - 1 = \beta^2\gamma^2$. Then $\gamma - 1 = \dfrac{\gamma^2 - 1}{\gamma + 1} = \dfrac{\beta^2\gamma^2}{\gamma + 1}$.
 
-(b) $\beta = 10^{-7}$, so $\gamma - 1 \approx 5\times10^{-15}$. In [[eq:cancellation]], $a = \gamma \approx 1$ and $b = 1$, so the factor is $2/(5\times10^{-15}) = 4\times10^{14}$, and the relative error can be up to about $4\times10^{14} \times 1.1\times10^{-16} \approx 0.04$, or 4%.
+(b) Apart from $1 - \beta^2$ inside $\gamma$, this form only multiplies, divides and adds positive numbers. That one subtraction takes a tiny number from 1, so $|a| + |b| \approx |a - b|$ in [[eq:cancellation]] and nothing is amplified.
 
-(c) Trust the last column, the stable form. At 30 m/s the direct form gives $5.107$ instead of $5.007$: an error of 2%, so only the first digit is right. That is within the estimate of about 4% from (b). At 3000 m/s the direct form is off in the seventh digit, a relative error of about $6\times10^{-7}$, again within the estimate $4u/\beta^2 \approx 4\times10^{-6}$.
+(c) $\beta = 10^{-7}$, so $\gamma - 1 \approx 5\times10^{-15}$. In [[eq:cancellation]], $a = \gamma \approx 1$ and $b = 1$, so the factor is $2/(5\times10^{-15}) = 4\times10^{14}$, and the relative error can be up to about $4\times10^{14} \times 1.1\times10^{-16} \approx 0.04$, or 4%.
+
+(d) Trust the last column, the stable form.
+
+(e) At 30 m/s the direct form gives $5.107$ instead of $5.007$: an error of 2%, so only the first digit is right.
+
+(f) Yes. That is within the estimate of about 4% from (c). At 3000 m/s the direct form is off in the seventh digit, a relative error of about $6\times10^{-7}$, again within the estimate $4u/\beta^2 \approx 4\times10^{-6}$.
 
 </details>
 
 **Problem 2 (Astronomy: positions in single precision).** A solar-system code measures positions from the Sun in meters. Earth is about $1.496\times10^{11}$ m away, and $2^{37} \approx 1.374\times10^{11}$.
 
-(a) Find the gap between consecutive doubles near $1.496\times10^{11}$. NumPy's `float32` (single precision) has 23 fraction bits instead of 52. Find its gap there.
+(a) Find the gap between consecutive doubles near $1.496\times10^{11}$.
 
-(b) The argument of [[thm:fp-rounding]] with 23 fraction bits gives $u = 2^{-24} \approx 6.0\times10^{-8}$ for single precision. Bound the error, in meters, of storing Earth's distance in each format.
+(b) NumPy's `float32` (single precision) has 23 fraction bits instead of 52. Find its gap near $1.496\times10^{11}$.
 
-(c) This code moves a body 1 km at a time, 1000 times, and prints `0.0`. Explain why, and suggest two fixes.
+(c) The argument of [[thm:fp-rounding]] with 23 fraction bits gives $u = 2^{-24} \approx 6.0\times10^{-8}$ for single precision. Bound the error, in meters, of storing Earth's distance in each format.
+
+(d) This code moves a body 1 km at a time, 1000 times, and prints `0.0`.
 
 ```python
 x = np.float32(1.495978707e11)   # Earth-Sun distance in meters, single precision
@@ -867,13 +883,21 @@ for _ in range(1000):
 print(x - start)
 ```
 
+Explain why it prints `0.0`.
+
+(e) Suggest two fixes.
+
 <details><summary>Solution</summary>
 
-(a) Since $2^{37} \le 1.496\times10^{11} < 2^{38}$, the number is $(1.b_1b_2\ldots)_2 \times 2^{37}$. With 52 fraction bits the gap is $2^{37-52} = 2^{-15} \approx 3.05\times10^{-5}$ m, about 30 micrometers. With 23 bits it is $2^{37-23} = 2^{14} = 16384$ m.
+(a) Since $2^{37} \le 1.496\times10^{11} < 2^{38}$, the number is $(1.b_1b_2\ldots)_2 \times 2^{37}$. With 52 fraction bits the gap is $2^{37-52} = 2^{-15} \approx 3.05\times10^{-5}$ m, about 30 micrometers.
 
-(b) Double: $u|x| \approx 1.1\times10^{-16} \times 1.5\times10^{11} \approx 1.7\times10^{-5}$ m. Single: $6.0\times10^{-8} \times 1.5\times10^{11} \approx 9\times10^{3}$ m. Both are consistent with half the gap from (a), $1.5\times10^{-5}$ m and 8192 m: the bound is slightly larger, as a bound must be.
+(b) As in (a), with 23 bits the gap is $2^{37-23} = 2^{14} = 16384$ m.
 
-(c) Each step adds 1000 m to a number whose neighbors are 16384 m away. Since 1000 m is less than half the gap, $x + 1000$ rounds back to $x$, and after 1000 steps nothing has moved, although the true displacement is $10^6$ m. Fixes: store the position in double precision, where the gap is $3\times10^{-5}$ m; or keep the large distance fixed and add up the small displacement in a separate variable, `d = d + 1000.0`, so that the small numbers are added to each other.
+(c) Double: $u|x| \approx 1.1\times10^{-16} \times 1.5\times10^{11} \approx 1.7\times10^{-5}$ m. Single: $6.0\times10^{-8} \times 1.5\times10^{11} \approx 9\times10^{3}$ m. Each is slightly larger than half the gap from (a) and (b), $1.5\times10^{-5}$ m and 8192 m, as a bound must be.
+
+(d) Each step adds 1000 m to a number whose neighbors are 16384 m away. Since 1000 m is less than half the gap, $x + 1000$ rounds back to $x$, and after 1000 steps nothing has moved, although the true displacement is $10^6$ m.
+
+(e) There are two fixes. Store the position in double precision, where the gap is $3\times10^{-5}$ m. Or keep the large distance fixed and add up the small displacement in a separate variable, `d = d + 1000.0`, so that small numbers are added to each other.
 
 </details>
 
@@ -881,9 +905,11 @@ print(x - start)
 
 (a) Use [[thm:rel-condition]] to show that the relative condition number of the pH, as a function of $c$, is $\kappa = 1/|\ln c| = 1/(|\mathrm{pH}|\ln 10)$.
 
-(b) A concentration near $1.0\times10^{-7}$ mol/L is known to within 5%. Estimate the relative error and the absolute error of the pH. Use $\ln 10 \approx 2.30$.
+(b) A concentration near $1.0\times10^{-7}$ mol/L is known to within 5%. Estimate the relative error of the pH. Use $\ln 10 \approx 2.30$.
 
-(c) At $c = 0.9$ mol/L, with the same 5% uncertainty, the pH is about $0.046$ and $\kappa \approx 9.5$. Does that make the pH of a strong acid hard to determine? Explain with the absolute error.
+(c) Estimate the absolute error of the pH in (b), in pH units.
+
+(d) At $c = 0.9$ mol/L, with the same 5% uncertainty, the pH is about $0.046$ and $\kappa \approx 9.5$. Does that make the pH of a strong acid hard to determine? Explain your answer using the absolute error.
 
 <details><summary>Solution</summary>
 
@@ -891,9 +917,11 @@ print(x - start)
 $$ \kappa = \left|\frac{c\,f'(c)}{f(c)}\right| = \left|\frac{-1/\ln 10}{-\ln c/\ln 10}\right| = \frac{1}{|\ln c|}. $$
 Since $\ln c = -\mathrm{pH}\cdot\ln 10$, this equals $1/(|\mathrm{pH}|\ln 10)$. The theorem needs $c > 0$ and $f(c) \ne 0$, that is $c \ne 1$.
 
-(b) At pH 7, $\kappa = 1/(7 \times 2.30) \approx 0.062$. A 5% error in $c$ gives a relative error of about $0.062 \times 5\% \approx 0.31\%$ in the pH, which is $0.0031 \times 7 \approx 0.02$ pH units.
+(b) At pH 7, $\kappa = 1/(7 \times 2.30) \approx 0.062$. A 5% error in $c$ gives a relative error of about $0.062 \times 5\% \approx 0.31\%$ in the pH.
 
-(c) No. The absolute error of the pH is $|f'(c)|\,|\Delta c| = \dfrac{1}{\ln 10}\,\dfrac{|\Delta c|}{c} \approx 0.05/2.30 \approx 0.02$ at every concentration. The condition number is large only because the pH itself is close to 0, so a fixed absolute error is a large fraction of it. A relative condition number is the wrong measure for an output near zero.
+(c) The absolute error is the relative error from (b) times the pH, $0.0031 \times 7 \approx 0.02$ pH units.
+
+(d) No. The absolute error of the pH is $|f'(c)|\,|\Delta c| = \dfrac{1}{\ln 10}\,\dfrac{|\Delta c|}{c} \approx 0.05/2.30 \approx 0.02$ at every concentration. The condition number is large only because the pH itself is close to 0, so a fixed absolute error is a large fraction of it. A relative condition number is the wrong measure for an output near zero.
 
 </details>
 
@@ -910,26 +938,32 @@ print(t, t - 86400)
 86400.00000054126 5.412584869191051e-07
 ```
 
-(a) Use [[thm:recursive-sum]] to bound the error of `t`. Take $u \approx 1.1\times10^{-16}$, and treat each step as adding the stored double nearest to $0.1$.
+(a) Take $u \approx 1.1\times10^{-16}$, and treat each step as adding the stored double nearest to $0.1$. Use [[thm:recursive-sum]] to bound the error of `t`.
 
-(b) Compare the printed error with your bound. By what factor does the bound grow if the logger runs for 100 days?
+(b) Compare the printed error with your bound.
 
-(c) Rewrite the loop so that the time of sample `k` (for $k = 1, 2, \ldots$) has a relative error of at most $u$. Explain why your version achieves this.
+(c) By what factor does the bound grow if the logger runs for 100 days?
+
+(d) Rewrite the loop so that the time of sample `k` (for $k = 1, 2, \ldots$) has a relative error of at most $u$.
+
+(e) Explain why your version in (d) achieves this.
 
 <details><summary>Solution</summary>
 
 (a) There are $n \approx 8.64\times10^5$ additions, and $\sum|x_i| \approx 8.64\times10^4$. The bound is about $n\,u\sum|x_i| \approx 8.64\times10^5 \times 1.1\times10^{-16} \times 8.64\times10^4 \approx 8\times10^{-6}$ s. Storing $0.1$ adds a separate error of about $5.6\times10^{-18}$ per step, only $5\times10^{-12}$ s in total.
 
-(b) The printed error, $5.4\times10^{-7}$ s, is within the bound and about 15 times smaller, because the bound is a worst case. Both $n$ and $\sum|x_i|$ grow by 100, so the bound grows by $10^4$, to about $0.08$ s.
+(b) The printed error, $5.4\times10^{-7}$ s, is within the bound and about 15 times smaller, because the bound is a worst case.
 
-(c) Count samples with an integer and compute the time from the count:
+(c) Both $n$ and $\sum|x_i|$ grow by 100, so the bound grows by $10^4$, to about $0.08$ s.
+
+(d) Count samples with an integer and compute the time from the count:
 
 ```python
 for k in range(1, 864_001):
     t = k / 10
 ```
 
-The integer `k` is exact (any integer below $2^{53}$ is a double), and $10$ is exact, so the only rounding is the one division, with relative error at most $u$ by [[eq:rounding]]. The error no longer grows with the number of samples.
+(e) The integer `k` is exact (any integer below $2^{53}$ is a double), and $10$ is exact, so the only rounding is the one division, with relative error at most $u$ by [[eq:rounding]]. The error no longer grows with the number of samples.
 
 </details>
 
@@ -947,27 +981,35 @@ def all_distances(seqs):
     return D
 ```
 
-(a) How many letter comparisons does `all_distances` make? Give the exact count and its order in $n$ and $L$.
+(a) How many letter comparisons does `all_distances` make? Give the exact count.
 
-(b) Assume $10^8$ comparisons per second. Estimate the time for $n = 1000$, $L = 500$, and for $n = 10^5$, $L = 500$.
+(b) What is the order of the count in (a), in terms of $n$ and $L$?
 
-(c) How much memory does `D` need for $n = 10^5$? Describe a way to store the same information in about 10 GB.
+(c) Assume $10^8$ comparisons per second. Estimate the time for $n = 1000$, $L = 500$, and for $n = 10^5$, $L = 500$.
+
+(d) How much memory does `D` need for $n = 10^5$?
+
+(e) Describe a way to store the same information in about 10 GB.
 
 <details><summary>Solution</summary>
 
-(a) The inner loop runs once for each pair $i < j$, which is $n(n-1)/2$ pairs, and each pair compares $L$ letters. The count is $L\,n(n-1)/2$, which is $O(n^2L)$.
+(a) The inner loop runs once for each pair $i < j$, which is $n(n-1)/2$ pairs, and each pair compares $L$ letters. The count is $L\,n(n-1)/2$.
 
-(b) For $n = 1000$: $500 \times 499\,500 \approx 2.5\times10^8$ comparisons, about 2.5 s. For $n = 10^5$: about $500 \times 5\times10^9 = 2.5\times10^{12}$ comparisons, about $2.5\times10^4$ s, or 7 hours. The time grows by $10^4$ when $n$ grows by 100, as $O(n^2)$ predicts.
+(b) The count in (a) is $O(n^2L)$.
 
-(c) $8n^2 = 8\times10^{10}$ bytes, 80 GB. `D` is symmetric with zeros on the diagonal, so only the $n(n-1)/2 \approx 5\times10^9$ entries above the diagonal are needed. They are integers from 0 to 500, which fit in 2-byte integers (`np.int16`). That needs $5\times10^9 \times 2 = 10^{10}$ bytes, 10 GB.
+(c) For $n = 1000$: $500 \times 499\,500 \approx 2.5\times10^8$ comparisons, about 2.5 s. For $n = 10^5$: about $500 \times 5\times10^9 = 2.5\times10^{12}$ comparisons, about $2.5\times10^4$ s, or 7 hours. The time grows by $10^4$ when $n$ grows by 100, as $O(n^2)$ predicts.
+
+(d) $8n^2 = 8\times10^{10}$ bytes, 80 GB.
+
+(e) `D` is symmetric with zeros on the diagonal, so only the $n(n-1)/2 \approx 5\times10^9$ entries above the diagonal are needed. They are integers from 0 to 500, which fit in 2-byte integers (`np.int16`). That needs $5\times10^9 \times 2 = 10^{10}$ bytes, 10 GB.
 
 </details>
 
-**Problem 6 (Engineering: a calibration polynomial).** A temperature sensor is calibrated by $T(v) = 1 + 25v - 0.5v^2 + 0.1v^3$, with $v$ in mV and $T$ in °C. (The coefficients are made up.)
+**Problem 6 (Engineering: a calibration polynomial).** A temperature sensor is calibrated by $T(v) = 1 + 25v - 0.5v^2 + 0.1v^3$, with $v$ in mV and $T$ in °C. (The coefficients are hypothetical.)
 
 (a) Evaluate $T(2)$ by Horner's method [[alg:horner]], showing each step.
 
-(b) A student's version prints `107.1`. Explain what it computed, and write the corrected line.
+(b) A student's version, below, prints `107.1`.
 
 ```python
 def horner(a, x):
@@ -980,23 +1022,33 @@ def horner(a, x):
 print(horner([1.0, 25.0, -0.5, 0.1], 2.0))
 ```
 
-(c) A logger applies a degree-9 calibration polynomial to $10^6$ readings. How many multiplications does computing each power from scratch take, and how many does Horner's method take?
+Explain what it computed.
+
+(c) Write the corrected line of the student's code.
+
+(d) A logger applies a degree-9 calibration polynomial to $10^6$ readings. How many multiplications does computing each power from scratch take?
+
+(e) How many multiplications does Horner's method take for the same readings?
 
 <details><summary>Solution</summary>
 
 (a) Start with $s = 0.1$. Then $s = 0.1 \cdot 2 - 0.5 = -0.3$, then $s = -0.3 \cdot 2 + 25 = 24.4$, then $s = 24.4 \cdot 2 + 1 = 49.8$. So $T(2) = 49.8$°C.
 
-(b) The loop starts from `a[0]`, so `a[0]` is multiplied by $x$ most often. It computes $a_0x^3 + a_1x^2 + a_2x + a_3 = 8 + 100 - 1 + 0.1 = 107.1$: the polynomial with its coefficients reversed. The corrected line is
+(b) The loop starts from `a[0]`, so `a[0]` is multiplied by $x$ most often. It computes $a_0x^3 + a_1x^2 + a_2x + a_3 = 8 + 100 - 1 + 0.1 = 107.1$: the polynomial with its coefficients reversed.
+
+(c) The corrected line is
 
 ```python
     for ak in reversed(a):
 ```
 
-(c) From scratch: $(n+1)(n+2)/2 = 55$ multiplications per reading, so $5.5\times10^7$. Horner: $n = 9$ per reading, so $9\times10^6$ (or $10^7$ if the loop starts from $s = 0$, as here).
+(d) From scratch: $(n+1)(n+2)/2 = 55$ multiplications per reading, so $5.5\times10^7$.
+
+(e) Horner: $n = 9$ per reading, so $9\times10^6$ (or $10^7$ if the loop starts from $s = 0$, as here).
 
 </details>
 
-**Problem 7 (Physics: the Stefan–Boltzmann constant).** The power radiated by a black body is $\sigma T^4$, and the constant $\sigma$ contains the integral
+**Problem 7 (Physics: the Stefan–Boltzmann constant).** The power radiated per unit area by a black body is $\sigma T^4$, and the constant $\sigma$ contains the integral
 $$ \int_0^\infty \frac{x^3}{e^x - 1}\,dx = 6\sum_{k=1}^\infty \frac{1}{k^4} = \frac{\pi^4}{15}. $$
 A student sums the series until a term is below $10^{-9}$:
 
@@ -1015,37 +1067,61 @@ print(k, term, np.pi**4 / 90 - total)
 178 9.961391082604142e-10 5.860805019075599e-08
 ```
 
-(a) Use [[thm:series-tail]] to explain the printed error from the value of $k$ alone. Why is the error about 60 times the tolerance?
+(a) Use [[thm:series-tail]] to explain the printed error from the value of $k$ alone.
 
-(b) Show that $n = 700$ terms guarantee a tail below $10^{-9}$.
+(b) Why is the error about 60 times the tolerance?
 
-(c) Use [[thm:series-tail]] with $n = 2$ to bracket $\sum 1/k^4$ by hand, and check that $\pi^4/90 \approx 1.0823$ lies in your interval.
+(c) Show that $n = 700$ terms guarantee a tail below $10^{-9}$.
+
+(d) Use [[thm:series-tail]] with $n = 2$ to bracket $\sum 1/k^4$ by hand.
+
+(e) Check that $\pi^4/90 \approx 1.0823$ lies in your interval from (d).
 
 <details><summary>Solution</summary>
 
-(a) With $p = 4$ the tail after $n = 178$ terms lies between $1/\big(3 \cdot 179^3\big) \approx 5.81\times10^{-8}$ and $1/\big(3 \cdot 178^3\big) \approx 5.91\times10^{-8}$, and the printed error $5.86\times10^{-8}$ is between them. The loop stops when the *last term* $1/k^4$ is small, but the error is the *tail*, about $1/(3k^3)$. Their ratio is about $k/3 \approx 60$.
+(a) With $p = 4$ the tail after $n = 178$ terms lies between $1/\big(3 \cdot 179^3\big) \approx 5.81\times10^{-8}$ and $1/\big(3 \cdot 178^3\big) \approx 5.91\times10^{-8}$, and the printed error $5.86\times10^{-8}$ is between them.
 
-(b) $700^3 = 3.43\times10^8$, so the tail is at most $1/(3 \times 3.43\times10^8) \approx 9.7\times10^{-10} < 10^{-9}$.
+(b) The loop stops when the *last term* $1/k^4$ is small, but the error is the *tail*, about $1/(3k^3)$. Their ratio is about $k/3 \approx 60$.
 
-(c) $1 + \tfrac1{16} = 1.0625$. The tail is between $1/(3 \cdot 3^3) = 1/81 \approx 0.0123$ and $1/(3 \cdot 2^3) = 1/24 \approx 0.0417$. So the sum lies in $[1.0748, 1.1042]$, which contains $1.0823$.
+(c) $700^3 = 3.43\times10^8$, so the tail is at most $1/(3 \times 3.43\times10^8) \approx 9.7\times10^{-10} < 10^{-9}$.
+
+(d) $1 + \tfrac1{16} = 1.0625$. The tail is between $1/(3 \cdot 3^3) = 1/81 \approx 0.0123$ and $1/(3 \cdot 2^3) = 1/24 \approx 0.0417$. So the sum lies in $[1.0748, 1.1042]$.
+
+(e) The interval from (d) contains $1.0823$.
 
 </details>
 
 **Problem 8 (Engineering: arithmetic on a low-precision chip).** Very small sensor chips sometimes use short floating-point formats to save memory and power. Take the toy format of [How a computer adds and multiplies](#fp-arithmetic): numbers $(1.b_1b_2b_3)_2 \times 2^e$ with 3 fraction bits, rounding to nearest with ties to even, and (for this problem) no limit on $e$. Here $u = 2^{-4}$.
 
-(a) Compute $\operatorname{fl}(x + y)$ for $x = (1.001)_2 \times 2^1$ and $y = (1.111)_2 \times 2^{-2}$, showing the alignment, the exact sum in binary and the rounding. Check that the relative error is at most $u$.
+(a) Compute $\operatorname{fl}(x + y)$ for $x = (1.001)_2 \times 2^1$ and $y = (1.111)_2 \times 2^{-2}$, showing the alignment, the exact sum in binary and the rounding.
 
-(b) Compute $\operatorname{fl}(x^2)$ for $x = (1.111)_2 \times 2^0$ the same way.
+(b) Check that the relative error of the result in (a) is at most $u$.
 
-(c) Compute $\operatorname{fl}\big(\operatorname{fl}(1 + \tfrac1{16}) + \tfrac1{16}\big)$ and $\operatorname{fl}\big(1 + \operatorname{fl}(\tfrac1{16} + \tfrac1{16})\big)$. What does this show about the order of addition, and which order is better?
+(c) Compute $\operatorname{fl}(x^2)$ for $x = (1.111)_2 \times 2^0$, showing each step as in (a).
+
+(d) Check that the relative error of the result in (c) is at most $u$.
+
+(e) Compute $\operatorname{fl}\big(\operatorname{fl}(1 + \tfrac1{16}) + \tfrac1{16}\big)$ and $\operatorname{fl}\big(1 + \operatorname{fl}(\tfrac1{16} + \tfrac1{16})\big)$.
+
+(f) What do the two results in (e) show about the order of addition?
+
+(g) Which order is better?
 
 <details><summary>Solution</summary>
 
-(a) $x = 2.25$ and $y = 0.46875$. Align $y$ to exponent 1 by shifting 3 places: $y = (0.001111)_2 \times 2^1$. Add: $(1.001000)_2 + (0.001111)_2 = (1.010111)_2$, so the exact sum is $(1.010111)_2 \times 2^1 = 2.71875$. Round: $1.010\,|\,111$; the cut-off bits are more than half, so round up to $(1.011)_2 \times 2^1 = 2.75$. Relative error $0.03125/2.71875 \approx 0.0115 \le 0.0625$.
+(a) $x = 2.25$ and $y = 0.46875$. Align $y$ to exponent 1 by shifting 3 places: $y = (0.001111)_2 \times 2^1$. Add: $(1.001000)_2 + (0.001111)_2 = (1.010111)_2$, so the exact sum is $(1.010111)_2 \times 2^1 = 2.71875$. Round: $1.010\,|\,111$; the cut-off bits are more than half, so round up to $(1.011)_2 \times 2^1 = 2.75$.
 
-(b) $x = 1.875$. Exponents: $0 + 0 = 0$. Significands: $1.875^2 = 3.515625 = (11.100001)_2$. Normalize: $(1.1100001)_2 \times 2^1$. Round: $1.110\,|\,0001$, less than half, so round down to $(1.110)_2 \times 2^1 = 3.5$. Relative error $0.015625/3.515625 \approx 0.0044 \le u$.
+(b) Relative error $0.03125/2.71875 \approx 0.0115 \le 0.0625$.
 
-(c) $1 + \tfrac1{16} = (1.0001)_2$ is exactly halfway between $1 = (1.000)_2$ and $1.125 = (1.001)_2$; ties go to the even neighbor, $1$. Adding $\tfrac1{16}$ again gives $1$ for the same reason. So the first order gives $1$. In the second order, $\tfrac1{16} + \tfrac1{16} = \tfrac18 = (1.000)_2 \times 2^{-3}$ exactly, and $1 + \tfrac18 = (1.001)_2$ is representable, so the result is $1.125$, the exact answer. Floating-point addition is not associative: adding the small numbers first keeps them from being lost one at a time against the large one. This is why sums are more accurate when the small terms are added first. Pairwise summation, which `np.sum` uses, attacks the same loss differently: it keeps the numbers being added of similar size.
+(c) $x = 1.875$. Exponents: $0 + 0 = 0$. Significands: $1.875^2 = 3.515625 = (11.100001)_2$. Normalize: $(1.1100001)_2 \times 2^1$. Round: $1.110\,|\,0001$, less than half, so round down to $(1.110)_2 \times 2^1 = 3.5$.
+
+(d) Relative error $0.015625/3.515625 \approx 0.0044 \le u$.
+
+(e) $1 + \tfrac1{16} = (1.0001)_2$ is exactly halfway between $1 = (1.000)_2$ and $1.125 = (1.001)_2$; ties go to the even neighbor, $1$. Adding $\tfrac1{16}$ again gives $1$ for the same reason. So the first order gives $1$. In the second order, $\tfrac1{16} + \tfrac1{16} = \tfrac18 = (1.000)_2 \times 2^{-3}$ exactly, and $1 + \tfrac18 = (1.001)_2$ is representable, so the result is $1.125$, the exact answer.
+
+(f) Floating-point addition is not associative.
+
+(g) Adding the small numbers first keeps them from being lost one at a time against the large one, which is why sums are more accurate when the small terms are added first. Pairwise summation, which `np.sum` uses, attacks the same loss differently: it keeps the numbers being added of similar size.
 
 </details>
 

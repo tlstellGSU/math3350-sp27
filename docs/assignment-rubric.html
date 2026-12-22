@@ -84,7 +84,54 @@
 <li>A Part is complete when <strong>every question in it</strong>, including each lettered question (a), (b), (c), shows a good-faith attempt, as described below.</li>
 <li>Your score is the percentage of Parts that are complete. For example, 6 of 7 complete Parts is 86%.</li>
 <li>Late penalties, if any, are then subtracted, as in the <a href="syllabus.html#assignments">syllabus late policy</a>.</li>
+<li>If you think a Part was graded wrongly, tell me. A grading mistake that cost you points is corrected; one in your favor is never taken back (<a href="syllabus.html#grading-mistakes">syllabus</a>).</li>
 </ul>
+<h2 id="format">How the questions are written</h2>
+<p>Every assignment uses the same layout, so you always know what is being asked.</p>
+<ul>
+<li>Each Part starts with a bold title, such as <strong>Part 4. Model-driven: Kepler’s equation.</strong> Most assignments have a model-driven Part, a data-driven Part and a theory Part, and the title says which. The AI Acknowledgement is always the last Part.</li>
+<li>A short paragraph then gives the setting: the situation, the data and what the start cell provides. It does not ask anything.</li>
+<li>The questions follow as lettered items (a), (b), (c). <strong>Each lettered item asks for exactly one thing</strong>, and it starts with a tag that says what kind of answer is wanted:</li>
+</ul>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Tag</th>
+<th style="text-align: left;">What to hand in</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><em>Code.</em></td>
+<td style="text-align: left;">Code that you wrote or completed, run, with its output showing</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><em>Run.</em></td>
+<td style="text-align: left;">The output of code that is given or already finished, and the number or result it asks you to report</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><em>Plot.</em></td>
+<td style="text-align: left;">A figure with labeled axes</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><em>Explain.</em></td>
+<td style="text-align: left;">A few sentences in a text cell, referring to your own output</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><em>By hand.</em></td>
+<td style="text-align: left;">A computation with its steps shown, in a text cell</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><em>Fill in the missing step.</em></td>
+<td style="text-align: left;">The missing step of a numbered argument, with its reason</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><em>Proof.</em></td>
+<td style="text-align: left;">A short argument in your own words</td>
+</tr>
+</tbody>
+</table></div>
+<p>Put each answer under a heading or comment with its label, for example <code># Part 4(a): your code</code> in a code cell, or <strong>Part 4(b)</strong> at the top of a text cell.</p>
 <h2 id="what-a-good-faith-attempt-looks-like">What a good-faith attempt looks like</h2>
 <p>A good-faith attempt <strong>shows your own code or reasoning</strong>. It may be wrong. It may not be blank, a copy of the question, or a bare final answer.</p>
 <div class="table"><table>
@@ -99,24 +146,29 @@
 <tr class="odd">
 <td style="text-align: left;"><strong>Code with <code># TODO</code> lines</strong></td>
 <td style="text-align: left;">Every <code>TODO</code> is replaced with your own code, and the cell has been run. If it stops with an error or a failed check, a sentence says what you think is wrong and what you tried.</td>
-<td style="text-align: left;">A <code>TODO</code> is still <code>None</code> or <code>...</code>; the cell was never run; or there is output with no code that produced it.</td>
+<td style="text-align: left;">A <code>TODO</code> is still a placeholder (<code>None</code>, <code>...</code>, <code>pass</code> or <code>raise NotImplementedError</code>); the cell was never run; or there is output with no code that produced it.</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;"><strong>Check cells</strong></td>
-<td style="text-align: left;">Copied and run, with its output kept, whether it passes or not.</td>
-<td style="text-align: left;">Missing, or not run.</td>
+<td style="text-align: left;"><strong><em>Run.</em> and <em>Plot.</em> questions</strong></td>
+<td style="text-align: left;">The output or figure is showing in the saved notebook, a figure has labeled axes, and any number the question asks for is written down.</td>
+<td style="text-align: left;">No output or figure; a figure with no axis labels.</td>
 </tr>
 <tr class="odd">
+<td style="text-align: left;"><strong>Check cells</strong></td>
+<td style="text-align: left;">Each one copied and run, with its output kept, whether it passes or not.</td>
+<td style="text-align: left;">Missing, or not run.</td>
+</tr>
+<tr class="even">
 <td style="text-align: left;"><strong>Written questions</strong> (“Explain”, “Why”, “What does this show?”)</td>
 <td style="text-align: left;">A few sentences in your own words that refer to your own output or numbers.</td>
 <td style="text-align: left;">Blank; one word or a bare number; a restatement of the question.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;"><strong>Theory part</strong> (Markdown cell)</td>
-<td style="text-align: left;">Every step written out: the computation with its work, or the missing step of the argument, in your own words and math. A wrong step that shows your reasoning still counts.</td>
+<td style="text-align: left;">Every step written out in your own words and math: the computation with its work, or the missing step of the argument. A wrong step that shows your reasoning still counts.</td>
 <td style="text-align: left;">Only a final answer; an argument copied from somewhere without being worked through.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;"><strong>AI Acknowledgement</strong></td>
 <td style="text-align: left;">The three things the <a href="syllabus.html#ai">syllabus</a> asks for: which AI tools you used, what they helped with, and how you checked the result. Or “AI Acknowledgement: none.”</td>
 <td style="text-align: left;">Missing.</td>
@@ -163,6 +215,7 @@
 </main>
 <aside class="toc"><p class="group">On this page</p><ul>
 <li><a href="#how-your-score-is-computed" id="toc-how-your-score-is-computed">How your score is computed</a></li>
+<li><a href="#format" id="toc-format">How the questions are written</a></li>
 <li><a href="#what-a-good-faith-attempt-looks-like" id="toc-what-a-good-faith-attempt-looks-like">What a good-faith attempt looks like</a></li>
 <li><a href="#what-every-notebook-needs" id="toc-what-every-notebook-needs">What every notebook needs</a></li>
 <li><a href="#what-is-not-graded-and-why-it-still-matters" id="toc-what-is-not-graded-and-why-it-still-matters">What is not graded, and why it still matters</a></li>
