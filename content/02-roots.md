@@ -1017,6 +1017,42 @@ $$ \det J = (-s_1 - s_{12})\,c_{12} + s_{12}(c_1 + c_{12}) = s_{12}c_1 - s_1c_{1
 
 </details>
 
+**Problem 7 (Food science: chilling a slab of cheese).** A block of cheese $4$ cm thick is moved from a warm room into a cold store. Far from its edges it behaves like a slab of half-thickness $L = 0.02$ m. After the first ten minutes or so, the temperature at its center follows
+$$ \theta(t) = \frac{T_{\text{center}}(t) - T_{\text{store}}}{T_0 - T_{\text{store}}} \approx C_1 e^{-\lambda^2 \alpha t/L^2}, \qquad C_1 = \frac{4\sin\lambda}{2\lambda + \sin 2\lambda}, $$
+where $\lambda$ is the smallest positive root of $\lambda\tan\lambda = \mathrm{Bi}$. The Biot number $\mathrm{Bi}$ compares cooling at the surface with conduction inside. Take $\mathrm{Bi} = 1$ and thermal diffusivity $\alpha = 1.3\times10^{-7}$ m²/s (hypothetical values). Let $f(\lambda) = \lambda\tan\lambda - 1$. Use $\tan 0.5 = 0.5463$, $\tan 0.75 = 0.9316$, $\tan 0.875 = 1.1974$, $\tan 1 = 1.5574$, $\sin 0.8603 = 0.7580$, $\sin 1.7206 = 0.9888$ and $\ln 11.19 = 2.415$.
+
+(a) Show that $f$ has a root in $(0, 1)$.
+
+(b) Starting from $[0.5, 1.0]$, take two bisection steps. Give the interval after each step.
+
+(c) Find $f'(\lambda)$.
+
+(d) Take one Newton step [[eq:newton]] from $\lambda_0 = 0.875$.
+
+(e) Using $\lambda = 0.8603$, compute $C_1$.
+
+(f) How long does the center take to reach $\theta = 0.1$?
+
+(g) $f$ has another root near $3.43$. Explain why the slowest-cooling term, and so the time in (f), comes from the smallest root.
+
+<details><summary>Solution</summary>
+
+(a) $f$ is continuous on $[0, 1]$, because $\tan$ is continuous on $[0, \pi/2)$ and $1 < \pi/2$. Also $f(0) = -1 < 0$ and $f(1) = 1.5574 - 1 = 0.557 > 0$, so by the intermediate value theorem $f$ has a root in $(0, 1)$.
+
+(b) $f(0.5) = -0.727$ and $f(1.0) = 0.557$. The midpoint $0.75$ gives $f = -0.301 < 0$, so the root is in $[0.75, 1.0]$. The midpoint $0.875$ gives $f = 0.048 > 0$, so it is in $[0.75, 0.875]$.
+
+(c) $f'(\lambda) = \tan\lambda + \lambda\sec^2\lambda$.
+
+(d) $f(0.875) = 0.0477$ and $f'(0.875) = 1.1974 + 0.875 \times 2.4338 = 3.327$, so $\lambda_1 = 0.875 - 0.0477/3.327 = 0.8607$. The root is $0.86033$: one Newton step got three digits.
+
+(e) $\sin 0.8603 = 0.7580$ and $\sin 1.7206 = 0.9888$, so $C_1 = 3.0320/2.7094 \approx 1.119$.
+
+(f) Solve $1.119\,e^{-\lambda^2\alpha t/L^2} = 0.1$: $\lambda^2\alpha t/L^2 = \ln 11.19 = 2.415$, so $t = 2.415 \times (0.02)^2/(0.7401 \times 1.3\times10^{-7}) \approx 1.0\times10^4$ s, about $2.8$ hours.
+
+(g) The full solution is a sum of terms $C_k e^{-\lambda_k^2\alpha t/L^2}$, one for each root. The term from $\lambda_2 \approx 3.43$ decays $(3.43/0.86)^2 \approx 16$ times faster, so after about ten minutes (when $\alpha t/L^2 \approx 0.2$) the other terms add up to under $2\%$ of the first, and the term with the smallest root sets how long cooling takes.
+
+</details>
+
 ## Assignment 2 {#assignment}
 
 The assignment for this chapter is on its own page: **[Assignment 2](assignment-2.html)**.

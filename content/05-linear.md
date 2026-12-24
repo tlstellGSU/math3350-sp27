@@ -1070,6 +1070,43 @@ $$ B = \begin{pmatrix} 4 & -1 & -1 & 0\\ -1 & 4 & 0 & -1\\ -1 & 0 & 4 & -1\\ 0 &
 
 </details>
 
+**Problem 8 (Food science: blending a juice).** A juice maker blends apple, grape and lemon juice. Per liter they contain (hypothetical values):
+
+| | apple | grape | lemon |
+|:--|:--|:--|:--|
+| sugar (g/L) | 100 | 160 | 20 |
+| acid (g/L) | 6 | 5 | 50 |
+
+The blend should have $116$ g/L of sugar and $10$ g/L of acid. Let $x_1, x_2, x_3$ be the fractions of apple, grape and lemon in one liter of blend.
+
+(a) Write the three equations that $x_1, x_2, x_3$ must satisfy.
+
+(b) Reduce the system to upper triangular form by Gaussian elimination.
+
+(c) Solve it by back substitution.
+
+(d) Check your answer in the acid equation.
+
+(e) The maker now wants $150$ g/L of sugar, with the same acid. Solve again. Only the right-hand side changes, so reuse the multipliers from (b).
+
+(f) Explain what your answer to (e) means for the recipe.
+
+<details><summary>Solution</summary>
+
+(a) $x_1 + x_2 + x_3 = 1$ (the fractions make up the whole liter), $100x_1 + 160x_2 + 20x_3 = 116$, and $6x_1 + 5x_2 + 50x_3 = 10$.
+
+(b) Subtract $100$ times row 1 from row 2, and $6$ times row 1 from row 3: $60x_2 - 80x_3 = 16$ and $-x_2 + 44x_3 = 4$. Then add $\tfrac1{60}$ of the new row 2 to row 3: $(44 - \tfrac{80}{60})x_3 = 4 + \tfrac{16}{60}$, that is, $\tfrac{128}{3}x_3 = \tfrac{64}{15}$.
+
+(c) $x_3 = \tfrac{64}{15}\cdot\tfrac{3}{128} = 0.1$. Then $x_2 = (16 + 80 \times 0.1)/60 = 0.4$, and $x_1 = 1 - 0.4 - 0.1 = 0.5$: half apple, $40\%$ grape and $10\%$ lemon.
+
+(d) $6(0.5) + 5(0.4) + 50(0.1) = 3 + 2 + 5 = 10$ g/L.
+
+(e) The right-hand sides become $1, 150, 10$. Row 2 becomes $60x_2 - 80x_3 = 50$, and row 3 becomes $\tfrac{128}{3}x_3 = 4 + \tfrac{50}{60} = \tfrac{29}{6}$. So $x_3 = \tfrac{29}{6}\cdot\tfrac{3}{128} \approx 0.113$, $x_2 = (50 + 80 \times 0.113)/60 \approx 0.984$, and $x_1 = 1 - 0.984 - 0.113 \approx -0.098$.
+
+(f) The apple fraction is negative, so no blend of these three juices has $150$ g/L of sugar and $10$ g/L of acid. The equations have a solution, but it is not a recipe. A model can be solved correctly and still give an answer outside the range where it means anything; here the check is that every fraction is between $0$ and $1$.
+
+</details>
+
 ## Assignments 5 and 6 {#assignment}
 
 The assignments for this chapter are on their own pages. **[Assignment 5](assignment-5.html)** covers Chapters 5 and 6 in one notebook. **[Assignment 6](assignment-6.html)** returns to least squares from Chapter 3 and asks when the normal equations lose digits, and how QR or a change of variable avoids that.

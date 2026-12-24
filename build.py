@@ -59,7 +59,8 @@ def validate():
     ns = [x["n"] for x in c["chapters"]]
     assert [n for p in c["parts"] for n in p["chapters"]] == ns
     taught = [r["ch"] for r in s if r.get("ch") in ns]
-    assert taught == sorted(taught) and set(taught) == set(ns)
+    reading = {x["n"] for x in c["chapters"] if x.get("reading")}   # reading chapters have no class meeting
+    assert taught == sorted(taught) and set(taught) == set(ns) - reading
     for k, a in c["assignments"].items():
         due = next(r["d"] for r in s if r.get("due") == k)
         for n in a["chapters"]:
@@ -139,8 +140,9 @@ def schedule_table(web):
 def topics_table():
     rows = ["| | Chapter | Model-driven example | Data-driven example | Starts |", "|:--|:---|:---|:---|:---|"]
     for x in c["chapters"]:
-        first = next(r["d"] for r in c["schedule"] if r.get("ch") == x["n"])
-        rows.append(f"| {x['n']} | [{x['title']}]({x['file']}.html) | {x['model']} | {x['data']} | {first:%b}\u00a0{first.day} |")
+        first = next((r["d"] for r in c["schedule"] if r.get("ch") == x["n"]), None)
+        when = f"{first:%b}\u00a0{first.day}" if first else "reading"
+        rows.append(f"| {x['n']} | [{x['title']}]({x['file']}.html) | {x['model']} | {x['data']} | {when} |")
     return "\n".join(rows)
 
 

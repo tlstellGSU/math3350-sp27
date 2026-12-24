@@ -1097,6 +1097,52 @@ for $C$ and $B$, in that order.
 
 </details>
 
+**Problem 9 (Food science: how much heating did a can get?).** In canning, the killing power of heat at temperature $T$ (°C) is measured by the **lethal rate** $L(T) = 10^{(T - 121.1)/10}$: one minute at $121.1$ °C counts as one minute, and one minute $10$ °C cooler counts as a tenth of a minute. The total, $F_0 = \int L(T(t))\,dt$ in minutes, is the **lethality** of the process. A probe at the center of a can recorded (hypothetical data):
+
+| time $t$ (min) | 0 | 5 | 10 | 15 | 20 | 25 | 30 |
+|:--|:--|:--|:--|:--|:--|:--|:--|
+| center temperature $T$ (°C) | 101.1 | 111.1 | 116.1 | 119.1 | 121.1 | 116.1 | 106.1 |
+
+Use $10^{-0.5} = 0.316$, $10^{-0.2} = 0.631$, $10^{-1.5} = 0.0316$ and $10^{0.1} = 1.26$.
+
+(a) Compute the lethal rate at each time.
+
+(b) Estimate $F_0$ with the trapezoid rule [[eq:trapezoid]].
+
+(c) Estimate $F_0$ with Simpson's rule [[eq:simpson]].
+
+(d) The two estimates differ. Explain which one you would report, and why.
+
+(e) The process must reach $F_0 \ge 6$ min (a hypothetical target). Is the target met?
+
+(f) Suppose the reading at $20$ min was $1$ °C too low. By what factor does that change the lethal rate there?
+
+(g) Explain why the readings below $110$ °C hardly matter to $F_0$.
+
+<details><summary>Solution</summary>
+
+(a) $L = 0.01, 0.1, 0.316, 0.631, 1, 0.316, 0.0316$.
+
+(b) With $h = 5$ min,
+$$
+F_0 \approx 5\,\big[\tfrac12(0.01) + 0.1 + 0.316 + 0.631 + 1 + 0.316 + \tfrac12(0.0316)\big] = 5 \times 2.384 = 11.92 \text{ min}.
+$$
+
+(c)
+$$
+F_0 \approx \tfrac53\,\big[0.01 + 4(0.1) + 2(0.316) + 4(0.631) + 2(1) + 4(0.316) + 0.0316\big] = \tfrac53 \times 6.862 = 11.44 \text{ min}.
+$$
+
+(d) Simpson's rule, about $11.4$ min. Both rules use the same seven readings, but Simpson's rule is exact for cubics while the trapezoid rule is exact only for lines, and $L$ is strongly curved near its peak. The difference, about $0.5$ min, also says the error in the trapezoid value is of that size.
+
+(e) Yes, easily: both estimates are near twice the target.
+
+(f) $10^{0.1} \approx 1.26$: the true lethal rate at $20$ min is $26\%$ larger than the one computed. Small temperature errors near the peak matter.
+
+(g) Their lethal rates are $0.01$ to $0.03$, so each contributes less than a fifth of a minute out of about $11$. Ten degrees below $121.1$ °C, the heat kills ten times more slowly.
+
+</details>
+
 ## Assignment 4 {#assignment}
 
 The assignment for this chapter is on its own page: **[Assignment 4](assignment-4.html)**.

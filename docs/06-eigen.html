@@ -36,6 +36,8 @@
 <li><a href="08-odes.html">8  Solving Differential Equations</a></li>
 <li><a href="09-dynamics.html">9  Oscillations, Chaos and Neurons</a></li>
 <li><a href="10-markov.html">10  Markov Chains and Probability</a></li>
+</ul><p class="group">Part IV: Conclusions</p><ul>
+<li><a href="11-conclusions.html">11  Conclusions</a></li>
 </ul><p class="group">Assignments</p><ul>
 <li><a href="assignment-rubric.html">Assignment Rubric</a></li>
 <li><a href="assignment-0.html">Assignment 0</a></li>
@@ -2721,6 +2723,26 @@ Solution
 <li><p>With <span class="math inline">\(\sigma = 19\)</span> the distances are <span class="math inline">\(1\)</span>, <span class="math inline">\(16.3\)</span> and <span class="math inline">\(18.3\)</span>, so the rate is about <span class="math inline">\(1/16.3 \approx 0.06\)</span> per step.</p></li>
 <li><p><code>K - sigma</code> subtracts <span class="math inline">\(\sigma\)</span> from <strong>every</strong> entry, including the zeros, so for <span class="math inline">\(\sigma = 2\)</span> it is <span class="math inline">\(\begin{pmatrix} 28 &amp; -12 &amp; -2\\ -12 &amp; 18 &amp; -12\\ -2 &amp; -12 &amp; 8\end{pmatrix}\)</span>, a different matrix.</p></li>
 <li><p>Only the diagonal should change: <code>z = np.linalg.solve(K - sigma * np.eye(3), x)</code>. With <span class="math inline">\(\sigma = 0\)</span> the two lines agree, so the test with <span class="math inline">\(\sigma = 0\)</span> cannot catch the bug.</p></li>
+</ol>
+</details>
+<p><span id="problem-7"></span><strong>Problem 7 (Food science: a tasting panel).</strong> A panel scored many fruit yogurts for sweetness and for fruit flavor. After the mean of each score was subtracted, the covariance matrix <a href="#eq-pca">(6.11)</a> of the two scores was (hypothetical data) <span class="math display">\[ C = \begin{pmatrix} 5 &amp; 2 \\ 2 &amp; 2 \end{pmatrix}. \]</span> Use <span class="math inline">\(\sqrt5 = 2.236\)</span>.</p>
+<ol type="a">
+<li><p>Find the eigenvalues of <span class="math inline">\(C\)</span>.</p></li>
+<li><p>Find a unit eigenvector for the larger eigenvalue.</p></li>
+<li><p>What fraction of the total variance does the first principal component explain?</p></li>
+<li><p>A yogurt scored <span class="math inline">\(1\)</span> above the mean for sweetness and <span class="math inline">\(3\)</span> above the mean for fruit flavor. Find its score on the first principal component.</p></li>
+<li><p>Explain what the first principal component says about how the panel scored.</p></li>
+</ol>
+<details>
+<summary>
+Solution
+</summary>
+<ol type="a">
+<li><p><span class="math inline">\(\det(C - \lambda I) = (5 - \lambda)(2 - \lambda) - 4 = \lambda^2 - 7\lambda + 6 = (\lambda - 6)(\lambda - 1)\)</span>, so the eigenvalues are <span class="math inline">\(6\)</span> and <span class="math inline">\(1\)</span>.</p></li>
+<li><p><span class="math inline">\((C - 6I)\mathbf v = \mathbf 0\)</span> gives <span class="math inline">\(-v_1 + 2v_2 = 0\)</span>, so <span class="math inline">\(\mathbf v = (2, 1)/\sqrt5 \approx (0.894, 0.447)\)</span>. (Its negative is also correct.)</p></li>
+<li><p><span class="math inline">\(6/(6 + 1) = 6/7 \approx 86\%\)</span>.</p></li>
+<li><p><span class="math inline">\((2 \times 1 + 1 \times 3)/\sqrt5 = 5/\sqrt5 = \sqrt5 \approx 2.24\)</span>.</p></li>
+<li><p>Both entries of <span class="math inline">\(\mathbf v\)</span> are positive, so along the main direction the two scores rise together: yogurts the panel found sweeter also tended to taste fruitier, and one number (about twice as much sweetness as fruit flavor) carries <span class="math inline">\(86\%\)</span> of the variation. The panel may be judging one overall impression more than two separate attributes. Part of the <span class="math inline">\(86\%\)</span> comes only from sweetness having the larger variance; with both scores standardized (the correlation matrix) the first component still explains <span class="math inline">\((1 + r)/2 \approx 82\%\)</span> of the total, where <span class="math inline">\(r = 2/\sqrt{5 \times 2} \approx 0.63\)</span> is the correlation of the two scores.</p></li>
 </ol>
 </details>
 <h2 id="assignment">Assignments 5 and 6</h2>

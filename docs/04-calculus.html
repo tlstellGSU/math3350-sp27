@@ -36,6 +36,8 @@
 <li><a href="08-odes.html">8  Solving Differential Equations</a></li>
 <li><a href="09-dynamics.html">9  Oscillations, Chaos and Neurons</a></li>
 <li><a href="10-markov.html">10  Markov Chains and Probability</a></li>
+</ul><p class="group">Part IV: Conclusions</p><ul>
+<li><a href="11-conclusions.html">11  Conclusions</a></li>
 </ul><p class="group">Assignments</p><ul>
 <li><a href="assignment-rubric.html">Assignment Rubric</a></li>
 <li><a href="assignment-0.html">Assignment 0</a></li>
@@ -4098,6 +4100,61 @@ Solution
 <li><p>For a cubic <span class="math inline">\(f^{(4)} = 0\)</span>, so the error term of <span class="math inline">\(C\)</span> is zero, as observed. The error term of <span class="math inline">\(B\)</span> is <span class="math inline">\(hf&#39;&#39;&#39; = 0.1 \cdot 6 = 0.6\)</span>, exactly the observed error, since its next term, <span class="math inline">\(\tfrac{7h^2}{12}f^{(4)}\)</span>, is also zero.</p></li>
 <li><p><span class="math inline">\(C\)</span> needs the reading at <span class="math inline">\(t + h\)</span>, which does not exist yet when <span class="math inline">\(t\)</span> is the newest time.</p></li>
 <li><p>Replace <span class="math inline">\(h\)</span> by <span class="math inline">\(-h\)</span> in <span class="math inline">\(B\)</span>: the error becomes <span class="math inline">\(-hf&#39;&#39;&#39;\)</span>, so the formula is still first order. The station accepts a first-order error in exchange for an answer now.</p></li>
+</ol>
+</details>
+<p><span id="problem-9"></span><strong>Problem 9 (Food science: how much heating did a can get?).</strong> In canning, the killing power of heat at temperature <span class="math inline">\(T\)</span> (°C) is measured by the <strong>lethal rate</strong> <span class="math inline">\(L(T) = 10^{(T - 121.1)/10}\)</span>: one minute at <span class="math inline">\(121.1\)</span> °C counts as one minute, and one minute <span class="math inline">\(10\)</span> °C cooler counts as a tenth of a minute. The total, <span class="math inline">\(F_0 = \int L(T(t))\,dt\)</span> in minutes, is the <strong>lethality</strong> of the process. A probe at the center of a can recorded (hypothetical data):</p>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">time <span class="math inline">\(t\)</span> (min)</th>
+<th style="text-align: left;">0</th>
+<th style="text-align: left;">5</th>
+<th style="text-align: left;">10</th>
+<th style="text-align: left;">15</th>
+<th style="text-align: left;">20</th>
+<th style="text-align: left;">25</th>
+<th style="text-align: left;">30</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">center temperature <span class="math inline">\(T\)</span> (°C)</td>
+<td style="text-align: left;">101.1</td>
+<td style="text-align: left;">111.1</td>
+<td style="text-align: left;">116.1</td>
+<td style="text-align: left;">119.1</td>
+<td style="text-align: left;">121.1</td>
+<td style="text-align: left;">116.1</td>
+<td style="text-align: left;">106.1</td>
+</tr>
+</tbody>
+</table></div>
+<p>Use <span class="math inline">\(10^{-0.5} = 0.316\)</span>, <span class="math inline">\(10^{-0.2} = 0.631\)</span>, <span class="math inline">\(10^{-1.5} = 0.0316\)</span> and <span class="math inline">\(10^{0.1} = 1.26\)</span>.</p>
+<ol type="a">
+<li><p>Compute the lethal rate at each time.</p></li>
+<li><p>Estimate <span class="math inline">\(F_0\)</span> with the trapezoid rule <a href="#eq-trapezoid">(4.6)</a>.</p></li>
+<li><p>Estimate <span class="math inline">\(F_0\)</span> with Simpson’s rule <a href="#eq-simpson">(4.7)</a>.</p></li>
+<li><p>The two estimates differ. Explain which one you would report, and why.</p></li>
+<li><p>The process must reach <span class="math inline">\(F_0 \ge 6\)</span> min (a hypothetical target). Is the target met?</p></li>
+<li><p>Suppose the reading at <span class="math inline">\(20\)</span> min was <span class="math inline">\(1\)</span> °C too low. By what factor does that change the lethal rate there?</p></li>
+<li><p>Explain why the readings below <span class="math inline">\(110\)</span> °C hardly matter to <span class="math inline">\(F_0\)</span>.</p></li>
+</ol>
+<details>
+<summary>
+Solution
+</summary>
+<ol type="a">
+<li><p><span class="math inline">\(L = 0.01, 0.1, 0.316, 0.631, 1, 0.316, 0.0316\)</span>.</p></li>
+<li><p>With <span class="math inline">\(h = 5\)</span> min, <span class="math display">\[
+F_0 \approx 5\,\big[\tfrac12(0.01) + 0.1 + 0.316 + 0.631 + 1 + 0.316 + \tfrac12(0.0316)\big] = 5 \times 2.384 = 11.92 \text{ min}.
+\]</span></p></li>
+<li><p><span class="math display">\[
+F_0 \approx \tfrac53\,\big[0.01 + 4(0.1) + 2(0.316) + 4(0.631) + 2(1) + 4(0.316) + 0.0316\big] = \tfrac53 \times 6.862 = 11.44 \text{ min}.
+\]</span></p></li>
+<li><p>Simpson’s rule, about <span class="math inline">\(11.4\)</span> min. Both rules use the same seven readings, but Simpson’s rule is exact for cubics while the trapezoid rule is exact only for lines, and <span class="math inline">\(L\)</span> is strongly curved near its peak. The difference, about <span class="math inline">\(0.5\)</span> min, also says the error in the trapezoid value is of that size.</p></li>
+<li><p>Yes, easily: both estimates are near twice the target.</p></li>
+<li><p><span class="math inline">\(10^{0.1} \approx 1.26\)</span>: the true lethal rate at <span class="math inline">\(20\)</span> min is <span class="math inline">\(26\%\)</span> larger than the one computed. Small temperature errors near the peak matter.</p></li>
+<li><p>Their lethal rates are <span class="math inline">\(0.01\)</span> to <span class="math inline">\(0.03\)</span>, so each contributes less than a fifth of a minute out of about <span class="math inline">\(11\)</span>. Ten degrees below <span class="math inline">\(121.1\)</span> °C, the heat kills ten times more slowly.</p></li>
 </ol>
 </details>
 <h2 id="assignment">Assignment 4</h2>

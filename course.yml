@@ -52,9 +52,9 @@ qa_min: 2              # scored questions each team member answers
 
 # ch: chapter number(s); due: assignment due at the start of that class
 schedule:
-  - {d: 2027-01-12, ch: 1, t: "What is scientific computing? Models, data and verification; Python basics"}
-  - {d: 2027-01-14, ch: 1, t: "Conditions, loops and functions"}
-  - {d: 2027-01-19, ch: 1, t: "Arrays and plotting"}
+  - {d: 2027-01-12, ch: 1, t: "What is scientific computing? Models, data and verification; Python basics: types and containers"}
+  - {d: 2027-01-14, ch: 1, t: "Conditions, loops, functions and lambda functions"}
+  - {d: 2027-01-19, ch: 1, t: "Arrays: making, indexing, types and views; plotting"}
   - {d: 2027-01-21, ch: 1, t: "Floating-point numbers; time and memory complexity"}
   - {d: 2027-01-26, ch: 2, t: "Bisection, fixed points and stopping rules", due: 1}
   - {d: 2027-01-28, ch: 2, t: "Newton and secant methods; nonlinear systems"}
@@ -78,7 +78,7 @@ schedule:
   - {d: 2027-04-08, ch: 9, t: "Hodgkin–Huxley and FitzHugh–Nagumo neurons"}
   - {d: 2027-04-13, ch: 10, t: "Random sampling and Markov chains; absorbing chains"}
   - {d: 2027-04-15, ch: 10, t: "Continuous-time chains and Gillespie's method; estimating transitions from data", due: 8}
-  - {d: 2027-04-20, kind: project, t: "Team presentations"}
+  - {d: 2027-04-20, kind: project, t: "Team presentations", note: "Read Chapter 11 before the presentations"}
   - {d: 2027-04-22, kind: project, t: "Team presentations"}
 
 # an assignment on two chapters is done in one notebook, with both chapters' parts
@@ -96,6 +96,7 @@ parts:
   - {name: "Part I: Foundations", chapters: [1]}
   - {name: "Part II: Numerical Recipes", chapters: [2, 3, 4, 5, 6, 7]}
   - {name: "Part III: Models in Time and Chance", chapters: [8, 9, 10]}
+  - {name: "Part IV: Conclusions", chapters: [11]}
 
 # model / data: the main example of each kind, shown on the home page
 chapters:
@@ -109,6 +110,7 @@ chapters:
   - {n: 8, file: 08-odes, title: "Solving Differential Equations", model: "SIR epidemic model", data: "A 1978 influenza outbreak"}
   - {n: 9, file: 09-dynamics, title: "Oscillations, Chaos and Neurons", model: "Pendulum, nerve cell", data: "Gate recordings"}
   - {n: 10, file: 10-markov, title: "Markov Chains and Probability", model: "Diffusion, genetic drift, ion channels, dimerization", data: "A transition matrix from a weather record"}
+  - {n: 11, file: 11-conclusions, title: "Conclusions", model: "Choose a method for a new model", data: "Choose a method for new data", reading: true}
 
 # Reference appendices: no schedule slot and no grade. They are grouped (Appendix A, B, C), and each one is
 # labelled by its group and its place in it ("A.3"). The label, not the file name, is what readers see: theorems

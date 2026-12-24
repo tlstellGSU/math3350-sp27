@@ -1223,6 +1223,36 @@ Find the bug and write the corrected lines.
 
 </details>
 
+**Problem 9 (Food science: vitamin C in stored juice).** Vitamin C in a carton of juice is lost at a rate proportional to the amount left: $C' = -kC$, with $k = 0.02$ per day at $25$ °C and $C(0) = 40$ mg/100 mL (hypothetical values). Use $\ln 2 = 0.693$, $e^{-0.2} = 0.819$ and $e^{-0.4} = 0.670$.
+
+(a) Write the exact solution $C(t)$.
+
+(b) Find the half-life, the time for half the vitamin C to be lost.
+
+(c) Take two Euler steps [[eq:euler]] with $h = 10$ days.
+
+(d) Compare your answer to (c) with the exact value $C(20)$.
+
+(e) For which step sizes $h$ do the Euler values stay positive?
+
+(f) In a warm warehouse at $35$ °C the rate constant doubles (a hypothetical value). How long does it take there to lose half the vitamin C?
+
+<details><summary>Solution</summary>
+
+(a) $C(t) = 40\,e^{-0.02t}$ mg/100 mL, with $t$ in days.
+
+(b) $e^{-0.02t} = \tfrac12$ gives $t = \ln 2/0.02 \approx 34.7$ days.
+
+(c) Each step multiplies by $1 - hk = 0.8$: $C_1 = 32.0$ and $C_2 = 25.6$ mg/100 mL.
+
+(d) $C(20) = 40\,e^{-0.4} \approx 26.8$, so the error is about $1.2$ mg/100 mL. Euler's factor $0.8$ is smaller than the true factor $e^{-0.2} \approx 0.819$ for each step, so Euler loses vitamin C too fast.
+
+(e) $C_n = 40(1 - 0.02h)^n$ stays positive when $1 - 0.02h > 0$, that is, $h < 50$ days.
+
+(f) $\ln 2/0.04 \approx 17.3$ days, half as long. Storing it $10$ °C warmer halves this juice's shelf life for vitamin C.
+
+</details>
+
 ## Assignment 7 {#assignment}
 
 The assignment for this chapter is on its own page: **[Assignment 7](assignment-7.html)**. It covers Chapters 7 and 8 in one notebook.

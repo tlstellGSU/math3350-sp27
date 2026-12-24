@@ -36,6 +36,8 @@
 <li><a href="08-odes.html">8  Solving Differential Equations</a></li>
 <li><a href="09-dynamics.html">9  Oscillations, Chaos and Neurons</a></li>
 <li><a href="10-markov.html">10  Markov Chains and Probability</a></li>
+</ul><p class="group">Part IV: Conclusions</p><ul>
+<li><a href="11-conclusions.html">11  Conclusions</a></li>
 </ul><p class="group">Assignments</p><ul>
 <li><a href="assignment-rubric.html">Assignment Rubric</a></li>
 <li><a href="assignment-0.html">Assignment 0</a></li>
@@ -996,6 +998,50 @@ Solution
 <li><p>Yes. The interval does not contain zero, so the p-value is below <span class="math inline">\(0.05\)</span>. (In fact <span class="math inline">\(t = 0.21/0.0574 \approx 3.66\)</span>, and <span class="math inline">\(p \approx 0.035\)</span>.) The interval is wide, though: five years say only that the warming is somewhere between about <span class="math inline">\(0.03\)</span> and <span class="math inline">\(0.4\)</span> °C per year.</p></li>
 <li><p><span class="math inline">\(p = 6/120 = 0.05\)</span>. It is a little larger than the <span class="math inline">\(t\)</span> test’s <span class="math inline">\(0.035\)</span>; with so few points, the two methods can differ, and the evidence is best called borderline.</p></li>
 <li><p>The observed ordering gives slope <span class="math inline">\(0.21\)</span>, and the reversed ordering gives <span class="math inline">\(-0.21\)</span>. Both are at least <span class="math inline">\(0.21\)</span> in size, so at least 2 of the 120 orderings always count.</p></li>
+</ol>
+</details>
+<p><span id="problem-9"></span><strong>Problem 9 (Food science: a D-value from a survival curve).</strong> A milk sample with bacteria was held at a fixed temperature, and the surviving bacteria were counted every 5 seconds (hypothetical data). If each second kills the same fraction of the cells, then <span class="math inline">\(\log_{10} N\)</span> falls on a straight line in <span class="math inline">\(t\)</span>. The <strong>D-value</strong> is the time for a tenfold drop, so the slope of that line is <span class="math inline">\(-1/D\)</span>.</p>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">time <span class="math inline">\(t\)</span> (s)</th>
+<th style="text-align: left;">0</th>
+<th style="text-align: left;">5</th>
+<th style="text-align: left;">10</th>
+<th style="text-align: left;">15</th>
+<th style="text-align: left;">20</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\log_{10} N\)</span> (<span class="math inline">\(N\)</span> in cells/mL)</td>
+<td style="text-align: left;">6.0</td>
+<td style="text-align: left;">5.2</td>
+<td style="text-align: left;">4.3</td>
+<td style="text-align: left;">3.6</td>
+<td style="text-align: left;">2.9</td>
+</tr>
+</tbody>
+</table></div>
+<ol type="a">
+<li><p>Explain why “the same fraction killed each second” makes <span class="math inline">\(\log_{10} N\)</span>, rather than <span class="math inline">\(N\)</span>, linear in <span class="math inline">\(t\)</span>.</p></li>
+<li><p>Find the slope <span class="math inline">\(c_1\)</span> of the least-squares line with <a href="#eq-line-fit">(3.10)</a>.</p></li>
+<li><p>Find the D-value.</p></li>
+<li><p>Find the residuals of the fit.</p></li>
+<li><p>How long a hold gives a 5-log (a <span class="math inline">\(10^5\)</span>-fold) reduction?</p></li>
+<li><p>A process designer wants a 12-log reduction. Explain why extrapolating this line from 3 logs to 12 logs is risky.</p></li>
+</ol>
+<details>
+<summary>
+Solution
+</summary>
+<ol type="a">
+<li><p>If a fraction <span class="math inline">\(q\)</span> survives each second, then <span class="math inline">\(N(t) = N_0q^t\)</span>, which is exponential in <span class="math inline">\(t\)</span>. Taking logarithms, <span class="math inline">\(\log_{10}N = \log_{10}N_0 + t\log_{10}q\)</span>, which is a straight line in <span class="math inline">\(t\)</span>.</p></li>
+<li><p><span class="math inline">\(\bar t = 10\)</span> and <span class="math inline">\(\bar y = 22.0/5 = 4.4\)</span>. The deviations are <span class="math inline">\(t_i - \bar t = -10, -5, 0, 5, 10\)</span> and <span class="math inline">\(y_i - \bar y = 1.6, 0.8, -0.1, -0.8, -1.5\)</span>. So <span class="math inline">\(\sum(t_i - \bar t)(y_i - \bar y) = -16 - 4 + 0 - 4 - 15 = -39\)</span>, <span class="math inline">\(\sum(t_i - \bar t)^2 = 250\)</span>, and <span class="math inline">\(c_1 = -39/250 = -0.156\)</span> per second.</p></li>
+<li><p><span class="math inline">\(D = -1/c_1 = 1/0.156 \approx 6.4\)</span> s.</p></li>
+<li><p><span class="math inline">\(c_0 = 4.4 + 0.156 \times 10 = 5.96\)</span>. The fitted values are <span class="math inline">\(5.96, 5.18, 4.40, 3.62, 2.84\)</span>, so the residuals are <span class="math inline">\(0.04, 0.02, -0.10, -0.02, 0.06\)</span>.</p></li>
+<li><p><span class="math inline">\(5D \approx 32\)</span> s.</p></li>
+<li><p>The data cover only about 3 logs, from <span class="math inline">\(10^6\)</span> down to <span class="math inline">\(10^3\)</span> cells/mL. Nothing in them shows whether the line stays straight beyond that: survival curves often bend (“tail”) when a small, more resistant group of cells is left, and then the true time for 12 logs is longer than the line predicts. Extrapolating four times past the data is a guess.</p></li>
 </ol>
 </details>
 <h2 id="assignment">Assignment 3</h2>

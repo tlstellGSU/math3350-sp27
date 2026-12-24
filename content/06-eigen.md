@@ -941,6 +941,34 @@ Which eigenvalue does it find, and why that one?
 
 </details>
 
+**Problem 7 (Food science: a tasting panel).** A panel scored many fruit yogurts for sweetness and for fruit flavor. After the mean of each score was subtracted, the covariance matrix [[eq:pca]] of the two scores was (hypothetical data)
+$$ C = \begin{pmatrix} 5 & 2 \\ 2 & 2 \end{pmatrix}. $$
+Use $\sqrt5 = 2.236$.
+
+(a) Find the eigenvalues of $C$.
+
+(b) Find a unit eigenvector for the larger eigenvalue.
+
+(c) What fraction of the total variance does the first principal component explain?
+
+(d) A yogurt scored $1$ above the mean for sweetness and $3$ above the mean for fruit flavor. Find its score on the first principal component.
+
+(e) Explain what the first principal component says about how the panel scored.
+
+<details><summary>Solution</summary>
+
+(a) $\det(C - \lambda I) = (5 - \lambda)(2 - \lambda) - 4 = \lambda^2 - 7\lambda + 6 = (\lambda - 6)(\lambda - 1)$, so the eigenvalues are $6$ and $1$.
+
+(b) $(C - 6I)\mathbf v = \mathbf 0$ gives $-v_1 + 2v_2 = 0$, so $\mathbf v = (2, 1)/\sqrt5 \approx (0.894, 0.447)$. (Its negative is also correct.)
+
+(c) $6/(6 + 1) = 6/7 \approx 86\%$.
+
+(d) $(2 \times 1 + 1 \times 3)/\sqrt5 = 5/\sqrt5 = \sqrt5 \approx 2.24$.
+
+(e) Both entries of $\mathbf v$ are positive, so along the main direction the two scores rise together: yogurts the panel found sweeter also tended to taste fruitier, and one number (about twice as much sweetness as fruit flavor) carries $86\%$ of the variation. The panel may be judging one overall impression more than two separate attributes. Part of the $86\%$ comes only from sweetness having the larger variance; with both scores standardized (the correlation matrix) the first component still explains $(1 + r)/2 \approx 82\%$ of the total, where $r = 2/\sqrt{5 \times 2} \approx 0.63$ is the correlation of the two scores.
+
+</details>
+
 ## Assignments 5 and 6 {#assignment}
 
 The assignments for this chapter are on their own pages. **[Assignment 5](assignment-5.html)** covers Chapters 5 and 6 in one notebook. **[Assignment 6](assignment-6.html)** returns to least squares from Chapter 3 and asks when the normal equations lose digits, and how QR or a change of variable avoids that.

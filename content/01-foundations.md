@@ -5,6 +5,8 @@ title: "Foundations of Scientific Computing"
 ::: {.callout .objectives title="Learning objectives"}
 - Describe a scientific question as a model-driven task, a data-driven task, or both, and say how you would verify the answer.
 - Write Python with variables, loops, conditions, functions and NumPy arrays, and make labelled plots.
+- Predict the type of a Python value, convert between types, and choose a list, tuple, dictionary or array for a job.
+- Write a short function as a lambda, and pass functions to other functions.
 - Explain how floating-point numbers are stored, and predict when they will mislead you.
 - Estimate how the time and memory a program needs grow with the size of the problem.
 :::
@@ -21,9 +23,9 @@ If any of these is unfamiliar, read that section first. [Appendix C.1](M-readine
 :::
 
 ::: {.callout .plan title="Two weeks"}
-1. What scientific computing is; Python as a calculator; errors
-2. Conditions, loops and functions
-3. Arrays and plotting
+1. What scientific computing is; Python as a calculator; types and containers; errors
+2. Conditions, loops, functions and lambda functions
+3. Arrays (making, indexing, types and views) and plotting
 4. Floating point; time and memory
 :::
 
@@ -161,6 +163,62 @@ for value in [7, 7.0, "7", True, [7, 7]]:
     print(repr(value), type(value).__name__, value * 2)
 ```
 
+### Types and conversions {#types}
+
+The types you will use most are `int` (whole numbers), `float` (numbers with a decimal point), `complex`, `bool` (`True` or `False`, the result of a comparison), `str` (text) and `None` (no value). Python integers are exact and can be as large as memory allows. Floats carry about 16 significant digits, as the [floating-point section](#floating-point) explains.
+
+```{.python .live}
+print(type(3).__name__, type(3.0).__name__, type(3 + 4j).__name__, type(3 > 2).__name__, type("3").__name__, type(None).__name__)
+print(2**100)                     # an exact integer, 31 digits long
+print(7 / 2, 7 // 2, 6 / 2)       # / always gives a float, even when it divides evenly
+print(int("42") + 1, float("2.5") * 2, str(3.0) + " m")   # convert between types
+print(int(3.7), int(-3.7))        # int() drops the fraction: it rounds toward zero
+print(round(2.5), round(3.5))     # a half goes to the even neighbor
+print(True + True, 3 * (2 > 1))   # in arithmetic, True counts as 1 and False as 0
+```
+
+Two of these surprise people. `int(-3.7)` is $-3$, not $-4$: it rounds toward zero, while `//` rounds down (`-7 // 2` is $-4$). And `round(2.5)` is $2$, because Python rounds a half to the even neighbor, so that rounding many halves does not push a total up.
+
+Python does not convert between text and numbers on its own. This box stops with a runtime error:
+
+```{.python .live .error}
+width = 20
+print("width: " + width + " cm")
+```
+
+::: {.callout .tip collapse="true" title="Hint"}
+`+` joins two strings or adds two numbers, but it cannot mix them. Use `str(width)`, or better, an f-string: `print(f"width: {width} cm")`.
+:::
+
+### Containers {#containers}
+
+A **list** holds values in order and can grow. A **tuple** is a fixed group, such as a point, or the several results that a function returns. A **dictionary** (`dict`) looks values up by name, which makes it a good place for the parameters of a model.
+
+```{.python .live}
+masses = [1.2, 0.8, 2.5]               # a list (kg)
+masses.append(1.0)                     # add an entry at the end
+print(masses, len(masses), masses[0], masses[-1])
+
+point = (3.0, 4.0)                     # a tuple
+px, py = point                         # unpacking gives each entry a name
+print("distance from the origin:", (px**2 + py**2) ** 0.5)
+
+params = {"k": 0.045, "T_room": 22.0}  # a dictionary
+print(params["k"], list(params))       # look up by name; the names
+```
+
+A name is a label on a value, not a box that holds a copy of it. After `alias = masses`, both names refer to the **same** list, so a change through one shows through the other. To get an independent list, copy it:
+
+```{.python .live}
+alias = masses              # a second name for the same list
+backup = masses.copy()      # a new list with the same entries
+alias.append(9.9)
+print("masses:", masses)
+print("backup:", backup)
+```
+
+The same rule holds for arrays, and it is the reason for the `double_in_place` example under [Functions](#functions) below. [Appendix B.5](G-coding.html#python) has more on containers, including list comprehensions.
+
 ### Three kinds of errors
 
 | Kind | What happens | Example |
@@ -289,6 +347,50 @@ tabulate(np.cos, [0, 0.5, 1.0])
 tabulate(lambda x: x**2 - 2, [1.0, 1.4, 1.5])    # lambda makes a short unnamed function
 ```
 
+### Lambda functions {#lambda}
+
+`lambda arguments: expression` makes a function whose body is a single expression, and returns its value. These two definitions make the same function:
+
+```{.python .live}
+def square(x):
+    return x**2
+
+square_too = lambda x: x**2
+print(square(3), square_too(3))
+
+hypotenuse = lambda a, b: (a**2 + b**2) ** 0.5      # several arguments
+power = lambda x, p=2: x**p                         # a default value
+print(hypotenuse(3, 4), power(3), power(3, 3))
+```
+
+Lambdas are most useful where a tool asks for a function. `sorted` takes a `key` function that says what to sort by:
+
+```{.python .live}
+metals = [("copper", 8.96), ("aluminum", 2.70), ("lead", 11.34), ("iron", 7.87)]   # density, g/cm³
+print(sorted(metals, key=lambda m: m[1]))           # lightest first
+print(max(metals, key=lambda m: m[1])[0])           # the densest
+```
+
+Most methods in this course work on a function of **one** variable, while a model usually has parameters too. A lambda fixes the parameters and leaves one variable free. The `cooling(t, k)` function from the [coffee example](#coffee) becomes a function of $t$ alone:
+
+```{.python .live}
+cup = lambda t: cooling(t, 0.045)                   # k fixed at 0.045 per minute
+tabulate(cup, [0, 10, 20, 30])
+```
+
+A lambda looks up the names it uses when it is **called**, not when it is made. If a parameter changes in between, the function changes with it:
+
+```{.python .live}
+rate = 0.1
+decay = lambda t: np.exp(-rate * t)
+rate = 0.5                                          # changed after decay was made
+print(decay(1.0), np.exp(-0.1), np.exp(-0.5))       # decay used rate = 0.5
+```
+
+This is a semantic error waiting to happen when you build several functions in a loop. Pass the parameter as an argument instead, or fix it with a default value: `lambda t, rate=rate: np.exp(-rate * t)` keeps the value that `rate` had when the lambda was made.
+
+Use a lambda for a short formula that you pass to another function. Use `def` when the function needs more than one line, a docstring, or a test of its own.
+
 Names created inside a function are **local**: they disappear when it returns. Lists and arrays are different, because a function receives the original object and not a copy:
 
 ```{.python .live}
@@ -320,6 +422,51 @@ print(x[x > 0.5])                  # only the entries that satisfy a condition
 
 Indexing starts at 0, and a slice `x[a:b]` includes `a` but not `b`.
 
+### Making arrays {#making-arrays}
+
+```{.python .live}
+print(np.zeros(3), np.ones((2, 2)))
+print(np.arange(0, 10, 3))         # start, stop, step: the stop is excluded
+print(np.linspace(0, 1, 5))        # a number of points: both ends included
+print(np.arange(6).reshape(2, 3))  # the same six numbers as 2 rows and 3 columns
+
+r = np.array([0.5, 2.0, 1.5, 3.2, 0.7])
+print(r.min(), r.max(), r.argmax(), r.mean())   # argmax is the POSITION of the largest
+print(np.sqrt(r))                  # NumPy functions act on every entry
+```
+
+Use `linspace` when you know how many points you want, and `arange` for whole numbers. Functions from the `math` module take one number at a time, so `math.sin` fails on an array; use `np.sin`.
+
+### An array has one type {#dtype}
+
+Every entry of an array has the same type, its `dtype`. Putting a fraction into an integer array drops the fraction without any warning:
+
+```{.python .live}
+counts = np.array([1, 2, 3])       # integers, so the dtype is an integer type
+counts[0] = 0.9
+print(counts, counts.dtype)        # 0.9 became 0
+
+values = np.array([1.0, 2.0, 3.0]) # write 1.0, not 1, or use np.zeros
+values[0] = 0.9
+print(values, values.dtype)
+```
+
+A slice of a list is a new list, but a slice of an array is a **view**: another way of looking at the same numbers. Changing the view changes the original:
+
+```{.python .live}
+y = np.array([1.0, 2.0, 3.0, 4.0])
+front = y[:2]                      # a view of the first two entries
+front[0] = 100.0
+print("array:", y)
+
+lst = [1.0, 2.0, 3.0, 4.0]
+part = lst[:2]                     # a copy
+part[0] = 100.0
+print("list: ", lst)
+```
+
+Use `y[:2].copy()` when you want an independent piece. [Appendix B.5](G-coding.html#numpy) has more on making, indexing and masking arrays.
+
 A two-dimensional array is a matrix. Its **shape** is (rows, columns), and an **axis** is the direction that an operation collapses:
 
 ```{.python .live}
@@ -328,6 +475,7 @@ A = np.array([[1.0, 2.0, 3.0],
 v = np.array([1.0, 0.0, -1.0])
 
 print("shape:", A.shape)
+print("entry (1, 2):", A[1, 2], "  first column:", A[:, 0], "  second row:", A[1])
 print("column sums:", A.sum(axis=0), "  row sums:", A.sum(axis=1))
 print("A * v  (entry by entry):\n", A * v)
 print("A @ v  (matrix times vector):", A @ v)
@@ -336,6 +484,28 @@ print("A @ v  (matrix times vector):", A @ v)
 ![An axis is the direction that disappears. Summing along axis 0 collapses the rows and gives one number per column.](fig:axes)
 
 `A * v` works although the shapes differ, because NumPy **broadcasts** the smaller array across the larger one. This is convenient, and it is also a common source of semantic errors. Check shapes when a result surprises you.
+
+::: {.callout .quiz title="Check yourself"}
+Predict what each line prints, then run it to check.
+
+1. `print(7 // 2 * 2.0)`
+2. `print(int(-2.5))`
+3. `a = [1, 2]; b = a; b.append(3); print(a)`
+4. `print(np.arange(1, 2, 0.25))`
+5. `g = lambda x, y=2: x**y; print(g(3))`
+6. `v = np.array([2, 4, 6]); v[1] = 4.5; print(v)`
+
+<details><summary>Answers</summary>
+
+1. `6.0`. `7 // 2` is the integer `3`, and multiplying by a float gives a float.
+2. `-2`. `int()` rounds toward zero.
+3. `[1, 2, 3]`. `b` is a second name for the same list.
+4. `[1.   1.25 1.5  1.75]`. The stop, `2`, is excluded.
+5. `9`. `y` takes its default value, 2.
+6. `[2 4 6]`. The array holds integers, so `4.5` becomes `4`.
+
+</details>
+:::
 
 ## Plotting
 
@@ -808,6 +978,9 @@ The rule [[eq:rounding]] is the starting point of **backward error analysis**, w
 | Idea | Remember |
 |:---|:---|
 | Framework | model + data + verification; hold back data to validate |
+| Types | `/` always gives a float; `int()` drops the fraction; an array keeps one `dtype` |
+| Names | `b = a` is a second name for the same list or array; `.copy()` makes a new one; an array slice is a view |
+| Functions | `def` for anything with a name and a docstring; `lambda` for a short formula passed to another function |
 | Floating point | about 16 digits, relative; watch for cancellation |
 | Time | count operations; the slope on a log–log plot is the exponent |
 | Memory | 8 bytes per double; $8n^2$ bytes for a matrix |

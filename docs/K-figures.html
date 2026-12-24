@@ -35,6 +35,8 @@
 <li><a href="08-odes.html">8  Solving Differential Equations</a></li>
 <li><a href="09-dynamics.html">9  Oscillations, Chaos and Neurons</a></li>
 <li><a href="10-markov.html">10  Markov Chains and Probability</a></li>
+</ul><p class="group">Part IV: Conclusions</p><ul>
+<li><a href="11-conclusions.html">11  Conclusions</a></li>
 </ul><p class="group">Assignments</p><ul>
 <li><a href="assignment-rubric.html">Assignment Rubric</a></li>
 <li><a href="assignment-0.html">Assignment 0</a></li>
@@ -1008,6 +1010,142 @@ fit, test = days[:3 * 365], days[3 * 365:]; cnt = np.zeros((2, 2)); np.add.at(cn
 edges = np.flatnonzero(np.diff(np.r_[-1, test, -1])); runs = np.diff(edges); vals = np.r_[-1, test][edges[:-1] + 1]; keep = vals == 0; keep[0] = keep[-1] = False; dry = runs[keep]
 fig, ax = panels(1, w=5.8, h=3.2); s_ = np.arange(1, 16); ax.bar(s_, [np.mean(dry == k) for k in s_], color=LINE, label=f&quot;held-out year ({dry.size} spells)&quot;); ax.plot(s_, Ph[0, 0]**(s_ - 1) * (1 - Ph[0, 0]), &quot;o-&quot;, color=BLUE, ms=5, label=f&quot;geometric, $\\hat P_{{00}} = {Ph[0, 0]:.3f}$&quot;)
 ax.set_xlabel(&quot;length of dry spell (days)&quot;); ax.set_ylabel(&quot;fraction of spells&quot;); ax.legend(fontsize=9); save(&quot;dry-spells&quot;); print(&quot;weather&quot;, Ph, dry.mean(), dry.size)</code></pre>
+<h3 id="ch11">Chapter 11: <code>ch11.py</code></h3>
+<pre class="python"><code>from common import *
+
+# Flow charts for Chapter 11. Blue boxes are steps, orange boxes are questions, green boxes are checks.
+KIND = {&quot;step&quot;: &quot;#dceafb&quot;, &quot;ask&quot;: &quot;#fde6d9&quot;, &quot;check&quot;: &quot;#d9f4ee&quot;}
+
+
+def edge_point(c, size, toward):
+    &quot;&quot;&quot;Where the line from the center c toward the point `toward` leaves a box of the given size.&quot;&quot;&quot;
+    (x, y), (w, h) = c, size
+    dx, dy = toward[0] - x, toward[1] - y
+    t = min(w / 2 / abs(dx) if dx else np.inf, h / 2 / abs(dy) if dy else np.inf)
+    return x + t * dx, y + t * dy
+
+
+def chart(name, nodes, edges, width=7.4, xlim=(0, 10), ylim=(0, 10), scale=0.42):
+    &quot;&quot;&quot;nodes: key -&gt; (x, y, text, kind, w, h[, section]); edges: (from, to, label[, via points, or &quot;down&quot;, x]).&quot;&quot;&quot;
+    size, S = {}, 1.35            # S stretches the layout vertically to make room for the section references
+    nodes = {k: (v[0], v[1] * S, *v[2:]) for k, v in nodes.items()}
+    edges = [(*e[:3], [(x, y * S) for x, y in e[3]]) if len(e) &gt; 3 and e[3] != &quot;down&quot; else e for e in edges]
+    ylim = (ylim[0] * S, ylim[1] * S)
+    fig, ax = panels(1, w=width, h=(ylim[1] - ylim[0]) * scale); clean(ax); ax.set_xlim(*xlim); ax.set_ylim(*ylim)
+    for k, (x, y, text, kind, w, h, *ref) in nodes.items():
+        if ref:
+            h += 0.42
+            box(ax, x, y, &quot;&quot;, w, h, fc=KIND[kind])
+            ax.text(x, y + 0.2, text, ha=&quot;center&quot;, va=&quot;center&quot;, fontsize=9.5, color=INK)
+            ax.text(x, y - h / 2 + 0.2, ref[0], ha=&quot;center&quot;, va=&quot;center&quot;, fontsize=8, color=MUTED, style=&quot;italic&quot;)
+        else:
+            box(ax, x, y, text, w, h, fc=KIND[kind], fontsize=9.5)
+        size[k] = (w, h)
+    for a, b, label, *via in edges:
+        pa, pb = nodes[a][:2], nodes[b][:2]
+        if via and via[0] == &quot;down&quot;:       # straight down at x = via[1], from the bottom of a to the top of b
+            x = via[1]
+            path = [(x, pa[1] - size[a][1] / 2), (x, pb[1] + size[b][1] / 2)]
+        else:
+            pts = via[0] if via else []
+            start = edge_point(pa, size[a], pts[0] if pts else pb)
+            end = edge_point(pb, size[b], pts[-1] if pts else pa)
+            path = [start, *pts, end]
+        for p, q in zip(path[:-2], path[1:-1]):
+            ax.plot([p[0], q[0]], [p[1], q[1]], color=MUTED, lw=1.5)
+        arrow(ax, path[-2], path[-1])
+        if label:
+            p, q = path[0], path[1]
+            left = q[0] &lt; p[0] - 0.05
+            if abs(q[1] - p[1]) &lt; 0.05:     # a horizontal arrow: the label goes above it
+                ax.text((p[0] + q[0]) / 2, p[1] + 0.12, label, fontsize=9, color=INK, style=&quot;italic&quot;, ha=&quot;center&quot;, va=&quot;bottom&quot;)
+                continue
+            ax.text((p[0] + q[0]) / 2 + (-0.15 if left else 0.15), (p[1] + q[1]) / 2 + 0.05, label, fontsize=9, color=INK,
+                    style=&quot;italic&quot;, ha=&quot;right&quot; if left else &quot;left&quot;, va=&quot;center&quot;)
+    save(name)
+
+
+# 1. From a question to an answer
+chart(&quot;approach&quot;, {
+    &quot;q&quot;: (5, 9.3, &quot;A scientific question&quot;, &quot;step&quot;, 3.0, 0.7),
+    &quot;kind&quot;: (5, 8.1, &quot;Is it model-driven, data-driven, or both?&quot;, &quot;ask&quot;, 4.6, 0.7),
+    &quot;model&quot;: (2.4, 6.8, &quot;Write the equations\nof the mechanism&quot;, &quot;step&quot;, 3.4, 0.9, &quot;Ch. 1: the coffee example&quot;),
+    &quot;data&quot;: (7.6, 6.8, &quot;Plot the data first;\nhold some back&quot;, &quot;step&quot;, 3.4, 0.9, &quot;Ch. 3: filling in the census&quot;),
+    &quot;method&quot;: (5, 5.4, &quot;Choose a method; test it on a\nproblem with a known answer&quot;, &quot;step&quot;, 4.6, 0.9, &quot;Ch. 7: test the method before trusting it&quot;),
+    &quot;run&quot;: (5, 4.1, &quot;Run it; vary the step, the tolerance\nand the data used&quot;, &quot;step&quot;, 4.6, 0.9, &quot;Ch. 8: verify: measure the order&quot;),
+    &quot;conv&quot;: (5, 2.8, &quot;Does it converge, and match\nthe data held back?&quot;, &quot;ask&quot;, 4.6, 0.9, &quot;Ch. 8: validate a prediction&quot;),
+    &quot;report&quot;: (5, 1.4, &quot;Report the answer with its uncertainty&quot;, &quot;check&quot;, 4.8, 0.7, &quot;Ch. 3: is the trend real?&quot;),
+}, [(&quot;q&quot;, &quot;kind&quot;, &quot;&quot;), (&quot;kind&quot;, &quot;model&quot;, &quot;model&quot;), (&quot;kind&quot;, &quot;data&quot;, &quot;data&quot;), (&quot;model&quot;, &quot;method&quot;, &quot;&quot;), (&quot;data&quot;, &quot;method&quot;, &quot;&quot;),
+    (&quot;method&quot;, &quot;run&quot;, &quot;&quot;), (&quot;run&quot;, &quot;conv&quot;, &quot;&quot;), (&quot;conv&quot;, &quot;report&quot;, &quot;yes&quot;),
+    (&quot;conv&quot;, &quot;method&quot;, &quot;no&quot;, [(7.3, 2.8), (9.0, 2.8), (9.0, 5.4)])], ylim=(0.8, 9.8))
+
+# 2. Solving f(x) = 0
+chart(&quot;roots-chart&quot;, {
+    &quot;start&quot;: (5, 9.2, &quot;Solve $f(x) = 0$&quot;, &quot;step&quot;, 2.8, 0.7),
+    &quot;sys&quot;: (5, 8.0, &quot;One equation, or a system?&quot;, &quot;ask&quot;, 4.0, 0.7),
+    &quot;newton-sys&quot;: (8.0, 6.6, &quot;Newton&#39;s method for systems:\nthe Jacobian, a good start&quot;, &quot;step&quot;, 3.6, 0.9, &quot;Ch. 2: systems of equations&quot;),
+    &quot;bracket&quot;: (3.2, 6.6, &quot;Can you find a sign change?&quot;, &quot;ask&quot;, 3.9, 0.7),
+    &quot;brent&quot;: (1.8, 5.0, &quot;Bracket it:\nbisection or brentq&quot;, &quot;step&quot;, 3.0, 0.9, &quot;Ch. 2: bisection; Brent&quot;),
+    &quot;newton&quot;: (5.6, 5.0, &quot;Newton or secant from a\ngood guess; limit the steps&quot;, &quot;step&quot;, 3.6, 0.9, &quot;Ch. 2: Newton; secant&quot;),
+    &quot;check&quot;: (5, 3.3, &quot;Check: the residual is small AND the steps shrink\nat the expected order; the root&#39;s condition is $1/|f&#39;|$&quot;, &quot;check&quot;, 7.6, 0.9, &quot;Ch. 2: verify: how fast does it converge?&quot;),
+}, [(&quot;start&quot;, &quot;sys&quot;, &quot;&quot;), (&quot;sys&quot;, &quot;newton-sys&quot;, &quot;system&quot;), (&quot;sys&quot;, &quot;bracket&quot;, &quot;one&quot;), (&quot;bracket&quot;, &quot;brent&quot;, &quot;yes&quot;),
+    (&quot;bracket&quot;, &quot;newton&quot;, &quot;no&quot;), (&quot;brent&quot;, &quot;check&quot;, &quot;&quot;), (&quot;newton&quot;, &quot;check&quot;, &quot;&quot;), (&quot;newton-sys&quot;, &quot;check&quot;, &quot;&quot;, &quot;down&quot;, 8.0)], ylim=(2.6, 9.7))
+
+# 3. Linear systems and least squares
+chart(&quot;linear-chart&quot;, {
+    &quot;start&quot;: (5, 9.2, &quot;Solve $A\\mathbf{x} = \\mathbf{b}$&quot;, &quot;step&quot;, 2.8, 0.7),
+    &quot;over&quot;: (5, 8.0, &quot;More equations than unknowns?&quot;, &quot;ask&quot;, 4.4, 0.7),
+    &quot;ls&quot;: (8.1, 6.6, &quot;Least squares by QR (lstsq),\nnot the normal equations&quot;, &quot;step&quot;, 3.6, 0.9, &quot;Ch. 6: least squares with QR&quot;),
+    &quot;sparse&quot;: (3.0, 6.6, &quot;Large, and mostly zeros?&quot;, &quot;ask&quot;, 3.7, 0.7),
+    &quot;sp&quot;: (1.6, 5.0, &quot;Sparse storage; spsolve\nor an iterative method&quot;, &quot;step&quot;, 3.0, 0.9, &quot;Ch. 5: sparse; iterative&quot;),
+    &quot;lu&quot;: (5.2, 5.0, &quot;LU with pivoting:\nnp.linalg.solve&quot;, &quot;step&quot;, 3.0, 0.9, &quot;Ch. 5: LU; pivoting&quot;),
+    &quot;check&quot;: (5, 3.3, &quot;Check: residual, and condition number $\\kappa$; expect to lose\nabout $\\log_{10}\\kappa$ digits; if $\\kappa$ is huge, regularize or use the SVD&quot;, &quot;check&quot;, 8.4, 0.9, &quot;Ch. 5: conditioning; Ch. 6: the SVD&quot;),
+}, [(&quot;start&quot;, &quot;over&quot;, &quot;&quot;), (&quot;over&quot;, &quot;ls&quot;, &quot;yes&quot;), (&quot;over&quot;, &quot;sparse&quot;, &quot;no&quot;), (&quot;sparse&quot;, &quot;sp&quot;, &quot;yes&quot;), (&quot;sparse&quot;, &quot;lu&quot;, &quot;no&quot;),
+    (&quot;sp&quot;, &quot;check&quot;, &quot;&quot;), (&quot;lu&quot;, &quot;check&quot;, &quot;&quot;), (&quot;ls&quot;, &quot;check&quot;, &quot;&quot;, &quot;down&quot;, 8.1)], ylim=(2.6, 9.7))
+
+# 4. Integrals and derivatives
+chart(&quot;calculus-chart&quot;, {
+    &quot;int&quot;: (2.6, 9.3, &quot;Integrate&quot;, &quot;step&quot;, 2.4, 0.7),
+    &quot;dim&quot;: (2.6, 8.2, &quot;Several dimensions?&quot;, &quot;ask&quot;, 3.0, 0.7),
+    &quot;mc&quot;: (1.2, 6.8, &quot;Monte Carlo, with\na standard error&quot;, &quot;step&quot;, 2.3, 0.9, &quot;Ch. 4: Monte Carlo&quot;),
+    &quot;form&quot;: (3.8, 6.8, &quot;A formula you\ncan evaluate?&quot;, &quot;ask&quot;, 2.4, 0.9),
+    &quot;quad&quot;: (1.8, 5.3, &quot;quad, Gauss\nor Romberg&quot;, &quot;step&quot;, 2.2, 0.9, &quot;Ch. 4: Gauss; Romberg&quot;),
+    &quot;samp&quot;: (4.1, 5.3, &quot;Trapezoid or\nSimpson on samples&quot;, &quot;step&quot;, 2.2, 0.9, &quot;Ch. 4: measurements&quot;),
+    &quot;check1&quot;: (2.6, 3.8, &quot;Check: halve $h$, or double the samples;\nthe change shrinks at the expected rate&quot;, &quot;check&quot;, 4.9, 0.9, &quot;Ch. 4: Richardson extrapolation&quot;),
+    &quot;der&quot;: (7.6, 9.3, &quot;Differentiate&quot;, &quot;step&quot;, 2.4, 0.7),
+    &quot;derq&quot;: (7.6, 8.2, &quot;A formula, or noisy data?&quot;, &quot;ask&quot;, 3.6, 0.7),
+    &quot;fd&quot;: (6.45, 6.5, &quot;Formula: central\ndifference near the\nbest $h$, or SymPy&quot;, &quot;step&quot;, 2.25, 1.2, &quot;Ch. 4: Taylor; SymPy&quot;),
+    &quot;noisy&quot;: (8.8, 6.5, &quot;Noisy data: fit or\nsmooth first, then\ndifferentiate&quot;, &quot;step&quot;, 2.25, 1.2, &quot;Ch. 4: measurements&quot;),
+    &quot;check2&quot;: (7.6, 4.6, &quot;Check: halve $h$; too small\nan $h$ amplifies rounding&quot;, &quot;check&quot;, 4.0, 0.9, &quot;Ch. 4: smaller is not always better&quot;),
+}, [(&quot;int&quot;, &quot;dim&quot;, &quot;&quot;), (&quot;dim&quot;, &quot;mc&quot;, &quot;yes&quot;), (&quot;dim&quot;, &quot;form&quot;, &quot;no&quot;), (&quot;form&quot;, &quot;quad&quot;, &quot;yes&quot;), (&quot;form&quot;, &quot;samp&quot;, &quot;no: data&quot;),
+    (&quot;quad&quot;, &quot;check1&quot;, &quot;&quot;), (&quot;samp&quot;, &quot;check1&quot;, &quot;&quot;), (&quot;mc&quot;, &quot;check1&quot;, &quot;&quot;, &quot;down&quot;, 0.5),
+    (&quot;der&quot;, &quot;derq&quot;, &quot;&quot;), (&quot;derq&quot;, &quot;fd&quot;, &quot;formula&quot;), (&quot;derq&quot;, &quot;noisy&quot;, &quot;data&quot;), (&quot;fd&quot;, &quot;check2&quot;, &quot;&quot;), (&quot;noisy&quot;, &quot;check2&quot;, &quot;&quot;)],
+    xlim=(0, 10), ylim=(3.2, 9.8))
+
+# 5. Differential equations
+chart(&quot;odes-chart&quot;, {
+    &quot;start&quot;: (5, 9.2, &quot;A differential equation&quot;, &quot;step&quot;, 3.4, 0.7),
+    &quot;when&quot;: (5, 8.0, &quot;Conditions at one time, or at two ends?&quot;, &quot;ask&quot;, 5.2, 0.7),
+    &quot;bvp&quot;: (8.1, 6.4, &quot;Boundary values:\nfinite differences,\na linear system&quot;, &quot;step&quot;, 3.0, 1.2, &quot;Ch. 8: boundary value problems&quot;),
+    &quot;stiff&quot;: (3.3, 6.5, &quot;Stiff? (fast decay, tiny\nsteps, a slow solver)&quot;, &quot;ask&quot;, 3.6, 0.9),
+    &quot;rk&quot;: (1.8, 4.9, &quot;solve_ivp (RK45),\nrtol and atol set&quot;, &quot;step&quot;, 3.0, 0.9, &quot;Ch. 8: using solve_ivp&quot;),
+    &quot;implicit&quot;: (5.2, 4.9, &quot;solve_ivp with\nRadau or BDF&quot;, &quot;step&quot;, 2.8, 0.9, &quot;Ch. 8: stiff problems&quot;),
+    &quot;check&quot;: (5, 3.3, &quot;Check: tighten the tolerance or halve the step; does the answer\nchange? Is what should be conserved conserved?&quot;, &quot;check&quot;, 8.4, 0.9, &quot;Ch. 8: verify: measure the order&quot;),
+}, [(&quot;start&quot;, &quot;when&quot;, &quot;&quot;), (&quot;when&quot;, &quot;bvp&quot;, &quot;two ends&quot;), (&quot;when&quot;, &quot;stiff&quot;, &quot;one time&quot;), (&quot;stiff&quot;, &quot;rk&quot;, &quot;no&quot;), (&quot;stiff&quot;, &quot;implicit&quot;, &quot;yes&quot;),
+    (&quot;rk&quot;, &quot;check&quot;, &quot;&quot;), (&quot;implicit&quot;, &quot;check&quot;, &quot;&quot;), (&quot;bvp&quot;, &quot;check&quot;, &quot;&quot;, &quot;down&quot;, 8.1)], ylim=(2.6, 9.7))
+
+# 6. When the answer looks wrong
+chart(&quot;wrong-chart&quot;, {
+    &quot;runs&quot;: (3.4, 9.2, &quot;Does the code run?&quot;, &quot;ask&quot;, 3.4, 0.7),
+    &quot;err&quot;: (8.0, 9.2, &quot;Read the last line\nof the error first&quot;, &quot;step&quot;, 3.2, 0.9, &quot;Ch. 1: three kinds of errors&quot;),
+    &quot;test&quot;: (3.4, 7.7, &quot;Does it pass a test with\na known answer?&quot;, &quot;ask&quot;, 4.0, 0.9),
+    &quot;bug&quot;: (8.0, 7.7, &quot;A bug: print shapes, types\nand intermediate values&quot;, &quot;step&quot;, 3.6, 0.9, &quot;App. B.7: debugging&quot;),
+    &quot;order&quot;: (3.4, 6.1, &quot;Does the error shrink with $h$\nor the tolerance, at the right order?&quot;, &quot;ask&quot;, 5.0, 0.9),
+    &quot;method&quot;: (8.0, 6.1, &quot;The method: rounding\n(the V-curve) or stiffness&quot;, &quot;step&quot;, 3.4, 0.9, &quot;Ch. 4: V-curve; Ch. 8: stiff&quot;),
+    &quot;cond&quot;: (3.4, 4.5, &quot;Is the problem ill-conditioned?\nAre the units and the data right?&quot;, &quot;ask&quot;, 5.0, 0.9, &quot;Ch. 5: conditioning&quot;),
+    &quot;model&quot;: (3.4, 3.0, &quot;Question the model and the data,\nnot only the code&quot;, &quot;check&quot;, 5.0, 0.9, &quot;Ch. 8: validate a prediction&quot;),
+}, [(&quot;runs&quot;, &quot;err&quot;, &quot;no&quot;), (&quot;runs&quot;, &quot;test&quot;, &quot;yes&quot;), (&quot;test&quot;, &quot;bug&quot;, &quot;no&quot;), (&quot;test&quot;, &quot;order&quot;, &quot;yes&quot;), (&quot;order&quot;, &quot;method&quot;, &quot;no&quot;),
+    (&quot;order&quot;, &quot;cond&quot;, &quot;yes&quot;), (&quot;cond&quot;, &quot;model&quot;, &quot;&quot;)], ylim=(2.4, 9.8))</code></pre>
 <h3 id="appA">Appendix A.1: <code>appA.py</code></h3>
 <p>Makes <a href="A-calculus.html#fig-mvt">Figure A.1.1</a> and <a href="A-calculus.html#fig-taylor">Figure A.1.2</a>.</p>
 <pre class="python"><code>from common import *
@@ -1176,6 +1314,7 @@ save(&quot;git-branches&quot;)</code></pre>
 <li><a href="#ch08" id="toc-ch08">Chapter 8: <code>ch08.py</code></a></li>
 <li><a href="#ch09" id="toc-ch09">Chapter 9: <code>ch09.py</code></a></li>
 <li><a href="#ch10" id="toc-ch10">Chapter 10: <code>ch10.py</code></a></li>
+<li><a href="#ch11" id="toc-ch11">Chapter 11: <code>ch11.py</code></a></li>
 <li><a href="#appA" id="toc-appA">Appendix A.1: <code>appA.py</code></a></li>
 <li><a href="#appB" id="toc-appB">Appendix A.2: <code>appB.py</code></a></li>
 <li><a href="#appC" id="toc-appC">Appendix A.3: <code>appC.py</code></a></li>

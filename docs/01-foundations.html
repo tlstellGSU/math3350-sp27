@@ -36,6 +36,8 @@
 <li><a href="08-odes.html">8  Solving Differential Equations</a></li>
 <li><a href="09-dynamics.html">9  Oscillations, Chaos and Neurons</a></li>
 <li><a href="10-markov.html">10  Markov Chains and Probability</a></li>
+</ul><p class="group">Part IV: Conclusions</p><ul>
+<li><a href="11-conclusions.html">11  Conclusions</a></li>
 </ul><p class="group">Assignments</p><ul>
 <li><a href="assignment-rubric.html">Assignment Rubric</a></li>
 <li><a href="assignment-0.html">Assignment 0</a></li>
@@ -85,6 +87,8 @@
 <div class="callout objectives"><p class="callout-title">Learning objectives</p><ul>
 <li>Describe a scientific question as a model-driven task, a data-driven task, or both, and say how you would verify the answer.</li>
 <li>Write Python with variables, loops, conditions, functions and NumPy arrays, and make labelled plots.</li>
+<li>Predict the type of a Python value, convert between types, and choose a list, tuple, dictionary or array for a job.</li>
+<li>Write a short function as a lambda, and pass functions to other functions.</li>
 <li>Explain how floating-point numbers are stored, and predict when they will mislead you.</li>
 <li>Estimate how the time and memory a program needs grow with the size of the problem.</li>
 </ul>
@@ -100,9 +104,9 @@
 <p>If any of these is unfamiliar, read that section first. <a href="M-readiness.html">Appendix C.1</a> has a short self-check.</p>
 </div>
 <div class="callout plan"><p class="callout-title">Two weeks</p><ol type="1">
-<li>What scientific computing is; Python as a calculator; errors</li>
-<li>Conditions, loops and functions</li>
-<li>Arrays and plotting</li>
+<li>What scientific computing is; Python as a calculator; types and containers; errors</li>
+<li>Conditions, loops, functions and lambda functions</li>
+<li>Arrays (making, indexing, types and views) and plotting</li>
 <li>Floating point; time and memory</li>
 </ol>
 </div>
@@ -255,6 +259,52 @@ print(f&quot;n = {n}, area = {area}, diagonal = {(width**2 + height**2) ** 0.5:.
 True bool 2
 [7, 7] list [7, 7, 7, 7]
 </pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<h3 id="types">Types and conversions</h3>
+<p>The types you will use most are <code>int</code> (whole numbers), <code>float</code> (numbers with a decimal point), <code>complex</code>, <code>bool</code> (<code>True</code> or <code>False</code>, the result of a comparison), <code>str</code> (text) and <code>None</code> (no value). Python integers are exact and can be as large as memory allows. Floats carry about 16 significant digits, as the <a href="#floating-point">floating-point section</a> explains.</p>
+<pre class="python live"><code>print(type(3).__name__, type(3.0).__name__, type(3 + 4j).__name__, type(3 &gt; 2).__name__, type(&quot;3&quot;).__name__, type(None).__name__)
+print(2**100)                     # an exact integer, 31 digits long
+print(7 / 2, 7 // 2, 6 / 2)       # / always gives a float, even when it divides evenly
+print(int(&quot;42&quot;) + 1, float(&quot;2.5&quot;) * 2, str(3.0) + &quot; m&quot;)   # convert between types
+print(int(3.7), int(-3.7))        # int() drops the fraction: it rounds toward zero
+print(round(2.5), round(3.5))     # a half goes to the even neighbor
+print(True + True, 3 * (2 &gt; 1))   # in arithmetic, True counts as 1 and False as 0</code></pre><div class="saved"><pre>int float complex bool str NoneType
+1267650600228229401496703205376
+3.5 3 3.0
+43 5.0 3.0 m
+3 -3
+2 4
+2 3
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<p>Two of these surprise people. <code>int(-3.7)</code> is <span class="math inline">\(-3\)</span>, not <span class="math inline">\(-4\)</span>: it rounds toward zero, while <code>//</code> rounds down (<code>-7 // 2</code> is <span class="math inline">\(-4\)</span>). And <code>round(2.5)</code> is <span class="math inline">\(2\)</span>, because Python rounds a half to the even neighbor, so that rounding many halves does not push a total up.</p>
+<p>Python does not convert between text and numbers on its own. This box stops with a runtime error:</p>
+<pre class="python live error"><code>width = 20
+print(&quot;width: &quot; + width + &quot; cm&quot;)</code></pre>
+<details class="callout tip"><summary>Hint</summary><p><code>+</code> joins two strings or adds two numbers, but it cannot mix them. Use <code>str(width)</code>, or better, an f-string: <code>print(f"width: {width} cm")</code>.</p>
+</details>
+<h3 id="containers">Containers</h3>
+<p>A <strong>list</strong> holds values in order and can grow. A <strong>tuple</strong> is a fixed group, such as a point, or the several results that a function returns. A <strong>dictionary</strong> (<code>dict</code>) looks values up by name, which makes it a good place for the parameters of a model.</p>
+<pre class="python live"><code>masses = [1.2, 0.8, 2.5]               # a list (kg)
+masses.append(1.0)                     # add an entry at the end
+print(masses, len(masses), masses[0], masses[-1])
+
+point = (3.0, 4.0)                     # a tuple
+px, py = point                         # unpacking gives each entry a name
+print(&quot;distance from the origin:&quot;, (px**2 + py**2) ** 0.5)
+
+params = {&quot;k&quot;: 0.045, &quot;T_room&quot;: 22.0}  # a dictionary
+print(params[&quot;k&quot;], list(params))       # look up by name; the names</code></pre><div class="saved"><pre>[1.2, 0.8, 2.5, 1.0] 4 1.2 1.0
+distance from the origin: 5.0
+0.045 [&#x27;k&#x27;, &#x27;T_room&#x27;]
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<p>A name is a label on a value, not a box that holds a copy of it. After <code>alias = masses</code>, both names refer to the <strong>same</strong> list, so a change through one shows through the other. To get an independent list, copy it:</p>
+<pre class="python live"><code>alias = masses              # a second name for the same list
+backup = masses.copy()      # a new list with the same entries
+alias.append(9.9)
+print(&quot;masses:&quot;, masses)
+print(&quot;backup:&quot;, backup)</code></pre><div class="saved"><pre>masses: [1.2, 0.8, 2.5, 1.0, 9.9]
+backup: [1.2, 0.8, 2.5, 1.0]
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<p>The same rule holds for arrays, and it is the reason for the <code>double_in_place</code> example under <a href="#functions">Functions</a> below. <a href="G-coding.html#python">Appendix B.5</a> has more on containers, including list comprehensions.</p>
 <h3 id="three-kinds-of-errors">Three kinds of errors</h3>
 <div class="table"><table>
 <thead>
@@ -376,6 +426,40 @@ tabulate(lambda x: x**2 - 2, [1.0, 1.4, 1.5])    # lambda makes a short unnamed 
   1.40   -0.04000
   1.50    0.25000
 </pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<h3 id="lambda">Lambda functions</h3>
+<p><code>lambda arguments: expression</code> makes a function whose body is a single expression, and returns its value. These two definitions make the same function:</p>
+<pre class="python live"><code>def square(x):
+    return x**2
+
+square_too = lambda x: x**2
+print(square(3), square_too(3))
+
+hypotenuse = lambda a, b: (a**2 + b**2) ** 0.5      # several arguments
+power = lambda x, p=2: x**p                         # a default value
+print(hypotenuse(3, 4), power(3), power(3, 3))</code></pre><div class="saved"><pre>9 9
+5.0 9 27
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<p>Lambdas are most useful where a tool asks for a function. <code>sorted</code> takes a <code>key</code> function that says what to sort by:</p>
+<pre class="python live"><code>metals = [(&quot;copper&quot;, 8.96), (&quot;aluminum&quot;, 2.70), (&quot;lead&quot;, 11.34), (&quot;iron&quot;, 7.87)]   # density, g/cm³
+print(sorted(metals, key=lambda m: m[1]))           # lightest first
+print(max(metals, key=lambda m: m[1])[0])           # the densest</code></pre><div class="saved"><pre>[(&#x27;aluminum&#x27;, 2.7), (&#x27;iron&#x27;, 7.87), (&#x27;copper&#x27;, 8.96), (&#x27;lead&#x27;, 11.34)]
+lead
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<p>Most methods in this course work on a function of <strong>one</strong> variable, while a model usually has parameters too. A lambda fixes the parameters and leaves one variable free. The <code>cooling(t, k)</code> function from the <a href="#coffee">coffee example</a> becomes a function of <span class="math inline">\(t\)</span> alone:</p>
+<pre class="python live"><code>cup = lambda t: cooling(t, 0.045)                   # k fixed at 0.045 per minute
+tabulate(cup, [0, 10, 20, 30])</code></pre><div class="saved"><pre>  0.00   90.00000
+ 10.00   65.35871
+ 20.00   49.64674
+ 30.00   39.62834
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<p>A lambda looks up the names it uses when it is <strong>called</strong>, not when it is made. If a parameter changes in between, the function changes with it:</p>
+<pre class="python live"><code>rate = 0.1
+decay = lambda t: np.exp(-rate * t)
+rate = 0.5                                          # changed after decay was made
+print(decay(1.0), np.exp(-0.1), np.exp(-0.5))       # decay used rate = 0.5</code></pre><div class="saved"><pre>0.6065306597126334 0.9048374180359595 0.6065306597126334
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<p>This is a semantic error waiting to happen when you build several functions in a loop. Pass the parameter as an argument instead, or fix it with a default value: <code>lambda t, rate=rate: np.exp(-rate * t)</code> keeps the value that <code>rate</code> had when the lambda was made.</p>
+<p>Use a lambda for a short formula that you pass to another function. Use <code>def</code> when the function needs more than one line, a docstring, or a test of its own.</p>
 <p>Names created inside a function are <strong>local</strong>: they disappear when it returns. Lists and arrays are different, because a function receives the original object and not a copy:</p>
 <pre class="python live"><code>def double_in_place(x):
     x *= 2
@@ -405,15 +489,59 @@ print(x[x &gt; 0.5])                  # only the entries that satisfy a conditio
 <p><strong>Figure 1.2.</strong> Indexing. Counting starts at 0 from the left and at <span class="math inline">\(-1\)</span> from the right. A slice includes its start and excludes its end.</p>
 </div>
 <p>Indexing starts at 0, and a slice <code>x[a:b]</code> includes <code>a</code> but not <code>b</code>.</p>
+<h3 id="making-arrays">Making arrays</h3>
+<pre class="python live"><code>print(np.zeros(3), np.ones((2, 2)))
+print(np.arange(0, 10, 3))         # start, stop, step: the stop is excluded
+print(np.linspace(0, 1, 5))        # a number of points: both ends included
+print(np.arange(6).reshape(2, 3))  # the same six numbers as 2 rows and 3 columns
+
+r = np.array([0.5, 2.0, 1.5, 3.2, 0.7])
+print(r.min(), r.max(), r.argmax(), r.mean())   # argmax is the POSITION of the largest
+print(np.sqrt(r))                  # NumPy functions act on every entry</code></pre><div class="saved"><pre>[0. 0. 0.] [[1. 1.]
+ [1. 1.]]
+[0 3 6 9]
+[0.   0.25 0.5  0.75 1.  ]
+[[0 1 2]
+ [3 4 5]]
+0.5 3.2 3 1.58
+[0.70710678 1.41421356 1.22474487 1.78885438 0.83666003]
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<p>Use <code>linspace</code> when you know how many points you want, and <code>arange</code> for whole numbers. Functions from the <code>math</code> module take one number at a time, so <code>math.sin</code> fails on an array; use <code>np.sin</code>.</p>
+<h3 id="dtype">An array has one type</h3>
+<p>Every entry of an array has the same type, its <code>dtype</code>. Putting a fraction into an integer array drops the fraction without any warning:</p>
+<pre class="python live"><code>counts = np.array([1, 2, 3])       # integers, so the dtype is an integer type
+counts[0] = 0.9
+print(counts, counts.dtype)        # 0.9 became 0
+
+values = np.array([1.0, 2.0, 3.0]) # write 1.0, not 1, or use np.zeros
+values[0] = 0.9
+print(values, values.dtype)</code></pre><div class="saved"><pre>[0 2 3] int64
+[0.9 2.  3. ] float64
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<p>A slice of a list is a new list, but a slice of an array is a <strong>view</strong>: another way of looking at the same numbers. Changing the view changes the original:</p>
+<pre class="python live"><code>y = np.array([1.0, 2.0, 3.0, 4.0])
+front = y[:2]                      # a view of the first two entries
+front[0] = 100.0
+print(&quot;array:&quot;, y)
+
+lst = [1.0, 2.0, 3.0, 4.0]
+part = lst[:2]                     # a copy
+part[0] = 100.0
+print(&quot;list: &quot;, lst)</code></pre><div class="saved"><pre>array: [100.   2.   3.   4.]
+list:  [1.0, 2.0, 3.0, 4.0]
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<p>Use <code>y[:2].copy()</code> when you want an independent piece. <a href="G-coding.html#numpy">Appendix B.5</a> has more on making, indexing and masking arrays.</p>
 <p>A two-dimensional array is a matrix. Its <strong>shape</strong> is (rows, columns), and an <strong>axis</strong> is the direction that an operation collapses:</p>
 <pre class="python live"><code>A = np.array([[1.0, 2.0, 3.0],
               [4.0, 5.0, 6.0]])
 v = np.array([1.0, 0.0, -1.0])
 
 print(&quot;shape:&quot;, A.shape)
+print(&quot;entry (1, 2):&quot;, A[1, 2], &quot;  first column:&quot;, A[:, 0], &quot;  second row:&quot;, A[1])
 print(&quot;column sums:&quot;, A.sum(axis=0), &quot;  row sums:&quot;, A.sum(axis=1))
 print(&quot;A * v  (entry by entry):\n&quot;, A * v)
 print(&quot;A @ v  (matrix times vector):&quot;, A @ v)</code></pre><div class="saved"><pre>shape: (2, 3)
+entry (1, 2): 6.0   first column: [1. 4.]   second row: [4. 5. 6.]
 column sums: [5. 7. 9.]   row sums: [ 6. 15.]
 A * v  (entry by entry):
  [[ 1.  0. -3.]
@@ -425,6 +553,29 @@ A @ v  (matrix times vector): [-2. -2.]
 <p><strong>Figure 1.3.</strong> An axis is the direction that disappears. Summing along axis 0 collapses the rows and gives one number per column.</p>
 </div>
 <p><code>A * v</code> works although the shapes differ, because NumPy <strong>broadcasts</strong> the smaller array across the larger one. This is convenient, and it is also a common source of semantic errors. Check shapes when a result surprises you.</p>
+<div class="callout quiz"><p class="callout-title">Check yourself</p><p>Predict what each line prints, then run it to check.</p>
+<ol type="1">
+<li><code>print(7 // 2 * 2.0)</code></li>
+<li><code>print(int(-2.5))</code></li>
+<li><code>a = [1, 2]; b = a; b.append(3); print(a)</code></li>
+<li><code>print(np.arange(1, 2, 0.25))</code></li>
+<li><code>g = lambda x, y=2: x**y; print(g(3))</code></li>
+<li><code>v = np.array([2, 4, 6]); v[1] = 4.5; print(v)</code></li>
+</ol>
+<details>
+<summary>
+Answers
+</summary>
+<ol type="1">
+<li><code>6.0</code>. <code>7 // 2</code> is the integer <code>3</code>, and multiplying by a float gives a float.</li>
+<li><code>-2</code>. <code>int()</code> rounds toward zero.</li>
+<li><code>[1, 2, 3]</code>. <code>b</code> is a second name for the same list.</li>
+<li><code>[1.   1.25 1.5  1.75]</code>. The stop, <code>2</code>, is excluded.</li>
+<li><code>9</code>. <code>y</code> takes its default value, 2.</li>
+<li><code>[2 4 6]</code>. The array holds integers, so <code>4.5</code> becomes <code>4</code>.</li>
+</ol>
+</details>
+</div>
 <h2 id="plotting">Plotting</h2>
 <pre class="python live"><code>freq = 1.0   #@ slider 0.5 5 0.5
 x = np.linspace(0, 2 * np.pi, 400)
@@ -433,7 +584,7 @@ plt.figure()
 plt.plot(x, np.sin(freq * x), label=f&quot;sin({freq} x)&quot;)
 plt.plot(x, np.cos(freq * x), &quot;--&quot;, label=f&quot;cos({freq} x)&quot;)
 plt.xlabel(&quot;x&quot;); plt.ylabel(&quot;y&quot;)
-plt.legend(); plt.tight_layout(); plt.show()</code></pre><div class="saved"><img src="outputs/01-foundations-14-0.png" alt="Plot produced by the code above" loading="lazy"><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+plt.legend(); plt.tight_layout(); plt.show()</code></pre><div class="saved"><img src="outputs/01-foundations-25-0.png" alt="Plot produced by the code above" loading="lazy"><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
 <p>Every plot needs axis labels, with units when there are any, and a legend when there is more than one curve.</p>
 <p>The axis scale decides what you can see. A power law <span class="math inline">\(y = Cx^p\)</span> is a straight line of slope <span class="math inline">\(p\)</span> on a <strong>log–log</strong> plot, and an exponential <span class="math inline">\(y = Ce^{ax}\)</span> is a straight line on a <strong>semi-log</strong> plot:</p>
 <pre class="python live"><code>x = np.linspace(1, 100, 200)
@@ -443,7 +594,7 @@ for a, name in zip(ax, [&quot;linear&quot;, &quot;semilogy&quot;, &quot;loglog&q
     draw(x, x**3, label=&quot;$x^3$&quot;)
     draw(x, np.exp(x / 8), label=&quot;$e^{x/8}$&quot;)
     a.set_title(name); a.set_xlabel(&quot;x&quot;); a.legend()
-plt.tight_layout(); plt.show()</code></pre><div class="saved"><img src="outputs/01-foundations-15-0.png" alt="Plot produced by the code above" loading="lazy"><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+plt.tight_layout(); plt.show()</code></pre><div class="saved"><img src="outputs/01-foundations-26-0.png" alt="Plot produced by the code above" loading="lazy"><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
 <h2 id="floating-point">Floating-point numbers</h2>
 <p>A computer stores a real number in a fixed number of bits, so it can store only some of them. Python’s <code>float</code> is the IEEE 754 <strong>double precision</strong> format. Its 64 bits hold a sign, an exponent and a fraction:</p>
 <p><span class="math display">\[ x = \pm\,(1.b_1 b_2 \ldots b_{52})_2 \times 2^{e}, \qquad -1022 \le e \le 1023. \]</span></p>
@@ -811,8 +962,8 @@ plt.loglog(ns, loop, &quot;o-&quot;, label=&quot;Python loop&quot;)
 plt.loglog(ns, vect, &quot;s-&quot;, label=&quot;np.sum&quot;)
 plt.xlabel(&quot;n&quot;); plt.ylabel(&quot;seconds&quot;); plt.legend(); plt.tight_layout(); plt.show()
 print(f&quot;slope for the loop: {np.polyfit(np.log(ns), np.log(loop), 1)[0]:.2f} (theory: 1)&quot;)
-print(f&quot;speedup at n = {ns[-1]}: about {loop[-1] / vect[-1]:.0f} times&quot;)</code></pre><div class="saved"><img src="outputs/01-foundations-26-0.png" alt="Plot produced by the code above" loading="lazy"><pre>slope for the loop: 0.99 (theory: 1)
-speedup at n = 64000: about 167 times
+print(f&quot;speedup at n = {ns[-1]}: about {loop[-1] / vect[-1]:.0f} times&quot;)</code></pre><div class="saved"><img src="outputs/01-foundations-37-0.png" alt="Plot produced by the code above" loading="lazy"><pre>slope for the loop: 1.00 (theory: 1)
+speedup at n = 64000: about 163 times
 </pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
 <p>On a log–log plot, the slope is the exponent. Measured slopes are often below the theory for small <span class="math inline">\(n\)</span>, because fixed overhead hides the growth.</p>
 <h2 id="memory">Memory</h2>
@@ -850,7 +1001,7 @@ print(&quot;direct:      &quot;, x[a:b].sum())
 print(&quot;from totals: &quot;, running[b] - running[a])
 print(f&quot;time ratio:   {seconds(lambda: x[a:b].sum()) / seconds(lambda: running[b] - running[a]):.0f}&quot;)</code></pre><div class="saved"><pre>direct:       43122.08557551459
 from totals:  43122.085575514946
-time ratio:   114
+time ratio:   99
 </pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
 <p>The last digits can differ. The second method subtracts two large running totals, so it gives up a little accuracy as well as memory.</p>
 <div class="callout quiz"><p class="callout-title">Check yourself</p><ol type="1">
@@ -891,14 +1042,26 @@ Answers
 <td style="text-align: left;">model + data + verification; hold back data to validate</td>
 </tr>
 <tr class="even">
+<td style="text-align: left;">Types</td>
+<td style="text-align: left;"><code>/</code> always gives a float; <code>int()</code> drops the fraction; an array keeps one <code>dtype</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Names</td>
+<td style="text-align: left;"><code>b = a</code> is a second name for the same list or array; <code>.copy()</code> makes a new one; an array slice is a view</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Functions</td>
+<td style="text-align: left;"><code>def</code> for anything with a name and a docstring; <code>lambda</code> for a short formula passed to another function</td>
+</tr>
+<tr class="odd">
 <td style="text-align: left;">Floating point</td>
 <td style="text-align: left;">about 16 digits, relative; watch for cancellation</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">Time</td>
 <td style="text-align: left;">count operations; the slope on a log–log plot is the exponent</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td style="text-align: left;">Memory</td>
 <td style="text-align: left;">8 bytes per double; <span class="math inline">\(8n^2\)</span> bytes for a matrix</td>
 </tr>
@@ -1147,11 +1310,20 @@ Solution
 </ul></li>
 <li><a href="#python-as-a-calculator" id="toc-python-as-a-calculator">Python as a calculator</a>
 <ul>
+<li><a href="#types" id="toc-types">Types and conversions</a></li>
+<li><a href="#containers" id="toc-containers">Containers</a></li>
 <li><a href="#three-kinds-of-errors" id="toc-three-kinds-of-errors">Three kinds of errors</a></li>
 </ul></li>
 <li><a href="#loops" id="toc-loops">Making decisions and repeating work</a></li>
-<li><a href="#functions" id="toc-functions">Functions</a></li>
-<li><a href="#arrays" id="toc-arrays">Arrays</a></li>
+<li><a href="#functions" id="toc-functions">Functions</a>
+<ul>
+<li><a href="#lambda" id="toc-lambda">Lambda functions</a></li>
+</ul></li>
+<li><a href="#arrays" id="toc-arrays">Arrays</a>
+<ul>
+<li><a href="#making-arrays" id="toc-making-arrays">Making arrays</a></li>
+<li><a href="#dtype" id="toc-dtype">An array has one type</a></li>
+</ul></li>
 <li><a href="#plotting" id="toc-plotting">Plotting</a></li>
 <li><a href="#floating-point" id="toc-floating-point">Floating-point numbers</a>
 <ul>

@@ -36,6 +36,8 @@
 <li><a href="08-odes.html" aria-current="page">8  Solving Differential Equations</a></li>
 <li><a href="09-dynamics.html">9  Oscillations, Chaos and Neurons</a></li>
 <li><a href="10-markov.html">10  Markov Chains and Probability</a></li>
+</ul><p class="group">Part IV: Conclusions</p><ul>
+<li><a href="11-conclusions.html">11  Conclusions</a></li>
 </ul><p class="group">Assignments</p><ul>
 <li><a href="assignment-rubric.html">Assignment Rubric</a></li>
 <li><a href="assignment-0.html">Assignment 0</a></li>
@@ -6972,6 +6974,28 @@ Solution
 <li><p>The end values must be divided by <span class="math inline">\(h^2\)</span>, as in <a href="#alg-fd">Algorithm 8.6</a>: <code>g[0] += T_s / h**2</code> and <code>g[-1] += T_b / h**2</code>. Here <span class="math inline">\(h^2 = 10^6\)</span> m², so the bug multiplies the end values by <span class="math inline">\(10^6\)</span> relative to the rest. That is exactly what the output shows: <span class="math inline">\(255 \times 10^6 + 45\)</span>.</p></li>
 <li><p>It prints <code>temperature at 15 km: 300.00 C</code>.</p></li>
 <li><p>The solution is quadratic, so the finite-difference values are exact by <a href="#thm-bvp-convergence">Theorem 8.7</a> (<span class="math inline">\(M_4 = 0\)</span>), and <span class="math inline">\(x = 15\)</span> km is the grid point with index <span class="math inline">\(n//2 = 14\)</span>, that is <span class="math inline">\(x_{15} = 15h\)</span>.</p></li>
+</ol>
+</details>
+<p><span id="problem-9"></span><strong>Problem 9 (Food science: vitamin C in stored juice).</strong> Vitamin C in a carton of juice is lost at a rate proportional to the amount left: <span class="math inline">\(C&#39; = -kC\)</span>, with <span class="math inline">\(k = 0.02\)</span> per day at <span class="math inline">\(25\)</span> °C and <span class="math inline">\(C(0) = 40\)</span> mg/100 mL (hypothetical values). Use <span class="math inline">\(\ln 2 = 0.693\)</span>, <span class="math inline">\(e^{-0.2} = 0.819\)</span> and <span class="math inline">\(e^{-0.4} = 0.670\)</span>.</p>
+<ol type="a">
+<li><p>Write the exact solution <span class="math inline">\(C(t)\)</span>.</p></li>
+<li><p>Find the half-life, the time for half the vitamin C to be lost.</p></li>
+<li><p>Take two Euler steps <a href="#eq-euler">(8.3)</a> with <span class="math inline">\(h = 10\)</span> days.</p></li>
+<li><p>Compare your answer to (c) with the exact value <span class="math inline">\(C(20)\)</span>.</p></li>
+<li><p>For which step sizes <span class="math inline">\(h\)</span> do the Euler values stay positive?</p></li>
+<li><p>In a warm warehouse at <span class="math inline">\(35\)</span> °C the rate constant doubles (a hypothetical value). How long does it take there to lose half the vitamin C?</p></li>
+</ol>
+<details>
+<summary>
+Solution
+</summary>
+<ol type="a">
+<li><p><span class="math inline">\(C(t) = 40\,e^{-0.02t}\)</span> mg/100 mL, with <span class="math inline">\(t\)</span> in days.</p></li>
+<li><p><span class="math inline">\(e^{-0.02t} = \tfrac12\)</span> gives <span class="math inline">\(t = \ln 2/0.02 \approx 34.7\)</span> days.</p></li>
+<li><p>Each step multiplies by <span class="math inline">\(1 - hk = 0.8\)</span>: <span class="math inline">\(C_1 = 32.0\)</span> and <span class="math inline">\(C_2 = 25.6\)</span> mg/100 mL.</p></li>
+<li><p><span class="math inline">\(C(20) = 40\,e^{-0.4} \approx 26.8\)</span>, so the error is about <span class="math inline">\(1.2\)</span> mg/100 mL. Euler’s factor <span class="math inline">\(0.8\)</span> is smaller than the true factor <span class="math inline">\(e^{-0.2} \approx 0.819\)</span> for each step, so Euler loses vitamin C too fast.</p></li>
+<li><p><span class="math inline">\(C_n = 40(1 - 0.02h)^n\)</span> stays positive when <span class="math inline">\(1 - 0.02h &gt; 0\)</span>, that is, <span class="math inline">\(h &lt; 50\)</span> days.</p></li>
+<li><p><span class="math inline">\(\ln 2/0.04 \approx 17.3\)</span> days, half as long. Storing it <span class="math inline">\(10\)</span> °C warmer halves this juice’s shelf life for vitamin C.</p></li>
 </ol>
 </details>
 <h2 id="assignment">Assignment 7</h2>

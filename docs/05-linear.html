@@ -36,6 +36,8 @@
 <li><a href="08-odes.html">8  Solving Differential Equations</a></li>
 <li><a href="09-dynamics.html">9  Oscillations, Chaos and Neurons</a></li>
 <li><a href="10-markov.html">10  Markov Chains and Probability</a></li>
+</ul><p class="group">Part IV: Conclusions</p><ul>
+<li><a href="11-conclusions.html">11  Conclusions</a></li>
 </ul><p class="group">Assignments</p><ul>
 <li><a href="assignment-rubric.html">Assignment Rubric</a></li>
 <li><a href="assignment-0.html">Assignment 0</a></li>
@@ -2405,6 +2407,53 @@ Solution
 <li><p>The multiplier for rows 1 and 2 is <span class="math inline">\(-\tfrac14\)</span>, so add <span class="math inline">\(\tfrac14\)</span> of row 0 to each of them. Row 1 becomes <span class="math inline">\((0, 3.75, -0.25, -1)\)</span>. Row 2 becomes <span class="math inline">\((0, -0.25, 3.75, -1)\)</span>. Row 3 has no entry in column 0 and is unchanged.</p></li>
 <li><p>In row 1 the zero in column 2 fills, and in row 2 the zero in column 1 fills. So two entries fill in, at positions <span class="math inline">\((1, 2)\)</span> and <span class="math inline">\((2, 1)\)</span>.</p></li>
 <li><p>No. The remaining <span class="math inline">\(3 \times 3\)</span> block, rows and columns 1–3, is now full, so later steps cannot fill anything more.</p></li>
+</ol>
+</details>
+<p><span id="problem-8"></span><strong>Problem 8 (Food science: blending a juice).</strong> A juice maker blends apple, grape and lemon juice. Per liter they contain (hypothetical values):</p>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;">apple</th>
+<th style="text-align: left;">grape</th>
+<th style="text-align: left;">lemon</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">sugar (g/L)</td>
+<td style="text-align: left;">100</td>
+<td style="text-align: left;">160</td>
+<td style="text-align: left;">20</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">acid (g/L)</td>
+<td style="text-align: left;">6</td>
+<td style="text-align: left;">5</td>
+<td style="text-align: left;">50</td>
+</tr>
+</tbody>
+</table></div>
+<p>The blend should have <span class="math inline">\(116\)</span> g/L of sugar and <span class="math inline">\(10\)</span> g/L of acid. Let <span class="math inline">\(x_1, x_2, x_3\)</span> be the fractions of apple, grape and lemon in one liter of blend.</p>
+<ol type="a">
+<li><p>Write the three equations that <span class="math inline">\(x_1, x_2, x_3\)</span> must satisfy.</p></li>
+<li><p>Reduce the system to upper triangular form by Gaussian elimination.</p></li>
+<li><p>Solve it by back substitution.</p></li>
+<li><p>Check your answer in the acid equation.</p></li>
+<li><p>The maker now wants <span class="math inline">\(150\)</span> g/L of sugar, with the same acid. Solve again. Only the right-hand side changes, so reuse the multipliers from (b).</p></li>
+<li><p>Explain what your answer to (e) means for the recipe.</p></li>
+</ol>
+<details>
+<summary>
+Solution
+</summary>
+<ol type="a">
+<li><p><span class="math inline">\(x_1 + x_2 + x_3 = 1\)</span> (the fractions make up the whole liter), <span class="math inline">\(100x_1 + 160x_2 + 20x_3 = 116\)</span>, and <span class="math inline">\(6x_1 + 5x_2 + 50x_3 = 10\)</span>.</p></li>
+<li><p>Subtract <span class="math inline">\(100\)</span> times row 1 from row 2, and <span class="math inline">\(6\)</span> times row 1 from row 3: <span class="math inline">\(60x_2 - 80x_3 = 16\)</span> and <span class="math inline">\(-x_2 + 44x_3 = 4\)</span>. Then add <span class="math inline">\(\tfrac1{60}\)</span> of the new row 2 to row 3: <span class="math inline">\((44 - \tfrac{80}{60})x_3 = 4 + \tfrac{16}{60}\)</span>, that is, <span class="math inline">\(\tfrac{128}{3}x_3 = \tfrac{64}{15}\)</span>.</p></li>
+<li><p><span class="math inline">\(x_3 = \tfrac{64}{15}\cdot\tfrac{3}{128} = 0.1\)</span>. Then <span class="math inline">\(x_2 = (16 + 80 \times 0.1)/60 = 0.4\)</span>, and <span class="math inline">\(x_1 = 1 - 0.4 - 0.1 = 0.5\)</span>: half apple, <span class="math inline">\(40\%\)</span> grape and <span class="math inline">\(10\%\)</span> lemon.</p></li>
+<li><p><span class="math inline">\(6(0.5) + 5(0.4) + 50(0.1) = 3 + 2 + 5 = 10\)</span> g/L.</p></li>
+<li><p>The right-hand sides become <span class="math inline">\(1, 150, 10\)</span>. Row 2 becomes <span class="math inline">\(60x_2 - 80x_3 = 50\)</span>, and row 3 becomes <span class="math inline">\(\tfrac{128}{3}x_3 = 4 + \tfrac{50}{60} = \tfrac{29}{6}\)</span>. So <span class="math inline">\(x_3 = \tfrac{29}{6}\cdot\tfrac{3}{128} \approx 0.113\)</span>, <span class="math inline">\(x_2 = (50 + 80 \times 0.113)/60 \approx 0.984\)</span>, and <span class="math inline">\(x_1 = 1 - 0.984 - 0.113 \approx -0.098\)</span>.</p></li>
+<li><p>The apple fraction is negative, so no blend of these three juices has <span class="math inline">\(150\)</span> g/L of sugar and <span class="math inline">\(10\)</span> g/L of acid. The equations have a solution, but it is not a recipe. A model can be solved correctly and still give an answer outside the range where it means anything; here the check is that every fraction is between <span class="math inline">\(0\)</span> and <span class="math inline">\(1\)</span>.</p></li>
 </ol>
 </details>
 <h2 id="assignment">Assignments 5 and 6</h2>
