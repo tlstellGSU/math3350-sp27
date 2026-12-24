@@ -110,9 +110,9 @@ import scipy.linalg as sla</code></pre>
 </ol>
 <p>Functions such as <code>np.exp</code> and <code>np.sin</code> are not required by the IEEE standard to be correctly rounded, but in NumPy their relative error is a small multiple of <span class="math inline">\(u\)</span>. The model ignores overflow and underflow; <a href="01-foundations.html#floating-point">Chapter 1</a> shows where they begin.</p>
 <p><strong>Carrying the <span class="math inline">\(\delta\)</span>’s.</strong> A computation of several steps collects one factor <span class="math inline">\((1+\delta_i)\)</span> per rounding. For example, the computed value of <span class="math inline">\((a + b)\,c\)</span> is</p>
-<p><span class="math display">\[ \operatorname{fl}\big(\operatorname{fl}(a+b)\,c\big) = (a+b)(1+\delta_1)\,c\,(1+\delta_2) = (a+b)\,c\,(1+\theta), \qquad \lvert\theta\rvert \le 2u + u^2. \]</span></p>
+<p><span class="math display">\[ \begin{gathered} \operatorname{fl}\big(\operatorname{fl}(a+b)\,c\big) = (a+b)(1+\delta_1)\,c\,(1+\delta_2) = (a+b)\,c\,(1+\theta), \\ \lvert\theta\rvert \le 2u + u^2. \end{gathered} \]</span></p>
 <p>Products of many such factors appear in every error analysis. The bound used for them is</p>
-<p><span id="eq-err-gamma"></span><span class="math display">\[ \prod_{i=1}^{k}(1+\delta_i) = 1+\theta_k, \qquad \lvert\theta_k\rvert \le \gamma_k = \frac{ku}{1-ku}, \qquad \text{if } \lvert\delta_i\rvert \le u \text{ and } ku &lt; 1. \tag{A.6.1}
+<p><span id="eq-err-gamma"></span><span class="math display">\[ \begin{gathered} \prod_{i=1}^{k}(1+\delta_i) = 1+\theta_k, \qquad \lvert\theta_k\rvert \le \gamma_k = \frac{ku}{1-ku}, \\ \text{if } \lvert\delta_i\rvert \le u \text{ and } ku &lt; 1. \end{gathered} \tag{A.6.1}
 \]</span></p>
 <details class="proof">
 <summary>
@@ -138,7 +138,7 @@ Proof
 <h2 id="condition">Condition numbers of problems</h2>
 <p>A condition number measures how much the exact answer can change when the data change. It belongs to the problem, not to any algorithm.</p>
 <p><strong>Functions of one variable.</strong> For <span class="math inline">\(y = f(x)\)</span> with <span class="math inline">\(x \ne 0\)</span> and <span class="math inline">\(f(x) \ne 0\)</span>, Taylor’s theorem gives <span class="math inline">\(f(x + \Delta x) - f(x) \approx f&#39;(x)\,\Delta x\)</span>. Dividing by <span class="math inline">\(f(x)\)</span> and writing <span class="math inline">\(\Delta x\)</span> relative to <span class="math inline">\(x\)</span>:</p>
-<p><span id="eq-err-condition-function"></span><span class="math display">\[ \frac{f(x+\Delta x) - f(x)}{f(x)} \approx \underbrace{\frac{x\,f&#39;(x)}{f(x)}}_{\kappa_f(x)\ \text{with sign}}\cdot\frac{\Delta x}{x}, \qquad \kappa_f(x) = \left\lvert\frac{x\,f&#39;(x)}{f(x)}\right\rvert. \tag{A.6.3}
+<p><span id="eq-err-condition-function"></span><span class="math display">\[ \begin{gathered} \frac{f(x+\Delta x) - f(x)}{f(x)} \approx \underbrace{\frac{x\,f&#39;(x)}{f(x)}}_{\kappa_f(x)\ \text{with sign}}\cdot\frac{\Delta x}{x}, \\ \kappa_f(x) = \left\lvert\frac{x\,f&#39;(x)}{f(x)}\right\rvert. \end{gathered} \tag{A.6.3}
 \]</span></p>
 <p><span class="math inline">\(\kappa_f(x)\)</span> is the <strong>relative condition number</strong>. Some values:</p>
 <div class="table"><table>
@@ -323,7 +323,7 @@ growth n=50    kappa  2.2e+01   backward  1.7e-04   forward  2.7e-03   kappa*bac
 <p><span id="eq-err-balance"></span><span class="math display">\[ E(h) \approx A\,h^p + \frac{B\,u}{h^q}, \qquad A, B &gt; 0. \tag{A.6.6}
 \]</span></p>
 <p>Setting <span class="math inline">\(E&#39;(h) = pAh^{p-1} - qBu\,h^{-q-1} = 0\)</span> gives the best step and the smallest error:</p>
-<p><span id="eq-err-best-step"></span><span class="math display">\[ h^* = \left(\frac{qBu}{pA}\right)^{1/(p+q)} \propto u^{1/(p+q)}, \qquad E(h^*) = \left(1 + \frac pq\right)A\,(h^*)^p \propto u^{p/(p+q)}. \tag{A.6.7}
+<p><span id="eq-err-best-step"></span><span class="math display">\[ \begin{aligned} h^* &amp;= \left(\frac{qBu}{pA}\right)^{1/(p+q)} \propto u^{1/(p+q)}, \\ E(h^*) &amp;= \left(1 + \frac pq\right)A\,(h^*)^p \propto u^{p/(p+q)}. \end{aligned} \tag{A.6.7}
 \]</span></p>
 <p>(At <span class="math inline">\(h^*\)</span> the two terms are in the ratio <span class="math inline">\(Ah^p : Bu h^{-q} = q : p\)</span>, which gives the formula for <span class="math inline">\(E(h^*)\)</span>.) The exponent <span class="math inline">\(p/(p+q)\)</span> is the fraction of the 16 digits that the method can deliver. For finite differences of <a href="04-calculus.html#vcurve">Chapter 4</a>, with <span class="math inline">\(\lvert f\rvert\)</span> and the derivatives of order 1:</p>
 <div class="table"><table>

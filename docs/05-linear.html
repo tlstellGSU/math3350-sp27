@@ -140,7 +140,7 @@ import scipy.sparse.linalg as spla</code></pre>
 <p><strong>Figure 5.1.</strong> The ladder circuit. Node voltages are unknown. Each resistor connects two nodes, or a node to ground.</p>
 </div>
 <p>Collect the unknowns on the left, and do the same at nodes 2 and 3:</p>
-<p><span id="eq-circuit"></span><span class="math display">\[ \begin{pmatrix} G_a + G_b + G_c &amp; -G_c &amp; 0\\ -G_c &amp; G_c + G_d + G_e &amp; -G_e\\ 0 &amp; -G_e &amp; G_e + G_f \end{pmatrix} \begin{pmatrix} v_1\\ v_2\\ v_3\end{pmatrix} = \begin{pmatrix} 10\,G_a\\ 0\\ 0\end{pmatrix}. \tag{5.1}
+<p><span id="eq-circuit"></span><span class="math display">\[ \begin{aligned} &amp;\begin{pmatrix} G_a + G_b + G_c &amp; -G_c &amp; 0\\ -G_c &amp; G_c + G_d + G_e &amp; -G_e\\ 0 &amp; -G_e &amp; G_e + G_f \end{pmatrix} \begin{pmatrix} v_1\\ v_2\\ v_3\end{pmatrix} \\ &amp;\qquad = \begin{pmatrix} 10\,G_a\\ 0\\ 0\end{pmatrix}. \end{aligned} \tag{5.1}
 \]</span></p>
 <p>The pattern holds for any circuit: each diagonal entry adds the conductances that touch the node, and each off-diagonal entry is minus the conductance between two nodes. The matrix is symmetric because a resistor works the same in both directions.</p>
 <pre class="python live"><code>R = dict(a=100, b=200, c=100, d=200, e=100, f=200)         # ohms
@@ -2310,8 +2310,8 @@ Solution
 </summary>
 <ol type="a">
 <li><p><span class="math inline">\(333/96 \approx 3.5\)</span>, <span class="math inline">\(1223/333 \approx 3.7\)</span> and <span class="math inline">\(4670/1223 \approx 3.8\)</span>: close to 4, and approaching it.</p></li>
-<li><p>From <span class="math inline">\(\rho^k = 10^{-6}\)</span>, <span class="math inline">\(k = \ln 10^6/(-\ln\cos\frac{\pi}{n+1}) \approx 2(n+1)^2\ln(10^6)/\pi^2 \approx 2.8\,(n+1)^2\)</span>. Doubling <span class="math inline">\(n\)</span> multiplies this by about 4. For <span class="math inline">\(n = 10\)</span> the formula gives <span class="math inline">\(334\)</span> (using the exact logarithm), against 333 observed.</p></li>
-<li><p>About <span class="math inline">\(4 \times 4670 \approx 19\,000\)</span>. The formula gives <span class="math inline">\(\ln 10^6/(-\ln\cos\frac{\pi}{81}) \approx 18\,400\)</span>. (Running the code gives 18 233.)</p></li>
+<li><p>From <span class="math inline">\(\rho^k = 10^{-6}\)</span>, <span class="math inline">\(k = \ln 10^6/(-\ln\cos\frac{\pi}{n+1}) \approx 2(n+1)^2\ln 10^6/\pi^2 \approx 2.8\,(n+1)^2\)</span>. Doubling <span class="math inline">\(n\)</span> multiplies this by about 4. For <span class="math inline">\(n = 10\)</span> the formula gives <span class="math inline">\(334\)</span> (using the exact logarithm), against 333 observed.</p></li>
+<li><p>About <span class="math inline">\(4 \times 4670 \approx 19\,000\)</span>. The formula gives <span class="math inline">\(\ln 10^6/(-\ln\cos\frac{\pi}{81}) \approx 18\,400\)</span>. (Running the code gives <span class="math inline">\(18\,233\)</span>.)</p></li>
 <li><p><a href="#thm-ch5-stationary">Theorem 5.5</a>.</p></li>
 <li><p>Jacobi here is <span class="math inline">\(\mathbf x_{k+1} = M\mathbf x_k + \mathbf b/2\)</span> with <span class="math inline">\(M = I - \tfrac12A\)</span>, which is symmetric, hence diagonalizable, and has <span class="math inline">\(\rho(M) = \cos\frac{\pi}{n+1} &lt; 1\)</span>. The proved case of the theorem covers it.</p></li>
 </ol>
@@ -2381,7 +2381,7 @@ Solution
 <p><span class="math display">\[ P = \begin{pmatrix} 0 &amp; 0 &amp; 1\\ 0 &amp; 1 &amp; 0\\ 1 &amp; 0 &amp; 0\end{pmatrix}, \quad L = \begin{pmatrix} 1 &amp; 0 &amp; 0\\ \tfrac13 &amp; 1 &amp; 0\\ \tfrac13 &amp; -\tfrac12 &amp; 1\end{pmatrix}, \quad U = \begin{pmatrix} 3 &amp; -1 &amp; -1\\ 0 &amp; -\tfrac23 &amp; \tfrac13\\ 0 &amp; 0 &amp; -\tfrac32\end{pmatrix}. \]</span></p>
 <ol start="4" type="a">
 <li><p>Back substitution: <span class="math inline">\(e = 4\)</span>, then <span class="math inline">\(-\tfrac23d + \tfrac43 = 0\)</span> gives <span class="math inline">\(d = 2\)</span>, then <span class="math inline">\(3b - 2 - 4 = 18\)</span> gives <span class="math inline">\(b = 8\)</span>. The balanced equation is <span class="math inline">\(3\,\mathrm{Cu} + 8\,\mathrm{HNO_3} \to 3\,\mathrm{Cu(NO_3)_2} + 2\,\mathrm{NO} + 4\,\mathrm{H_2O}\)</span>. Check, oxygen: <span class="math inline">\(24 = 18 + 2 + 4\)</span>.</p></li>
-<li><p>The H equation does not contain <span class="math inline">\(d\)</span>, so <span class="math inline">\(a_{11} = 0\)</span> and <span class="math inline">\(\det A_1 = 0\)</span>. By <a href="#thm-ch5-lu">Theorem 5.1</a>(a) this matrix has no LU factorization without exchanges. The code divides by the zero pivot: both multipliers in column 1 are <span class="math inline">\(-1/0 = -\infty\)</span>, so rows 2 and 3 pick up <span class="math inline">\(\pm\infty\)</span> (the products <span class="math inline">\(-\infty\cdot0\)</span> in column 1 are <code>nan</code>, but the code then overwrites those entries with 0). In column 2 the next multiplier is <span class="math inline">\(-\infty/-\infty\)</span>, which is <code>nan</code>, and it spreads through row 3.</p></li>
+<li><p>The H equation does not contain <span class="math inline">\(d\)</span>, so <span class="math inline">\(a_{11} = 0\)</span> and <span class="math inline">\(\det A_1 = 0\)</span>. By <a href="#thm-ch5-lu">Theorem 5.1</a>(a) this matrix has no LU factorization without exchanges. The code divides by the zero pivot: both multipliers in column 1 are <span class="math inline">\(-1/0 = -\infty\)</span>, so rows 2 and 3 pick up <span class="math inline">\(\pm\infty\)</span> (the products <span class="math inline">\(-\infty\cdot0\)</span> in column 1 are <code>nan</code>, but the code then overwrites those entries with 0). In column 2 the next multiplier is <span class="math inline">\((-\infty)/(-\infty)\)</span>, which is <code>nan</code>, and it spreads through row 3.</p></li>
 <li><p>The matrix itself is nonsingular (<span class="math inline">\(\det A = -3\)</span>), so by <a href="#thm-ch5-lu">Theorem 5.1</a>(b) partial pivoting always finds a nonzero pivot, and <code>np.linalg.solve</code>, which pivots, returns <span class="math inline">\((d, e, b) = (2, 4, 8)\)</span>.</p></li>
 </ol>
 </details>
@@ -2401,7 +2401,13 @@ Solution
 </summary>
 <ol type="a">
 <li><p>Unknown 0 is at <span class="math inline">\((i, j) = (0, 0)\)</span>, with neighbors 1 (to the right) and 2 (above); unknown 3 is opposite it. So <span class="math display">\[ B = \begin{pmatrix} 4 &amp; -1 &amp; -1 &amp; 0\\ -1 &amp; 4 &amp; 0 &amp; -1\\ -1 &amp; 0 &amp; 4 &amp; -1\\ 0 &amp; -1 &amp; -1 &amp; 4 \end{pmatrix}, \qquad \mathbf c = (2, 2, 2, 2). \]</span></p></li>
-<li><p><code>data</code> <span class="math inline">\(= [4, -1, -1, -1, 4, -1, -1, 4, -1, -1, -1, 4]\)</span>, <code>indices</code> <span class="math inline">\(= [0, 1, 2, 0, 1, 3, 0, 2, 3, 1, 2, 3]\)</span>, <code>indptr</code> <span class="math inline">\(= [0, 3, 6, 9, 12]\)</span>. There are <span class="math inline">\(12 = 5\cdot4 - 4\cdot2\)</span> nonzeros.</p></li>
+<li><p>The three arrays are</p></li>
+</ol>
+<pre class="python"><code>data    = [4, -1, -1, -1, 4, -1, -1, 4, -1, -1, -1, 4]
+indices = [0, 1, 2, 0, 1, 3, 0, 2, 3, 1, 2, 3]
+indptr  = [0, 3, 6, 9, 12]</code></pre>
+<p>There are <span class="math inline">\(12 = 5\cdot4 - 4\cdot2\)</span> nonzeros.</p>
+<ol start="3" type="a">
 <li><p>The square, the recharge and the edge values are unchanged by reflecting across either center line, and these reflections carry the four grid points onto one another. A reflected solution is again a solution. There is only one solution, because every row of <span class="math inline">\(B\)</span> has <span class="math inline">\(4 &gt; 1 + 1\)</span>, so <span class="math inline">\(B\)</span> is strictly diagonally dominant and therefore nonsingular by <a href="#thm-ch5-jacobi">Theorem 5.6</a>. So the four heights are equal.</p></li>
 <li><p>With all four heights equal, each row reads <span class="math inline">\(4u - u - u = 2\)</span>, so <span class="math inline">\(u = 1\)</span>: all four heights are 1. Check: with <span class="math inline">\(\mathbf x = (1, 1, 1, 1)\)</span>, the CSR loop adds the three stored values of each row, <span class="math inline">\(4 - 1 - 1 = 2\)</span>, which is <span class="math inline">\(\mathbf c\)</span>.</p></li>
 <li><p>The multiplier for rows 1 and 2 is <span class="math inline">\(-\tfrac14\)</span>, so add <span class="math inline">\(\tfrac14\)</span> of row 0 to each of them. Row 1 becomes <span class="math inline">\((0, 3.75, -0.25, -1)\)</span>. Row 2 becomes <span class="math inline">\((0, -0.25, 3.75, -1)\)</span>. Row 3 has no entry in column 0 and is unchanged.</p></li>

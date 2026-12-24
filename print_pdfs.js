@@ -111,7 +111,7 @@ const PRINT_CSS = `
             const st = e.querySelector ? e.querySelector(':scope > strong:first-child, :scope > p > strong:first-child') : null;
             const t = (st || e).textContent.trim();
             if (st && /^\d+\.$/.test(st.textContent.trim())) { label = 'Question ' + st.textContent.trim().slice(0, -1); let hh = e; while (hh && !/^H[23]$/.test(hh.tagName)) hh = hh.previousElementSibling; if (hh) label += ', ' + hh.textContent.trim(); break; }
-            if (/^Problem \d+/.test(t)) { label = t.replace(/\s+/g, ' ').slice(0, 90); break; }
+            if (/^Problem \d+/.test(t)) { const b = e.querySelector && e.querySelector('strong'); const tt = (b ? b.textContent : t).replace(/\s+/g, ' ').trim(); label = (tt.match(/^Problem \d+(?: \([^)]*\))?/) || [tt.slice(0, 60)])[0]; break; }
             if (e.tagName === 'OL' || e.tagName === 'LI') { label = 'Practice ' + (e.tagName === 'OL' ? (e.getAttribute('start') || '') : ''); }
             if (/^H[23]$/.test(e.tagName)) { label = label || e.textContent.trim(); break; }
             e = e.previousElementSibling; k++;
@@ -151,7 +151,7 @@ const PRINT_CSS = `
       document.querySelectorAll('span.math.display').forEach(sp => {
         const c = sp.querySelector('mjx-container'); if (!c) return;
         const avail = document.querySelector('#main').getBoundingClientRect().right - sp.getBoundingClientRect().left, need = c.scrollWidth;
-        if (need > avail + 1) { const z = Math.max(0.55, (avail - 4) / need); sp.style.zoom = z; out.push(z.toFixed(2)); }
+        if (need > avail + 1) { const z = Math.max(0.55, (avail - 4) / need); sp.style.zoom = z; let tex = ''; try { tex = MathJax.startup.document.getMathItemsWithin(sp)[0].math.slice(0, 70); } catch (e) {} out.push(z.toFixed(2) + ' ' + tex); }
       });
       return out;
     });

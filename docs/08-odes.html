@@ -4514,7 +4514,7 @@ z
 Proof
 </summary>
 <p>Subtract <a href="#eq-euler">(8.3)</a> from <a href="#eq-euler-local">(8.4)</a>: <span class="math inline">\(e_{n+1} = e_n + h\big(f(t_n, y(t_n)) - f(t_n, y_n)\big) + \tfrac{h^2}{2}y&#39;&#39;(\xi_n)\)</span>. Both <span class="math inline">\(y(t_n)\)</span> and <span class="math inline">\(y_n\)</span> are in <span class="math inline">\(D\)</span>, so the Lipschitz condition gives <a href="#eq-euler-recursion">(8.5)</a>, <span class="math inline">\(|e_{n+1}| \le (1 + hL)|e_n| + \tfrac M2h^2\)</span>.</p>
-<p>Since <span class="math inline">\(e_0 = 0\)</span>, induction on <span class="math inline">\(n\)</span> gives <span class="math display">\[ |e_n| \le \tfrac M2h^2\sum_{j=0}^{n-1}(1 + hL)^j = \tfrac M2h^2\,\frac{(1 + hL)^n - 1}{hL} = \frac{hM}{2L}\big((1 + hL)^n - 1\big). \]</span> Finally <span class="math inline">\(1 + hL \le e^{hL}\)</span>, so <span class="math inline">\((1 + hL)^n \le e^{nhL} = e^{L(t_n - t_0)}\)</span>.</p>
+<p>Since <span class="math inline">\(e_0 = 0\)</span>, induction on <span class="math inline">\(n\)</span> gives <span class="math display">\[ \begin{aligned} |e_n| \le \tfrac M2h^2\sum_{j=0}^{n-1}(1 + hL)^j &amp;= \tfrac M2h^2\,\frac{(1 + hL)^n - 1}{hL} \\ &amp;= \frac{hM}{2L}\big((1 + hL)^n - 1\big). \end{aligned} \]</span> Finally <span class="math inline">\(1 + hL \le e^{hL}\)</span>, so <span class="math inline">\((1 + hL)^n \le e^{nhL} = e^{L(t_n - t_0)}\)</span>.</p>
 </details>
 <p>For a system, the same proof works with norms, with <span class="math inline">\(M\)</span> a bound on <span class="math inline">\(\|y&#39;&#39;\|\)</span>. (Taylor’s theorem with an integral remainder replaces the single point <span class="math inline">\(\xi_n\)</span>.) For the logistic example of the figure, <span class="math inline">\(L = \alpha = 1\)</span> on <span class="math inline">\([0, K]\)</span> and <span class="math inline">\(M = \max|x&#39;&#39;| \approx 0.962\)</span>; with <span class="math inline">\(h = 0.1\)</span> the actual error stays below 75% of the bound. The bound is often far more pessimistic than that, as <a href="#practice">Problem 2</a> below shows.</p>
 <pre class="python live setup"><code>import numpy as np
@@ -4581,8 +4581,10 @@ y_{n+1} &amp;= y_n + \tfrac{h}{2}\,(k_1 + k_2).
 <p>The <strong>classical Runge–Kutta method</strong>, RK4, combines four slopes and is <strong>fourth order</strong>:</p>
 <p><span id="eq-rk4"></span><span class="math display">\[
 \begin{aligned}
-k_1 &amp;= f(t_n, y_n), &amp; k_2 &amp;= f\!\left(t_n + \tfrac h2,\; y_n + \tfrac h2 k_1\right),\\
-k_3 &amp;= f\!\left(t_n + \tfrac h2,\; y_n + \tfrac h2 k_2\right), &amp; k_4 &amp;= f(t_n + h,\; y_n + h k_3),\\
+k_1 &amp;= f(t_n, y_n),\\
+k_2 &amp;= f\!\left(t_n + \tfrac h2,\; y_n + \tfrac h2 k_1\right),\\
+k_3 &amp;= f\!\left(t_n + \tfrac h2,\; y_n + \tfrac h2 k_2\right),\\
+k_4 &amp;= f(t_n + h,\; y_n + h k_3),\\
 y_{n+1} &amp;= y_n + \tfrac h6\,(k_1 + 2k_2 + 2k_3 + k_4).
 \end{aligned} \tag{8.8}
 \]</span></p>
@@ -6233,7 +6235,7 @@ sol.nfev     # number of evaluations of f, a measure of cost</code></pre>
 <h3 id="stiff">Stiff problems</h3>
 <p>Consider <span class="math inline">\(y&#39; = -\lambda\,(y - \cos t)\)</span> with a large <span class="math inline">\(\lambda\)</span>. After a short transient, the solution follows <span class="math inline">\(\cos t\)</span> smoothly. Even so, Euler multiplies any deviation by <span class="math inline">\((1 - h\lambda)\)</span> at each step, so it is stable only when <span class="math inline">\(|1 - h\lambda| \le 1\)</span>, that is, <span class="math inline">\(h \le 2/\lambda\)</span>. The step is limited by stability, not by accuracy. Such problems are called <strong>stiff</strong>.</p>
 <p><strong>The test equation.</strong> Near any solution, small differences obey a linear equation, and each mode behaves like <span class="math inline">\(y&#39; = \lambda y\)</span>, where <span class="math inline">\(\lambda\)</span> may now be any real or complex number. (The <span class="math inline">\(\lambda\)</span> of the example above corresponds to <span class="math inline">\(-\lambda\)</span> here.) One step of a method turns <span class="math inline">\(y_n\)</span> into <span class="math inline">\(R(z)\,y_n\)</span> with <span class="math inline">\(z = h\lambda\)</span>:</p>
-<p><span id="eq-amplification"></span><span class="math display">\[ R_{\text{Euler}}(z) = 1 + z, \qquad R_{\text{Heun}}(z) = 1 + z + \tfrac{z^2}{2}, \qquad R_{\text{RK4}}(z) = 1 + z + \tfrac{z^2}{2} + \tfrac{z^3}{6} + \tfrac{z^4}{24}. \tag{8.10}
+<p><span id="eq-amplification"></span><span class="math display">\[ \begin{aligned} R_{\text{Euler}}(z) &amp;= 1 + z, \\ R_{\text{Heun}}(z) &amp;= 1 + z + \tfrac{z^2}{2}, \\ R_{\text{RK4}}(z) &amp;= 1 + z + \tfrac{z^2}{2} + \tfrac{z^3}{6} + \tfrac{z^4}{24}. \end{aligned} \tag{8.10}
 \]</span></p>
 <p>These are the first terms of <span class="math inline">\(e^z\)</span>, as they should be. The method is <strong>stable</strong> when <span class="math inline">\(|R(z)| \le 1\)</span>. For a real <span class="math inline">\(\lambda &lt; 0\)</span>, Euler needs <span class="math inline">\(-2 \le h\lambda\)</span>, which is <span class="math inline">\(h \le 2/|\lambda|\)</span>.</p>
 <div id="fig-stability" class="figure">
@@ -6317,7 +6319,7 @@ Answers
 <h2 id="drag">Model-driven: which throw lands farther?</h2>
 <p>Two balls of the same size, 7 cm across, are thrown at 30 m/s from ground level. One has a mass of 150 g, about that of a baseball. The other is a 50 g foam ball. Without air both would land <span class="math inline">\(v_0^2\sin 2\alpha/g = 91.7\)</span> m away at the launch angle <span class="math inline">\(\alpha = 45°\)</span>. With air, how far does each go, and is <span class="math inline">\(45°\)</span> still the best angle? The balls are hypothetical. We take the drag coefficient <span class="math inline">\(C_d = 0.47\)</span> of a smooth sphere and the air density <span class="math inline">\(\rho = 1.2\)</span> kg/m³.</p>
 <p>Air pushes against the velocity with a force <span class="math inline">\(\tfrac12\rho C_d A\,|\mathbf v|^2\)</span>, where <span class="math inline">\(A\)</span> is the cross-section. With <span class="math inline">\(k = \rho C_dA/(2m)\)</span>, in units of 1/m, Newton’s law reads</p>
-<p><span id="eq-drag2d"></span><span class="math display">\[ x&#39;&#39; = -k\,|\mathbf v|\,x&#39;, \qquad y&#39;&#39; = -g - k\,|\mathbf v|\,y&#39;, \qquad |\mathbf v| = \sqrt{x&#39;^2 + y&#39;^2}. \tag{8.12}
+<p><span id="eq-drag2d"></span><span class="math display">\[ \begin{gathered} x&#39;&#39; = -k\,|\mathbf v|\,x&#39;, \qquad y&#39;&#39; = -g - k\,|\mathbf v|\,y&#39;, \\ |\mathbf v| = \sqrt{x&#39;^2 + y&#39;^2}. \end{gathered} \tag{8.12}
 \]</span></p>
 <p>The factor <span class="math inline">\(|\mathbf v|\)</span> couples the two directions, so they cannot be solved one at a time as they can without air. No formula in elementary functions gives the landing point. In one dimension the same law has the <span class="math inline">\(\tanh\)</span> solution of <a href="#practice">Practice Problem 2</a>; in two it does not.</p>
 <h3 id="events">Stopping at an event</h3>
@@ -6798,7 +6800,7 @@ Solution
 <li><p>With <span class="math inline">\(a = e^{-t}\)</span>, <span class="math inline">\(b = e^{-t} - e^{-2t}\)</span> gives <span class="math inline">\(b&#39; = -e^{-t} + 2e^{-2t}\)</span> and <span class="math inline">\(a - 2b = -e^{-t} + 2e^{-2t}\)</span>, so <span class="math inline">\(b&#39; = k_1a - k_2b\)</span>, and <span class="math inline">\(b(0) = 0\)</span>.</p></li>
 <li><p><span class="math inline">\(b&#39; = 0\)</span> when <span class="math inline">\(e^{-t} = 2e^{-2t}\)</span>, that is, <span class="math inline">\(t = \ln 2 \approx 0.693\)</span> min, where <span class="math inline">\(b = \tfrac12 - \tfrac14 = 0.25\)</span> mol/L.</p></li>
 <li><p>Euler: the slope at the start is <span class="math inline">\((-1, 1, 0)\)</span>, so <span class="math inline">\((a, b, c) = (0.9, 0.1, 0)\)</span> after one step. The slope there is <span class="math inline">\((-0.9,\ 0.9 - 0.2,\ 0.2) = (-0.9, 0.7, 0.2)\)</span>, so the second step gives <span class="math inline">\((0.81, 0.17, 0.02)\)</span>.</p></li>
-<li><p>Heun: <span class="math inline">\(k_1 = (-1, 1, 0)\)</span>, the predicted point is <span class="math inline">\((0.9, 0.1, 0)\)</span>, and <span class="math inline">\(k_2 = (-0.9, 0.7, 0.2)\)</span>, so <span class="math inline">\(y_1 = (1, 0, 0) + 0.05\,(-1.9, 1.7, 0.2) = (0.905, 0.085, 0.01)\)</span>.</p></li>
+<li><p>Heun: the first slope is <span class="math inline">\(\mathbf s_1 = (-1, 1, 0)\)</span>, the predicted point is <span class="math inline">\((0.9, 0.1, 0)\)</span>, and the second slope is <span class="math inline">\(\mathbf s_2 = (-0.9, 0.7, 0.2)\)</span>, so <span class="math inline">\(\mathbf y_1 = (1, 0, 0) + 0.05\,(-1.9, 1.7, 0.2) = (0.905, 0.085, 0.01)\)</span>.</p></li>
 <li><p>Euler’s <span class="math inline">\(b\)</span> is <span class="math inline">\(0.1\)</span> and <span class="math inline">\(0.17\)</span> against <span class="math inline">\(0.0861\)</span> and <span class="math inline">\(0.1484\)</span>; Heun’s <span class="math inline">\(0.085\)</span> is within <span class="math inline">\(0.0011\)</span>. Both keep <span class="math inline">\(a + b + c = 1\)</span>.</p></li>
 <li><p>The Jacobian <span class="math inline">\(\begin{pmatrix} -k_1 &amp; 0 &amp; 0\\ k_1 &amp; -k_2 &amp; 0\\ 0 &amp; k_2 &amp; 0\end{pmatrix}\)</span> is lower triangular, so its eigenvalues are <span class="math inline">\(-1\)</span>, <span class="math inline">\(-1000\)</span> and <span class="math inline">\(0\)</span>.</p></li>
 <li><p>By <a href="#thm-ode-stability">Theorem 8.4</a>, Euler needs <span class="math inline">\(h \le 2/1000 = 0.002\)</span> min.</p></li>
@@ -6889,7 +6891,8 @@ for n in [2000, 4000]:                      # steps per orbit
         u = np.array([1.0, 0.0, 0.0, 1.0])  # circular orbit, energy -0.5
         for _ in range(10 * n):             # ten orbits
             u = step(u, h)
-        print(f&quot;{name:5s} h = 2pi/{n}: energy error {energy(u) + 0.5:+.1e}, radius {np.hypot(u[0], u[1]):.6f}&quot;)</code></pre>
+        print(f&quot;{name:5s} h = 2pi/{n}: energy error {energy(u) + 0.5:+.1e}, &quot;
+              f&quot;radius {np.hypot(u[0], u[1]):.6f}&quot;)</code></pre>
 <pre><code>Euler h = 2pi/2000: energy error +1.1e-01, radius 1.294268
 RK4   h = 2pi/2000: energy error -2.6e-13, radius 1.000000
 Euler h = 2pi/4000: energy error +7.2e-02, radius 1.170288
@@ -6920,10 +6923,10 @@ x_{n+1}^2 + v_{n+1}^2 &amp;= x_n^2 + 2hx_nv_n + h^2v_n^2 + v_n^2 - 2hx_nv_n + h^
 <li><p>The RK4 errors are tiny. Rerunning in extended precision gives <span class="math inline">\(-2.7\times10^{-13}\)</span> at <span class="math inline">\(h = 2\pi/2000\)</span>, the same as the printed value, so that one is the method’s own error; at <span class="math inline">\(h = 2\pi/4000\)</span> it gives <span class="math inline">\(-8.3\times10^{-15}\)</span>, so the printed <span class="math inline">\(-2.3\times10^{-14}\)</span> is mostly rounding from the 40,000 steps. The ratio of about 11 therefore mixes the method’s error with rounding and does not measure the order.</p></li>
 </ol>
 </details>
-<p><span id="problem-5"></span><strong>Problem 5 (Neuroscience: the leaky integrate-and-fire neuron).</strong> Below threshold, the membrane potential of a model neuron obeys <span class="math display">\[ \tau_{\mathrm m} V&#39; = -(V - E_L) + RI, \]</span> with <span class="math inline">\(\tau_{\mathrm m} = 10\)</span> ms, <span class="math inline">\(E_L = -65\)</span> mV and a constant input <span class="math inline">\(RI = 20\)</span> mV (hypothetical values). When <span class="math inline">\(V\)</span> reaches <span class="math inline">\(V_{\text{th}} = -50\)</span> mV, the neuron fires a spike and <span class="math inline">\(V\)</span> is reset to <span class="math inline">\(E_L\)</span>.</p>
+<p><span id="problem-5"></span><strong>Problem 5 (Neuroscience: the leaky integrate-and-fire neuron).</strong> Below threshold, the membrane potential of a model neuron obeys <span class="math display">\[ \tau_{\mathrm m} V&#39; = -(V - E_{\mathrm L}) + RI, \]</span> with <span class="math inline">\(\tau_{\mathrm m} = 10\)</span> ms, <span class="math inline">\(E_{\mathrm L} = -65\)</span> mV and a constant input <span class="math inline">\(RI = 20\)</span> mV (hypothetical values). When <span class="math inline">\(V\)</span> reaches <span class="math inline">\(V_{\text{th}} = -50\)</span> mV, the neuron fires a spike and <span class="math inline">\(V\)</span> is reset to <span class="math inline">\(E_{\mathrm L}\)</span>.</p>
 <ol type="a">
-<li><p>Solve the equation with <span class="math inline">\(V(0) = E_L\)</span>. (<em>Hint:</em> with <span class="math inline">\(u = V - E_L\)</span> it is the cooling law of <a href="01-foundations.html">Chapter 1</a>, solved in <a href="D-odes.html#exact">Appendix A.4</a>.)</p></li>
-<li><p>Using your solution from (a), show that the time to the first spike is <span class="math inline">\(T = \tau_{\mathrm m}\ln\big(RI/(RI - (V_{\text{th}} - E_L))\big)\)</span>.</p></li>
+<li><p>Solve the equation with <span class="math inline">\(V(0) = E_{\mathrm L}\)</span>. (<em>Hint:</em> with <span class="math inline">\(u = V - E_{\mathrm L}\)</span> it is the cooling law of <a href="01-foundations.html">Chapter 1</a>, solved in <a href="D-odes.html#exact">Appendix A.4</a>.)</p></li>
+<li><p>Using your solution from (a), show that the time to the first spike is <span class="math inline">\(T = \tau_{\mathrm m}\ln\big(RI/(RI - (V_{\text{th}} - E_{\mathrm L}))\big)\)</span>.</p></li>
 <li><p>Using <span class="math inline">\(\ln 4 \approx 1.386\)</span>, evaluate <span class="math inline">\(T\)</span>.</p></li>
 <li><p>Using (c), find the firing rate.</p></li>
 <li><p>Take two Euler steps with <span class="math inline">\(h = 1\)</span> ms from <span class="math inline">\(V = -65\)</span> mV. The exact values are <span class="math inline">\(-63.10\)</span> and <span class="math inline">\(-61.37\)</span> mV.</p></li>
@@ -6937,8 +6940,8 @@ x_{n+1}^2 + v_{n+1}^2 &amp;= x_n^2 + 2hx_nv_n + h^2v_n^2 + v_n^2 - 2hx_nv_n + h^
 Solution
 </summary>
 <ol type="a">
-<li><p>Let <span class="math inline">\(u = V - E_L\)</span>. Then <span class="math inline">\(\tau_{\mathrm m} u&#39; = -u + RI\)</span> with <span class="math inline">\(u(0) = 0\)</span>, so <span class="math inline">\(u = RI\,(1 - e^{-t/\tau_{\mathrm m}})\)</span> and <span class="math inline">\(V(t) = E_L + RI\,(1 - e^{-t/\tau_{\mathrm m}})\)</span>.</p></li>
-<li><p>Setting <span class="math inline">\(V = V_{\text{th}}\)</span> gives <span class="math inline">\(e^{-T/\tau_{\mathrm m}} = 1 - (V_{\text{th}} - E_L)/RI\)</span>, which is the formula.</p></li>
+<li><p>Let <span class="math inline">\(u = V - E_{\mathrm L}\)</span>. Then <span class="math inline">\(\tau_{\mathrm m} u&#39; = -u + RI\)</span> with <span class="math inline">\(u(0) = 0\)</span>, so <span class="math inline">\(u = RI\,(1 - e^{-t/\tau_{\mathrm m}})\)</span> and <span class="math inline">\(V(t) = E_{\mathrm L} + RI\,(1 - e^{-t/\tau_{\mathrm m}})\)</span>.</p></li>
+<li><p>Setting <span class="math inline">\(V = V_{\text{th}}\)</span> gives <span class="math inline">\(e^{-T/\tau_{\mathrm m}} = 1 - (V_{\text{th}} - E_{\mathrm L})/RI\)</span>, which is the formula.</p></li>
 <li><p><span class="math inline">\(T = 10\ln(20/5) = 10\ln 4 \approx 13.9\)</span> ms.</p></li>
 <li><p>The neuron fires about <span class="math inline">\(1000/13.9 \approx 72\)</span> times per second.</p></li>
 <li><p><span class="math inline">\(V&#39; = (-(V + 65) + 20)/10\)</span>. At <span class="math inline">\(V = -65\)</span>, <span class="math inline">\(V&#39; = 2\)</span> mV/ms, so <span class="math inline">\(V_1 = -63.0\)</span>. There <span class="math inline">\(V&#39; = 1.8\)</span>, so <span class="math inline">\(V_2 = -61.2\)</span>.</p></li>
@@ -6951,7 +6954,7 @@ Solution
 <p><span id="problem-6"></span><strong>Problem 6 (Nuclear science: a radioactive decay chain).</strong> In a decay chain, a parent nuclide decays at rate <span class="math inline">\(\lambda_P\)</span> into a daughter that itself decays at rate <span class="math inline">\(\lambda_D\)</span>. Take <span class="math inline">\(\lambda_P = 0.054\)</span> and <span class="math inline">\(\lambda_D = 0.41\)</span> per day. These give half-lives of about 12.8 and 1.7 days, roughly those of the fission products barium-140 and lanthanum-140. The parent fraction is <span class="math inline">\(e^{-\lambda_Pt}\)</span>, and the daughter fraction <span class="math inline">\(D(t)\)</span> obeys <span class="math display">\[ D&#39; = \lambda_Pe^{-\lambda_Pt} - \lambda_DD, \qquad D(0) = 0, \]</span> with exact solution <span class="math inline">\(D(t) = \dfrac{\lambda_P}{\lambda_D - \lambda_P}\big(e^{-\lambda_Pt} - e^{-\lambda_Dt}\big)\)</span>, the simplest case of Bateman’s equations. A student tests a Heun solver:</p>
 <pre class="python"><code>lp, ld = 0.054, 0.41                       # per day: parent and daughter decay rates
 
-def daughter(t, D):                        # fraction of the original atoms that are daughter atoms
+def daughter(t, D):                        # daughter atoms, as a fraction of the original atoms
     return lp * np.exp(-lp * t) - ld * D
 
 def exact(t):
@@ -6984,7 +6987,7 @@ h = 0.05   error 1.299e-04     1.99</code></pre>
 <li><p>What order should Heun’s method have?</p></li>
 <li><p>Find the bug and write the corrected line.</p></li>
 <li><p>Explain why the bug would <em>not</em> show up in the chapter’s convergence test on the logistic equation.</p></li>
-<li><p>After the fix, the error at <span class="math inline">\(h = 0.05\)</span> days is <span class="math inline">\(3.8\times10^{-6}\)</span>. Predict the error at <span class="math inline">\(h = 0.025\)</span>.</p></li>
+<li><p>After the fix, the error at <span class="math inline">\(h = 0.05\)</span> days is <span class="math inline">\(3.8\times10^{-6}\)</span>. Predict the error at <span class="math inline">\(h = 0.025\)</span> days.</p></li>
 <li><p>When does the daughter fraction peak? (Set <span class="math inline">\(D&#39; = 0\)</span>.)</p></li>
 </ol>
 <details>
@@ -7054,7 +7057,7 @@ Solution
 <li><p><span class="math inline">\(T(15\text{ km}) = 10 + 245 + 45 = 300\)</span> °C.</p></li>
 <li><p>The end values must be divided by <span class="math inline">\(h^2\)</span>, as in <a href="#alg-fd">Algorithm 8.6</a>: <code>g[0] += T_s / h**2</code> and <code>g[-1] += T_b / h**2</code>. Here <span class="math inline">\(h^2 = 10^6\)</span> m², so the bug multiplies the end values by <span class="math inline">\(10^6\)</span> relative to the rest. That is exactly what the output shows: <span class="math inline">\(255 \times 10^6 + 45\)</span>.</p></li>
 <li><p>It prints <code>temperature at 15 km: 300.00 C</code>.</p></li>
-<li><p>The solution is quadratic, so the finite-difference values are exact by <a href="#thm-bvp-convergence">Theorem 8.7</a> (<span class="math inline">\(M_4 = 0\)</span>), and <span class="math inline">\(x = 15\)</span> km is the grid point with index <span class="math inline">\(n//2 = 14\)</span>, that is <span class="math inline">\(x_{15} = 15h\)</span>.</p></li>
+<li><p>The solution is quadratic, so the finite-difference values are exact by <a href="#thm-bvp-convergence">Theorem 8.7</a> (<span class="math inline">\(M_4 = 0\)</span>), and <span class="math inline">\(x = 15\)</span> km is the grid point with index 14, that is <span class="math inline">\(x_{15} = 15h\)</span>.</p></li>
 </ol>
 </details>
 <p><span id="problem-9"></span><strong>Problem 9 (Food science: vitamin C in stored juice).</strong> Vitamin C in a carton of juice is lost at a rate proportional to the amount left: <span class="math inline">\(C&#39; = -kC\)</span>, with <span class="math inline">\(k = 0.02\)</span> per day at <span class="math inline">\(25\)</span> °C and <span class="math inline">\(C(0) = 40\)</span> mg/100 mL (hypothetical values). Use <span class="math inline">\(\ln 2 = 0.693\)</span>, <span class="math inline">\(e^{-0.2} = 0.819\)</span> and <span class="math inline">\(e^{-0.4} = 0.670\)</span>.</p>

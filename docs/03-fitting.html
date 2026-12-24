@@ -163,7 +163,7 @@ Proof
 <p><strong>Figure 3.2.</strong> Left: the four basis polynomials for the points 0, 1, 2 and 3. Each is 1 at its own point and 0 at the others. Right: scaled by the data and added, they give the interpolant.</p>
 </div>
 <p><strong>By hand.</strong> For the points <span class="math inline">\((0, 1)\)</span>, <span class="math inline">\((1, 3)\)</span> and <span class="math inline">\((2, 2)\)</span>:</p>
-<p><span class="math display">\[ p(x) = 1\cdot\frac{(x-1)(x-2)}{(0-1)(0-2)} + 3\cdot\frac{(x-0)(x-2)}{(1-0)(1-2)} + 2\cdot\frac{(x-0)(x-1)}{(2-0)(2-1)} = 1 + \tfrac72x - \tfrac32x^2. \]</span></p>
+<p><span class="math display">\[ \begin{aligned} p(x) &amp;= 1\cdot\frac{(x-1)(x-2)}{(0-1)(0-2)} + 3\cdot\frac{(x-0)(x-2)}{(1-0)(1-2)} \\ &amp;\quad + 2\cdot\frac{(x-0)(x-1)}{(2-0)(2-1)} \\ &amp;= 1 + \tfrac72x - \tfrac32x^2. \end{aligned} \]</span></p>
 <p>Check: <span class="math inline">\(p(1) = 1 + 3.5 - 1.5 = 3\)</span> and <span class="math inline">\(p(2) = 1 + 7 - 6 = 2\)</span>.</p>
 <div id="alg-lagrange" class="algorithm">
 <p><span class="alg-title"><strong>Algorithm 3.1</strong> Lagrange interpolation</span></p>
@@ -200,7 +200,7 @@ print(&quot;largest error:&quot;, np.max(np.abs(lagrange(nodes, p(nodes), x) - p
 <p><span id="eq-newton-form"></span><span class="math display">\[ p(x) = c_0 + c_1(x - x_0) + c_2(x - x_0)(x - x_1) + \cdots \tag{3.2}
 \]</span></p>
 <p>The coefficients are <strong>divided differences</strong>. Start with <span class="math inline">\(f[x_i] = y_i\)</span> and repeat</p>
-<p><span id="eq-divided-differences"></span><span class="math display">\[ f[x_i, \ldots, x_{i+k}] = \frac{f[x_{i+1}, \ldots, x_{i+k}] - f[x_i, \ldots, x_{i+k-1}]}{x_{i+k} - x_i}, \qquad c_k = f[x_0, \ldots, x_k]. \tag{3.3}
+<p><span id="eq-divided-differences"></span><span class="math display">\[ \begin{gathered} f[x_i, \ldots, x_{i+k}] = \frac{f[x_{i+1}, \ldots, x_{i+k}] - f[x_i, \ldots, x_{i+k-1}]}{x_{i+k} - x_i}, \\ c_k = f[x_0, \ldots, x_k]. \end{gathered} \tag{3.3}
 \]</span></p>
 <div id="alg-divided-differences" class="algorithm">
 <p><span class="alg-title"><strong>Algorithm 3.2</strong> Newton’s form of the interpolant</span></p>
@@ -312,10 +312,10 @@ Answers
 </div>
 <h3 id="how-a-spline-is-computed">How a spline is computed</h3>
 <p>Let <span class="math inline">\(M_i = S&#39;&#39;(x_i)\)</span> be the unknown second derivatives, and <span class="math inline">\(h_i = x_{i+1} - x_i\)</span>. On each interval <span class="math inline">\(S&#39;&#39;\)</span> is linear between <span class="math inline">\(M_i\)</span> and <span class="math inline">\(M_{i+1}\)</span>. Integrating twice, and matching the values at both ends, gives</p>
-<p><span id="eq-spline-piece"></span><span class="math display">\[ S(x) = \frac{M_i(x_{i+1}-x)^3 + M_{i+1}(x-x_i)^3}{6h_i} + \Big(\frac{y_i}{h_i} - \frac{M_ih_i}{6}\Big)(x_{i+1}-x) + \Big(\frac{y_{i+1}}{h_i} - \frac{M_{i+1}h_i}{6}\Big)(x - x_i). \tag{3.6}
+<p><span id="eq-spline-piece"></span><span class="math display">\[ \begin{aligned} S(x) &amp;= \frac{M_i(x_{i+1}-x)^3 + M_{i+1}(x-x_i)^3}{6h_i} \\ &amp;\quad + \Big(\frac{y_i}{h_i} - \frac{M_ih_i}{6}\Big)(x_{i+1}-x) \\ &amp;\quad + \Big(\frac{y_{i+1}}{h_i} - \frac{M_{i+1}h_i}{6}\Big)(x - x_i). \end{aligned} \tag{3.6}
 \]</span></p>
 <p>Only the first derivatives remain to be matched. At each inner point that gives one equation with three unknowns:</p>
-<p><span id="eq-spline-system"></span><span class="math display">\[ h_{i-1}M_{i-1} + 2(h_{i-1}+h_i)M_i + h_iM_{i+1} = 6\left(\frac{y_{i+1}-y_i}{h_i} - \frac{y_i-y_{i-1}}{h_{i-1}}\right). \tag{3.7}
+<p><span id="eq-spline-system"></span><span class="math display">\[ \begin{aligned} &amp;h_{i-1}M_{i-1} + 2(h_{i-1}+h_i)M_i + h_iM_{i+1} \\ &amp;\qquad = 6\left(\frac{y_{i+1}-y_i}{h_i} - \frac{y_i-y_{i-1}}{h_{i-1}}\right). \end{aligned} \tag{3.7}
 \]</span></p>
 <div id="alg-spline" class="algorithm">
 <p><span class="alg-title"><strong>Algorithm 3.3</strong> Natural cubic spline</span></p>
@@ -375,7 +375,7 @@ Proof
 <p>Let <span class="math inline">\(e = g - S\)</span>. It is twice continuously differentiable on <span class="math inline">\([x_0, x_n]\)</span>, because <span class="math inline">\(g\)</span> and <span class="math inline">\(S\)</span> are, and <span class="math inline">\(e(x_i) = 0\)</span> for every <span class="math inline">\(i\)</span>. Expanding <span class="math inline">\(g&#39;&#39; = S&#39;&#39; + e&#39;&#39;\)</span>,</p>
 <p><span class="math display">\[ \int_{x_0}^{x_n} (g&#39;&#39;)^2\,dx = \int_{x_0}^{x_n} (S&#39;&#39;)^2\,dx + 2\int_{x_0}^{x_n} S&#39;&#39;e&#39;&#39;\,dx + \int_{x_0}^{x_n} (e&#39;&#39;)^2\,dx. \]</span></p>
 <p>We show that the middle integral is zero. On <span class="math inline">\([x_i, x_{i+1}]\)</span>, <span class="math inline">\(S\)</span> is a cubic, so <span class="math inline">\(S&#39;&#39;&#39;\)</span> is a constant <span class="math inline">\(c_i\)</span> there. Integrating by parts,</p>
-<p><span class="math display">\[ \int_{x_i}^{x_{i+1}} S&#39;&#39;e&#39;&#39;\,dx = \Big[S&#39;&#39;e&#39;\Big]_{x_i}^{x_{i+1}} - c_i\int_{x_i}^{x_{i+1}} e&#39;\,dx = \Big[S&#39;&#39;e&#39;\Big]_{x_i}^{x_{i+1}} - c_i\big(e(x_{i+1}) - e(x_i)\big) = \Big[S&#39;&#39;e&#39;\Big]_{x_i}^{x_{i+1}}. \]</span></p>
+<p><span class="math display">\[ \begin{aligned} \int_{x_i}^{x_{i+1}} S&#39;&#39;e&#39;&#39;\,dx &amp;= \Big[S&#39;&#39;e&#39;\Big]_{x_i}^{x_{i+1}} - c_i\int_{x_i}^{x_{i+1}} e&#39;\,dx \\ &amp;= \Big[S&#39;&#39;e&#39;\Big]_{x_i}^{x_{i+1}} - c_i\big(e(x_{i+1}) - e(x_i)\big) \\ &amp;= \Big[S&#39;&#39;e&#39;\Big]_{x_i}^{x_{i+1}}. \end{aligned} \]</span></p>
 <p>Both <span class="math inline">\(S&#39;&#39;\)</span> and <span class="math inline">\(e&#39;\)</span> are continuous, so when we add over <span class="math inline">\(i\)</span> the inner terms cancel, leaving <span class="math inline">\(S&#39;&#39;(x_n)e&#39;(x_n) - S&#39;&#39;(x_0)e&#39;(x_0)\)</span>. This is zero, because the natural end conditions make <span class="math inline">\(S&#39;&#39;(x_0) = S&#39;&#39;(x_n) = 0\)</span>.</p>
 <p>So <span class="math inline">\(\int (g&#39;&#39;)^2 = \int (S&#39;&#39;)^2 + \int (e&#39;&#39;)^2 \ge \int (S&#39;&#39;)^2\)</span>. Equality forces <span class="math inline">\(\int (e&#39;&#39;)^2 = 0\)</span>, so the continuous function <span class="math inline">\(e&#39;&#39;\)</span> is identically zero and <span class="math inline">\(e\)</span> is a straight line. It vanishes at <span class="math inline">\(x_0\)</span> and <span class="math inline">\(x_n\)</span>, so <span class="math inline">\(e = 0\)</span> and <span class="math inline">\(g = S\)</span>.</p>
 </details>
@@ -524,9 +524,9 @@ formula with the true sigma = 1:      0.061171361631657095
 <h3 id="inference">Data-driven: is the trend real?</h3>
 <p>A standard error says how much a coefficient would vary from one data set to the next. Two questions follow. What range of values does the true slope probably lie in, and could the true slope be zero, with the trend we see produced by noise alone? This section answers both with the standard tools of statistics, and then checks the answer by simulation.</p>
 <p><strong>A 95% interval.</strong> <a href="Q-probability.html#mean">Appendix A.5</a> builds the interval <span class="math inline">\(\bar X \pm 1.96\,\mathrm{se}\)</span> for a mean of many values. Two things change for a fitted coefficient <span class="math inline">\(c_j\)</span> with <span class="math inline">\(m\)</span> points and <span class="math inline">\(p\)</span> coefficients. The standard deviation <span class="math inline">\(\sigma\)</span> is estimated from only <span class="math inline">\(m - p\)</span> residuals, and the estimate itself varies from one data set to the next. If the errors are independent and normally distributed, with mean zero and equal variances, then <span class="math inline">\((c_j - c_j^{\text{true}})/\mathrm{se}_j\)</span> has <strong>Student’s <span class="math inline">\(t\)</span> distribution</strong> with <span class="math inline">\(m - p\)</span> degrees of freedom (<a href="L-references.html#student">Student, 1908</a>). It is shaped like the standard normal but has heavier tails, and it approaches the normal as <span class="math inline">\(m - p\)</span> grows. So the 95% interval is</p>
-<p><span id="eq-t-interval"></span><span class="math display">\[ c_j \pm t^*\,\mathrm{se}_j, \qquad t^* = \text{the 97.5th percentile of the } t \text{ distribution with } m - p \text{ degrees of freedom}. \tag{3.12}
+<p><span id="eq-t-interval"></span><span class="math display">\[ c_j \pm t^*\,\mathrm{se}_j, \tag{3.12}
 \]</span></p>
-<p>The value <span class="math inline">\(t^*\)</span> comes from a table or from <code>scipy.stats.t.ppf(0.975, m - p)</code>. It is <span class="math inline">\(4.30\)</span> for 2 degrees of freedom, <span class="math inline">\(2.05\)</span> for 28, and <span class="math inline">\(1.96\)</span> in the limit.</p>
+<p>where <span class="math inline">\(t^*\)</span> is the 97.5th percentile of the <span class="math inline">\(t\)</span> distribution with <span class="math inline">\(m - p\)</span> degrees of freedom. It comes from a table or from <code>scipy.stats.t.ppf(0.975, m - p)</code>. It is <span class="math inline">\(4.30\)</span> for 2 degrees of freedom, <span class="math inline">\(2.05\)</span> for 28, and <span class="math inline">\(1.96\)</span> in the limit.</p>
 <p><strong>A test of “no trend”.</strong> Suppose that the true slope were zero. Then <span class="math inline">\(t = c_1/\mathrm{se}_1\)</span> would have the <span class="math inline">\(t\)</span> distribution with <span class="math inline">\(m - p\)</span> degrees of freedom. The <strong>p-value</strong> is the probability, under that assumption, of a <span class="math inline">\(|t|\)</span> at least as large as the one observed. A small p-value, conventionally below <span class="math inline">\(0.05\)</span>, says that data like ours would be rare if there were no trend. The test and the interval agree: the p-value is below <span class="math inline">\(0.05\)</span> exactly when the 95% interval does not contain zero. A p-value is <em>not</em> the probability that the slope is zero, and a large one does not show that the slope is zero. It may only mean that there are too few data to tell.</p>
 <p><strong>How much does the line explain?</strong> The <strong>coefficient of determination</strong></p>
 <p><span id="eq-r-squared"></span><span class="math display">\[ R^2 = 1 - \frac{\sum_i r_i^2}{\sum_i (y_i - \bar y)^2} \tag{3.13}
@@ -745,7 +745,7 @@ Solution
 </tr>
 </tbody>
 </table></div>
-<p>The Arrhenius law is <span class="math inline">\(k = A\,e^{-E_a/(RT)}\)</span> with <span class="math inline">\(R = 8.314\)</span> J/(mol K).</p>
+<p>The Arrhenius law is <span class="math inline">\(k = A\,e^{-E_a/(RT)}\)</span> with <span class="math inline">\(R = 8.314\)</span> J/(mol·K).</p>
 <ol type="a">
 <li><p>Show that taking logarithms gives a model that is linear in its coefficients.</p></li>
 <li><p>Name the basis functions and the coefficients of the model in (a).</p></li>
@@ -769,7 +769,7 @@ Solution
 <li><p><span class="math inline">\(\ln k = \ln A - \dfrac{E_a}{R}\cdot\dfrac1T\)</span>. The model is linear in <span class="math inline">\(\ln A\)</span> and <span class="math inline">\(-E_a/R\)</span>, although it is not linear in <span class="math inline">\(A\)</span>.</p></li>
 <li><p>The basis functions are <span class="math inline">\(1\)</span> and <span class="math inline">\(1/T\)</span>, and the coefficients are <span class="math inline">\(\ln A\)</span> and <span class="math inline">\(-E_a/R\)</span>.</p></li>
 <li><p><span class="math inline">\(\bar x = 3.2\)</span> and <span class="math inline">\(\overline{\ln k} = -9.91/3 = -3.3033\)</span>. Then <span class="math display">\[
-\sum (x_i - \bar x)(\ln k_i - \overline{\ln k}) = (-0.2)(1.2033) + 0 + (0.2)(-1.1967) = -0.48
+\begin{aligned} \sum (x_i - \bar x)(\ln k_i - \overline{\ln k}) &amp;= (-0.2)(1.2033) + 0 + (0.2)(-1.1967) \\ &amp;= -0.48 \end{aligned}
 \]</span> and <span class="math inline">\(\sum (x_i - \bar x)^2 = 0.08\)</span>, so the slope is <span class="math inline">\(-6.0\)</span>. (The intercept is <span class="math inline">\(\ln A = -3.3033 + 6.0 \cdot 3.2 = 15.90\)</span>, so <span class="math inline">\(A \approx 8\times10^6\)</span> 1/s.)</p></li>
 <li><p>Since <span class="math inline">\(x = 1000/T\)</span>, the slope is <span class="math inline">\(-E_a/(1000R)\)</span>, so <span class="math inline">\(E_a = 6000 \cdot 8.314 \approx 49.9\)</span> kJ/mol.</p></li>
 <li><p>The code fits <span class="math inline">\(k\)</span> itself against <span class="math inline">\(1/T\)</span>, but only <span class="math inline">\(\ln k\)</span> is linear in <span class="math inline">\(1/T\)</span>.</p></li>
@@ -816,7 +816,7 @@ Solution
 <li><p>First differences: <span class="math inline">\((18 - 4)/0.2 = 70\)</span> and <span class="math inline">\((26 - 18)/0.2 = 40\)</span>. Second difference: <span class="math inline">\((40 - 70)/0.4 = -75\)</span>.</p></li>
 <li><p><span class="math inline">\(p_2(I) = 4 + 70(I - 0.2) - 75(I - 0.2)(I - 0.4)\)</span>.</p></li>
 <li><p><span class="math inline">\(p_2(0.5) = 4 + 21 - 75(0.3)(0.1) = 22.75\)</span> Hz.</p></li>
-<li><p>The new first difference is <span class="math inline">\((31 - 26)/0.2 = 25\)</span>, the new second difference <span class="math inline">\((25 - 40)/0.4 = -37.5\)</span>, and the new third difference <span class="math inline">\(\big(-37.5 - (-75)\big)/0.6 = 62.5\)</span>. So <span class="math inline">\(p_3(I) = p_2(I) + 62.5(I - 0.2)(I - 0.4)(I - 0.6)\)</span>.</p></li>
+<li><p>The new first difference is <span class="math inline">\((31 - 26)/0.2 = 25\)</span>, the new second difference <span class="math inline">\((25 - 40)/0.4 = -37.5\)</span>, and the new third difference <span class="math inline">\(\bigl(-37.5 - (-75)\bigr)/0.6 = 62.5\)</span>. So <span class="math inline">\(p_3(I) = p_2(I) + 62.5(I - 0.2)(I - 0.4)(I - 0.6)\)</span>.</p></li>
 <li><p><span class="math inline">\(p_3(0.5) = 22.75 + 62.5(0.3)(0.1)(-0.1) = 22.5625\)</span> Hz.</p></li>
 <li><p>The two differ by <span class="math inline">\(62.5\,(I - 0.2)(I - 0.4)(I - 0.6)\)</span>. At 0.5 nA the product is <span class="math inline">\(-0.003\)</span>, so they differ by <span class="math inline">\(0.19\)</span> Hz. At 1.2 nA it is <span class="math inline">\((1.0)(0.8)(0.6) = 0.48\)</span>, so they differ by 30 Hz. Outside the nodes the product in <a href="#eq-interp-error">(3.4)</a> grows quickly, and the interval for <span class="math inline">\(\xi\)</span> grows with it.</p></li>
 <li><p>Neither value should be trusted: 1.2 nA is an extrapolation, and nothing in four points says how the curve behaves beyond them.</p></li>

@@ -95,7 +95,7 @@ This holds whether or not $X$ and $Y$ are independent.
 <details class="proof"><summary>Proof (discrete case)</summary>
 
 Let $p(x, y) = \Pr(X = x, Y = y)$ be the joint pmf. Summing it over $y$ gives $\Pr(X = x)$, and summing over $x$ gives $\Pr(Y = y)$. The sums converge absolutely, so they may be rearranged:
-$$ \operatorname{E}[aX + bY] = \sum_{x, y}(ax + by)\,p(x, y) = a\sum_x x\sum_y p(x, y) + b\sum_y y\sum_x p(x, y) = a\operatorname{E}[X] + b\operatorname{E}[Y]. $$
+$$ \begin{aligned} \operatorname{E}[aX + bY] &= \sum_{x, y}(ax + by)\,p(x, y) \\ &= a\sum_x x\sum_y p(x, y) + b\sum_y y\sum_x p(x, y) \\ &= a\operatorname{E}[X] + b\operatorname{E}[Y]. \end{aligned} $$
 The continuous case is the same argument with integrals.
 
 </details>
@@ -107,7 +107,7 @@ $$ \operatorname{Var}(X) = \operatorname{E}\big[(X - \mu)^2\big] = \operatorname
 The second form follows by expanding the square and using linearity. The **standard deviation** $\operatorname{sd}(X) = \sqrt{\operatorname{Var}(X)}$ has the units of $X$. By linearity, $\operatorname{E}[aX + b] = a\mu + b$ and $\operatorname{Var}(aX + b) = a^2\operatorname{Var}(X)$: a shift does not change the spread.
 
 **Example (a pmf).** Let $X$ be the roll of a fair die, so $p(x) = 1/6$ for $x = 1, \ldots, 6$. Then
-$$ \operatorname{E}[X] = \frac{1 + 2 + \cdots + 6}{6} = \frac{21}{6} = 3.5, \qquad \operatorname{E}[X^2] = \frac{1 + 4 + 9 + 16 + 25 + 36}{6} = \frac{91}{6}, $$
+$$ \begin{aligned} \operatorname{E}[X] &= \frac{1 + 2 + \cdots + 6}{6} = \frac{21}{6} = 3.5, \\ \operatorname{E}[X^2] &= \frac{1 + 4 + 9 + 16 + 25 + 36}{6} = \frac{91}{6}, \end{aligned} $$
 so by [[eq:prob-variance]], $\operatorname{Var}(X) = \tfrac{91}{6} - 3.5^2 = \tfrac{182 - 147}{12} = \tfrac{35}{12} \approx 2.92$, and $\operatorname{sd}(X) \approx 1.71$. The mean $3.5$ is not a value $X$ can take. It is the long-run average of many rolls.
 
 **Example (a pdf).** Let $T$ have the exponential density $f(t) = \lambda e^{-\lambda t}$ for $t \ge 0$ (and $0$ for $t < 0$), with a rate $\lambda > 0$; it is the subject of the [last section](#exponential). Integrate by parts with $u = t$ and $dv = \lambda e^{-\lambda t}\,dt$, so $v = -e^{-\lambda t}$:
@@ -163,7 +163,7 @@ where the expectation of a matrix is taken entry by entry. The matrix is symmetr
 
 ::: {.callout .note title="Covariance of a linear function"}
 If $B$ is a constant $p \times m$ matrix and $\mathbf y$ is a random vector with $m$ entries, then
-$$ \operatorname{E}[B\mathbf y] = B\operatorname{E}[\mathbf y] \qquad\text{and}\qquad \operatorname{Cov}(B\mathbf y) = B\operatorname{Cov}(\mathbf y)B^{\mathsf T}. $$ {#eq:prob-cov-linear}
+$$ \begin{aligned} \operatorname{E}[B\mathbf y] &= B\operatorname{E}[\mathbf y], \\ \operatorname{Cov}(B\mathbf y) &= B\operatorname{Cov}(\mathbf y)B^{\mathsf T}. \end{aligned} $$ {#eq:prob-cov-linear}
 :::
 
 <details class="proof"><summary>Proof</summary>
@@ -344,7 +344,7 @@ $$ \Pr(T > t) = \prod_j \Pr(T_j > t) = \prod_j e^{-\lambda_jt} = e^{-\Lambda t},
 which is [[eq:prob-exponential]] with rate $\Lambda$.
 
 (3) Fix $i$, and split on the value $s$ of $T_i$, which has density $\lambda_ie^{-\lambda_is}$. This is the law of total probability with an integral in place of the sum. Given $T_i = s$, event $i$ is first exactly when every other $T_j > s$, and by independence that has probability $\prod_{j \ne i}e^{-\lambda_js} = e^{-(\Lambda - \lambda_i)s}$. So
-$$ \Pr(T = T_i \text{ and } T > t) = \int_t^\infty \lambda_ie^{-\lambda_is}\,e^{-(\Lambda - \lambda_i)s}\,ds = \lambda_i\int_t^\infty e^{-\Lambda s}\,ds = \frac{\lambda_i}{\Lambda}\,e^{-\Lambda t}. $$
+$$ \begin{aligned} \Pr(T = T_i \text{ and } T > t) &= \int_t^\infty \lambda_ie^{-\lambda_is}\,e^{-(\Lambda - \lambda_i)s}\,ds \\ &= \lambda_i\int_t^\infty e^{-\Lambda s}\,ds = \frac{\lambda_i}{\Lambda}\,e^{-\Lambda t}. \end{aligned} $$
 Two of the $T_j$ are equal with probability $0$, so ties do not matter.
 
 (2) Setting $t = 0$ in the last display gives $\Pr(T = T_i) = \lambda_i/\Lambda$. With (1), the display then reads $\Pr(T = T_i \text{ and } T > t) = \Pr(T = T_i)\Pr(T > t)$, which is the independence claimed in (3).

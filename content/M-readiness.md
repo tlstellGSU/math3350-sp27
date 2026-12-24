@@ -122,7 +122,7 @@ If you missed this: read [Appendix A.2, The Hessian and Taylor's theorem](B-mult
 
 Chain rule:
 $$
-\frac{d}{dt}f = f_x x' + f_y y' = 2\cos t\,(-\sin t) + 4\sin t\,(2\cos t) = 6\sin t\cos t = 3\sin 2t.
+\begin{aligned} \frac{d}{dt}f = f_x x' + f_y y' &= 2\cos t\,(-\sin t) + 4\sin t\,(2\cos t) \\ &= 6\sin t\cos t = 3\sin 2t. \end{aligned}
 $$
 Check: $f = \cos^2 t + 4\sin^2 t = 1 + 3\sin^2 t$, whose derivative is $6\sin t\cos t$.
 

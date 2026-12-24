@@ -956,11 +956,11 @@ How fast do the steps shrink?
 $$ I = P\,F\,u\,\frac{c_{\text{in}} - c_{\text{out}}\,e^{-u}}{1 - e^{-u}}, \qquad u = \frac{FV}{RT}, $$
 where $P$ is the membrane's permeability to the ion, $c_{\text{in}}$ and $c_{\text{out}}$ are its concentrations inside and outside, $F$ is Faraday's constant, $R$ is the gas constant and $T$ is the temperature. The resting potential is the $V$ at which the potassium and sodium currents add to zero.
 
-(a) The two currents share the factor $F\,u/(1 - e^{-u})$, which you may assume is never zero. Show that the total current $I_K + I_{Na}$ is zero exactly when
-$$ V = \frac{RT}{F}\ln\frac{P_K[\mathrm K]_{\text{out}} + P_{Na}[\mathrm{Na}]_{\text{out}}}{P_K[\mathrm K]_{\text{in}} + P_{Na}[\mathrm{Na}]_{\text{in}}}, $$
+(a) The two currents share the factor $F\,u/(1 - e^{-u})$, which you may assume is never zero. Show that the total current $I_{\mathrm K} + I_{\mathrm{Na}}$ is zero exactly when
+$$ V = \frac{RT}{F}\ln\frac{P_{\mathrm K}[\mathrm K]_{\text{out}} + P_{\mathrm{Na}}[\mathrm{Na}]_{\text{out}}}{P_{\mathrm K}[\mathrm K]_{\text{in}} + P_{\mathrm{Na}}[\mathrm{Na}]_{\text{in}}}, $$
 the GHK voltage equation.
 
-(b) Take representative values $[\mathrm K]_{\text{out}} = 5$, $[\mathrm K]_{\text{in}} = 140$, $[\mathrm{Na}]_{\text{out}} = 145$ and $[\mathrm{Na}]_{\text{in}} = 10$ mM, with $P_{Na}/P_K = 0.05$. At 37°C, $RT/F \approx 26.7$ mV. Compute $V$ by hand. You may use $\ln(12.25/140.5) \approx -2.44$.
+(b) Take representative values $[\mathrm K]_{\text{out}} = 5$, $[\mathrm K]_{\text{in}} = 140$, $[\mathrm{Na}]_{\text{out}} = 145$ and $[\mathrm{Na}]_{\text{in}} = 10$ mM, with $P_{\mathrm{Na}}/P_{\mathrm K} = 0.05$. At 37 °C, $RT/F \approx 26.7$ mV. Compute $V$ by hand. You may use $\ln(12.25/140.5) \approx -2.44$.
 
 (c) A student checks (b) by finding the root of the total current with `brentq`. The code stops with `ValueError: f(a) and f(b) must have different signs`.
 
@@ -989,8 +989,8 @@ Find the bug.
 <details><summary>Solution</summary>
 
 (a) Both currents share the factor $F\,u/(1 - e^{-u})$:
-$$ I_K + I_{Na} = \frac{F\,u}{1 - e^{-u}}\Big[\big(P_K[\mathrm K]_{\text{in}} + P_{Na}[\mathrm{Na}]_{\text{in}}\big) - \big(P_K[\mathrm K]_{\text{out}} + P_{Na}[\mathrm{Na}]_{\text{out}}\big)e^{-u}\Big]. $$
-For $u \ne 0$, $u$ and $1 - e^{-u}$ have the same sign, so the factor is positive. At $u = 0$ the formula is a removable $0/0$, and $u/(1 - e^{-u}) \to 1$ as $u \to 0$, so the factor stays positive there too. The total is therefore zero exactly when the bracket is zero, that is when $e^{-u} = \dfrac{P_K[\mathrm K]_{\text{in}} + P_{Na}[\mathrm{Na}]_{\text{in}}}{P_K[\mathrm K]_{\text{out}} + P_{Na}[\mathrm{Na}]_{\text{out}}}$. Take logarithms and multiply by $RT/F$.
+$$ \begin{aligned} I_{\mathrm K} + I_{\mathrm{Na}} = \frac{F\,u}{1 - e^{-u}}\Big[&\big(P_{\mathrm K}[\mathrm K]_{\text{in}} + P_{\mathrm{Na}}[\mathrm{Na}]_{\text{in}}\big) \\ &- \big(P_{\mathrm K}[\mathrm K]_{\text{out}} + P_{\mathrm{Na}}[\mathrm{Na}]_{\text{out}}\big)e^{-u}\Big]. \end{aligned} $$
+For $u \ne 0$, $u$ and $1 - e^{-u}$ have the same sign, so the factor is positive. At $u = 0$ the formula is a removable $0/0$, and $u/(1 - e^{-u}) \to 1$ as $u \to 0$, so the factor stays positive there too. The total is therefore zero exactly when the bracket is zero, that is when $e^{-u} = \dfrac{P_{\mathrm K}[\mathrm K]_{\text{in}} + P_{\mathrm{Na}}[\mathrm{Na}]_{\text{in}}}{P_{\mathrm K}[\mathrm K]_{\text{out}} + P_{\mathrm{Na}}[\mathrm{Na}]_{\text{out}}}$. Take logarithms and multiply by $RT/F$.
 
 (b) The numerator is $5 + 0.05 \times 145 = 12.25$ and the denominator is $140 + 0.05 \times 10 = 140.5$. So $V \approx 26.7 \times (-2.44) \approx -65$ mV.
 

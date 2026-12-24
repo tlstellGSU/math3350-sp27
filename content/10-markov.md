@@ -215,7 +215,7 @@ The mean settles at $N/2 = 5$. The distribution does not settle. The state chang
 <details class="proof"><summary>Check by hand (optional)</summary>
 
 By [[eq:ehrenfest]], row $i$ of $P\mathbf p$ is
-$$ \frac{i+1}{N}\binom{N}{i+1}2^{-N} + \frac{N-i+1}{N}\binom{N}{i-1}2^{-N} = \left[\binom{N-1}{i} + \binom{N-1}{i-1}\right]2^{-N} = \binom{N}{i}2^{-N}, $$
+$$ \begin{aligned} &\frac{i+1}{N}\binom{N}{i+1}2^{-N} + \frac{N-i+1}{N}\binom{N}{i-1}2^{-N} \\ &\qquad = \left[\binom{N-1}{i} + \binom{N-1}{i-1}\right]2^{-N} = \binom{N}{i}2^{-N}, \end{aligned} $$
 using $\frac{i+1}{N}\binom{N}{i+1} = \binom{N-1}{i}$, $\frac{N-i+1}{N}\binom{N}{i-1} = \binom{N-1}{i-1}$, and Pascal's rule.
 
 </details>
@@ -315,7 +315,7 @@ This is the power method of [[thm:ch6-power]] with $\lambda_1 = 1$ known in adva
 
 A population of $M$ individuals carries two versions of a gene, A and a. In the **Moran model**, at each step one individual is chosen to reproduce, with probability proportional to its fitness, and its offspring replaces one individual chosen uniformly at random. A has fitness $r$ and a has fitness 1, and the state $i$ is the number of A's. From state $i$,
 
-$$ i \to i + 1 \text{ with probability } b_i = \frac{ri}{ri + M - i}\cdot\frac{M - i}{M}, \qquad i \to i - 1 \text{ with probability } d_i = \frac{M - i}{ri + M - i}\cdot\frac iM, $$ {#eq:moran}
+$$ \begin{aligned} i \to i + 1 &\text{ with probability } b_i = \frac{ri}{ri + M - i}\cdot\frac{M - i}{M}, \\ i \to i - 1 &\text{ with probability } d_i = \frac{M - i}{ri + M - i}\cdot\frac iM, \end{aligned} $$ {#eq:moran}
 
 and otherwise the count stays the same. States $0$ and $M$ are **absorbing**: once A is lost, or has replaced a everywhere (it is **fixed**), nothing changes. Chance, called **genetic drift**, decides which happens, and selection ($r \ne 1$) tilts the odds.
 
@@ -502,7 +502,7 @@ def at_times(times, states, t_grid):
 
 In the Hodgkin–Huxley model of [Chapter 9](09-dynamics.html#hh), the potassium conductance is $\bar g_{\text{K}}n^4$, and the gate variable $n$ obeys [[eq:gate]], $n' = \alpha_n(1 - n) - \beta_nn$. Now consider a patch of membrane with $N$ gates, each closed or open. A closed gate opens at rate $\alpha_n$, an open one closes at rate $\beta_n$, and the gates act independently. With $O$ open gates, the two events are
 
-$$ O \to O + 1 \text{ with propensity } \alpha_n(N - O), \qquad O \to O - 1 \text{ with propensity } \beta_nO. $$
+$$ \begin{aligned} O \to O + 1 &\text{ with propensity } \alpha_n(N - O), \\ O \to O - 1 &\text{ with propensity } \beta_nO. \end{aligned} $$
 
 For a single gate ($N = 1$), the master equation for $p_{\text{open}}(t)$ is $p_{\text{open}}' = \alpha_n(1 - p_{\text{open}}) - \beta_np_{\text{open}}$. That is [[eq:gate]]: **$n(t)$ is the probability that one gate is open.** If a channel opens only when four independent gates are open, its probability of being open is $n^4$, which is one way to read Hodgkin and Huxley's fourth power. (As [Chapter 9](09-dynamics.html#fourth-power) explains, the fit does not prove that mechanism.)
 
@@ -557,11 +557,11 @@ For the gates, $a_1 = \alpha_n(N - O)$ and $a_2 = \beta_nO$ are affine, so $\ope
 
 The theorem needs affine propensities. Most chemistry is not affine. In the reaction $\text{A} + \text{A} \rightleftharpoons \text{D}$, two molecules of A combine into a dimer D, which can split again. With $x$ molecules of A there are $x(x - 1)/2$ pairs, so the propensities are
 
-$$ a_1 = c_1\frac{x(x - 1)}{2} \ \ (x \to x - 2,\ y \to y + 1), \qquad a_2 = c_2\,y \ \ (x \to x + 2,\ y \to y - 1), $$
+$$ \begin{aligned} a_1 &= c_1\frac{x(x - 1)}{2} && (x \to x - 2,\ y \to y + 1), \\ a_2 &= c_2\,y && (x \to x + 2,\ y \to y - 1), \end{aligned} $$
 
 where $y$ is the number of dimers. Since $x + 2y = X_0$ stays fixed, the states are finite. The rate equation of [[thm:markov-mean-field]], written for $x$, is $x' = -c_1x(x - 1) + c_2(X_0 - x)$, but the true mean obeys
 
-$$ \frac{d}{dt}\operatorname{E}[X] = -c_1\operatorname{E}[X(X - 1)] + c_2\big(X_0 - \operatorname{E}[X]\big) = -c_1\big(m(m - 1) + \operatorname{Var}X\big) + c_2(X_0 - m), $$
+$$ \begin{aligned} \frac{d}{dt}\operatorname{E}[X] &= -c_1\operatorname{E}[X(X - 1)] + c_2\big(X_0 - \operatorname{E}[X]\big) \\ &= -c_1\big(m(m - 1) + \operatorname{Var}X\big) + c_2(X_0 - m), \end{aligned} $$
 
 with $m = \operatorname{E}[X]$. The variance pulls the mean below the rate equation.
 
@@ -640,7 +640,7 @@ $$ \hat P_{ij} = \frac{n_{ij}}{n_j}. $$
 *Find the candidate with Lagrange multipliers.* Suppose first that every $c_i > 0$, and look for a maximizer with every $q_i > 0$. Maximize $f(\mathbf q) = \ln L_j = \sum_ic_i\ln q_i$ subject to $g(\mathbf q) = \sum_iq_i - 1 = 0$. Since $\nabla g = \mathbf 1 \ne \mathbf 0$, the Lagrange condition ([Appendix A.2](B-multivariable.html#lagrange), [[eq:lagrange-multiplier]]) at a maximizer is $c_i/q_i = \lambda$ for every $i$. So $q_i = c_i/\lambda$, and adding gives $\lambda = c$. The candidate is $\hat q_i = c_i/c$. When some $c_i = 0$ there is no interior critical point, but the same formula, which gives $\hat q_i = 0$ for those $i$, is still the candidate; the next step covers both cases.
 
 *Prove that it is the maximum.* Lagrange's condition is only necessary, and it says nothing about maximizers with some $q_i = 0$. So compare $\hat{\mathbf q}$ with every other probability vector $\mathbf q$ directly. If $q_i = 0$ for some $i$ with $c_i > 0$, then $L_j(\mathbf q) = 0 < L_j(\hat{\mathbf q})$. Otherwise, let $I = \{i : c_i > 0\}$, and use $\ln y \le y - 1$, with equality only at $y = 1$:
-$$ \ln\frac{L_j(\mathbf q)}{L_j(\hat{\mathbf q})} = \sum_{i \in I}c_i\ln\frac{q_i}{\hat q_i} = c\sum_{i \in I}\hat q_i\ln\frac{q_i}{\hat q_i} \le c\sum_{i \in I}\hat q_i\Big(\frac{q_i}{\hat q_i} - 1\Big) = c\Big(\sum_{i \in I}q_i - 1\Big) \le 0. $$
+$$ \begin{aligned} \ln\frac{L_j(\mathbf q)}{L_j(\hat{\mathbf q})} &= \sum_{i \in I}c_i\ln\frac{q_i}{\hat q_i} = c\sum_{i \in I}\hat q_i\ln\frac{q_i}{\hat q_i} \\ &\le c\sum_{i \in I}\hat q_i\Big(\frac{q_i}{\hat q_i} - 1\Big) = c\Big(\sum_{i \in I}q_i - 1\Big) \le 0. \end{aligned} $$
 Equality needs $q_i = \hat q_i$ for every $i \in I$, and then $\sum_{i \in I}q_i = 1$ forces $q_i = 0 = \hat q_i$ for $i \notin I$. So $\hat{\mathbf q}$ is the only maximizer.
 
 </details>
@@ -882,7 +882,7 @@ Is the output consistent with (e)?
 
 (a) Two events can end the open state, with total rate $a_0 = k_2 + k_3 = 1.5$ per ms, so the open time is exponential with mean $1/1.5 \approx 0.67$ ms.
 
-(b) The channel inactivates with probability $k_3/a_0 = 1/3$.
+(b) The channel inactivates with probability $k_3/a_0 = \tfrac13$.
 
 (c) Each opening ends in inactivation with probability $\tfrac13$, independently of the earlier openings, and otherwise the channel closes and must open again. So the number of openings is geometric with mean $3$. (As an absorbing chain on the moves: from C the next state is O; from O it is C with probability $\tfrac23$ and I with $\tfrac13$.)
 
@@ -950,7 +950,7 @@ Interpret the first line, using your answer to (c).
 
 (f) In the second line, the rate equation predicts $100/(1 + 100 \times 0.01) = 50$ molecules, a fraction of 0.5, and the simulation agrees to within about one standard error.
 
-(g) With 100 molecules, $\operatorname{Var}X$ is small compared with $\operatorname{E}[X]^2$, so $\operatorname{E}[X^2] \approx \operatorname{E}[X]^2$ and the rate equation is nearly exact.
+(g) With 100 molecules, $\operatorname{Var}[X]$ is small compared with $\operatorname{E}[X]^2$, so $\operatorname{E}[X^2] \approx \operatorname{E}[X]^2$ and the rate equation is nearly exact.
 
 </details>
 
@@ -1019,14 +1019,14 @@ $$ \text{S S H H H L L H H S S H H H L L L H H S} $$
 (a) There are 19 moves. From S (4 moves): 2 to S, 2 to H. From H (10 moves): 2 to S, 6 to H, 2 to L. From L (5 moves): 2 to H, 3 to L. By [[thm:markov-mle]],
 $$ \hat P = \begin{pmatrix} 0.5 & 0.2 & 0\\ 0.5 & 0.6 & 0.4\\ 0 & 0.2 & 0.6\end{pmatrix}. $$
 
-(b) Row 1 of $\hat P\mathbf p = \mathbf p$: $0.5p_S + 0.2p_H = p_S$, so $p_H = 2.5p_S$. Row 3: $0.2p_H + 0.6p_L = p_L$, so $p_L = 0.5p_H = 1.25p_S$. Then $p_S(1 + 2.5 + 1.25) = 1$ gives $\mathbf p = (4/19, 10/19, 5/19) \approx (0.21, 0.53, 0.26)$.
+(b) Row 1 of $\hat P\mathbf p = \mathbf p$: $0.5p_{\mathrm S} + 0.2p_{\mathrm H} = p_{\mathrm S}$, so $p_{\mathrm H} = 2.5p_{\mathrm S}$. Row 3: $0.2p_{\mathrm H} + 0.6p_{\mathrm L} = p_{\mathrm L}$, so $p_{\mathrm L} = 0.5p_{\mathrm H} = 1.25p_{\mathrm S}$. Then $p_{\mathrm S}(1 + 2.5 + 1.25) = 1$ gives $\mathbf p = (4/19, 10/19, 5/19) \approx (0.21, 0.53, 0.26)$.
 
 (c) The core has $(5, 10, 5)/20 = (0.25, 0.50, 0.25)$: close, for a record this short.
 
 (d) No. Only 4 moves out of sandstone were seen. Even if a move to limestone had probability $0.2$, the chance of seeing none in 4 moves would be $0.8^4 \approx 0.41$. The estimate 0 means "not observed".
 
-(e) The fitted chain is regular: S reaches L in two steps through H, and L reaches S through H, so every entry of $\hat P^2$ is positive (for example $(\hat P^2)_{LS} = 0.2 \times 0.5 = 0.1$).
+(e) The fitted chain is regular: S reaches L in two steps through H, and L reaches S through H, so every entry of $\hat P^2$ is positive (for example $(\hat P^2)_{\mathrm{LS}} = 0.2 \times 0.5 = 0.1$).
 
-(f) The moves out of L behave like $n_L = 5$ independent trials, so the standard error of $\hat P_{LL} = 0.6$ is about $\sqrt{0.6 \times 0.4/5} \approx 0.22$: the data barely constrain it.
+(f) The moves out of L behave like $n_{\mathrm L} = 5$ independent trials, so the standard error of $\hat P_{\mathrm{LL}} = 0.6$ is about $\sqrt{0.6 \times 0.4/5} \approx 0.22$: the data barely constrain it.
 
 </details>

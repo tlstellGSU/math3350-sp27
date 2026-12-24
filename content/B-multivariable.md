@@ -65,7 +65,7 @@ Gradient descent [[eq:gradient-descent]] steps along $-\nabla f$. "Steepest" is 
 
 For a vector function $\mathbf F: \mathbb R^n \to \mathbb R^m$, the **Jacobian** is the $m \times n$ matrix of partial derivatives, one row per component:
 
-$$ J(\mathbf x) = \begin{pmatrix} \partial F_1/\partial x_1 & \cdots & \partial F_1/\partial x_n \\ \vdots & & \vdots \\ \partial F_m/\partial x_1 & \cdots & \partial F_m/\partial x_n \end{pmatrix}, \qquad \mathbf F(\mathbf x + \mathbf s) \approx \mathbf F(\mathbf x) + J(\mathbf x)\,\mathbf s. $$ {#eq:jacobian}
+$$ \begin{gathered} J(\mathbf x) = \begin{pmatrix} \partial F_1/\partial x_1 & \cdots & \partial F_1/\partial x_n \\ \vdots & & \vdots \\ \partial F_m/\partial x_1 & \cdots & \partial F_m/\partial x_n \end{pmatrix}, \\[4pt] \mathbf F(\mathbf x + \mathbf s) \approx \mathbf F(\mathbf x) + J(\mathbf x)\,\mathbf s. \end{gathered} $$ {#eq:jacobian}
 
 Row $i$ is the gradient of $F_i$, transposed.
 
@@ -78,7 +78,7 @@ Newton's method for systems [[eq:newton-system]] solves this linear model for th
 **The chain rule.** If $\mathbf G: \mathbb R^n \to \mathbb R^m$ and $\mathbf F: \mathbb R^m \to \mathbb R^p$ are differentiable, then the Jacobian of $\mathbf F(\mathbf G(\mathbf x))$ is the product $J_{\mathbf F}(\mathbf G(\mathbf x))\,J_{\mathbf G}(\mathbf x)$. Two special cases are used constantly. Along a curve, $\frac{d}{dt} f(\mathbf x(t)) = \nabla f^{\mathsf T}\mathbf x'(t)$. And for least squares, the gradient of $S(\mathbf p) = \tfrac12\|\mathbf r(\mathbf p)\|^2$ in [[eq:nonlinear-ls]] is $J^{\mathsf T}\mathbf r$, where $J$ is the Jacobian of the residuals.
 
 **Example.** Let $f(x, y) = x^2y$ and follow the curve $x(t) = \cos t$, $y(t) = \sin t$. The chain rule along a curve says
-$$ \frac{d}{dt}f\big(x(t), y(t)\big) = \frac{\partial f}{\partial x}\,x'(t) + \frac{\partial f}{\partial y}\,y'(t) = (2xy)(-\sin t) + (x^2)(\cos t) = -2\cos t\,\sin^2 t + \cos^3 t. $$
+$$ \begin{aligned} \frac{d}{dt}f\big(x(t), y(t)\big) &= \frac{\partial f}{\partial x}\,x'(t) + \frac{\partial f}{\partial y}\,y'(t) \\ &= (2xy)(-\sin t) + (x^2)(\cos t) \\ &= -2\cos t\,\sin^2 t + \cos^3 t. \end{aligned} $$
 Check by substituting first: $f = \cos^2 t\,\sin t$, and the product rule gives $2\cos t\,(-\sin t)\sin t + \cos^2 t\cos t$, the same answer.
 
 **Checking derivatives.** Hand-coded gradients and Jacobians are a common source of bugs. Compare them with finite differences ([Chapter 4](04-calculus.html#derivatives)) before using them:
@@ -191,7 +191,7 @@ So a double integral can be computed one variable at a time, in either order. Co
 $$ \int_\Omega f(\mathbf x)\,d\mathbf x = \int_D f(\mathbf T(\mathbf u))\,\big|\det J_{\mathbf T}(\mathbf u)\big|\,d\mathbf u. $$ {#eq:change-of-variables}
 
 For polar coordinates, $x = r\cos\theta$, $y = r\sin\theta$, the Jacobian of $\mathbf T(r, \theta) = (r\cos\theta, r\sin\theta)$ and its determinant are
-$$ J_{\mathbf T} = \begin{pmatrix} \partial x/\partial r & \partial x/\partial\theta\\ \partial y/\partial r & \partial y/\partial\theta\end{pmatrix} = \begin{pmatrix} \cos\theta & -r\sin\theta\\ \sin\theta & r\cos\theta\end{pmatrix}, \qquad \det J_{\mathbf T} = (\cos\theta)(r\cos\theta) - (-r\sin\theta)(\sin\theta) = r(\cos^2\theta + \sin^2\theta) = r, $$
+$$ \begin{aligned} J_{\mathbf T} &= \begin{pmatrix} \partial x/\partial r & \partial x/\partial\theta\\ \partial y/\partial r & \partial y/\partial\theta\end{pmatrix} = \begin{pmatrix} \cos\theta & -r\sin\theta\\ \sin\theta & r\cos\theta\end{pmatrix}, \\[4pt] \det J_{\mathbf T} &= (\cos\theta)(r\cos\theta) - (-r\sin\theta)(\sin\theta) \\ &= r(\cos^2\theta + \sin^2\theta) = r, \end{aligned} $$
 using $\det\begin{pmatrix} a & b\\ c & d\end{pmatrix} = ad - bc$. So $dA = r\,dr\,d\theta$.
 
 **Example.** Over the unit disk, $\iint e^{-(x^2+y^2)}\,dA = \int_0^{2\pi}\!\int_0^1 e^{-r^2}\,r\,dr\,d\theta = \pi\,(1 - e^{-1}) \approx 1.98587$. Monte Carlo [[eq:monte-carlo]] estimates the same number by averaging over random points in the square $[-1, 1]^2$ and counting only those inside the disk:

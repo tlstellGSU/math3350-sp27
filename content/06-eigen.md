@@ -277,7 +277,7 @@ Let $P$ be a real $n \times n$ matrix with $P_{ij} \ge 0$ for all $i, j$ and $\s
 *1 is an eigenvalue.* The columns add to 1, so $\mathbf 1^{\mathsf T}P = \mathbf 1^{\mathsf T}$, that is, $P^{\mathsf T}\mathbf 1 = \mathbf 1$. So 1 is an eigenvalue of $P^{\mathsf T}$, and therefore of $P$, since $\det(P^{\mathsf T} - \lambda I) = \det(P - \lambda I)$.
 
 *No eigenvalue is larger.* Let $P\mathbf x = \lambda\mathbf x$ with $\mathbf x \ne \mathbf 0$, possibly complex. Applying $P$ cannot increase the sum of absolute values. Because every $P_{ij} \ge 0$,
-$$ |\lambda|\sum_i|x_i| = \sum_i\Big|\sum_j P_{ij}x_j\Big| \le \sum_i\sum_j P_{ij}|x_j| = \sum_j|x_j|\sum_i P_{ij} = \sum_j|x_j|. $$
+$$ \begin{aligned} |\lambda|\sum_i|x_i| = \sum_i\Big|\sum_j P_{ij}x_j\Big| &\le \sum_i\sum_j P_{ij}|x_j| \\ &= \sum_j|x_j|\sum_i P_{ij} = \sum_j|x_j|. \end{aligned} $$
 Divide by $\sum_j|x_j| > 0$.
 
 </details>
@@ -469,7 +469,7 @@ The **Frobenius norm** $\|M\|_F = \big(\sum_{i,j}m_{ij}^2\big)^{1/2}$ treats a m
 
 ::: {.theorem #thm:ch6-eckart-young title="Eckart–Young: the best low-rank approximation"}
 Let $A$ be a real $m \times n$ matrix with SVD [[eq:svd]], $p = \min(m, n)$ and $1 \le r < p$. Let $A_r = \sum_{i=1}^r\sigma_i\mathbf u_i\mathbf v_i^{\mathsf T}$. Then for every $m \times n$ matrix $B$ of rank at most $r$,
-$$ \|A - B\|_2 \ge \|A - A_r\|_2 = \sigma_{r+1} \qquad\text{and}\qquad \|A - B\|_F \ge \|A - A_r\|_F = \sqrt{\sigma_{r+1}^2 + \cdots + \sigma_p^2}. $$
+$$ \begin{aligned} \|A - B\|_2 &\ge \|A - A_r\|_2 = \sigma_{r+1}, \\ \|A - B\|_F &\ge \|A - A_r\|_F = \sqrt{\sigma_{r+1}^2 + \cdots + \sigma_p^2}. \end{aligned} $$
 :::
 
 <details class="proof"><summary>Proof (the 2-norm; the Frobenius norm is cited)</summary>
@@ -604,7 +604,7 @@ These problems are similar in scope to exam questions: about 10–15 minutes eac
 
 **Problem 1 (Physics: two coupled oscillators).** Two equal masses $m = 1$ kg are each held to a wall by a spring of stiffness $k = 16$ N/m. They are joined to each other by a weaker spring of stiffness $k_c = 4.5$ N/m. The displacements $x_1$ and $x_2$ are measured from rest. (Two pendulums joined by a weak spring behave the same way for small swings, with $g/\ell$ in place of $k/m$.)
 
-(a) Use Newton's second law to show that $\ddot{\mathbf x} = -K\mathbf x$ with $K = \begin{pmatrix} 20.5 & -4.5\\ -4.5 & 20.5\end{pmatrix}$ s$^{-2}$.
+(a) Use Newton's second law to show that $\ddot{\mathbf x} = -K\mathbf x$ with $K = \begin{pmatrix} 20.5 & -4.5\\ -4.5 & 20.5\end{pmatrix}\ \mathrm{s}^{-2}$.
 
 (b) Show that $\mathbf x(t) = \mathbf v\cos(\omega t)$ is a solution of the system in (a) exactly when $K\mathbf v = \omega^2\mathbf v$.
 
@@ -626,7 +626,7 @@ These problems are similar in scope to exam questions: about 10–15 minutes eac
 
 (a) Mass 1 feels $-kx_1$ from its wall spring and $-k_c(x_1 - x_2)$ from the coupling spring, so $m\ddot x_1 = -(k + k_c)x_1 + k_cx_2$, and similarly for mass 2. Dividing by $m = 1$ gives $K$ with $k + k_c = 20.5$ on the diagonal and $-k_c = -4.5$ off it.
 
-(b) If $\mathbf x = \mathbf v\cos\omega t$, then $\ddot{\mathbf x} = -\omega^2\mathbf v\cos\omega t$, and $\ddot{\mathbf x} = -K\mathbf x$ for all $t$ exactly when $K\mathbf v = \omega^2\mathbf v$.
+(b) If $\mathbf x = \mathbf v\cos(\omega t)$, then $\ddot{\mathbf x} = -\omega^2\mathbf v\cos(\omega t)$, and $\ddot{\mathbf x} = -K\mathbf x$ for all $t$ exactly when $K\mathbf v = \omega^2\mathbf v$.
 
 (c) $\det(K - \lambda I) = (20.5 - \lambda)^2 - 4.5^2 = 0$ gives $\lambda = 16$ and $\lambda = 25$, with eigenvectors $(1, 1)$ and $(1, -1)$.
 
@@ -853,7 +853,7 @@ with one row per gauge and one column per load.
 
 (d) $A_1 = \sigma_1\mathbf u_1\mathbf v_1^{\mathsf T} = \frac{2\sqrt5}{\sqrt{10}\sqrt2}(3, 1, 0)^{\mathsf T}(1, 1) = \begin{pmatrix} 3 & 3\\ 1 & 1\\ 0 & 0\end{pmatrix}$.
 
-(e) The error $A - A_1 = \begin{pmatrix} 0 & 0\\ 0 & 0\\ 1 & -1\end{pmatrix}$ is $\sigma_2\mathbf u_2\mathbf v_2^{\mathsf T}$. Its 2-norm is $\|(1, -1)\|_2 = \sqrt2 = \sigma_2$, and its Frobenius norm is $\sqrt{1 + 1} = \sqrt2$, which is $\sqrt{\sigma_2^2}$ since $p = 2$.
+(e) The error $A - A_1 = \begin{pmatrix} 0 & 0\\ 0 & 0\\ 1 & -1\end{pmatrix}$ is $\sigma_2\mathbf u_2\mathbf v_2^{\mathsf T}$. Its 2-norm is $\|(1, -1)\|_2 = \sqrt2 = \sigma_2$, and its Frobenius norm is $\sqrt{1 + 1} = \sqrt2$, which is $\sqrt{\sigma_2^2}$, since $\sigma_2$ is the only singular value left out.
 
 (f) $A - B = \begin{pmatrix} 0 & 0\\ 0 & 0\\ 0 & -2\end{pmatrix}$, so $\|A - B\|_2 = 2 > \sqrt2$. Matching most entries is not the same as being close in norm, and the theorem guarantees that no rank-1 matrix beats $\sqrt2$.
 
@@ -927,9 +927,9 @@ Which eigenvalue does it find, and why that one?
 
 (d) It finds the smallest eigenvalue, $\lambda \approx 2.6795$, because with $\sigma = 0$ the eigenvalue of $K$ closest to the shift becomes the largest eigenvalue of $K^{-1}$.
 
-(e) The power method on $K^{-1}$ converges at the rate $|\lambda_{\min} - \sigma|/|\lambda_{\text{next}} - \sigma| = 2.68/20 \approx 0.13$, and the residuals shrink by about that factor: $1.6\times10^{-2}/1.2\times10^{-1} \approx 0.13$, $2.1\times10^{-3}/1.6\times10^{-2} \approx 0.13$.
+(e) The power method on $K^{-1}$ converges at the rate $|\lambda_{\min} - \sigma|/|\lambda_{\text{next}} - \sigma| = 2.68/20 \approx 0.13$, and the residuals shrink by about that factor: $(1.6\times10^{-2})/(1.2\times10^{-1}) \approx 0.13$ and $(2.1\times10^{-3})/(1.6\times10^{-2}) \approx 0.13$.
 
-(f) The lowest frequency is $\omega = 10\sqrt{2.6795} \approx 16.4$ rad/s, or $f = \omega/2\pi \approx 2.6$ Hz.
+(f) The lowest frequency is $\omega = 10\sqrt{2.6795} \approx 16.4$ rad/s, or $f = \omega/(2\pi) \approx 2.6$ Hz.
 
 (g) For the middle eigenvalue $20$, take a shift near it, such as $\sigma = 19$.
 

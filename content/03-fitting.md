@@ -81,7 +81,7 @@ In the language of linear algebra, write $p$ in the basis $1, x, \ldots, x^n$. T
 
 **By hand.** For the points $(0, 1)$, $(1, 3)$ and $(2, 2)$:
 
-$$ p(x) = 1\cdot\frac{(x-1)(x-2)}{(0-1)(0-2)} + 3\cdot\frac{(x-0)(x-2)}{(1-0)(1-2)} + 2\cdot\frac{(x-0)(x-1)}{(2-0)(2-1)} = 1 + \tfrac72x - \tfrac32x^2. $$
+$$ \begin{aligned} p(x) &= 1\cdot\frac{(x-1)(x-2)}{(0-1)(0-2)} + 3\cdot\frac{(x-0)(x-2)}{(1-0)(1-2)} \\ &\quad + 2\cdot\frac{(x-0)(x-1)}{(2-0)(2-1)} \\ &= 1 + \tfrac72x - \tfrac32x^2. \end{aligned} $$
 
 Check: $p(1) = 1 + 3.5 - 1.5 = 3$ and $p(2) = 1 + 7 - 6 = 2$.
 
@@ -127,7 +127,7 @@ $$ p(x) = c_0 + c_1(x - x_0) + c_2(x - x_0)(x - x_1) + \cdots $$ {#eq:newton-for
 
 The coefficients are **divided differences**. Start with $f[x_i] = y_i$ and repeat
 
-$$ f[x_i, \ldots, x_{i+k}] = \frac{f[x_{i+1}, \ldots, x_{i+k}] - f[x_i, \ldots, x_{i+k-1}]}{x_{i+k} - x_i}, \qquad c_k = f[x_0, \ldots, x_k]. $$ {#eq:divided-differences}
+$$ \begin{gathered} f[x_i, \ldots, x_{i+k}] = \frac{f[x_{i+1}, \ldots, x_{i+k}] - f[x_i, \ldots, x_{i+k-1}]}{x_{i+k} - x_i}, \\ c_k = f[x_0, \ldots, x_k]. \end{gathered} $$ {#eq:divided-differences}
 
 ::: {.algorithm #alg:divided-differences title="Newton's form of the interpolant"}
 Input: nodes $x_0, \ldots, x_n$, values $y_0, \ldots, y_n$, and a point $x$
@@ -230,11 +230,11 @@ Count the conditions. With $n$ intervals there are $4n$ coefficients. Matching t
 
 Let $M_i = S''(x_i)$ be the unknown second derivatives, and $h_i = x_{i+1} - x_i$. On each interval $S''$ is linear between $M_i$ and $M_{i+1}$. Integrating twice, and matching the values at both ends, gives
 
-$$ S(x) = \frac{M_i(x_{i+1}-x)^3 + M_{i+1}(x-x_i)^3}{6h_i} + \Big(\frac{y_i}{h_i} - \frac{M_ih_i}{6}\Big)(x_{i+1}-x) + \Big(\frac{y_{i+1}}{h_i} - \frac{M_{i+1}h_i}{6}\Big)(x - x_i). $$ {#eq:spline-piece}
+$$ \begin{aligned} S(x) &= \frac{M_i(x_{i+1}-x)^3 + M_{i+1}(x-x_i)^3}{6h_i} \\ &\quad + \Big(\frac{y_i}{h_i} - \frac{M_ih_i}{6}\Big)(x_{i+1}-x) \\ &\quad + \Big(\frac{y_{i+1}}{h_i} - \frac{M_{i+1}h_i}{6}\Big)(x - x_i). \end{aligned} $$ {#eq:spline-piece}
 
 Only the first derivatives remain to be matched. At each inner point that gives one equation with three unknowns:
 
-$$ h_{i-1}M_{i-1} + 2(h_{i-1}+h_i)M_i + h_iM_{i+1} = 6\left(\frac{y_{i+1}-y_i}{h_i} - \frac{y_i-y_{i-1}}{h_{i-1}}\right). $$ {#eq:spline-system}
+$$ \begin{aligned} &h_{i-1}M_{i-1} + 2(h_{i-1}+h_i)M_i + h_iM_{i+1} \\ &\qquad = 6\left(\frac{y_{i+1}-y_i}{h_i} - \frac{y_i-y_{i-1}}{h_{i-1}}\right). \end{aligned} $$ {#eq:spline-system}
 
 ::: {.algorithm #alg:spline title="Natural cubic spline"}
 Input: points $(x_0, y_0), \ldots, (x_n, y_n)$ with $x_0 < \cdots < x_n$, and a point $x$
@@ -299,7 +299,7 @@ $$ \int_{x_0}^{x_n} (g'')^2\,dx = \int_{x_0}^{x_n} (S'')^2\,dx + 2\int_{x_0}^{x_
 
 We show that the middle integral is zero. On $[x_i, x_{i+1}]$, $S$ is a cubic, so $S'''$ is a constant $c_i$ there. Integrating by parts,
 
-$$ \int_{x_i}^{x_{i+1}} S''e''\,dx = \Big[S''e'\Big]_{x_i}^{x_{i+1}} - c_i\int_{x_i}^{x_{i+1}} e'\,dx = \Big[S''e'\Big]_{x_i}^{x_{i+1}} - c_i\big(e(x_{i+1}) - e(x_i)\big) = \Big[S''e'\Big]_{x_i}^{x_{i+1}}. $$
+$$ \begin{aligned} \int_{x_i}^{x_{i+1}} S''e''\,dx &= \Big[S''e'\Big]_{x_i}^{x_{i+1}} - c_i\int_{x_i}^{x_{i+1}} e'\,dx \\ &= \Big[S''e'\Big]_{x_i}^{x_{i+1}} - c_i\big(e(x_{i+1}) - e(x_i)\big) \\ &= \Big[S''e'\Big]_{x_i}^{x_{i+1}}. \end{aligned} $$
 
 Both $S''$ and $e'$ are continuous, so when we add over $i$ the inner terms cancel, leaving $S''(x_n)e'(x_n) - S''(x_0)e'(x_0)$. This is zero, because the natural end conditions make $S''(x_0) = S''(x_n) = 0$.
 
@@ -468,9 +468,9 @@ A standard error says how much a coefficient would vary from one data set to the
 
 **A 95% interval.** [Appendix A.5](Q-probability.html#mean) builds the interval $\bar X \pm 1.96\,\mathrm{se}$ for a mean of many values. Two things change for a fitted coefficient $c_j$ with $m$ points and $p$ coefficients. The standard deviation $\sigma$ is estimated from only $m - p$ residuals, and the estimate itself varies from one data set to the next. If the errors are independent and normally distributed, with mean zero and equal variances, then $(c_j - c_j^{\text{true}})/\mathrm{se}_j$ has **Student's $t$ distribution** with $m - p$ degrees of freedom ([Student, 1908](L-references.html#student)). It is shaped like the standard normal but has heavier tails, and it approaches the normal as $m - p$ grows. So the 95% interval is
 
-$$ c_j \pm t^*\,\mathrm{se}_j, \qquad t^* = \text{the 97.5th percentile of the } t \text{ distribution with } m - p \text{ degrees of freedom}. $$ {#eq:t-interval}
+$$ c_j \pm t^*\,\mathrm{se}_j, $$ {#eq:t-interval}
 
-The value $t^*$ comes from a table or from `scipy.stats.t.ppf(0.975, m - p)`. It is $4.30$ for 2 degrees of freedom, $2.05$ for 28, and $1.96$ in the limit.
+where $t^*$ is the 97.5th percentile of the $t$ distribution with $m - p$ degrees of freedom. It comes from a table or from `scipy.stats.t.ppf(0.975, m - p)`. It is $4.30$ for 2 degrees of freedom, $2.05$ for 28, and $1.96$ in the limit.
 
 **A test of "no trend".** Suppose that the true slope were zero. Then $t = c_1/\mathrm{se}_1$ would have the $t$ distribution with $m - p$ degrees of freedom. The **p-value** is the probability, under that assumption, of a $|t|$ at least as large as the one observed. A small p-value, conventionally below $0.05$, says that data like ours would be rare if there were no trend. The test and the interval agree: the p-value is below $0.05$ exactly when the 95% interval does not contain zero. A p-value is *not* the probability that the slope is zero, and a large one does not show that the slope is zero. It may only mean that there are too few data to tell.
 
@@ -647,7 +647,7 @@ These problems are similar in scope to exam questions: about 10–15 minutes eac
 | $x = 1000/T$ ($10^{-3}$ K$^{-1}$) | 3.0 | 3.2 | 3.4 |
 | $\ln k$, with $k$ in 1/s | $-2.10$ | $-3.31$ | $-4.50$ |
 
-The Arrhenius law is $k = A\,e^{-E_a/(RT)}$ with $R = 8.314$ J/(mol K).
+The Arrhenius law is $k = A\,e^{-E_a/(RT)}$ with $R = 8.314$ J/(mol·K).
 
 (a) Show that taking logarithms gives a model that is linear in its coefficients.
 
@@ -678,7 +678,7 @@ Read the code and find the bug.
 
 (c) $\bar x = 3.2$ and $\overline{\ln k} = -9.91/3 = -3.3033$. Then
 $$
-\sum (x_i - \bar x)(\ln k_i - \overline{\ln k}) = (-0.2)(1.2033) + 0 + (0.2)(-1.1967) = -0.48
+\begin{aligned} \sum (x_i - \bar x)(\ln k_i - \overline{\ln k}) &= (-0.2)(1.2033) + 0 + (0.2)(-1.1967) \\ &= -0.48 \end{aligned}
 $$
 and $\sum (x_i - \bar x)^2 = 0.08$, so the slope is $-6.0$. (The intercept is $\ln A = -3.3033 + 6.0 \cdot 3.2 = 15.90$, so $A \approx 8\times10^6$ 1/s.)
 
@@ -724,7 +724,7 @@ and then the code prints `Ea = 49901 J/mol`, which agrees with (d). (The order o
 
 (c) $p_2(0.5) = 4 + 21 - 75(0.3)(0.1) = 22.75$ Hz.
 
-(d) The new first difference is $(31 - 26)/0.2 = 25$, the new second difference $(25 - 40)/0.4 = -37.5$, and the new third difference $\big(-37.5 - (-75)\big)/0.6 = 62.5$. So $p_3(I) = p_2(I) + 62.5(I - 0.2)(I - 0.4)(I - 0.6)$.
+(d) The new first difference is $(31 - 26)/0.2 = 25$, the new second difference $(25 - 40)/0.4 = -37.5$, and the new third difference $\bigl(-37.5 - (-75)\bigr)/0.6 = 62.5$. So $p_3(I) = p_2(I) + 62.5(I - 0.2)(I - 0.4)(I - 0.6)$.
 
 (e) $p_3(0.5) = 22.75 + 62.5(0.3)(0.1)(-0.1) = 22.5625$ Hz.
 

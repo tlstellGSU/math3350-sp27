@@ -82,7 +82,7 @@ The theorem is exact, but a computer works with rounded numbers, and "invertible
 
 A **norm** measures size. It is positive except at $\mathbf 0$, scales as $\|c\mathbf x\| = |c|\,\|\mathbf x\|$, and satisfies the triangle inequality $\|\mathbf x + \mathbf y\| \le \|\mathbf x\| + \|\mathbf y\|$. Three vector norms are common:
 
-$$ \|\mathbf x\|_1 = \sum_i |x_i|, \qquad \|\mathbf x\|_2 = \Big(\sum_i x_i^2\Big)^{1/2}, \qquad \|\mathbf x\|_\infty = \max_i |x_i|. $$ {#eq:vector-norms}
+$$ \begin{aligned} \|\mathbf x\|_1 &= \sum_i |x_i|, \\ \|\mathbf x\|_2 &= \Big(\sum_i x_i^2\Big)^{1/2}, \\ \|\mathbf x\|_\infty &= \max_i |x_i|. \end{aligned} $$ {#eq:vector-norms}
 
 In $\mathbb R^n$ they differ by at most a factor of $n$, so they agree on what converges. They disagree on how large an error is: an error of $10^{-6}$ in each of $10^6$ entries has $\|\cdot\|_\infty = 10^{-6}$, $\|\cdot\|_2 = 10^{-3}$, and $\|\cdot\|_1 = 1$.
 
@@ -132,7 +132,7 @@ For example, $\det\begin{pmatrix} 1 & 2\\ 3 & 4\end{pmatrix} = 1\cdot4 - 2\cdot3
 
 For $3 \times 3$, expand along the first row. Each entry $a_{1j}$ multiplies the $2 \times 2$ determinant that is left after deleting row 1 and column $j$, and the signs alternate $+, -, +$:
 
-$$ \det A = a_{11}\det\begin{pmatrix} a_{22} & a_{23}\\ a_{32} & a_{33}\end{pmatrix} - a_{12}\det\begin{pmatrix} a_{21} & a_{23}\\ a_{31} & a_{33}\end{pmatrix} + a_{13}\det\begin{pmatrix} a_{21} & a_{22}\\ a_{31} & a_{32}\end{pmatrix}. $$ {#eq:det-3x3}
+$$ \begin{aligned} \det A = {}&a_{11}\det\begin{pmatrix} a_{22} & a_{23}\\ a_{32} & a_{33}\end{pmatrix} - a_{12}\det\begin{pmatrix} a_{21} & a_{23}\\ a_{31} & a_{33}\end{pmatrix} \\ &+ a_{13}\det\begin{pmatrix} a_{21} & a_{22}\\ a_{31} & a_{32}\end{pmatrix}. \end{aligned} $$ {#eq:det-3x3}
 
 For example,
 
@@ -196,7 +196,7 @@ For a complex pair $\alpha \pm i\beta$, this says $\tau = 2\alpha$ and $\delta =
 
 The Taylor series of $e^x$, $\cos x$ and $\sin x$ ([Appendix A.1](A-calculus.html#series)) are
 
-$$ e^x = 1 + x + \frac{x^2}{2!} + \frac{x^3}{3!} + \cdots, \quad \cos x = 1 - \frac{x^2}{2!} + \frac{x^4}{4!} - \cdots, \quad \sin x = x - \frac{x^3}{3!} + \frac{x^5}{5!} - \cdots. $$
+$$ \begin{aligned} e^x &= 1 + x + \frac{x^2}{2!} + \frac{x^3}{3!} + \cdots, \\ \cos x &= 1 - \frac{x^2}{2!} + \frac{x^4}{4!} - \cdots, \\ \sin x &= x - \frac{x^3}{3!} + \frac{x^5}{5!} - \cdots. \end{aligned} $$
 
 Put $x = i\theta$ into the series for $e^x$. The powers of $i$ repeat: $i^2 = -1$, $i^3 = -i$, $i^4 = 1$. So
 
@@ -208,7 +208,7 @@ $$ e^{i\theta} = \cos\theta + i\sin\theta. $$ {#eq:euler-formula}
 
 Its modulus is $|e^{i\theta}| = \sqrt{\cos^2\theta + \sin^2\theta} = 1$, so $e^{i\theta}$ is the point at angle $\theta$ on the unit circle. The usual rule $e^{u + v} = e^ue^v$ still holds for complex numbers, so for real $t$
 
-$$ e^{(\alpha + i\beta)t} = e^{\alpha t}e^{i\beta t} = e^{\alpha t}(\cos\beta t + i\sin\beta t), \qquad |e^{(\alpha + i\beta)t}| = e^{\alpha t}. $$ {#eq:complex-exponential}
+$$ \begin{gathered} e^{(\alpha + i\beta)t} = e^{\alpha t}e^{i\beta t} = e^{\alpha t}(\cos\beta t + i\sin\beta t), \\ |e^{(\alpha + i\beta)t}| = e^{\alpha t}. \end{gathered} $$ {#eq:complex-exponential}
 
 Read this as a point going around a circle while the radius changes. The factor $\cos\beta t + i\sin\beta t$ returns to the same value each time $\beta t$ grows by $2\pi$, so it oscillates with **period $2\pi/\beta$**. The size $e^{\alpha t}$ **decays** to $0$ if $\alpha < 0$, **grows** without bound if $\alpha > 0$, and stays at $1$ if $\alpha = 0$. For the roots $-1 \pm 2i$ above, $e^{(-1 + 2i)t} = e^{-t}(\cos 2t + i\sin 2t)$ oscillates with period $\pi$ and decays like $e^{-t}$. This is how complex eigenvalues produce damped or growing oscillations in Chapters 8 and 9. Only the real part $\alpha$ decides growth or decay; the imaginary part $\beta$ sets the rate of oscillation.
 

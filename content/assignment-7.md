@@ -300,7 +300,7 @@ Write your answers in a Markdown cell of your notebook; math works between `$` s
 (c) *By hand.* Compare each $y_1$ from (a) with $R(z) = 1 + z + z^2/2$ from [[eq:amplification]] at $z = h\lambda = -2h$.
 
 (d) *Fill in the missing step.* Suppose $|f(t, u) - f(t, v)| \le L|u - v|$ for all $t$, $u$ and $v$. Then
-$$ |\Psi(t, u; h) - \Psi(t, v; h)| \le \tfrac12|f(t, u) - f(t, v)| + \tfrac12\Big|f\big(t + h,\ u + hf(t, u)\big) - f\big(t + h,\ v + hf(t, v)\big)\Big| . $$
+$$ \begin{aligned} &|\Psi(t, u; h) - \Psi(t, v; h)| \\ &\quad \le \tfrac12|f(t, u) - f(t, v)| \\ &\qquad + \tfrac12\Big|f\big(t + h,\ u + hf(t, u)\big) - f\big(t + h,\ v + hf(t, v)\big)\Big|. \end{aligned} $$
 The first term is at most $\tfrac12 L|u - v|$. Show that the second is at most $\tfrac12 L(1 + hL)|u - v|$. (*Hint:* apply the Lipschitz condition at time $t + h$, then $|a + b| \le |a| + |b|$, then the Lipschitz condition at time $t$.)
 
 (e) *Proof.* Add the two bounds of (d) to get the Lipschitz constant $\Lambda = L(1 + hL/2)$ that [[thm:ode-one-step]] needs.

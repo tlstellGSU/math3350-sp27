@@ -129,8 +129,7 @@
 <p>Taylor’s theorem says how a smooth function changes over a small step <span class="math inline">\(h\)</span>:</p>
 <p><span class="math display">\[ f(x+h) = f(x) + h f&#39;(x) + \tfrac{h^2}{2} f&#39;&#39;(x) + \tfrac{h^3}{6} f&#39;&#39;&#39;(x) + \cdots \]</span></p>
 <p>Solving for <span class="math inline">\(f&#39;(x)\)</span> gives the <strong>forward difference</strong>. Subtracting the same series for <span class="math inline">\(f(x-h)\)</span> cancels the <span class="math inline">\(h^2\)</span> term and gives the <strong>centered difference</strong>:</p>
-<p><span class="math display">\[ \frac{f(x+h)-f(x)}{h} = f&#39;(x) + \tfrac h2 f&#39;&#39;(x) + \cdots, \qquad
-\frac{f(x+h)-f(x-h)}{2h} = f&#39;(x) + \tfrac{h^2}{6} f&#39;&#39;&#39;(x) + \cdots \]</span></p>
+<p><span class="math display">\[ \begin{aligned} \frac{f(x+h)-f(x)}{h} &amp;= f&#39;(x) + \tfrac h2 f&#39;&#39;(x) + \cdots, \\ \frac{f(x+h)-f(x-h)}{2h} &amp;= f&#39;(x) + \tfrac{h^2}{6} f&#39;&#39;&#39;(x) + \cdots \end{aligned} \]</span></p>
 <p>The first is first order, and the second is second order for the same effort. Adding the two series gives the second derivative:</p>
 <p><span class="math display">\[ \frac{f(x+h) - 2f(x) + f(x-h)}{h^2} = f&#39;&#39;(x) + \tfrac{h^2}{12} f^{(4)}(x) + \cdots \]</span></p>
 <div id="fig-differences" class="figure">
@@ -390,7 +389,7 @@ print(f&quot;RMS error: {np.sqrt(np.mean((v - speed(tm))**2)):.3f} m/s&quot;)</c
 <p>With points <span class="math inline">\(x_i = a + ih\)</span>, the trapezoid and Simpson rules are</p>
 <p><span id="eq-trapezoid"></span><span class="math display">\[ T = h\left[\tfrac12 f(x_0) + f(x_1) + \cdots + f(x_{n-1}) + \tfrac12 f(x_n)\right], \tag{4.6}
 \]</span></p>
-<p><span id="eq-simpson"></span><span class="math display">\[ S = \tfrac h3\left[f(x_0) + 4f(x_1) + 2f(x_2) + 4f(x_3) + \cdots + 4f(x_{n-1}) + f(x_n)\right], \quad n \text{ even}. \tag{4.7}
+<p><span id="eq-simpson"></span><span class="math display">\[ \begin{aligned} S = \tfrac h3\Big[&amp;f(x_0) + 4f(x_1) + 2f(x_2) + 4f(x_3) + \cdots \\ &amp;+ 4f(x_{n-1}) + f(x_n)\Big], \qquad n \text{ even}. \end{aligned} \tag{4.7}
 \]</span></p>
 <div id="alg-trapezoid" class="algorithm">
 <p><span class="alg-title"><strong>Algorithm 4.2</strong> Composite trapezoid rule</span></p>
@@ -442,7 +441,7 @@ x^4: exact 32/5, rule 20/3
 Proof of part 1, and a sketch for part 2
 </summary>
 <p><em>Part 1, one interval.</em> On <span class="math inline">\([x_i, x_{i+1}]\)</span>, let <span class="math inline">\(K(x) = \tfrac12(x - x_i)(x - x_{i+1})\)</span>, so <span class="math inline">\(K&#39;&#39; = 1\)</span>, <span class="math inline">\(K&#39;(x_i) = -\tfrac h2\)</span> and <span class="math inline">\(K&#39;(x_{i+1}) = \tfrac h2\)</span>, and <span class="math inline">\(K\)</span> vanishes at both ends. Integrating by parts twice,</p>
-<p><span class="math display">\[ \int_{x_i}^{x_{i+1}} K f&#39;&#39;\,dx = \Big[Kf&#39;\Big]_{x_i}^{x_{i+1}} - \int_{x_i}^{x_{i+1}} K&#39;f&#39;\,dx = 0 - \Big[K&#39;f\Big]_{x_i}^{x_{i+1}} + \int_{x_i}^{x_{i+1}} f\,dx = \int_{x_i}^{x_{i+1}} f\,dx - \frac h2\big(f(x_i) + f(x_{i+1})\big). \]</span></p>
+<p><span class="math display">\[ \begin{aligned} \int_{x_i}^{x_{i+1}} K f&#39;&#39;\,dx &amp;= \Big[Kf&#39;\Big]_{x_i}^{x_{i+1}} - \int_{x_i}^{x_{i+1}} K&#39;f&#39;\,dx \\ &amp;= 0 - \Big[K&#39;f\Big]_{x_i}^{x_{i+1}} + \int_{x_i}^{x_{i+1}} f\,dx \\ &amp;= \int_{x_i}^{x_{i+1}} f\,dx - \frac h2\big(f(x_i) + f(x_{i+1})\big). \end{aligned} \]</span></p>
 <p>So the error on one interval is <span class="math inline">\(\int K f&#39;&#39;\,dx\)</span>. Here <span class="math inline">\(K \le 0\)</span> does not change sign, so the mean value theorem for integrals gives a point <span class="math inline">\(\zeta_i\)</span> in <span class="math inline">\([x_i, x_{i+1}]\)</span> with</p>
 <p><span class="math display">\[ \int_{x_i}^{x_{i+1}} K f&#39;&#39;\,dx = f&#39;&#39;(\zeta_i)\int_{x_i}^{x_{i+1}} K\,dx = -\frac{h^3}{12}\,f&#39;&#39;(\zeta_i). \]</span></p>
 <p><em>Part 1, adding up.</em> The total error is <span class="math inline">\(-\tfrac{h^3}{12}\sum_{i=0}^{n-1} f&#39;&#39;(\zeta_i) = -\tfrac{h^3 n}{12}\cdot\tfrac1n\sum_i f&#39;&#39;(\zeta_i)\)</span>. The average lies between the smallest and largest values of the continuous function <span class="math inline">\(f&#39;&#39;\)</span> on <span class="math inline">\([a, b]\)</span>, so by the intermediate value theorem it equals <span class="math inline">\(f&#39;&#39;(\xi)\)</span> for some <span class="math inline">\(\xi\)</span> in <span class="math inline">\([a, b]\)</span>. Since <span class="math inline">\(hn = b - a\)</span>, the error is <span class="math inline">\(-\tfrac{b-a}{12}h^2 f&#39;&#39;(\xi)\)</span>.</p>
@@ -4050,7 +4049,7 @@ Solution
 <li><p>Find the step that minimizes the bound of (a).</p></li>
 <li><p>Evaluate the best step and the bound at <span class="math inline">\(t = 0\)</span>.</p></li>
 <li><p>Compare the bound of (c) with the true rate at <span class="math inline">\(t = 0\)</span>, <span class="math inline">\(0.02\cdot0.10 = 2\times10^{-3}\)</span> mol/(L s).</p></li>
-<li><p>At <span class="math inline">\(t = 20\)</span> s you can use a centered difference. Find its best step and error bound.</p></li>
+<li><p>At <span class="math inline">\(t = 20\)</span> s you can use a centered difference. Find its best step and error bound, with <span class="math inline">\(M_3\)</span> the bound on <span class="math inline">\(|c&#39;&#39;&#39;|\)</span> given above.</p></li>
 <li><p>Compare the bound of (e) with the rate at <span class="math inline">\(t = 20\)</span> s, <span class="math inline">\(1.34\times10^{-3}\)</span> mol/(L s).</p></li>
 </ol>
 <details>
@@ -4088,7 +4087,7 @@ Solution
 <ol type="a">
 <li><p><span class="math inline">\(I = 3(16t - 8t^2 + t^3)\)</span>, so <span class="math inline">\(Q = 3\big(8t^2 - \tfrac83t^3 + \tfrac14t^4\big)\big|_0^4 = 3(128 - 170.67 + 64) = 64\)</span> fC.</p></li>
 <li><p>The degree is 3, and <span class="math inline">\(2n - 1 \ge 3\)</span> needs <span class="math inline">\(n = 2\)</span> points.</p></li>
-<li><p>The factor <span class="math inline">\(dx = \tfrac{b-a}{2}\,dt\)</span> from the change of interval is missing, so the result is too small by <span class="math inline">\(\tfrac{b-a}{2} = 2\)</span>.</p></li>
+<li><p>The factor <span class="math inline">\(dt = \tfrac{b-a}{2}\,dx\)</span> from the change of interval, with <span class="math inline">\(x \in [-1, 1]\)</span> the Gauss variable, is missing, so the result is too small by <span class="math inline">\(\tfrac{b-a}{2} = 2\)</span>.</p></li>
 <li><p>The corrected line is</p></li>
 </ol>
 <pre class="python"><code>gauss = lambda f, a, b: (b - a) / 2 * np.sum(weights * f((a + b) / 2 + (b - a) / 2 * nodes))</code></pre>
@@ -4129,7 +4128,7 @@ Solution
 <li><p>The standard error is <span class="math inline">\(V\sqrt{p(1 - p)/N}\)</span>, where <span class="math inline">\(V = 8abc\)</span> is the volume of the box.</p></li>
 <li><p><span class="math inline">\(p = \tfrac43\pi abc/(8abc) = \pi/6 \approx 0.5236\)</span>.</p></li>
 <li><p>From (c), <span class="math inline">\(p(1 - p) \approx 0.2494\)</span>. With <span class="math inline">\(V = 192\)</span> µm³ and <span class="math inline">\(N = 10^4\)</span>, the standard error is <span class="math inline">\(192\sqrt{0.2494}/100 \approx 0.96\)</span> µm³, which matches the printed value.</p></li>
-<li><p>A standard error of 0.1 needs <span class="math inline">\(N = 192^2\cdot0.2494/0.1^2 \approx 9.2\times10^5\)</span> points.</p></li>
+<li><p>A standard error of 0.1 µm³ needs <span class="math inline">\(N = 192^2\cdot0.2494/0.1^2 \approx 9.2\times10^5\)</span> points.</p></li>
 <li><p>The errors are <span class="math inline">\(14.1\)</span>, <span class="math inline">\(0.87\)</span> and <span class="math inline">\(0.01\)</span> µm³, that is, about 1.5, 0.9 and 0.1 standard errors. All are consistent with the exact value.</p></li>
 <li><p>Each factor of 100 in <span class="math inline">\(N\)</span> divides the standard error by 10, so each extra digit costs 100 times as many points.</p></li>
 </ol>
@@ -4205,14 +4204,14 @@ Solution
 <ol type="a">
 <li><p><span class="math inline">\(L = 0.01, 0.1, 0.316, 0.631, 1, 0.316, 0.0316\)</span>.</p></li>
 <li><p>With <span class="math inline">\(h = 5\)</span> min, <span class="math display">\[
-F_0 \approx 5\,\big[\tfrac12(0.01) + 0.1 + 0.316 + 0.631 + 1 + 0.316 + \tfrac12(0.0316)\big] = 5 \times 2.384 = 11.92 \text{ min}.
+\begin{aligned} F_0 &amp;\approx 5\,\big[\tfrac12(0.01) + 0.1 + 0.316 + 0.631 + 1 + 0.316 + \tfrac12(0.0316)\big] \\ &amp;= 5 \times 2.384 = 11.92 \text{ min}. \end{aligned}
 \]</span></p></li>
 <li><p><span class="math display">\[
-F_0 \approx \tfrac53\,\big[0.01 + 4(0.1) + 2(0.316) + 4(0.631) + 2(1) + 4(0.316) + 0.0316\big] = \tfrac53 \times 6.862 = 11.44 \text{ min}.
+\begin{aligned} F_0 &amp;\approx \tfrac53\,\big[0.01 + 4(0.1) + 2(0.316) + 4(0.631) \\ &amp;\qquad + 2(1) + 4(0.316) + 0.0316\big] \\ &amp;= \tfrac53 \times 6.862 = 11.44 \text{ min}. \end{aligned}
 \]</span></p></li>
 <li><p>Simpson’s rule, about <span class="math inline">\(11.4\)</span> min. Both rules use the same seven readings, but Simpson’s rule is exact for cubics while the trapezoid rule is exact only for lines, and <span class="math inline">\(L\)</span> is strongly curved near its peak. The difference, about <span class="math inline">\(0.5\)</span> min, also says the error in the trapezoid value is of that size.</p></li>
 <li><p>Yes, easily: both estimates are near twice the target.</p></li>
-<li><p><span class="math inline">\(10^{0.1} \approx 1.26\)</span>: the true lethal rate at <span class="math inline">\(20\)</span> min is <span class="math inline">\(26\%\)</span> larger than the one computed. Small temperature errors near the peak matter.</p></li>
+<li><p><span class="math inline">\(10^{0.1} \approx 1.26\)</span>: the true lethal rate at <span class="math inline">\(20\)</span> min is 26% larger than the one computed. Small temperature errors near the peak matter.</p></li>
 <li><p>Their lethal rates are <span class="math inline">\(0.01\)</span> to <span class="math inline">\(0.03\)</span>, so each contributes less than a fifth of a minute out of about <span class="math inline">\(11\)</span>. Ten degrees below <span class="math inline">\(121.1\)</span> °C, the heat kills ten times more slowly.</p></li>
 </ol>
 </details>

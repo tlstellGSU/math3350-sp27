@@ -57,7 +57,7 @@ $$ G_a (v_1 - 10) + G_b v_1 + G_c (v_1 - v_2) = 0. $$
 
 Collect the unknowns on the left, and do the same at nodes 2 and 3:
 
-$$ \begin{pmatrix} G_a + G_b + G_c & -G_c & 0\\ -G_c & G_c + G_d + G_e & -G_e\\ 0 & -G_e & G_e + G_f \end{pmatrix} \begin{pmatrix} v_1\\ v_2\\ v_3\end{pmatrix} = \begin{pmatrix} 10\,G_a\\ 0\\ 0\end{pmatrix}. $$ {#eq:circuit}
+$$ \begin{aligned} &\begin{pmatrix} G_a + G_b + G_c & -G_c & 0\\ -G_c & G_c + G_d + G_e & -G_e\\ 0 & -G_e & G_e + G_f \end{pmatrix} \begin{pmatrix} v_1\\ v_2\\ v_3\end{pmatrix} \\ &\qquad = \begin{pmatrix} 10\,G_a\\ 0\\ 0\end{pmatrix}. \end{aligned} $$ {#eq:circuit}
 
 The pattern holds for any circuit: each diagonal entry adds the conductances that touch the node, and each off-diagonal entry is minus the conductance between two nodes. The matrix is symmetric because a resistor works the same in both directions.
 
@@ -927,9 +927,9 @@ n = 40   steps =  4670   cos(pi/(n+1)) = 0.9971
 
 (a) $333/96 \approx 3.5$, $1223/333 \approx 3.7$ and $4670/1223 \approx 3.8$: close to 4, and approaching it.
 
-(b) From $\rho^k = 10^{-6}$, $k = \ln 10^6/(-\ln\cos\frac{\pi}{n+1}) \approx 2(n+1)^2\ln(10^6)/\pi^2 \approx 2.8\,(n+1)^2$. Doubling $n$ multiplies this by about 4. For $n = 10$ the formula gives $334$ (using the exact logarithm), against 333 observed.
+(b) From $\rho^k = 10^{-6}$, $k = \ln 10^6/(-\ln\cos\frac{\pi}{n+1}) \approx 2(n+1)^2\ln 10^6/\pi^2 \approx 2.8\,(n+1)^2$. Doubling $n$ multiplies this by about 4. For $n = 10$ the formula gives $334$ (using the exact logarithm), against 333 observed.
 
-(c) About $4 \times 4670 \approx 19\,000$. The formula gives $\ln 10^6/(-\ln\cos\frac{\pi}{81}) \approx 18\,400$. (Running the code gives 18 233.)
+(c) About $4 \times 4670 \approx 19\,000$. The formula gives $\ln 10^6/(-\ln\cos\frac{\pi}{81}) \approx 18\,400$. (Running the code gives $18\,233$.)
 
 (d) [[thm:ch5-stationary]].
 
@@ -1029,7 +1029,7 @@ $$ P = \begin{pmatrix} 0 & 0 & 1\\ 0 & 1 & 0\\ 1 & 0 & 0\end{pmatrix}, \quad L =
 
 (d) Back substitution: $e = 4$, then $-\tfrac23d + \tfrac43 = 0$ gives $d = 2$, then $3b - 2 - 4 = 18$ gives $b = 8$. The balanced equation is $3\,\mathrm{Cu} + 8\,\mathrm{HNO_3} \to 3\,\mathrm{Cu(NO_3)_2} + 2\,\mathrm{NO} + 4\,\mathrm{H_2O}$. Check, oxygen: $24 = 18 + 2 + 4$.
 
-(e) The H equation does not contain $d$, so $a_{11} = 0$ and $\det A_1 = 0$. By [[thm:ch5-lu]](a) this matrix has no LU factorization without exchanges. The code divides by the zero pivot: both multipliers in column 1 are $-1/0 = -\infty$, so rows 2 and 3 pick up $\pm\infty$ (the products $-\infty\cdot0$ in column 1 are `nan`, but the code then overwrites those entries with 0). In column 2 the next multiplier is $-\infty/-\infty$, which is `nan`, and it spreads through row 3.
+(e) The H equation does not contain $d$, so $a_{11} = 0$ and $\det A_1 = 0$. By [[thm:ch5-lu]](a) this matrix has no LU factorization without exchanges. The code divides by the zero pivot: both multipliers in column 1 are $-1/0 = -\infty$, so rows 2 and 3 pick up $\pm\infty$ (the products $-\infty\cdot0$ in column 1 are `nan`, but the code then overwrites those entries with 0). In column 2 the next multiplier is $(-\infty)/(-\infty)$, which is `nan`, and it spreads through row 3.
 
 (f) The matrix itself is nonsingular ($\det A = -3$), so by [[thm:ch5-lu]](b) partial pivoting always finds a nonzero pivot, and `np.linalg.solve`, which pivots, returns $(d, e, b) = (2, 4, 8)$.
 
@@ -1056,7 +1056,15 @@ $$ P = \begin{pmatrix} 0 & 0 & 1\\ 0 & 1 & 0\\ 1 & 0 & 0\end{pmatrix}, \quad L =
 (a) Unknown 0 is at $(i, j) = (0, 0)$, with neighbors 1 (to the right) and 2 (above); unknown 3 is opposite it. So
 $$ B = \begin{pmatrix} 4 & -1 & -1 & 0\\ -1 & 4 & 0 & -1\\ -1 & 0 & 4 & -1\\ 0 & -1 & -1 & 4 \end{pmatrix}, \qquad \mathbf c = (2, 2, 2, 2). $$
 
-(b) `data` $= [4, -1, -1, -1, 4, -1, -1, 4, -1, -1, -1, 4]$, `indices` $= [0, 1, 2, 0, 1, 3, 0, 2, 3, 1, 2, 3]$, `indptr` $= [0, 3, 6, 9, 12]$. There are $12 = 5\cdot4 - 4\cdot2$ nonzeros.
+(b) The three arrays are
+
+```python
+data    = [4, -1, -1, -1, 4, -1, -1, 4, -1, -1, -1, 4]
+indices = [0, 1, 2, 0, 1, 3, 0, 2, 3, 1, 2, 3]
+indptr  = [0, 3, 6, 9, 12]
+```
+
+ There are $12 = 5\cdot4 - 4\cdot2$ nonzeros.
 
 (c) The square, the recharge and the edge values are unchanged by reflecting across either center line, and these reflections carry the four grid points onto one another. A reflected solution is again a solution. There is only one solution, because every row of $B$ has $4 > 1 + 1$, so $B$ is strictly diagonally dominant and therefore nonsingular by [[thm:ch5-jacobi]]. So the four heights are equal.
 

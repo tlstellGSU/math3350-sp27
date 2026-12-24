@@ -38,7 +38,7 @@ If any of these is unfamiliar, read that section first. [Appendix C.1](M-readine
 
 We write every problem as *minimize* $f(\mathbf x)$, since maximizing $f$ is the same as minimizing $-f$. Near a point $\mathbf x$, a smooth function looks like
 
-$$ f(\mathbf x + \mathbf s) \approx f(\mathbf x) + \nabla f(\mathbf x)^{\mathsf T}\mathbf s + \tfrac12\,\mathbf s^{\mathsf T}H(\mathbf x)\,\mathbf s, \qquad H_{ij} = \frac{\partial^2 f}{\partial x_i\,\partial x_j}. $$ {#eq:quadratic-model}
+$$ \begin{gathered} f(\mathbf x + \mathbf s) \approx f(\mathbf x) + \nabla f(\mathbf x)^{\mathsf T}\mathbf s + \tfrac12\,\mathbf s^{\mathsf T}H(\mathbf x)\,\mathbf s, \\ H_{ij} = \frac{\partial^2 f}{\partial x_i\,\partial x_j}. \end{gathered} $$ {#eq:quadratic-model}
 
 Every method in this chapter comes from this one formula. At a minimum in the interior, the linear term must vanish, or a small step against the gradient would go lower. So $\nabla f = \mathbf 0$. That is also true at maxima and saddle points. The **Hessian** $H$ tells them apart: if all its eigenvalues are positive, the point is a minimum. If some are negative, it is not.
 
@@ -251,7 +251,7 @@ fail: no convergence after $k_{\max}$ steps
 
 ::: {.theorem #thm:opt-steepest title="Steepest descent with exact line search on a quadratic"}
 Let $f(\mathbf x) = f^* + \tfrac12(\mathbf x - \mathbf x^*)^{\mathsf T}H(\mathbf x - \mathbf x^*)$, where $H$ is symmetric positive definite with eigenvalues in $[\mu, L]$, $\mu > 0$, and let $\kappa = L/\mu$. Let $\mathbf x_{k+1} = \mathbf x_k - \alpha_k\nabla f(\mathbf x_k)$ with the exact line search step $\alpha_k$. Then the errors $\mathbf e_k = \mathbf x_k - \mathbf x^*$ satisfy
-$$ \|\mathbf e_{k+1}\|_H \le \frac{\kappa - 1}{\kappa + 1}\,\|\mathbf e_k\|_H, \qquad\text{equivalently}\qquad f(\mathbf x_{k+1}) - f^* \le \left(\frac{\kappa - 1}{\kappa + 1}\right)^2\big(f(\mathbf x_k) - f^*\big). $$
+$$ \begin{gathered} \|\mathbf e_{k+1}\|_H \le \frac{\kappa - 1}{\kappa + 1}\,\|\mathbf e_k\|_H, \\ \text{equivalently}\quad f(\mathbf x_{k+1}) - f^* \le \left(\frac{\kappa - 1}{\kappa + 1}\right)^2\big(f(\mathbf x_k) - f^*\big). \end{gathered} $$
 :::
 
 <details class="proof"><summary>Proof</summary>
@@ -260,7 +260,7 @@ The exact step does at least as well as any other step along the same line, in p
 
 Write $\mathbf e_k = \sum_j c_j\mathbf v_j$ in an orthonormal basis of eigenvectors of $H$, with $H\mathbf v_j = \lambda_j\mathbf v_j$ ([Appendix A.3](C-linear-algebra.html#spectral)). Then $(I - \alpha^*H)\mathbf e_k = \sum_j (1 - \alpha^*\lambda_j)c_j\mathbf v_j$, and
 
-$$ \|(I - \alpha^*H)\mathbf e_k\|_H^2 = \sum_j \lambda_j(1 - \alpha^*\lambda_j)^2c_j^2 \le \max_j\,(1 - \alpha^*\lambda_j)^2 \sum_j\lambda_jc_j^2 = \max_j\,(1 - \alpha^*\lambda_j)^2\,\|\mathbf e_k\|_H^2. $$
+$$ \begin{aligned} \|(I - \alpha^*H)\mathbf e_k\|_H^2 &= \sum_j \lambda_j(1 - \alpha^*\lambda_j)^2c_j^2 \\ &\le \max_j\,(1 - \alpha^*\lambda_j)^2 \sum_j\lambda_jc_j^2 \\ &= \max_j\,(1 - \alpha^*\lambda_j)^2\,\|\mathbf e_k\|_H^2. \end{aligned} $$
 
 For $\lambda \in [\mu, L]$, $|1 - \alpha^*\lambda|$ is largest at the ends, where it equals $(L - \mu)/(L + \mu) = (\kappa - 1)/(\kappa + 1)$.
 
@@ -458,7 +458,7 @@ A wrong formula for the gradient is the most common bug in optimization. Compare
 
 In [Chapter 3](03-fitting.html) the model was linear in its coefficients. Often it is not. A predator eats more when prey are common, but only up to a limit, because handling each prey takes time. Holling's model for the feeding rate at prey density $S$ is $v = V S/(K + S)$, where $V$ is the maximum rate and $K$ is the density that gives half of it. We want $V$ and $K$ from noisy measurements (simulated here, with known values), so we minimize the sum of squared residuals:
 
-$$ \Phi(\mathbf p) = \tfrac12\|\mathbf r(\mathbf p)\|^2 = \tfrac12\sum_i r_i(\mathbf p)^2, \qquad r_i = \frac{V S_i}{K + S_i} - v_i, \qquad \mathbf p = (V, K). $$ {#eq:nonlinear-ls}
+$$ \begin{gathered} \Phi(\mathbf p) = \tfrac12\|\mathbf r(\mathbf p)\|^2 = \tfrac12\sum_i r_i(\mathbf p)^2, \\ r_i = \frac{V S_i}{K + S_i} - v_i, \qquad \mathbf p = (V, K). \end{gathered} $$ {#eq:nonlinear-ls}
 
 
 ```{.python .live .setup}
@@ -784,7 +784,7 @@ residuals: [-0.011  0.007 -0.001  0.004 -0.004  0.   ]
 
 Why does the code divide by `t.size - 1`?
 
-(e) The $t$ value for 5 degrees of freedom is 2.571. Use it to give a 95% interval for $k$.
+(e) The Student $t$ value for 5 degrees of freedom is 2.571. Use it to give a 95% interval for $k$.
 
 (f) Using the fitted $k$, estimate the half-life.
 
@@ -915,7 +915,7 @@ It prints `steps 142, r = 0.740000, |V'(r)| = 8.9e-09, alpha = 0.00390625`. A co
 
 (c) With $E = e^{-a(r - r_e)}$, $V' = 2DaE(1 - E)$ and $V'' = 2Da^2E(2E - 1)$, which is $2Da^2 = 2(4.7)(1.9)^2 \approx 33.9$ at $r_e$, where $E = 1$.
 
-(d) For $V = \tfrac12Le^2$ with $e = r - r_e$ and $L = V''(r_e)$, $g = Le$ and the test is $\tfrac12L(1 - \alpha L)^2e^2 \le \tfrac12Le^2 - \tfrac12\alpha L^2e^2$, that is, $(1 - \alpha L)^2 \le 1 - \alpha L$, which holds exactly when $0 \le \alpha L \le 1$.
+(d) For $V = \tfrac12L\varepsilon^2$ with $\varepsilon = r - r_e$ and $L = V''(r_e)$, $g = L\varepsilon$ and the test is $\tfrac12L(1 - \alpha L)^2\varepsilon^2 \le \tfrac12L\varepsilon^2 - \tfrac12\alpha L^2\varepsilon^2$, that is, $(1 - \alpha L)^2 \le 1 - \alpha L$, which holds exactly when $0 \le \alpha L \le 1$.
 
 (e) Halving from 1, the first value below $0.0295$ is $1/64 \approx 0.0156$.
 

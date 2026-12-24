@@ -114,7 +114,7 @@ $$ |y(t_n) - y_n| \le \frac{hM}{2L}\left(e^{L(t_n - t_0)} - 1\right) \qquad\text
 Subtract [[eq:euler]] from [[eq:euler-local]]: $e_{n+1} = e_n + h\big(f(t_n, y(t_n)) - f(t_n, y_n)\big) + \tfrac{h^2}{2}y''(\xi_n)$. Both $y(t_n)$ and $y_n$ are in $D$, so the Lipschitz condition gives [[eq:euler-recursion]], $|e_{n+1}| \le (1 + hL)|e_n| + \tfrac M2h^2$.
 
 Since $e_0 = 0$, induction on $n$ gives
-$$ |e_n| \le \tfrac M2h^2\sum_{j=0}^{n-1}(1 + hL)^j = \tfrac M2h^2\,\frac{(1 + hL)^n - 1}{hL} = \frac{hM}{2L}\big((1 + hL)^n - 1\big). $$
+$$ \begin{aligned} |e_n| \le \tfrac M2h^2\sum_{j=0}^{n-1}(1 + hL)^j &= \tfrac M2h^2\,\frac{(1 + hL)^n - 1}{hL} \\ &= \frac{hM}{2L}\big((1 + hL)^n - 1\big). \end{aligned} $$
 Finally $1 + hL \le e^{hL}$, so $(1 + hL)^n \le e^{nhL} = e^{L(t_n - t_0)}$.
 
 </details>
@@ -197,8 +197,10 @@ The **classical Runge–Kutta method**, RK4, combines four slopes and is **fourt
 
 $$
 \begin{aligned}
-k_1 &= f(t_n, y_n), & k_2 &= f\!\left(t_n + \tfrac h2,\; y_n + \tfrac h2 k_1\right),\\
-k_3 &= f\!\left(t_n + \tfrac h2,\; y_n + \tfrac h2 k_2\right), & k_4 &= f(t_n + h,\; y_n + h k_3),\\
+k_1 &= f(t_n, y_n),\\
+k_2 &= f\!\left(t_n + \tfrac h2,\; y_n + \tfrac h2 k_1\right),\\
+k_3 &= f\!\left(t_n + \tfrac h2,\; y_n + \tfrac h2 k_2\right),\\
+k_4 &= f(t_n + h,\; y_n + h k_3),\\
 y_{n+1} &= y_n + \tfrac h6\,(k_1 + 2k_2 + 2k_3 + k_4).
 \end{aligned}
 $$ {#eq:rk4}
@@ -343,7 +345,7 @@ Consider $y' = -\lambda\,(y - \cos t)$ with a large $\lambda$. After a short tra
 
 **The test equation.** Near any solution, small differences obey a linear equation, and each mode behaves like $y' = \lambda y$, where $\lambda$ may now be any real or complex number. (The $\lambda$ of the example above corresponds to $-\lambda$ here.) One step of a method turns $y_n$ into $R(z)\,y_n$ with $z = h\lambda$:
 
-$$ R_{\text{Euler}}(z) = 1 + z, \qquad R_{\text{Heun}}(z) = 1 + z + \tfrac{z^2}{2}, \qquad R_{\text{RK4}}(z) = 1 + z + \tfrac{z^2}{2} + \tfrac{z^3}{6} + \tfrac{z^4}{24}. $$ {#eq:amplification}
+$$ \begin{aligned} R_{\text{Euler}}(z) &= 1 + z, \\ R_{\text{Heun}}(z) &= 1 + z + \tfrac{z^2}{2}, \\ R_{\text{RK4}}(z) &= 1 + z + \tfrac{z^2}{2} + \tfrac{z^3}{6} + \tfrac{z^4}{24}. \end{aligned} $$ {#eq:amplification}
 
 These are the first terms of $e^z$, as they should be. The method is **stable** when $|R(z)| \le 1$. For a real $\lambda < 0$, Euler needs $-2 \le h\lambda$, which is $h \le 2/|\lambda|$.
 
@@ -437,7 +439,7 @@ Two balls of the same size, 7 cm across, are thrown at 30 m/s from ground level.
 
 Air pushes against the velocity with a force $\tfrac12\rho C_d A\,|\mathbf v|^2$, where $A$ is the cross-section. With $k = \rho C_dA/(2m)$, in units of 1/m, Newton's law reads
 
-$$ x'' = -k\,|\mathbf v|\,x', \qquad y'' = -g - k\,|\mathbf v|\,y', \qquad |\mathbf v| = \sqrt{x'^2 + y'^2}. $$ {#eq:drag2d}
+$$ \begin{gathered} x'' = -k\,|\mathbf v|\,x', \qquad y'' = -g - k\,|\mathbf v|\,y', \\ |\mathbf v| = \sqrt{x'^2 + y'^2}. \end{gathered} $$ {#eq:drag2d}
 
 The factor $|\mathbf v|$ couples the two directions, so they cannot be solved one at a time as they can without air. No formula in elementary functions gives the landing point. In one dimension the same law has the $\tanh$ solution of [Practice Problem 2](#practice); in two it does not.
 
@@ -952,7 +954,7 @@ with $a(0) = 1$ mol/L, $b(0) = c(0) = 0$, $k_1 = 1$ per minute and $k_2 = 2$ per
 
 (d) Euler: the slope at the start is $(-1, 1, 0)$, so $(a, b, c) = (0.9, 0.1, 0)$ after one step. The slope there is $(-0.9,\ 0.9 - 0.2,\ 0.2) = (-0.9, 0.7, 0.2)$, so the second step gives $(0.81, 0.17, 0.02)$.
 
-(e) Heun: $k_1 = (-1, 1, 0)$, the predicted point is $(0.9, 0.1, 0)$, and $k_2 = (-0.9, 0.7, 0.2)$, so $y_1 = (1, 0, 0) + 0.05\,(-1.9, 1.7, 0.2) = (0.905, 0.085, 0.01)$.
+(e) Heun: the first slope is $\mathbf s_1 = (-1, 1, 0)$, the predicted point is $(0.9, 0.1, 0)$, and the second slope is $\mathbf s_2 = (-0.9, 0.7, 0.2)$, so $\mathbf y_1 = (1, 0, 0) + 0.05\,(-1.9, 1.7, 0.2) = (0.905, 0.085, 0.01)$.
 
 (f) Euler's $b$ is $0.1$ and $0.17$ against $0.0861$ and $0.1484$; Heun's $0.085$ is within $0.0011$. Both keep $a + b + c = 1$.
 
@@ -1081,7 +1083,8 @@ for n in [2000, 4000]:                      # steps per orbit
         u = np.array([1.0, 0.0, 0.0, 1.0])  # circular orbit, energy -0.5
         for _ in range(10 * n):             # ten orbits
             u = step(u, h)
-        print(f"{name:5s} h = 2pi/{n}: energy error {energy(u) + 0.5:+.1e}, radius {np.hypot(u[0], u[1]):.6f}")
+        print(f"{name:5s} h = 2pi/{n}: energy error {energy(u) + 0.5:+.1e}, "
+              f"radius {np.hypot(u[0], u[1]):.6f}")
 ```
 
 ```
@@ -1126,12 +1129,12 @@ $$
 </details>
 
 **Problem 5 (Neuroscience: the leaky integrate-and-fire neuron).** Below threshold, the membrane potential of a model neuron obeys
-$$ \tau_{\mathrm m} V' = -(V - E_L) + RI, $$
-with $\tau_{\mathrm m} = 10$ ms, $E_L = -65$ mV and a constant input $RI = 20$ mV (hypothetical values). When $V$ reaches $V_{\text{th}} = -50$ mV, the neuron fires a spike and $V$ is reset to $E_L$.
+$$ \tau_{\mathrm m} V' = -(V - E_{\mathrm L}) + RI, $$
+with $\tau_{\mathrm m} = 10$ ms, $E_{\mathrm L} = -65$ mV and a constant input $RI = 20$ mV (hypothetical values). When $V$ reaches $V_{\text{th}} = -50$ mV, the neuron fires a spike and $V$ is reset to $E_{\mathrm L}$.
 
-(a) Solve the equation with $V(0) = E_L$. (*Hint:* with $u = V - E_L$ it is the cooling law of [Chapter 1](01-foundations.html), solved in [Appendix A.4](D-odes.html#exact).)
+(a) Solve the equation with $V(0) = E_{\mathrm L}$. (*Hint:* with $u = V - E_{\mathrm L}$ it is the cooling law of [Chapter 1](01-foundations.html), solved in [Appendix A.4](D-odes.html#exact).)
 
-(b) Using your solution from (a), show that the time to the first spike is $T = \tau_{\mathrm m}\ln\big(RI/(RI - (V_{\text{th}} - E_L))\big)$.
+(b) Using your solution from (a), show that the time to the first spike is $T = \tau_{\mathrm m}\ln\big(RI/(RI - (V_{\text{th}} - E_{\mathrm L}))\big)$.
 
 (c) Using $\ln 4 \approx 1.386$, evaluate $T$.
 
@@ -1149,9 +1152,9 @@ with $\tau_{\mathrm m} = 10$ ms, $E_L = -65$ mV and a constant input $RI = 20$ m
 
 <details><summary>Solution</summary>
 
-(a) Let $u = V - E_L$. Then $\tau_{\mathrm m} u' = -u + RI$ with $u(0) = 0$, so $u = RI\,(1 - e^{-t/\tau_{\mathrm m}})$ and $V(t) = E_L + RI\,(1 - e^{-t/\tau_{\mathrm m}})$.
+(a) Let $u = V - E_{\mathrm L}$. Then $\tau_{\mathrm m} u' = -u + RI$ with $u(0) = 0$, so $u = RI\,(1 - e^{-t/\tau_{\mathrm m}})$ and $V(t) = E_{\mathrm L} + RI\,(1 - e^{-t/\tau_{\mathrm m}})$.
 
-(b) Setting $V = V_{\text{th}}$ gives $e^{-T/\tau_{\mathrm m}} = 1 - (V_{\text{th}} - E_L)/RI$, which is the formula.
+(b) Setting $V = V_{\text{th}}$ gives $e^{-T/\tau_{\mathrm m}} = 1 - (V_{\text{th}} - E_{\mathrm L})/RI$, which is the formula.
 
 (c) $T = 10\ln(20/5) = 10\ln 4 \approx 13.9$ ms.
 
@@ -1176,7 +1179,7 @@ with exact solution $D(t) = \dfrac{\lambda_P}{\lambda_D - \lambda_P}\big(e^{-\la
 ```python
 lp, ld = 0.054, 0.41                       # per day: parent and daughter decay rates
 
-def daughter(t, D):                        # fraction of the original atoms that are daughter atoms
+def daughter(t, D):                        # daughter atoms, as a fraction of the original atoms
     return lp * np.exp(-lp * t) - ld * D
 
 def exact(t):
@@ -1218,7 +1221,7 @@ h = 0.05   error 1.299e-04     1.99
 
 (e) Explain why the bug would *not* show up in the chapter's convergence test on the logistic equation.
 
-(f) After the fix, the error at $h = 0.05$ days is $3.8\times10^{-6}$. Predict the error at $h = 0.025$.
+(f) After the fix, the error at $h = 0.05$ days is $3.8\times10^{-6}$. Predict the error at $h = 0.025$ days.
 
 (g) When does the daughter fraction peak? (Set $D' = 0$.)
 
@@ -1310,7 +1313,7 @@ Find the bug and write the corrected lines.
 
 (e) It prints `temperature at 15 km: 300.00 C`.
 
-(f) The solution is quadratic, so the finite-difference values are exact by [[thm:bvp-convergence]] ($M_4 = 0$), and $x = 15$ km is the grid point with index $n//2 = 14$, that is $x_{15} = 15h$.
+(f) The solution is quadratic, so the finite-difference values are exact by [[thm:bvp-convergence]] ($M_4 = 0$), and $x = 15$ km is the grid point with index 14, that is $x_{15} = 15h$.
 
 </details>
 

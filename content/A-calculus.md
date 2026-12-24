@@ -159,7 +159,7 @@ $$ \int_a^b f(x)\,w(x)\,dx = f(\eta)\int_a^b w(x)\,dx \quad \text{for some } \et
 
 **The trapezoid error, from these pieces (proof sketch).** On $[a, b]$ with $h = b - a$, let $p$ be the line through $(a, f(a))$ and $(b, f(b))$. The interpolation error [[eq:interp-error]] with $n = 1$ is $f(x) - p(x) = \tfrac12 f''(\xi_x)\,(x - a)(x - b)$. The weight $w(x) = (x - a)(x - b)$ is $\le 0$ on the whole interval, so it does not change sign, and
 
-$$ \int_a^b f\,dx - \frac h2\big(f(a) + f(b)\big) = \frac{f''(\eta)}{2}\int_a^b (x - a)(x - b)\,dx = -\frac{h^3}{12}\,f''(\eta). $$ {#eq:trapezoid-one}
+$$ \begin{aligned} &\int_a^b f\,dx - \frac h2\big(f(a) + f(b)\big) \\ &\qquad = \frac{f''(\eta)}{2}\int_a^b (x - a)(x - b)\,dx = -\frac{h^3}{12}\,f''(\eta). \end{aligned} $$ {#eq:trapezoid-one}
 
 (The sketch assumes that $x \mapsto f''(\xi_x)$ is continuous, which can be proved.) Adding $n$ such panels, each of width $h = (b-a)/n$, gives the composite error $-\tfrac{b-a}{12}h^2 f''(\eta)$ in [Chapter 4](04-calculus.html#integration). The same argument fails for Simpson's rule, whose weight changes sign, and needs a different trick.
 

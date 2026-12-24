@@ -43,8 +43,7 @@ $$ f(x+h) = f(x) + h f'(x) + \tfrac{h^2}{2} f''(x) + \tfrac{h^3}{6} f'''(x) + \c
 
 Solving for $f'(x)$ gives the **forward difference**. Subtracting the same series for $f(x-h)$ cancels the $h^2$ term and gives the **centered difference**:
 
-$$ \frac{f(x+h)-f(x)}{h} = f'(x) + \tfrac h2 f''(x) + \cdots, \qquad
-\frac{f(x+h)-f(x-h)}{2h} = f'(x) + \tfrac{h^2}{6} f'''(x) + \cdots $$
+$$ \begin{aligned} \frac{f(x+h)-f(x)}{h} &= f'(x) + \tfrac h2 f''(x) + \cdots, \\ \frac{f(x+h)-f(x-h)}{2h} &= f'(x) + \tfrac{h^2}{6} f'''(x) + \cdots \end{aligned} $$
 
 The first is first order, and the second is second order for the same effort. Adding the two series gives the second derivative:
 
@@ -293,7 +292,7 @@ With points $x_i = a + ih$, the trapezoid and Simpson rules are
 
 $$ T = h\left[\tfrac12 f(x_0) + f(x_1) + \cdots + f(x_{n-1}) + \tfrac12 f(x_n)\right], $$ {#eq:trapezoid}
 
-$$ S = \tfrac h3\left[f(x_0) + 4f(x_1) + 2f(x_2) + 4f(x_3) + \cdots + 4f(x_{n-1}) + f(x_n)\right], \quad n \text{ even}. $$ {#eq:simpson}
+$$ \begin{aligned} S = \tfrac h3\Big[&f(x_0) + 4f(x_1) + 2f(x_2) + 4f(x_3) + \cdots \\ &+ 4f(x_{n-1}) + f(x_n)\Big], \qquad n \text{ even}. \end{aligned} $$ {#eq:simpson}
 
 ::: {.algorithm #alg:trapezoid title="Composite trapezoid rule"}
 Input: $f$, an interval $[a, b]$, and the number of intervals $n$
@@ -345,7 +344,7 @@ $$ \int_a^b f(x)\,dx - S = -\frac{b-a}{180}\,h^4 f^{(4)}(\xi). $$
 
 *Part 1, one interval.* On $[x_i, x_{i+1}]$, let $K(x) = \tfrac12(x - x_i)(x - x_{i+1})$, so $K'' = 1$, $K'(x_i) = -\tfrac h2$ and $K'(x_{i+1}) = \tfrac h2$, and $K$ vanishes at both ends. Integrating by parts twice,
 
-$$ \int_{x_i}^{x_{i+1}} K f''\,dx = \Big[Kf'\Big]_{x_i}^{x_{i+1}} - \int_{x_i}^{x_{i+1}} K'f'\,dx = 0 - \Big[K'f\Big]_{x_i}^{x_{i+1}} + \int_{x_i}^{x_{i+1}} f\,dx = \int_{x_i}^{x_{i+1}} f\,dx - \frac h2\big(f(x_i) + f(x_{i+1})\big). $$
+$$ \begin{aligned} \int_{x_i}^{x_{i+1}} K f''\,dx &= \Big[Kf'\Big]_{x_i}^{x_{i+1}} - \int_{x_i}^{x_{i+1}} K'f'\,dx \\ &= 0 - \Big[K'f\Big]_{x_i}^{x_{i+1}} + \int_{x_i}^{x_{i+1}} f\,dx \\ &= \int_{x_i}^{x_{i+1}} f\,dx - \frac h2\big(f(x_i) + f(x_{i+1})\big). \end{aligned} $$
 
 So the error on one interval is $\int K f''\,dx$. Here $K \le 0$ does not change sign, so the mean value theorem for integrals gives a point $\zeta_i$ in $[x_i, x_{i+1}]$ with
 
@@ -1003,7 +1002,7 @@ for n in [4, 16, 64, 256, 1024]:
 
 (d) Compare the bound of (c) with the true rate at $t = 0$, $0.02\cdot0.10 = 2\times10^{-3}$ mol/(L s).
 
-(e) At $t = 20$ s you can use a centered difference. Find its best step and error bound.
+(e) At $t = 20$ s you can use a centered difference. Find its best step and error bound, with $M_3$ the bound on $|c'''|$ given above.
 
 (f) Compare the bound of (e) with the rate at $t = 20$ s, $1.34\times10^{-3}$ mol/(L s).
 
@@ -1050,7 +1049,7 @@ Find the bug.
 
 (b) The degree is 3, and $2n - 1 \ge 3$ needs $n = 2$ points.
 
-(c) The factor $dx = \tfrac{b-a}{2}\,dt$ from the change of interval is missing, so the result is too small by $\tfrac{b-a}{2} = 2$.
+(c) The factor $dt = \tfrac{b-a}{2}\,dx$ from the change of interval, with $x \in [-1, 1]$ the Gauss variable, is missing, so the result is too small by $\tfrac{b-a}{2} = 2$.
 
 (d) The corrected line is
 
@@ -1109,7 +1108,7 @@ for N in [100, 10_000, 1_000_000]:
 
 (d) From (c), $p(1 - p) \approx 0.2494$. With $V = 192$ µm³ and $N = 10^4$, the standard error is $192\sqrt{0.2494}/100 \approx 0.96$ µm³, which matches the printed value.
 
-(e) A standard error of 0.1 needs $N = 192^2\cdot0.2494/0.1^2 \approx 9.2\times10^5$ points.
+(e) A standard error of 0.1 µm³ needs $N = 192^2\cdot0.2494/0.1^2 \approx 9.2\times10^5$ points.
 
 (f) The errors are $14.1$, $0.87$ and $0.01$ µm³, that is, about 1.5, 0.9 and 0.1 standard errors. All are consistent with the exact value.
 
@@ -1186,19 +1185,19 @@ Use $10^{-0.5} = 0.316$, $10^{-0.2} = 0.631$, $10^{-1.5} = 0.0316$ and $10^{0.1}
 
 (b) With $h = 5$ min,
 $$
-F_0 \approx 5\,\big[\tfrac12(0.01) + 0.1 + 0.316 + 0.631 + 1 + 0.316 + \tfrac12(0.0316)\big] = 5 \times 2.384 = 11.92 \text{ min}.
+\begin{aligned} F_0 &\approx 5\,\big[\tfrac12(0.01) + 0.1 + 0.316 + 0.631 + 1 + 0.316 + \tfrac12(0.0316)\big] \\ &= 5 \times 2.384 = 11.92 \text{ min}. \end{aligned}
 $$
 
 (c)
 $$
-F_0 \approx \tfrac53\,\big[0.01 + 4(0.1) + 2(0.316) + 4(0.631) + 2(1) + 4(0.316) + 0.0316\big] = \tfrac53 \times 6.862 = 11.44 \text{ min}.
+\begin{aligned} F_0 &\approx \tfrac53\,\big[0.01 + 4(0.1) + 2(0.316) + 4(0.631) \\ &\qquad + 2(1) + 4(0.316) + 0.0316\big] \\ &= \tfrac53 \times 6.862 = 11.44 \text{ min}. \end{aligned}
 $$
 
 (d) Simpson's rule, about $11.4$ min. Both rules use the same seven readings, but Simpson's rule is exact for cubics while the trapezoid rule is exact only for lines, and $L$ is strongly curved near its peak. The difference, about $0.5$ min, also says the error in the trapezoid value is of that size.
 
 (e) Yes, easily: both estimates are near twice the target.
 
-(f) $10^{0.1} \approx 1.26$: the true lethal rate at $20$ min is $26\%$ larger than the one computed. Small temperature errors near the peak matter.
+(f) $10^{0.1} \approx 1.26$: the true lethal rate at $20$ min is 26% larger than the one computed. Small temperature errors near the peak matter.
 
 (g) Their lethal rates are $0.01$ to $0.03$, so each contributes less than a fifth of a minute out of about $11$. Ten degrees below $121.1$ °C, the heat kills ten times more slowly.
 

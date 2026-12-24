@@ -1100,7 +1100,7 @@ Solution
 <li><p>Apart from <span class="math inline">\(1 - \beta^2\)</span> inside <span class="math inline">\(\gamma\)</span>, this form only multiplies, divides and adds positive numbers. That one subtraction takes a tiny number from 1, so <span class="math inline">\(|a| + |b| \approx |a - b|\)</span> in <a href="#eq-cancellation">(1.6)</a> and nothing is amplified.</p></li>
 <li><p><span class="math inline">\(\beta = 10^{-7}\)</span>, so <span class="math inline">\(\gamma - 1 \approx 5\times10^{-15}\)</span>. In <a href="#eq-cancellation">(1.6)</a>, <span class="math inline">\(a = \gamma \approx 1\)</span> and <span class="math inline">\(b = 1\)</span>, so the factor is <span class="math inline">\(2/(5\times10^{-15}) = 4\times10^{14}\)</span>, and the relative error can be up to about <span class="math inline">\(4\times10^{14} \times 1.1\times10^{-16} \approx 0.04\)</span>, or 4%.</p></li>
 <li><p>Trust the last column, the stable form.</p></li>
-<li><p>At 30 m/s the direct form gives <span class="math inline">\(5.107\)</span> instead of <span class="math inline">\(5.007\)</span>: an error of 2%, so only the first digit is right.</p></li>
+<li><p>At 30 m/s the direct form gives <span class="math inline">\(5.107\times10^{-15}\)</span> instead of <span class="math inline">\(5.007\times10^{-15}\)</span>: an error of 2%, so only the first digit is right.</p></li>
 <li><p>Yes. That is within the estimate of about 4% from (c). At 3000 m/s the direct form is off in the seventh digit, a relative error of about <span class="math inline">\(6\times10^{-7}\)</span>, again within the estimate <span class="math inline">\(4u/\beta^2 \approx 4\times10^{-6}\)</span>.</p></li>
 </ol>
 </details>
@@ -1160,7 +1160,7 @@ print(t, t - 86400)</code></pre>
 <li><p>Take <span class="math inline">\(u \approx 1.1\times10^{-16}\)</span>, and treat each step as adding the stored double nearest to <span class="math inline">\(0.1\)</span>. Use <a href="#thm-recursive-sum">Theorem 1.3</a> to bound the error of <code>t</code>.</p></li>
 <li><p>Compare the printed error with your bound.</p></li>
 <li><p>By what factor does the bound grow if the logger runs for 100 days?</p></li>
-<li><p>Rewrite the loop so that the time of sample <code>k</code> (for <span class="math inline">\(k = 1, 2, \ldots\)</span>) has a relative error of at most <span class="math inline">\(u\)</span>.</p></li>
+<li><p>Rewrite the loop so that the time of sample <span class="math inline">\(k\)</span> (for <span class="math inline">\(k = 1, 2, \ldots\)</span>) has a relative error of at most <span class="math inline">\(u\)</span>.</p></li>
 <li><p>Explain why your version in (d) achieves this.</p></li>
 </ol>
 <details>
@@ -1232,13 +1232,13 @@ print(horner([1.0, 25.0, -0.5, 0.1], 2.0))</code></pre>
 Solution
 </summary>
 <ol type="a">
-<li><p>Start with <span class="math inline">\(s = 0.1\)</span>. Then <span class="math inline">\(s = 0.1 \cdot 2 - 0.5 = -0.3\)</span>, then <span class="math inline">\(s = -0.3 \cdot 2 + 25 = 24.4\)</span>, then <span class="math inline">\(s = 24.4 \cdot 2 + 1 = 49.8\)</span>. So <span class="math inline">\(T(2) = 49.8\)</span>°C.</p></li>
+<li><p>Start with <span class="math inline">\(s = 0.1\)</span>. Then <span class="math inline">\(s = 0.1 \cdot 2 - 0.5 = -0.3\)</span>, then <span class="math inline">\(s = -0.3 \cdot 2 + 25 = 24.4\)</span>, then <span class="math inline">\(s = 24.4 \cdot 2 + 1 = 49.8\)</span>. So <span class="math inline">\(T(2) = 49.8\)</span> °C.</p></li>
 <li><p>The loop starts from <code>a[0]</code>, so <code>a[0]</code> is multiplied by <span class="math inline">\(x\)</span> most often. It computes <span class="math inline">\(a_0x^3 + a_1x^2 + a_2x + a_3 = 8 + 100 - 1 + 0.1 = 107.1\)</span>: the polynomial with its coefficients reversed.</p></li>
 <li><p>The corrected line is</p></li>
 </ol>
 <pre class="python"><code>    for ak in reversed(a):</code></pre>
 <ol start="4" type="a">
-<li><p>From scratch: <span class="math inline">\((n+1)(n+2)/2 = 55\)</span> multiplications per reading, so <span class="math inline">\(5.5\times10^7\)</span>.</p></li>
+<li><p>With <span class="math inline">\(n = 9\)</span>, computing each power from scratch takes <span class="math inline">\((n+1)(n+2)/2 = 55\)</span> multiplications per reading, so <span class="math inline">\(5.5\times10^7\)</span>.</p></li>
 <li><p>Horner: <span class="math inline">\(n = 9\)</span> per reading, so <span class="math inline">\(9\times10^6\)</span> (or <span class="math inline">\(10^7\)</span> if the loop starts from <span class="math inline">\(s = 0\)</span>, as here).</p></li>
 </ol>
 </details>
@@ -1287,9 +1287,9 @@ Solution
 </summary>
 <ol type="a">
 <li><p><span class="math inline">\(x = 2.25\)</span> and <span class="math inline">\(y = 0.46875\)</span>. Align <span class="math inline">\(y\)</span> to exponent 1 by shifting 3 places: <span class="math inline">\(y = (0.001111)_2 \times 2^1\)</span>. Add: <span class="math inline">\((1.001000)_2 + (0.001111)_2 = (1.010111)_2\)</span>, so the exact sum is <span class="math inline">\((1.010111)_2 \times 2^1 = 2.71875\)</span>. Round: <span class="math inline">\(1.010\,|\,111\)</span>; the cut-off bits are more than half, so round up to <span class="math inline">\((1.011)_2 \times 2^1 = 2.75\)</span>.</p></li>
-<li><p>Relative error <span class="math inline">\(0.03125/2.71875 \approx 0.0115 \le 0.0625\)</span>.</p></li>
+<li><p>Relative error <span class="math inline">\(0.03125/2.71875 \approx 0.0115 \le u = 0.0625\)</span>.</p></li>
 <li><p><span class="math inline">\(x = 1.875\)</span>. Exponents: <span class="math inline">\(0 + 0 = 0\)</span>. Significands: <span class="math inline">\(1.875^2 = 3.515625 = (11.100001)_2\)</span>. Normalize: <span class="math inline">\((1.1100001)_2 \times 2^1\)</span>. Round: <span class="math inline">\(1.110\,|\,0001\)</span>, less than half, so round down to <span class="math inline">\((1.110)_2 \times 2^1 = 3.5\)</span>.</p></li>
-<li><p>Relative error <span class="math inline">\(0.015625/3.515625 \approx 0.0044 \le u\)</span>.</p></li>
+<li><p>Relative error <span class="math inline">\(0.015625/3.515625 \approx 0.0044 \le u = 0.0625\)</span>.</p></li>
 <li><p><span class="math inline">\(1 + \tfrac1{16} = (1.0001)_2\)</span> is exactly halfway between <span class="math inline">\(1 = (1.000)_2\)</span> and <span class="math inline">\(1.125 = (1.001)_2\)</span>; ties go to the even neighbor, <span class="math inline">\(1\)</span>. Adding <span class="math inline">\(\tfrac1{16}\)</span> again gives <span class="math inline">\(1\)</span> for the same reason. So the first order gives <span class="math inline">\(1\)</span>. In the second order, <span class="math inline">\(\tfrac1{16} + \tfrac1{16} = \tfrac18 = (1.000)_2 \times 2^{-3}\)</span> exactly, and <span class="math inline">\(1 + \tfrac18 = (1.001)_2\)</span> is representable, so the result is <span class="math inline">\(1.125\)</span>, the exact answer.</p></li>
 <li><p>Floating-point addition is not associative.</p></li>
 <li><p>Adding the small numbers first keeps them from being lost one at a time against the large one, which is why sums are more accurate when the small terms are added first. Pairwise summation, which <code>np.sum</code> uses, attacks the same loss differently: it keeps the numbers being added of similar size.</p></li>

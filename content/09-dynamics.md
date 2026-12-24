@@ -44,7 +44,7 @@ $$ m\ell^2\,\frac{d^2\theta}{ds^2} = -mg\ell\sin\theta - c\,\frac{d\theta}{ds} +
 
 where $s$ is time in seconds. Measure time in units of $\sqrt{\ell/g}$, by setting $t = s\sqrt{g/\ell}$, and divide by $mg\ell$. The six constants $m$, $\ell$, $g$, $c$, $\tau$ and $\omega_d$ collapse into three:
 
-$$ \theta'' = -\sin\theta - q\,\theta' + F\cos(\Omega t), \qquad q = \frac{c}{m\sqrt{g\ell^3}}, \quad F = \frac{\tau}{mg\ell}, \quad \Omega = \omega_d\sqrt{\ell/g}. $$ {#eq:pendulum}
+$$ \begin{gathered} \theta'' = -\sin\theta - q\,\theta' + F\cos(\Omega t), \\ q = \frac{c}{m\sqrt{g\ell^3}}, \qquad F = \frac{\tau}{mg\ell}, \qquad \Omega = \omega_d\sqrt{\ell/g}. \end{gathered} $$ {#eq:pendulum}
 
 ![The pendulum. Gravity pulls the bob down, and its component along the path, $-mg\sin\theta$, turns it back toward the bottom.](fig:pendulum)
 
@@ -336,11 +336,11 @@ where $R$ is the gas constant, $T$ the absolute temperature, $z$ the charge of t
 
 The current into the capacitor is $C\,dV/dt$. Conservation of charge says that it equals the applied current minus the ionic currents:
 
-$$ C\frac{dV}{dt} = I - \bar g_{\text{Na}}\, m^3 h\,(V - E_{\text{Na}}) - \bar g_{\text{K}}\, n^4\,(V - E_{\text{K}}) - \bar g_{\text{L}}\,(V - E_{\text{L}}). $$ {#eq:hh}
+$$ \begin{aligned} C\frac{dV}{dt} = I &- \bar g_{\text{Na}}\, m^3 h\,(V - E_{\text{Na}}) \\ &- \bar g_{\text{K}}\, n^4\,(V - E_{\text{K}}) - \bar g_{\text{L}}\,(V - E_{\text{L}}). \end{aligned} $$ {#eq:hh}
 
 The **gates** $m$, $h$ and $n$ lie between 0 and 1, and each follows
 
-$$ \frac{dx}{dt} = \alpha_x(V)(1 - x) - \beta_x(V)\,x = \frac{x_\infty(V) - x}{\tau_x(V)}, \qquad x_\infty = \frac{\alpha_x}{\alpha_x + \beta_x}, \quad \tau_x = \frac{1}{\alpha_x + \beta_x}. $$ {#eq:gate}
+$$ \begin{gathered} \frac{dx}{dt} = \alpha_x(V)(1 - x) - \beta_x(V)\,x = \frac{x_\infty(V) - x}{\tau_x(V)}, \\ x_\infty = \frac{\alpha_x}{\alpha_x + \beta_x}, \qquad \tau_x = \frac{1}{\alpha_x + \beta_x}. \end{gathered} $$ {#eq:gate}
 
 Think of $x$ as the share of gates that are open. Closed gates open at rate $\alpha_x$, and open ones close at rate $\beta_x$. At a fixed voltage, the gate approaches its steady value $x_\infty$ exponentially, with time constant $\tau_x$:
 
@@ -753,7 +753,7 @@ After a few milliseconds of the clamp, $n$ exceeds 1. Explain why, using the equ
 
 (b) By [[eq:gate-solution]], $n_\infty - n(t) = (n_\infty - n_0)e^{-t/\tau_n}$, which halves when $t = \tau_n\ln 2 \approx 2.55 \times 0.693 \approx 1.77$ ms.
 
-(c) At that moment $n = (0.318 + 0.806)/2 = 0.562$, and the conductance is $36 \times 0.0998 \approx 3.6$ mS/cm², against $36 \times 0.422 \approx 15.2$ at the end. The gate is halfway, but the conductance is only about 24% of its final value: the fourth power delays the rise, as in [[eq:conductance-rise]].
+(c) At that moment $n = (0.318 + 0.806)/2 = 0.562$, and the conductance is $36 \times 0.0998 \approx 3.6$ mS/cm², against $36 \times 0.422 \approx 15.2$ mS/cm² at the end. The gate is halfway, but the conductance is only about 24% of its final value: the fourth power delays the rise, as in [[eq:conductance-rise]].
 
 (d) The line solves $n' = (\alpha_n + \beta_n)\,n - \beta_n$. Its equilibrium is $n = \beta_n/(\alpha_n + \beta_n) \approx 0.194$, and the derivative of the right side with respect to $n$ is $\alpha_n + \beta_n > 0$, so the equilibrium is unstable. Starting from $0.318 > 0.194$, $n - 0.194$ grows like $e^{0.392t}$ and reaches $n = 1$ after about $\ln(0.806/0.124)/0.392 \approx 4.8$ ms. The correct line is `dn = an * (1 - n) - bn * n`, whose equilibrium $n_\infty$ is stable, with rate $-(\alpha_n + \beta_n)$.
 
@@ -807,7 +807,7 @@ Show that when `renormalize` is `False`, the function returns $\frac{1}{K\Delta 
 
 (b) A start 1000 times more accurate adds $\ln 1000/0.9 = 3\ln10/0.9 \approx 7.7$ time units: half as much again, not 1000 times as much.
 
-(c) Without rescaling, `delta` is set to the current distance after each step, so the $k$-th term is $\ln(d_k/d_{k-1})$ with $d_0 = 10^{-8}$. The sum telescopes: $s = \ln d_K - \ln d_0$. The function returns $s/(K\Delta t) = \ln(d_K/d_0)/T$ with $T = K\Delta t$, the definition [[eq:lyapunov]] at a finite $t$ and a fixed $\delta$.
+(c) Without rescaling, `delta` is set to the current distance after each step, so the $k$-th term is $\ln(d_k/d_{k-1})$ with $d_0 = \delta = 10^{-8}$. The sum telescopes: $s = \ln d_K - \ln d_0$. The function returns $s/(K\Delta t) = \ln(d_K/d_0)/T$ with $T = K\Delta t$, the definition [[eq:lyapunov]] at a finite $t$ and a fixed $\delta$.
 
 (d) The rescaled column settles near $0.9$: it estimates the exponent.
 
@@ -865,7 +865,7 @@ A supercritical Hopf bifurcation would give a size that starts at zero and grows
 
 (d) For $\mu > 0$, the circuit gains energy while $|x| < 1$ and loses it while $|x| > 1$. Small oscillations grow and large ones shrink, which is why an oscillation of a definite size appears.
 
-(e) As (e) says, $\mu = 0$ is the degenerate case (every nonlinear term carries the factor $\mu$). Which size survives for small $\mu > 0$ is decided by the energy balance. On $x = A\cos t$, $v = -A\sin t$,
+(e) As the question says, $\mu = 0$ is the degenerate case (every nonlinear term carries the factor $\mu$). Which size survives for small $\mu > 0$ is decided by the energy balance. On $x = A\cos t$, $v = -A\sin t$,
 $$ \int_0^{2\pi} E'\,dt = \mu\int_0^{2\pi}(1 - A^2\cos^2 t)\,A^2\sin^2 t\,dt = \mu A^2\Big(\pi - \frac{\pi A^2}{4}\Big), $$
 which is zero for $A > 0$ only when $A = 2$. This matches the output for small $\mu$.
 

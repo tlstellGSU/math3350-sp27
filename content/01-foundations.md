@@ -1032,7 +1032,7 @@ Which column do you trust at $v = 30$ m/s?
 
 (d) Trust the last column, the stable form.
 
-(e) At 30 m/s the direct form gives $5.107$ instead of $5.007$: an error of 2%, so only the first digit is right.
+(e) At 30 m/s the direct form gives $5.107\times10^{-15}$ instead of $5.007\times10^{-15}$: an error of 2%, so only the first digit is right.
 
 (f) Yes. That is within the estimate of about 4% from (c). At 3000 m/s the direct form is off in the seventh digit, a relative error of about $6\times10^{-7}$, again within the estimate $4u/\beta^2 \approx 4\times10^{-6}$.
 
@@ -1117,7 +1117,7 @@ print(t, t - 86400)
 
 (c) By what factor does the bound grow if the logger runs for 100 days?
 
-(d) Rewrite the loop so that the time of sample `k` (for $k = 1, 2, \ldots$) has a relative error of at most $u$.
+(d) Rewrite the loop so that the time of sample $k$ (for $k = 1, 2, \ldots$) has a relative error of at most $u$.
 
 (e) Explain why your version in (d) achieves this.
 
@@ -1205,7 +1205,7 @@ Explain what it computed.
 
 <details><summary>Solution</summary>
 
-(a) Start with $s = 0.1$. Then $s = 0.1 \cdot 2 - 0.5 = -0.3$, then $s = -0.3 \cdot 2 + 25 = 24.4$, then $s = 24.4 \cdot 2 + 1 = 49.8$. So $T(2) = 49.8$°C.
+(a) Start with $s = 0.1$. Then $s = 0.1 \cdot 2 - 0.5 = -0.3$, then $s = -0.3 \cdot 2 + 25 = 24.4$, then $s = 24.4 \cdot 2 + 1 = 49.8$. So $T(2) = 49.8$ °C.
 
 (b) The loop starts from `a[0]`, so `a[0]` is multiplied by $x$ most often. It computes $a_0x^3 + a_1x^2 + a_2x + a_3 = 8 + 100 - 1 + 0.1 = 107.1$: the polynomial with its coefficients reversed.
 
@@ -1215,7 +1215,7 @@ Explain what it computed.
     for ak in reversed(a):
 ```
 
-(d) From scratch: $(n+1)(n+2)/2 = 55$ multiplications per reading, so $5.5\times10^7$.
+(d) With $n = 9$, computing each power from scratch takes $(n+1)(n+2)/2 = 55$ multiplications per reading, so $5.5\times10^7$.
 
 (e) Horner: $n = 9$ per reading, so $9\times10^6$ (or $10^7$ if the loop starts from $s = 0$, as here).
 
@@ -1284,11 +1284,11 @@ print(k, term, np.pi**4 / 90 - total)
 
 (a) $x = 2.25$ and $y = 0.46875$. Align $y$ to exponent 1 by shifting 3 places: $y = (0.001111)_2 \times 2^1$. Add: $(1.001000)_2 + (0.001111)_2 = (1.010111)_2$, so the exact sum is $(1.010111)_2 \times 2^1 = 2.71875$. Round: $1.010\,|\,111$; the cut-off bits are more than half, so round up to $(1.011)_2 \times 2^1 = 2.75$.
 
-(b) Relative error $0.03125/2.71875 \approx 0.0115 \le 0.0625$.
+(b) Relative error $0.03125/2.71875 \approx 0.0115 \le u = 0.0625$.
 
 (c) $x = 1.875$. Exponents: $0 + 0 = 0$. Significands: $1.875^2 = 3.515625 = (11.100001)_2$. Normalize: $(1.1100001)_2 \times 2^1$. Round: $1.110\,|\,0001$, less than half, so round down to $(1.110)_2 \times 2^1 = 3.5$.
 
-(d) Relative error $0.015625/3.515625 \approx 0.0044 \le u$.
+(d) Relative error $0.015625/3.515625 \approx 0.0044 \le u = 0.0625$.
 
 (e) $1 + \tfrac1{16} = (1.0001)_2$ is exactly halfway between $1 = (1.000)_2$ and $1.125 = (1.001)_2$; ties go to the even neighbor, $1$. Adding $\tfrac1{16}$ again gives $1$ for the same reason. So the first order gives $1$. In the second order, $\tfrac1{16} + \tfrac1{16} = \tfrac18 = (1.000)_2 \times 2^{-3}$ exactly, and $1 + \tfrac18 = (1.001)_2$ is representable, so the result is $1.125$, the exact answer.
 

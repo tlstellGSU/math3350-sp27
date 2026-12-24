@@ -36,11 +36,11 @@ Functions such as `np.exp` and `np.sin` are not required by the IEEE standard to
 
 **Carrying the $\delta$'s.** A computation of several steps collects one factor $(1+\delta_i)$ per rounding. For example, the computed value of $(a + b)\,c$ is
 
-$$ \operatorname{fl}\big(\operatorname{fl}(a+b)\,c\big) = (a+b)(1+\delta_1)\,c\,(1+\delta_2) = (a+b)\,c\,(1+\theta), \qquad \lvert\theta\rvert \le 2u + u^2. $$
+$$ \begin{gathered} \operatorname{fl}\big(\operatorname{fl}(a+b)\,c\big) = (a+b)(1+\delta_1)\,c\,(1+\delta_2) = (a+b)\,c\,(1+\theta), \\ \lvert\theta\rvert \le 2u + u^2. \end{gathered} $$
 
 Products of many such factors appear in every error analysis. The bound used for them is
 
-$$ \prod_{i=1}^{k}(1+\delta_i) = 1+\theta_k, \qquad \lvert\theta_k\rvert \le \gamma_k = \frac{ku}{1-ku}, \qquad \text{if } \lvert\delta_i\rvert \le u \text{ and } ku < 1. $$ {#eq:err-gamma}
+$$ \begin{gathered} \prod_{i=1}^{k}(1+\delta_i) = 1+\theta_k, \qquad \lvert\theta_k\rvert \le \gamma_k = \frac{ku}{1-ku}, \\ \text{if } \lvert\delta_i\rvert \le u \text{ and } ku < 1. \end{gathered} $$ {#eq:err-gamma}
 
 <details class="proof"><summary>Proof</summary>
 
@@ -77,7 +77,7 @@ A condition number measures how much the exact answer can change when the data c
 
 **Functions of one variable.** For $y = f(x)$ with $x \ne 0$ and $f(x) \ne 0$, Taylor's theorem gives $f(x + \Delta x) - f(x) \approx f'(x)\,\Delta x$. Dividing by $f(x)$ and writing $\Delta x$ relative to $x$:
 
-$$ \frac{f(x+\Delta x) - f(x)}{f(x)} \approx \underbrace{\frac{x\,f'(x)}{f(x)}}_{\kappa_f(x)\ \text{with sign}}\cdot\frac{\Delta x}{x}, \qquad \kappa_f(x) = \left\lvert\frac{x\,f'(x)}{f(x)}\right\rvert. $$ {#eq:err-condition-function}
+$$ \begin{gathered} \frac{f(x+\Delta x) - f(x)}{f(x)} \approx \underbrace{\frac{x\,f'(x)}{f(x)}}_{\kappa_f(x)\ \text{with sign}}\cdot\frac{\Delta x}{x}, \\ \kappa_f(x) = \left\lvert\frac{x\,f'(x)}{f(x)}\right\rvert. \end{gathered} $$ {#eq:err-condition-function}
 
 $\kappa_f(x)$ is the **relative condition number**. Some values:
 
@@ -254,7 +254,7 @@ $$ E(h) \approx A\,h^p + \frac{B\,u}{h^q}, \qquad A, B > 0. $$ {#eq:err-balance}
 
 Setting $E'(h) = pAh^{p-1} - qBu\,h^{-q-1} = 0$ gives the best step and the smallest error:
 
-$$ h^* = \left(\frac{qBu}{pA}\right)^{1/(p+q)} \propto u^{1/(p+q)}, \qquad E(h^*) = \left(1 + \frac pq\right)A\,(h^*)^p \propto u^{p/(p+q)}. $$ {#eq:err-best-step}
+$$ \begin{aligned} h^* &= \left(\frac{qBu}{pA}\right)^{1/(p+q)} \propto u^{1/(p+q)}, \\ E(h^*) &= \left(1 + \frac pq\right)A\,(h^*)^p \propto u^{p/(p+q)}. \end{aligned} $$ {#eq:err-best-step}
 
 (At $h^*$ the two terms are in the ratio $Ah^p : Bu h^{-q} = q : p$, which gives the formula for $E(h^*)$.) The exponent $p/(p+q)$ is the fraction of the 16 digits that the method can deliver. For finite differences of [Chapter 4](04-calculus.html#vcurve), with $\lvert f\rvert$ and the derivatives of order 1:
 
