@@ -555,6 +555,47 @@ for v_obs in [40.0, 41.0, 42.0]:
 
 An error of 1 m/s in the measurement, about 2.4%, changes $c$ by about 4.3%, so this problem nearly doubles the relative error. One measurement always gives an answer, and it says nothing about how good the model is. [Chapter 3](03-fitting.html) uses many measurements at once.
 
+## Model-driven: which cable sags more? {#catenary}
+
+Two cables carry the same extra metre of length. Cable A spans $d = 100$ m and is $L = 101$ m long. Cable B spans 50 m and is 51 m long. Which hangs lower at its middle? The numbers are hypothetical.
+
+A uniform cable hanging under its own weight takes the shape of a **catenary**, $y = a\cosh(x/a)$, with the lowest point at $x = 0$. The constant $a$, in meters, is the horizontal tension divided by the weight per meter. The length of the cable fixes $a$:
+
+$$ L = 2a\sinh\!\Big(\frac{d}{2a}\Big), \qquad \text{sag} = a\Big(\cosh\frac{d}{2a} - 1\Big). $$ {#eq:catenary}
+
+The sag is easy once $a$ is known, but there is no formula for $a$. Write $u = d/(2a)$. Then the length condition becomes
+
+$$ \frac{\sinh u}{u} = \frac Ld, $$
+
+and the sag is $\tfrac d2(\cosh u - 1)/u$. The left side equals 1 in the limit $u \to 0$, and it increases without bound, so for every $L > d$ there is exactly one root. It is bracketed by a tiny $u$ and $u = 20$.
+
+**Verify first.** For a shallow cable, $\sinh u/u \approx 1 + u^2/6$ and $(\cosh u - 1)/u \approx u/2$. Eliminating $u$ gives an approximate formula, $\text{sag} \approx \sqrt{3d(L - d)/8}$. Our root should agree with it when the extra length $L - d$ is small.
+
+```{.python .live}
+def sag(d, L):
+    """Sag of a catenary of length L between supports d apart at the same height."""
+    u = brentq(lambda u: np.sinh(u) / u - L / d, 1e-9, 20)
+    return d / 2 * (np.cosh(u) - 1) / u
+
+print("  span   length     sag   shallow formula")
+for d, L in [(100, 100.1), (100, 101), (50, 51), (100, 102)]:
+    print(f"{d:6.0f} {L:8.1f} {sag(d, L):7.3f} {np.sqrt(3 * d * (L - d) / 8):9.3f}")
+
+extra = np.linspace(0.01, 10, 200)
+plt.figure()
+plt.plot(extra, [sag(100, 100 + e) for e in extra], label="catenary, by root-finding")
+plt.plot(extra, np.sqrt(3 * 100 * extra / 8), "--", label="shallow formula")
+plt.xlabel("extra length L - d (m), for a 100 m span"); plt.ylabel("sag (m)")
+plt.legend(); plt.tight_layout(); plt.show()
+```
+
+Cable A sags 6.15 m and cable B 4.36 m. The same extra metre lowers the long span more, though by a smaller fraction of its length (6.1% against 8.7%). The formula agrees with the roots to within 1% here, and it gets better as the extra length shrinks. So the root-finder passes a check, and the formula has been checked in return.
+
+Two features of the answer are hard to guess:
+
+- **A little extra length gives a lot of sag.** A cable only 10 cm longer than its 100 m span still sags 1.94 m. Near $L = d$ the sag grows like the square root of the extra length, and a square root is steep near zero.
+- **Only the ratio matters.** A 102 m cable on a 100 m span and a 51 m cable on a 50 m span have the same $L/d$, hence the same root $u = 0.3454$. Their sags, 8.72 m and 4.36 m, are in the ratio of the spans. When a problem depends on one ratio, solve it once.
+
 ## Systems of equations {#systems}
 
 For several equations, $\mathbf F(\mathbf x) = \mathbf 0$, each equation has its own linear approximation. Together they are

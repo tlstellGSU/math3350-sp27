@@ -633,6 +633,66 @@ Each check tests something different:
 
 In between, neither limit applies, and only the integral gives the answer: at room temperature, copper's heat capacity is still about 6% below the classical value.
 
+## Model-driven: which ramp is fastest? {#ramps}
+
+A bead starts from rest and slides without friction down a wire, from the origin to a point $L = 1$ m across and $H = 1$ m down. Which shape of wire gets it there first: a straight line, a parabola, or a quarter circle?
+
+Energy conservation gives the speed at depth $h$ below the start: $v = \sqrt{2gh}$. The time is the integral of distance over speed. For a curve with depth $h(x) = -y(x)$ it is
+
+$$ T = \int_0^L \frac{\sqrt{1 + y'(x)^2}}{\sqrt{2g\,h(x)}}\,dx. $$ {#eq:ramp-time}
+
+The integrand is infinite at $x = 0$, where the bead has no speed yet. The integral is still finite, like $\int_0^1 t^{-1/2}\,dt$ in [Practice Problem 4](#practice). Each ramp gives a different integral:
+
+- **Straight line.** The speed grows steadily, and $T = \sqrt{2(L^2 + H^2)/(gH)}$ exactly.
+- **Quarter circle** of radius 1 m, starting straight down and ending level. With the angle $\theta$ as the variable, $ds = R\,d\theta$ and $h = R\sin\theta$, so $T = \sqrt{R/(2g)}\int_0^{\pi/2}(\sin\theta)^{-1/2}\,d\theta$. This integral has no elementary antiderivative. Its value can be written with the gamma function, $\Gamma(1/4)^2/(2\sqrt{2\pi}) = 2.62206$, and that gives a check.
+- **Parabola** $y = -H\big(1 - (1 - x/L)^2\big)$, also level at the bottom. Its integral has no elementary antiderivative either. The substitution $x = 1 - \sin\varphi$ turns it into $(2g)^{-1/2}\int_0^{\pi/2}\sqrt{1 + 4\sin^2\varphi}\,d\varphi$, a *complete elliptic integral of the second kind*. That is a tabulated special function, and SciPy evaluates it as `ellipe(-4)`.
+
+**First, the circle, where we know the answer.** A Gauss rule never evaluates the end points, so it does not fail at $\theta = 0$, but it converges slowly. The substitution $\theta = s^2$, $d\theta = 2s\,ds$, turns the integrand into $2s/\sqrt{\sin s^2}$, which tends to 2 as $s \to 0$. That integrand is smooth.
+
+```{.python .live}
+exact = 2.6220575542921198          # Gamma(1/4)^2 / (2 sqrt(2 pi))
+
+print("  n   error, plain Gauss   error, after theta = s^2")
+for n in [5, 10, 20, 40]:
+    nodes, weights = np.polynomial.legendre.leggauss(n)
+    b = np.pi / 2;  th = b / 2 * (nodes + 1)
+    plain = b / 2 * np.sum(weights / np.sqrt(np.sin(th)))
+    b = np.sqrt(np.pi / 2);  s = b / 2 * (nodes + 1)
+    smooth = b / 2 * np.sum(weights * 2 * s / np.sqrt(np.sin(s**2)))
+    print(f"{n:3d}   {abs(plain - exact):.2e}             {abs(smooth - exact):.2e}")
+```
+
+Without the substitution, doubling $n$ only halves the error. After it, 20 points reach rounding error. When an integrand blows up at an end, remove the blow-up before choosing a rule.
+
+**Now the race.** `quad` copes with a $t^{-1/2}$ end point on its own, and the Gauss rule after substitution gives a second, independent value for each integral.
+
+```{.python .live}
+from scipy.special import ellipe
+grav, L, H = 9.81, 1.0, 1.0
+
+def parabola_speed(x):                       # integrand of the ramp-time integral, for the parabola
+    slope = 2 * H / L * (1 - x / L)
+    depth = H * (x / L) * (2 - x / L)
+    return np.sqrt(1 + slope**2) / np.sqrt(2 * grav * depth)
+
+nodes, weights = np.polynomial.legendre.leggauss(40)
+s = np.sqrt(L) / 2 * (nodes + 1)             # x = s^2 removes the blow-up at x = 0
+t_par_gauss = np.sqrt(L) / 2 * np.sum(weights * 2 * s * parabola_speed(s**2))
+
+t_line = np.sqrt(2 * (L**2 + H**2) / (grav * H))
+t_circle = np.sqrt(H / (2 * grav)) * quad(lambda th: 1 / np.sqrt(np.sin(th)), 0, np.pi / 2)[0]
+t_par = quad(parabola_speed, 0, L)[0]
+t_par_elliptic = ellipe(-4) / np.sqrt(2 * grav)        # valid for L = H = 1 only
+
+print(f"straight line : {t_line:.4f} s   (exact formula)")
+print(f"parabola      : {t_par:.4f} s   (quad)   {t_par_gauss:.4f} s   (Gauss, 40 points)   {t_par_elliptic:.4f} s   (elliptic)")
+print(f"quarter circle: {t_circle:.4f} s   (quad)   {np.sqrt(H / (2 * grav)) * exact:.4f} s   (gamma function)")
+```
+
+The straight line, the shortest path, is the slowest, at 0.639 s. The curves drop steeply first and use the speed they gain. The quarter circle, 0.592 s, beats the parabola, 0.595 s, by a few milliseconds. Nothing in the three formulas makes that obvious. All the methods agree on every printed digit.
+
+The fastest curve of all is a **cycloid**, the path of a point on a rolling wheel. This was Johann Bernoulli's *brachistochrone* problem of 1696, and its proof belongs to the calculus of variations. The cycloid $x = r(\theta - \sin\theta)$, $y = -r(1 - \cos\theta)$ reaches the end point at the angle $\theta_1$ that solves $(\theta - \sin\theta)/(1 - \cos\theta) = L/H$, and the time is $\theta_1\sqrt{r/g}$. Finding $\theta_1$ is a root-finding problem of [Chapter 2](02-roots.html). Here $\theta_1 = 2.412$, $r = 0.573$ m, and the time is 0.583 s.
+
 ## Data-driven: integrating measurements {#sampled}
 
 With data you cannot choose the points. The trapezoid rule handles uneven spacing directly. Suppose that a sensor gives the skier's power output at irregular times. (The numbers are invented for practice.) Energy is the integral of power:
@@ -736,6 +796,7 @@ The error of the trapezoid rule has a full expansion in even powers of $h$, the 
 | Derivative of noisy data | fit a smooth curve, then differentiate | vary the smoothing |
 | Integral of a smooth function | `quad` | plot it; compare with a rule |
 | Integrand that overflows or is $0/0$ | rewrite it algebraically; `np.expm1`, `np.log1p` | evaluate it at the ends; known limits |
+| Integrand infinite at an end, like $t^{-1/2}$ | substitute $t = s^2$; `quad` | two methods agree; a case with a known value |
 | Integral of measurements | trapezoid rule | coarsen the data and compare |
 | Many dimensions | Monte Carlo | standard error |
 

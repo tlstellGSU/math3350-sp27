@@ -3677,9 +3677,63 @@ integral to infinity: 25.97575760906732   exact: 25.975757609067312
 <li><code>quad</code> and the Gauss rule, two independent methods, agree to eight digits at every temperature.</li>
 </ul>
 <p>In between, neither limit applies, and only the integral gives the answer: at room temperature, copper’s heat capacity is still about 6% below the classical value.</p>
+<h2 id="ramps">Model-driven: which ramp is fastest?</h2>
+<p>A bead starts from rest and slides without friction down a wire, from the origin to a point <span class="math inline">\(L = 1\)</span> m across and <span class="math inline">\(H = 1\)</span> m down. Which shape of wire gets it there first: a straight line, a parabola, or a quarter circle?</p>
+<p>Energy conservation gives the speed at depth <span class="math inline">\(h\)</span> below the start: <span class="math inline">\(v = \sqrt{2gh}\)</span>. The time is the integral of distance over speed. For a curve with depth <span class="math inline">\(h(x) = -y(x)\)</span> it is</p>
+<p><span id="eq-ramp-time"></span><span class="math display">\[ T = \int_0^L \frac{\sqrt{1 + y&#39;(x)^2}}{\sqrt{2g\,h(x)}}\,dx. \tag{4.12}
+\]</span></p>
+<p>The integrand is infinite at <span class="math inline">\(x = 0\)</span>, where the bead has no speed yet. The integral is still finite, like <span class="math inline">\(\int_0^1 t^{-1/2}\,dt\)</span> in <a href="#practice">Practice Problem 4</a>. Each ramp gives a different integral:</p>
+<ul>
+<li><strong>Straight line.</strong> The speed grows steadily, and <span class="math inline">\(T = \sqrt{2(L^2 + H^2)/(gH)}\)</span> exactly.</li>
+<li><strong>Quarter circle</strong> of radius 1 m, starting straight down and ending level. With the angle <span class="math inline">\(\theta\)</span> as the variable, <span class="math inline">\(ds = R\,d\theta\)</span> and <span class="math inline">\(h = R\sin\theta\)</span>, so <span class="math inline">\(T = \sqrt{R/(2g)}\int_0^{\pi/2}(\sin\theta)^{-1/2}\,d\theta\)</span>. This integral has no elementary antiderivative. Its value can be written with the gamma function, <span class="math inline">\(\Gamma(1/4)^2/(2\sqrt{2\pi}) = 2.62206\)</span>, and that gives a check.</li>
+<li><strong>Parabola</strong> <span class="math inline">\(y = -H\big(1 - (1 - x/L)^2\big)\)</span>, also level at the bottom. Its integral has no elementary antiderivative either. The substitution <span class="math inline">\(x = 1 - \sin\varphi\)</span> turns it into <span class="math inline">\((2g)^{-1/2}\int_0^{\pi/2}\sqrt{1 + 4\sin^2\varphi}\,d\varphi\)</span>, a <em>complete elliptic integral of the second kind</em>. That is a tabulated special function, and SciPy evaluates it as <code>ellipe(-4)</code>.</li>
+</ul>
+<p><strong>First, the circle, where we know the answer.</strong> A Gauss rule never evaluates the end points, so it does not fail at <span class="math inline">\(\theta = 0\)</span>, but it converges slowly. The substitution <span class="math inline">\(\theta = s^2\)</span>, <span class="math inline">\(d\theta = 2s\,ds\)</span>, turns the integrand into <span class="math inline">\(2s/\sqrt{\sin s^2}\)</span>, which tends to 2 as <span class="math inline">\(s \to 0\)</span>. That integrand is smooth.</p>
+<pre class="python live"><code>exact = 2.6220575542921198          # Gamma(1/4)^2 / (2 sqrt(2 pi))
+
+print(&quot;  n   error, plain Gauss   error, after theta = s^2&quot;)
+for n in [5, 10, 20, 40]:
+    nodes, weights = np.polynomial.legendre.leggauss(n)
+    b = np.pi / 2;  th = b / 2 * (nodes + 1)
+    plain = b / 2 * np.sum(weights / np.sqrt(np.sin(th)))
+    b = np.sqrt(np.pi / 2);  s = b / 2 * (nodes + 1)
+    smooth = b / 2 * np.sum(weights * 2 * s / np.sqrt(np.sin(s**2)))
+    print(f&quot;{n:3d}   {abs(plain - exact):.2e}             {abs(smooth - exact):.2e}&quot;)</code></pre><div class="saved"><pre>  n   error, plain Gauss   error, after theta = s^2
+  5   1.99e-01             3.30e-06
+ 10   1.04e-01             1.28e-11
+ 20   5.32e-02             0.00e+00
+ 40   2.69e-02             8.88e-16
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<p>Without the substitution, doubling <span class="math inline">\(n\)</span> only halves the error. After it, 20 points reach rounding error. When an integrand blows up at an end, remove the blow-up before choosing a rule.</p>
+<p><strong>Now the race.</strong> <code>quad</code> copes with a <span class="math inline">\(t^{-1/2}\)</span> end point on its own, and the Gauss rule after substitution gives a second, independent value for each integral.</p>
+<pre class="python live"><code>from scipy.special import ellipe
+grav, L, H = 9.81, 1.0, 1.0
+
+def parabola_speed(x):                       # integrand of the ramp-time integral, for the parabola
+    slope = 2 * H / L * (1 - x / L)
+    depth = H * (x / L) * (2 - x / L)
+    return np.sqrt(1 + slope**2) / np.sqrt(2 * grav * depth)
+
+nodes, weights = np.polynomial.legendre.leggauss(40)
+s = np.sqrt(L) / 2 * (nodes + 1)             # x = s^2 removes the blow-up at x = 0
+t_par_gauss = np.sqrt(L) / 2 * np.sum(weights * 2 * s * parabola_speed(s**2))
+
+t_line = np.sqrt(2 * (L**2 + H**2) / (grav * H))
+t_circle = np.sqrt(H / (2 * grav)) * quad(lambda th: 1 / np.sqrt(np.sin(th)), 0, np.pi / 2)[0]
+t_par = quad(parabola_speed, 0, L)[0]
+t_par_elliptic = ellipe(-4) / np.sqrt(2 * grav)        # valid for L = H = 1 only
+
+print(f&quot;straight line : {t_line:.4f} s   (exact formula)&quot;)
+print(f&quot;parabola      : {t_par:.4f} s   (quad)   {t_par_gauss:.4f} s   (Gauss, 40 points)   {t_par_elliptic:.4f} s   (elliptic)&quot;)
+print(f&quot;quarter circle: {t_circle:.4f} s   (quad)   {np.sqrt(H / (2 * grav)) * exact:.4f} s   (gamma function)&quot;)</code></pre><div class="saved"><pre>straight line : 0.6386 s   (exact formula)
+parabola      : 0.5949 s   (quad)   0.5949 s   (Gauss, 40 points)   0.5949 s   (elliptic)
+quarter circle: 0.5920 s   (quad)   0.5920 s   (gamma function)
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<p>The straight line, the shortest path, is the slowest, at 0.639 s. The curves drop steeply first and use the speed they gain. The quarter circle, 0.592 s, beats the parabola, 0.595 s, by a few milliseconds. Nothing in the three formulas makes that obvious. All the methods agree on every printed digit.</p>
+<p>The fastest curve of all is a <strong>cycloid</strong>, the path of a point on a rolling wheel. This was Johann Bernoulli’s <em>brachistochrone</em> problem of 1696, and its proof belongs to the calculus of variations. The cycloid <span class="math inline">\(x = r(\theta - \sin\theta)\)</span>, <span class="math inline">\(y = -r(1 - \cos\theta)\)</span> reaches the end point at the angle <span class="math inline">\(\theta_1\)</span> that solves <span class="math inline">\((\theta - \sin\theta)/(1 - \cos\theta) = L/H\)</span>, and the time is <span class="math inline">\(\theta_1\sqrt{r/g}\)</span>. Finding <span class="math inline">\(\theta_1\)</span> is a root-finding problem of <a href="02-roots.html">Chapter 2</a>. Here <span class="math inline">\(\theta_1 = 2.412\)</span>, <span class="math inline">\(r = 0.573\)</span> m, and the time is 0.583 s.</p>
 <h2 id="sampled">Data-driven: integrating measurements</h2>
 <p>With data you cannot choose the points. The trapezoid rule handles uneven spacing directly. Suppose that a sensor gives the skier’s power output at irregular times. (The numbers are invented for practice.) Energy is the integral of power:</p>
-<p><span id="eq-uneven-trapezoid"></span><span class="math display">\[ E = \int_0^T P(t)\,dt \approx \sum_i \frac{P_i + P_{i+1}}{2}\,(t_{i+1} - t_i). \tag{4.12}
+<p><span id="eq-uneven-trapezoid"></span><span class="math display">\[ E = \int_0^T P(t)\,dt \approx \sum_i \frac{P_i + P_{i+1}}{2}\,(t_{i+1} - t_i). \tag{4.13}
 \]</span></p>
 <div id="fig-energy" class="figure">
 <img src="figures/energy.svg" alt="The trapezoid rule on unevenly spaced measurements. Wide gaps count for more, which the plain average of the readings ignores." loading="lazy">
@@ -3700,11 +3754,11 @@ half of the energy was used by minute 14.0
 <p>The plain average of the readings ignores the uneven spacing, so it answers a different question. Integration is kind to noise: random errors partly cancel in a sum, while differentiation amplifies them.</p>
 <h2 id="monte-carlo">Monte Carlo integration</h2>
 <p>An integral is an average times a volume. So take <span class="math inline">\(N\)</span> random points in the region, average <span class="math inline">\(f\)</span>, and multiply by the volume <span class="math inline">\(V\)</span>:</p>
-<p><span id="eq-monte-carlo"></span><span class="math display">\[ \int_\Omega f\,dV \approx \hat I = \frac VN\sum_{i=1}^N f(\mathbf x_i), \qquad \operatorname{se}(\hat I) = \frac{V\sigma_f}{\sqrt N}. \tag{4.13}
+<p><span id="eq-monte-carlo"></span><span class="math display">\[ \int_\Omega f\,dV \approx \hat I = \frac VN\sum_{i=1}^N f(\mathbf x_i), \qquad \operatorname{se}(\hat I) = \frac{V\sigma_f}{\sqrt N}. \tag{4.14}
 \]</span></p>
 <p>Here <span class="math inline">\(\sigma_f\)</span> is the standard deviation of <span class="math inline">\(f\)</span> over the region, which we estimate from the sample. The formula follows because the variance of an average of <span class="math inline">\(N\)</span> independent values is <span class="math inline">\(\sigma_f^2/N\)</span>.</p>
 <div id="thm-quad-mc" class="theorem">
-<p><span class="thm-title"><strong>Theorem 4.5</strong> (Monte Carlo standard error).</span> Let <span class="math inline">\(\Omega\)</span> be a region of volume <span class="math inline">\(V\)</span>, let <span class="math inline">\(\mathbf x_1, \ldots, \mathbf x_N\)</span> be independent and uniformly distributed in <span class="math inline">\(\Omega\)</span>, and let <span class="math inline">\(\int_\Omega f^2\,dV\)</span> be finite. Write <span class="math inline">\(I = \int_\Omega f\,dV\)</span>, <span class="math inline">\(\mu_f = I/V\)</span> and <span class="math inline">\(\sigma_f^2 = \tfrac1V\int_\Omega (f - \mu_f)^2\,dV\)</span>. Then the estimate <span class="math inline">\(\hat I\)</span> in <a href="#eq-monte-carlo">(4.13)</a> satisfies <span class="math display">\[ \operatorname{E}[\hat I] = I, \qquad \operatorname{sd}(\hat I) = \frac{V\sigma_f}{\sqrt N}. \]</span> Moreover, if <span class="math inline">\(\sigma_f &gt; 0\)</span>, then as <span class="math inline">\(N \to \infty\)</span> (by the central limit theorem, stated without proof in <a href="Q-probability.html#mean">Appendix A.5</a>) the distribution of <span class="math inline">\((\hat I - I)\big/(V\sigma_f/\sqrt N)\)</span> approaches the standard normal distribution. So for large <span class="math inline">\(N\)</span>, <span class="math inline">\(\hat I\)</span> is within two standard errors of <span class="math inline">\(I\)</span> about 95% of the time.</p>
+<p><span class="thm-title"><strong>Theorem 4.5</strong> (Monte Carlo standard error).</span> Let <span class="math inline">\(\Omega\)</span> be a region of volume <span class="math inline">\(V\)</span>, let <span class="math inline">\(\mathbf x_1, \ldots, \mathbf x_N\)</span> be independent and uniformly distributed in <span class="math inline">\(\Omega\)</span>, and let <span class="math inline">\(\int_\Omega f^2\,dV\)</span> be finite. Write <span class="math inline">\(I = \int_\Omega f\,dV\)</span>, <span class="math inline">\(\mu_f = I/V\)</span> and <span class="math inline">\(\sigma_f^2 = \tfrac1V\int_\Omega (f - \mu_f)^2\,dV\)</span>. Then the estimate <span class="math inline">\(\hat I\)</span> in <a href="#eq-monte-carlo">(4.14)</a> satisfies <span class="math display">\[ \operatorname{E}[\hat I] = I, \qquad \operatorname{sd}(\hat I) = \frac{V\sigma_f}{\sqrt N}. \]</span> Moreover, if <span class="math inline">\(\sigma_f &gt; 0\)</span>, then as <span class="math inline">\(N \to \infty\)</span> (by the central limit theorem, stated without proof in <a href="Q-probability.html#mean">Appendix A.5</a>) the distribution of <span class="math inline">\((\hat I - I)\big/(V\sigma_f/\sqrt N)\)</span> approaches the standard normal distribution. So for large <span class="math inline">\(N\)</span>, <span class="math inline">\(\hat I\)</span> is within two standard errors of <span class="math inline">\(I\)</span> about 95% of the time.</p>
 </div>
 <details class="proof">
 <summary>
@@ -3802,11 +3856,16 @@ Answers
 <td style="text-align: left;">evaluate it at the ends; known limits</td>
 </tr>
 <tr class="even">
+<td style="text-align: left;">Integrand infinite at an end, like <span class="math inline">\(t^{-1/2}\)</span></td>
+<td style="text-align: left;">substitute <span class="math inline">\(t = s^2\)</span>; <code>quad</code></td>
+<td style="text-align: left;">two methods agree; a case with a known value</td>
+</tr>
+<tr class="odd">
 <td style="text-align: left;">Integral of measurements</td>
 <td style="text-align: left;">trapezoid rule</td>
 <td style="text-align: left;">coarsen the data and compare</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">Many dimensions</td>
 <td style="text-align: left;">Monte Carlo</td>
 <td style="text-align: left;">standard error</td>
@@ -4185,6 +4244,7 @@ F_0 \approx \tfrac53\,\big[0.01 + 4(0.1) + 2(0.316) + 4(0.631) + 2(1) + 4(0.316)
 <li><a href="#adaptive" id="toc-adaptive">Put the points where they are needed</a></li>
 </ul></li>
 <li><a href="#debye" id="toc-debye">Model-driven: the heat capacity of a solid</a></li>
+<li><a href="#ramps" id="toc-ramps">Model-driven: which ramp is fastest?</a></li>
 <li><a href="#sampled" id="toc-sampled">Data-driven: integrating measurements</a></li>
 <li><a href="#monte-carlo" id="toc-monte-carlo">Monte Carlo integration</a></li>
 <li><a href="#summary" id="toc-summary">Summary</a></li>

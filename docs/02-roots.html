@@ -5418,11 +5418,46 @@ for v_obs in [40.0, 41.0, 42.0]:
   v = 42.0: c = 12.38
 </pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
 <p>An error of 1 m/s in the measurement, about 2.4%, changes <span class="math inline">\(c\)</span> by about 4.3%, so this problem nearly doubles the relative error. One measurement always gives an answer, and it says nothing about how good the model is. <a href="03-fitting.html">Chapter 3</a> uses many measurements at once.</p>
+<h2 id="catenary">Model-driven: which cable sags more?</h2>
+<p>Two cables carry the same extra metre of length. Cable A spans <span class="math inline">\(d = 100\)</span> m and is <span class="math inline">\(L = 101\)</span> m long. Cable B spans 50 m and is 51 m long. Which hangs lower at its middle? The numbers are hypothetical.</p>
+<p>A uniform cable hanging under its own weight takes the shape of a <strong>catenary</strong>, <span class="math inline">\(y = a\cosh(x/a)\)</span>, with the lowest point at <span class="math inline">\(x = 0\)</span>. The constant <span class="math inline">\(a\)</span>, in meters, is the horizontal tension divided by the weight per meter. The length of the cable fixes <span class="math inline">\(a\)</span>:</p>
+<p><span id="eq-catenary"></span><span class="math display">\[ L = 2a\sinh\!\Big(\frac{d}{2a}\Big), \qquad \text{sag} = a\Big(\cosh\frac{d}{2a} - 1\Big). \tag{2.12}
+\]</span></p>
+<p>The sag is easy once <span class="math inline">\(a\)</span> is known, but there is no formula for <span class="math inline">\(a\)</span>. Write <span class="math inline">\(u = d/(2a)\)</span>. Then the length condition becomes</p>
+<p><span class="math display">\[ \frac{\sinh u}{u} = \frac Ld, \]</span></p>
+<p>and the sag is <span class="math inline">\(\tfrac d2(\cosh u - 1)/u\)</span>. The left side equals 1 in the limit <span class="math inline">\(u \to 0\)</span>, and it increases without bound, so for every <span class="math inline">\(L &gt; d\)</span> there is exactly one root. It is bracketed by a tiny <span class="math inline">\(u\)</span> and <span class="math inline">\(u = 20\)</span>.</p>
+<p><strong>Verify first.</strong> For a shallow cable, <span class="math inline">\(\sinh u/u \approx 1 + u^2/6\)</span> and <span class="math inline">\((\cosh u - 1)/u \approx u/2\)</span>. Eliminating <span class="math inline">\(u\)</span> gives an approximate formula, <span class="math inline">\(\text{sag} \approx \sqrt{3d(L - d)/8}\)</span>. Our root should agree with it when the extra length <span class="math inline">\(L - d\)</span> is small.</p>
+<pre class="python live"><code>def sag(d, L):
+    &quot;&quot;&quot;Sag of a catenary of length L between supports d apart at the same height.&quot;&quot;&quot;
+    u = brentq(lambda u: np.sinh(u) / u - L / d, 1e-9, 20)
+    return d / 2 * (np.cosh(u) - 1) / u
+
+print(&quot;  span   length     sag   shallow formula&quot;)
+for d, L in [(100, 100.1), (100, 101), (50, 51), (100, 102)]:
+    print(f&quot;{d:6.0f} {L:8.1f} {sag(d, L):7.3f} {np.sqrt(3 * d * (L - d) / 8):9.3f}&quot;)
+
+extra = np.linspace(0.01, 10, 200)
+plt.figure()
+plt.plot(extra, [sag(100, 100 + e) for e in extra], label=&quot;catenary, by root-finding&quot;)
+plt.plot(extra, np.sqrt(3 * 100 * extra / 8), &quot;--&quot;, label=&quot;shallow formula&quot;)
+plt.xlabel(&quot;extra length L - d (m), for a 100 m span&quot;); plt.ylabel(&quot;sag (m)&quot;)
+plt.legend(); plt.tight_layout(); plt.show()</code></pre><div class="saved"><pre>  span   length     sag   shallow formula
+   100    100.1   1.937     1.936
+   100    101.0   6.145     6.124
+    50     51.0   4.360     4.330
+   100    102.0   8.721     8.660
+</pre><img src="outputs/02-roots-11-1.png" alt="Plot produced by the code above" loading="lazy"><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<p>Cable A sags 6.15 m and cable B 4.36 m. The same extra metre lowers the long span more, though by a smaller fraction of its length (6.1% against 8.7%). The formula agrees with the roots to within 1% here, and it gets better as the extra length shrinks. So the root-finder passes a check, and the formula has been checked in return.</p>
+<p>Two features of the answer are hard to guess:</p>
+<ul>
+<li><strong>A little extra length gives a lot of sag.</strong> A cable only 10 cm longer than its 100 m span still sags 1.94 m. Near <span class="math inline">\(L = d\)</span> the sag grows like the square root of the extra length, and a square root is steep near zero.</li>
+<li><strong>Only the ratio matters.</strong> A 102 m cable on a 100 m span and a 51 m cable on a 50 m span have the same <span class="math inline">\(L/d\)</span>, hence the same root <span class="math inline">\(u = 0.3454\)</span>. Their sags, 8.72 m and 4.36 m, are in the ratio of the spans. When a problem depends on one ratio, solve it once.</li>
+</ul>
 <h2 id="systems">Systems of equations</h2>
 <p>For several equations, <span class="math inline">\(\mathbf F(\mathbf x) = \mathbf 0\)</span>, each equation has its own linear approximation. Together they are</p>
 <p><span class="math display">\[ \mathbf F(\mathbf x_n + \mathbf s) \approx \mathbf F(\mathbf x_n) + J(\mathbf x_n)\,\mathbf s, \qquad J_{ij} = \frac{\partial F_i}{\partial x_j}, \]</span></p>
 <p>where <span class="math inline">\(J\)</span> is the <strong>Jacobian</strong> matrix. Setting the right side to zero gives a linear system for the step:</p>
-<p><span id="eq-newton-system"></span><span class="math display">\[ J(\mathbf x_n)\,\mathbf s = -\mathbf F(\mathbf x_n), \qquad \mathbf x_{n+1} = \mathbf x_n + \mathbf s. \tag{2.12}
+<p><span id="eq-newton-system"></span><span class="math display">\[ J(\mathbf x_n)\,\mathbf s = -\mathbf F(\mathbf x_n), \qquad \mathbf x_{n+1} = \mathbf x_n + \mathbf s. \tag{2.13}
 \]</span></p>
 <div id="alg-newton-system" class="algorithm">
 <p><span class="alg-title"><strong>Algorithm 2.6</strong> Newton’s method for systems</span></p>
@@ -5465,7 +5500,7 @@ for n in range(7):
 <p>Start from <span class="math inline">\((-1, -1)\)</span> instead and you reach the other crossing. Newton’s method finds <em>a</em> root, not <em>the</em> root, and in several dimensions there is no bracket to protect you.</p>
 <p>The printed <span class="math inline">\(|\mathbf F|\)</span> squares at each step once it is small, as in one dimension. The theorem below explains why. It uses any vector norm, and the matrix norm that goes with it (<a href="C-linear-algebra.html#norms">Appendix A.3</a>).</p>
 <div id="thm-newton-system" class="theorem">
-<p><span class="thm-title"><strong>Theorem 2.6</strong> (Local quadratic convergence of Newton’s method for systems).</span> Let <span class="math inline">\(\mathbf F: \mathbb R^m \to \mathbb R^m\)</span> have continuous first and second partial derivatives near a point <span class="math inline">\(\mathbf r\)</span> with <span class="math inline">\(\mathbf F(\mathbf r) = \mathbf 0\)</span>, and let the Jacobian <span class="math inline">\(J(\mathbf r)\)</span> be nonsingular. Then there are <span class="math inline">\(\delta &gt; 0\)</span> and <span class="math inline">\(M &gt; 0\)</span> such that for every <span class="math inline">\(\mathbf x_0\)</span> with <span class="math inline">\(\|\mathbf x_0 - \mathbf r\| \le \delta\)</span>, the Newton iterates <a href="#eq-newton-system">(2.12)</a> are defined, stay within <span class="math inline">\(\delta\)</span> of <span class="math inline">\(\mathbf r\)</span>, converge to <span class="math inline">\(\mathbf r\)</span>, and satisfy <span class="math display">\[ \|\mathbf x_{n+1} - \mathbf r\| \le M\,\|\mathbf x_n - \mathbf r\|^2. \]</span></p>
+<p><span class="thm-title"><strong>Theorem 2.6</strong> (Local quadratic convergence of Newton’s method for systems).</span> Let <span class="math inline">\(\mathbf F: \mathbb R^m \to \mathbb R^m\)</span> have continuous first and second partial derivatives near a point <span class="math inline">\(\mathbf r\)</span> with <span class="math inline">\(\mathbf F(\mathbf r) = \mathbf 0\)</span>, and let the Jacobian <span class="math inline">\(J(\mathbf r)\)</span> be nonsingular. Then there are <span class="math inline">\(\delta &gt; 0\)</span> and <span class="math inline">\(M &gt; 0\)</span> such that for every <span class="math inline">\(\mathbf x_0\)</span> with <span class="math inline">\(\|\mathbf x_0 - \mathbf r\| \le \delta\)</span>, the Newton iterates <a href="#eq-newton-system">(2.13)</a> are defined, stay within <span class="math inline">\(\delta\)</span> of <span class="math inline">\(\mathbf r\)</span>, converge to <span class="math inline">\(\mathbf r\)</span>, and satisfy <span class="math display">\[ \|\mathbf x_{n+1} - \mathbf r\| \le M\,\|\mathbf x_n - \mathbf r\|^2. \]</span></p>
 </div>
 <details class="proof">
 <summary>
@@ -5854,6 +5889,7 @@ Solution
 </ul></li>
 <li><a href="#kepler" id="toc-kepler">Model-driven: where is the satellite?</a></li>
 <li><a href="#match" id="toc-match">Data-driven: find the parameter that matches a measurement</a></li>
+<li><a href="#catenary" id="toc-catenary">Model-driven: which cable sags more?</a></li>
 <li><a href="#systems" id="toc-systems">Systems of equations</a></li>
 <li><a href="#summary" id="toc-summary">Summary</a></li>
 <li><a href="#practice" id="toc-practice">Practice problems</a></li>

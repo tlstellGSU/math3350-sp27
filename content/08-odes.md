@@ -6,6 +6,7 @@ title: "Solving Differential Equations"
 - Turn assumptions about rates of change into a system of differential equations.
 - Derive and implement Euler's method, and extend it to Heun's method and RK4.
 - Measure a method's order, use `solve_ivp` with chosen tolerances, and recognize stiffness.
+- Stop a solution at an event, such as a landing, and combine an ODE solver with a root-finder or an optimizer.
 - Fit a differential equation to data, and test what the fitted model predicts.
 - Solve a boundary value problem by finite differences, and explain and measure its second-order accuracy.
 :::
@@ -430,6 +431,95 @@ Start with `RK45`. If it takes very many steps or fails, try `Radau`, `BDF` or `
 </details>
 :::
 
+## Model-driven: which throw lands farther? {#drag}
+
+Two balls of the same size, 7 cm across, are thrown at 30 m/s from ground level. One has a mass of 150 g, about that of a baseball. The other is a 50 g foam ball. Without air both would land $v_0^2\sin 2\alpha/g = 91.7$ m away at the launch angle $\alpha = 45°$. With air, how far does each go, and is $45°$ still the best angle? The balls are hypothetical. We take the drag coefficient $C_d = 0.47$ of a smooth sphere and the air density $\rho = 1.2$ kg/m³.
+
+Air pushes against the velocity with a force $\tfrac12\rho C_d A\,|\mathbf v|^2$, where $A$ is the cross-section. With $k = \rho C_dA/(2m)$, in units of 1/m, Newton's law reads
+
+$$ x'' = -k\,|\mathbf v|\,x', \qquad y'' = -g - k\,|\mathbf v|\,y', \qquad |\mathbf v| = \sqrt{x'^2 + y'^2}. $$ {#eq:drag2d}
+
+The factor $|\mathbf v|$ couples the two directions, so they cannot be solved one at a time as they can without air. No formula in elementary functions gives the landing point. In one dimension the same law has the $\tanh$ solution of [Practice Problem 2](#practice); in two it does not.
+
+### Stopping at an event {#events}
+
+We do not know when the ball lands, so we cannot choose the end time. Instead, `solve_ivp` can watch a function of the state and stop when it crosses zero. Here that function is the height $y$:
+
+```python
+def ground(t, s, k):
+    return s[1]                 # the height y; the ball lands when it reaches 0
+ground.terminal = True          # stop the integration at the first crossing
+ground.direction = -1           # count only crossings from above (y falling)
+sol = solve_ivp(f, (0, 60), s0, args=(k,), events=ground)
+sol.t_events[0], sol.y_events[0]  # the landing time and the state at landing
+```
+
+After each step the solver checks whether the event function changed sign. If it did, the solver finds the crossing with a bracketing root-finder of [Chapter 2](02-roots.html#brent), applied to a polynomial that interpolates the step. The end time 60 s is only an upper limit. Without `direction`, the launch itself, where $y = 0$, counts as a landing, and the solver stops at $t = 0$.
+
+**Verify first.** Two special cases have formulas. With $k = 0$ the range must be $v_0^2\sin 2\alpha/g$ and the flight time $2v_0\sin\alpha/g$. That tests gravity and the event, but not the drag terms, which it switches off. So we also throw the ball straight up. Then it moves only vertically, and with $v = y'$ the chain rule gives $v\,dv/dy = -g - kv^2$. Hence $\tfrac{d}{dy}(v^2 + g/k) = -2k(v^2 + g/k)$, so $v^2 + g/k$ decays like $e^{-2ky}$, and the ball stops rising at $y = \ln(1 + kv_0^2/g)/(2k)$. A second event, on the vertical speed, finds that top.
+
+```{.python .live}
+from scipy.optimize import minimize_scalar
+grav, rho, Cd, diam = 9.81, 1.2, 0.47, 0.07
+
+def flight(t, s, k):
+    x, y, vx, vy = s
+    speed = np.hypot(vx, vy)
+    return [vx, vy, -k * speed * vx, -grav - k * speed * vy]
+
+def ground(t, s, k):
+    return s[1]
+ground.terminal, ground.direction = True, -1
+
+def throw(v0, angle, k):
+    """Range (m) and flight time (s) of a ball launched at v0 m/s and angle degrees."""
+    a = np.radians(angle)
+    sol = solve_ivp(flight, (0, 60), [0, 0, v0 * np.cos(a), v0 * np.sin(a)], args=(k,),
+                    events=ground, rtol=1e-10, atol=1e-10)
+    assert sol.success and len(sol.t_events[0]) == 1
+    return sol.y_events[0][0][0], sol.t_events[0][0]
+
+x_land, t_land = throw(30, 45, 0.0)
+print(f"no air:  range {x_land:.6f} m, exact {30**2 / grav:.6f};  time {t_land:.6f} s, exact {2 * 30 * np.sin(np.pi / 4) / grav:.6f}")
+
+def top(t, s, k):
+    return s[3]                 # the vertical speed; the ball is highest when it reaches 0
+top.terminal, top.direction = True, -1
+
+k_test = 0.01
+sol = solve_ivp(flight, (0, 60), [0, 0, 0, 30], args=(k_test,), events=top, rtol=1e-10, atol=1e-10)
+print(f"straight up with drag:  top {sol.y_events[0][0][1]:.6f} m, exact {np.log(1 + k_test * 30**2 / grav) / (2 * k_test):.6f}")
+```
+
+Both checks agree to every printed digit. The first tests gravity and the event finder, the second the drag terms. Now we throw at an angle with air.
+
+```{.python .live}
+area = np.pi * diam**2 / 4
+balls = {"150 g ball": rho * Cd * area / (2 * 0.150), "50 g ball": rho * Cd * area / (2 * 0.050)}
+
+angles = np.arange(25, 56, 1.0)
+plt.figure()
+for name, k in balls.items():
+    ranges = [throw(30, a, k)[0] for a in angles]
+    best = minimize_scalar(lambda a: -throw(30, a, k)[0], bounds=(20, 60), method="bounded")
+    print(f"{name}: k = {k:.4f} 1/m;  45 degrees: {throw(30, 45, k)[0]:.1f} m;"
+          f"  best angle {best.x:.1f} degrees: {-best.fun:.1f} m")
+    plt.plot(angles, ranges, label=name)
+plt.plot(angles, 30**2 * np.sin(2 * np.radians(angles)) / grav, "--", label="no air")
+plt.xlabel("launch angle (degrees)"); plt.ylabel("range (m)"); plt.legend(); plt.tight_layout(); plt.show()
+
+# How fast must each ball be thrown at 45 degrees to land 60 m away?  A root of range - 60.
+for name, k in balls.items():
+    v = brentq(lambda v: throw(v, 45, k)[0] - 60, 10, 200)
+    print(f"{name}: {v:.1f} m/s to reach 60 m  (without air: {np.sqrt(60 * grav):.1f} m/s)")
+```
+
+Air costs the heavy ball a third of its range: it lands at 62.1 m instead of 91.7 m. The light ball, with three times the drag per kilogram, lands at 39.9 m. Neither does best at $45°$. The heavy ball goes farthest at $42.0°$ and the light one at $38.8°$, because a lower throw spends less time in the air losing speed. The differences near the top are small, though: the curves are flat there, as they must be at a maximum.
+
+The last loop runs the model backwards, as in [Chapter 2](02-roots.html#match). Thrown at $45°$, the heavy ball needs 29.3 m/s to reach 60 m, while the light ball needs 48.7 m/s, twice the 24.3 m/s that would do without air. Drag grows with the square of speed, so every extra metre costs more than the last.
+
+Three methods worked together here. An ODE solver produced the range, an optimizer of [Chapter 7](07-optimization.html) found the best angle, and a root-finder found the speed. Each called the solver dozens of times, and each trusted it, so check the solver before you build on it. Here the check is the drag-free case, plus one more: loosening `rtol` from $10^{-10}$ to $10^{-6}$ changes no printed digit.
+
 ## Model-driven: the SIR equations {#sir}
 
 Divide a population of constant size $N$ into **susceptible** ($S$), **infected** ($I$) and **recovered** ($R$) people, with two assumptions:
@@ -820,6 +910,7 @@ Multistep methods (Adams and BDF) reuse earlier values instead of new stages, an
 | `RK45` | 5(4) | 6 evaluations, adaptive step | first choice |
 | `Radau`, `BDF` | implicit | Newton iterations with linear solves, adaptive step | stiff problems |
 | Finite differences ([[alg:fd]]) | 2 | the whole interval at once: one tridiagonal solve | boundary value problems |
+| `solve_ivp` with `events` | that of the method | one root-finding per crossing | stop at a landing or a threshold |
 
 **References and further reading** (optional; full details in [Appendix C.5](L-references.html)): [Brown](L-references.html#brown), Ch. 17–18; [Stanescu and Lee](L-references.html#stanescu), 10.1–10.8; [Mitsotakis](L-references.html#mitsotakis), 8.2–8.4; [Smith](L-references.html#smith), 7.6; [Kutz](L-references.html#kutz), 8.1–8.3. Multistep methods ([Stanescu and Lee](L-references.html#stanescu), 10.7) and implicit Runge–Kutta methods ([Mitsotakis](L-references.html#mitsotakis), 8.3.2) are optional.
 

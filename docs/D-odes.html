@@ -267,7 +267,7 @@ top   : tau = -0.50, delta = -1.00, eigenvalues [ 0.781 -1.281] -&gt; saddle
 <p>A function <span class="math inline">\(E(\mathbf x)\)</span> is <strong>conserved</strong> if it is constant along every solution, that is, <span class="math inline">\(\nabla E(\mathbf x)^{\mathsf T}\mathbf F(\mathbf x) = 0\)</span> everywhere. Each conserved quantity confines solutions to its level sets. Examples from the course:</p>
 <ul>
 <li>The frictionless pendulum conserves <span class="math inline">\(E = \tfrac12\omega^2 - \cos\theta\)</span>.</li>
-<li>The SIR model <a href="08-odes.html#eq-sir">(8.12)</a> conserves <span class="math inline">\(S + I + R = N\)</span>: add the three equations.</li>
+<li>The SIR model <a href="08-odes.html#eq-sir">(8.13)</a> conserves <span class="math inline">\(S + I + R = N\)</span>: add the three equations.</li>
 </ul>
 <p>A linear invariant such as <span class="math inline">\(S + I + R\)</span> is kept exactly, up to rounding, by Euler’s method and every Runge–Kutta method. A nonlinear one such as the pendulum’s <span class="math inline">\(E\)</span> usually drifts. Checking how much <span class="math inline">\(E\)</span> drifts is a cheap test of a computed solution. A small drift does not prove that the solution is accurate, though. Part 5 of <a href="assignment-7.html#chapter-8">Assignment 7</a> asks you to find out why.</p>
 <h2 id="bvp">Boundary value problems</h2>

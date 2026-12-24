@@ -88,6 +88,7 @@
 <li>Turn assumptions about rates of change into a system of differential equations.</li>
 <li>Derive and implement Euler’s method, and extend it to Heun’s method and RK4.</li>
 <li>Measure a method’s order, use <code>solve_ivp</code> with chosen tolerances, and recognize stiffness.</li>
+<li>Stop a solution at an event, such as a landing, and combine an ODE solver with a root-finder or an optimizer.</li>
 <li>Fit a differential equation to data, and test what the fitted model predicts.</li>
 <li>Solve a boundary value problem by finite differences, and explain and measure its second-order accuracy.</li>
 </ul>
@@ -6313,6 +6314,80 @@ Answers
 </ol>
 </details>
 </div>
+<h2 id="drag">Model-driven: which throw lands farther?</h2>
+<p>Two balls of the same size, 7 cm across, are thrown at 30 m/s from ground level. One has a mass of 150 g, about that of a baseball. The other is a 50 g foam ball. Without air both would land <span class="math inline">\(v_0^2\sin 2\alpha/g = 91.7\)</span> m away at the launch angle <span class="math inline">\(\alpha = 45°\)</span>. With air, how far does each go, and is <span class="math inline">\(45°\)</span> still the best angle? The balls are hypothetical. We take the drag coefficient <span class="math inline">\(C_d = 0.47\)</span> of a smooth sphere and the air density <span class="math inline">\(\rho = 1.2\)</span> kg/m³.</p>
+<p>Air pushes against the velocity with a force <span class="math inline">\(\tfrac12\rho C_d A\,|\mathbf v|^2\)</span>, where <span class="math inline">\(A\)</span> is the cross-section. With <span class="math inline">\(k = \rho C_dA/(2m)\)</span>, in units of 1/m, Newton’s law reads</p>
+<p><span id="eq-drag2d"></span><span class="math display">\[ x&#39;&#39; = -k\,|\mathbf v|\,x&#39;, \qquad y&#39;&#39; = -g - k\,|\mathbf v|\,y&#39;, \qquad |\mathbf v| = \sqrt{x&#39;^2 + y&#39;^2}. \tag{8.12}
+\]</span></p>
+<p>The factor <span class="math inline">\(|\mathbf v|\)</span> couples the two directions, so they cannot be solved one at a time as they can without air. No formula in elementary functions gives the landing point. In one dimension the same law has the <span class="math inline">\(\tanh\)</span> solution of <a href="#practice">Practice Problem 2</a>; in two it does not.</p>
+<h3 id="events">Stopping at an event</h3>
+<p>We do not know when the ball lands, so we cannot choose the end time. Instead, <code>solve_ivp</code> can watch a function of the state and stop when it crosses zero. Here that function is the height <span class="math inline">\(y\)</span>:</p>
+<pre class="python"><code>def ground(t, s, k):
+    return s[1]                 # the height y; the ball lands when it reaches 0
+ground.terminal = True          # stop the integration at the first crossing
+ground.direction = -1           # count only crossings from above (y falling)
+sol = solve_ivp(f, (0, 60), s0, args=(k,), events=ground)
+sol.t_events[0], sol.y_events[0]  # the landing time and the state at landing</code></pre>
+<p>After each step the solver checks whether the event function changed sign. If it did, the solver finds the crossing with a bracketing root-finder of <a href="02-roots.html#brent">Chapter 2</a>, applied to a polynomial that interpolates the step. The end time 60 s is only an upper limit. Without <code>direction</code>, the launch itself, where <span class="math inline">\(y = 0\)</span>, counts as a landing, and the solver stops at <span class="math inline">\(t = 0\)</span>.</p>
+<p><strong>Verify first.</strong> Two special cases have formulas. With <span class="math inline">\(k = 0\)</span> the range must be <span class="math inline">\(v_0^2\sin 2\alpha/g\)</span> and the flight time <span class="math inline">\(2v_0\sin\alpha/g\)</span>. That tests gravity and the event, but not the drag terms, which it switches off. So we also throw the ball straight up. Then it moves only vertically, and with <span class="math inline">\(v = y&#39;\)</span> the chain rule gives <span class="math inline">\(v\,dv/dy = -g - kv^2\)</span>. Hence <span class="math inline">\(\tfrac{d}{dy}(v^2 + g/k) = -2k(v^2 + g/k)\)</span>, so <span class="math inline">\(v^2 + g/k\)</span> decays like <span class="math inline">\(e^{-2ky}\)</span>, and the ball stops rising at <span class="math inline">\(y = \ln(1 + kv_0^2/g)/(2k)\)</span>. A second event, on the vertical speed, finds that top.</p>
+<pre class="python live"><code>from scipy.optimize import minimize_scalar
+grav, rho, Cd, diam = 9.81, 1.2, 0.47, 0.07
+
+def flight(t, s, k):
+    x, y, vx, vy = s
+    speed = np.hypot(vx, vy)
+    return [vx, vy, -k * speed * vx, -grav - k * speed * vy]
+
+def ground(t, s, k):
+    return s[1]
+ground.terminal, ground.direction = True, -1
+
+def throw(v0, angle, k):
+    &quot;&quot;&quot;Range (m) and flight time (s) of a ball launched at v0 m/s and angle degrees.&quot;&quot;&quot;
+    a = np.radians(angle)
+    sol = solve_ivp(flight, (0, 60), [0, 0, v0 * np.cos(a), v0 * np.sin(a)], args=(k,),
+                    events=ground, rtol=1e-10, atol=1e-10)
+    assert sol.success and len(sol.t_events[0]) == 1
+    return sol.y_events[0][0][0], sol.t_events[0][0]
+
+x_land, t_land = throw(30, 45, 0.0)
+print(f&quot;no air:  range {x_land:.6f} m, exact {30**2 / grav:.6f};  time {t_land:.6f} s, exact {2 * 30 * np.sin(np.pi / 4) / grav:.6f}&quot;)
+
+def top(t, s, k):
+    return s[3]                 # the vertical speed; the ball is highest when it reaches 0
+top.terminal, top.direction = True, -1
+
+k_test = 0.01
+sol = solve_ivp(flight, (0, 60), [0, 0, 0, 30], args=(k_test,), events=top, rtol=1e-10, atol=1e-10)
+print(f&quot;straight up with drag:  top {sol.y_events[0][0][1]:.6f} m, exact {np.log(1 + k_test * 30**2 / grav) / (2 * k_test):.6f}&quot;)</code></pre><div class="saved"><pre>no air:  range 91.743119 m, exact 91.743119;  time 4.324812 s, exact 4.324812
+straight up with drag:  top 32.549318 m, exact 32.549318
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<p>Both checks agree to every printed digit. The first tests gravity and the event finder, the second the drag terms. Now we throw at an angle with air.</p>
+<pre class="python live"><code>area = np.pi * diam**2 / 4
+balls = {&quot;150 g ball&quot;: rho * Cd * area / (2 * 0.150), &quot;50 g ball&quot;: rho * Cd * area / (2 * 0.050)}
+
+angles = np.arange(25, 56, 1.0)
+plt.figure()
+for name, k in balls.items():
+    ranges = [throw(30, a, k)[0] for a in angles]
+    best = minimize_scalar(lambda a: -throw(30, a, k)[0], bounds=(20, 60), method=&quot;bounded&quot;)
+    print(f&quot;{name}: k = {k:.4f} 1/m;  45 degrees: {throw(30, 45, k)[0]:.1f} m;&quot;
+          f&quot;  best angle {best.x:.1f} degrees: {-best.fun:.1f} m&quot;)
+    plt.plot(angles, ranges, label=name)
+plt.plot(angles, 30**2 * np.sin(2 * np.radians(angles)) / grav, &quot;--&quot;, label=&quot;no air&quot;)
+plt.xlabel(&quot;launch angle (degrees)&quot;); plt.ylabel(&quot;range (m)&quot;); plt.legend(); plt.tight_layout(); plt.show()
+
+# How fast must each ball be thrown at 45 degrees to land 60 m away?  A root of range - 60.
+for name, k in balls.items():
+    v = brentq(lambda v: throw(v, 45, k)[0] - 60, 10, 200)
+    print(f&quot;{name}: {v:.1f} m/s to reach 60 m  (without air: {np.sqrt(60 * grav):.1f} m/s)&quot;)</code></pre><div class="saved"><pre>150 g ball: k = 0.0072 1/m;  45 degrees: 62.1 m;  best angle 42.0 degrees: 62.4 m
+50 g ball: k = 0.0217 1/m;  45 degrees: 39.9 m;  best angle 38.8 degrees: 40.6 m
+</pre><img src="outputs/08-odes-8-1.png" alt="Plot produced by the code above" loading="lazy"><pre>150 g ball: 29.3 m/s to reach 60 m  (without air: 24.3 m/s)
+50 g ball: 48.7 m/s to reach 60 m  (without air: 24.3 m/s)
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<p>Air costs the heavy ball a third of its range: it lands at 62.1 m instead of 91.7 m. The light ball, with three times the drag per kilogram, lands at 39.9 m. Neither does best at <span class="math inline">\(45°\)</span>. The heavy ball goes farthest at <span class="math inline">\(42.0°\)</span> and the light one at <span class="math inline">\(38.8°\)</span>, because a lower throw spends less time in the air losing speed. The differences near the top are small, though: the curves are flat there, as they must be at a maximum.</p>
+<p>The last loop runs the model backwards, as in <a href="02-roots.html#match">Chapter 2</a>. Thrown at <span class="math inline">\(45°\)</span>, the heavy ball needs 29.3 m/s to reach 60 m, while the light ball needs 48.7 m/s, twice the 24.3 m/s that would do without air. Drag grows with the square of speed, so every extra metre costs more than the last.</p>
+<p>Three methods worked together here. An ODE solver produced the range, an optimizer of <a href="07-optimization.html">Chapter 7</a> found the best angle, and a root-finder found the speed. Each called the solver dozens of times, and each trusted it, so check the solver before you build on it. Here the check is the drag-free case, plus one more: loosening <code>rtol</code> from <span class="math inline">\(10^{-10}\)</span> to <span class="math inline">\(10^{-6}\)</span> changes no printed digit.</p>
 <h2 id="sir">Model-driven: the SIR equations</h2>
 <p>Divide a population of constant size <span class="math inline">\(N\)</span> into <strong>susceptible</strong> (<span class="math inline">\(S\)</span>), <strong>infected</strong> (<span class="math inline">\(I\)</span>) and <strong>recovered</strong> (<span class="math inline">\(R\)</span>) people, with two assumptions:</p>
 <ol type="1">
@@ -6326,7 +6401,7 @@ Answers
 <p><span id="eq-sir"></span><span class="math display">\[
 \frac{dS}{dt} = -\beta \frac{S I}{N},\qquad
 \frac{dI}{dt} = \beta \frac{S I}{N} - \gamma I,\qquad
-\frac{dR}{dt} = \gamma I. \tag{8.12}
+\frac{dR}{dt} = \gamma I. \tag{8.13}
 \]</span></p>
 <pre class="python live setup"><code>def sir_rhs(t, y, beta, gamma, N):
     &quot;&quot;&quot;Right-hand side of the SIR model. y is [S, I, R].&quot;&quot;&quot;
@@ -6356,7 +6431,7 @@ plt.xlabel(&quot;time (days)&quot;); plt.ylabel(&quot;people&quot;); plt.legend(
 k = np.argmax(I)
 print(f&quot;R0 = {beta / gamma:.2f};  largest I = {I[k]:,.0f} at t = {t[k]:.1f} days&quot;)
 if beta &gt; gamma:
-    print(f&quot;S at the peak = {S[k]:,.0f};  N / R0 = {N * gamma / beta:,.0f}&quot;)</code></pre><div class="saved"><img src="outputs/08-odes-8-0.png" alt="Plot produced by the code above" loading="lazy"><pre>R0 = 3.50;  largest I = 356,381 at t = 41.0 days
+    print(f&quot;S at the peak = {S[k]:,.0f};  N / R0 = {N * gamma / beta:,.0f}&quot;)</code></pre><div class="saved"><img src="outputs/08-odes-10-0.png" alt="Plot produced by the code above" loading="lazy"><pre>R0 = 3.50;  largest I = 356,381 at t = 41.0 days
 S at the peak = 284,982;  N / R0 = 285,714
 </pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
 <p>One infected person in a fully susceptible population infects <span class="math inline">\(R_0 = \beta/\gamma\)</span> others on average: rate <span class="math inline">\(\beta\)</span> for an average time <span class="math inline">\(1/\gamma\)</span>. Rewriting <span class="math inline">\(dI/dt = \gamma I\left(R_0 S/N - 1\right)\)</span> shows that infections grow only while <span class="math inline">\(S &gt; N/R_0\)</span>, so an epidemic peaks when <span class="math inline">\(S = N/R_0\)</span>.</p>
@@ -6367,7 +6442,7 @@ S at the peak = 284,982;  N / R0 = 285,714
 <p>This comes from calculus and root-finding, not from our solver, so it is an independent test.</p>
 <p>Both checks, and the peak condition above, are consequences of the equations, and they can be proved without solving them.</p>
 <div id="thm-ode-sir" class="theorem">
-<p><span class="thm-title"><strong>Theorem 8.5</strong> (Conservation and final size in the SIR model).</span> Let <span class="math inline">\(S\)</span>, <span class="math inline">\(I\)</span>, <span class="math inline">\(R\)</span> solve <a href="#eq-sir">(8.12)</a> for <span class="math inline">\(t \ge 0\)</span>, with <span class="math inline">\(\beta, \gamma &gt; 0\)</span>, <span class="math inline">\(S(0) &gt; 0\)</span>, <span class="math inline">\(I(0) &gt; 0\)</span>, <span class="math inline">\(R(0) = 0\)</span> and <span class="math inline">\(S(0) + I(0) = N\)</span>. Let <span class="math inline">\(R_0 = \beta/\gamma\)</span>. Then:</p>
+<p><span class="thm-title"><strong>Theorem 8.5</strong> (Conservation and final size in the SIR model).</span> Let <span class="math inline">\(S\)</span>, <span class="math inline">\(I\)</span>, <span class="math inline">\(R\)</span> solve <a href="#eq-sir">(8.13)</a> for <span class="math inline">\(t \ge 0\)</span>, with <span class="math inline">\(\beta, \gamma &gt; 0\)</span>, <span class="math inline">\(S(0) &gt; 0\)</span>, <span class="math inline">\(I(0) &gt; 0\)</span>, <span class="math inline">\(R(0) = 0\)</span> and <span class="math inline">\(S(0) + I(0) = N\)</span>. Let <span class="math inline">\(R_0 = \beta/\gamma\)</span>. Then:</p>
 <ol type="1">
 <li><span class="math inline">\(S + I + R = N\)</span> for all <span class="math inline">\(t\)</span>, with <span class="math inline">\(S &gt; 0\)</span>, <span class="math inline">\(I &gt; 0\)</span> and <span class="math inline">\(R \ge 0\)</span>.</li>
 <li><span class="math inline">\(I&#39;(t) &gt; 0\)</span> exactly when <span class="math inline">\(S(t) &gt; N/R_0\)</span>.</li>
@@ -6457,7 +6532,7 @@ plt.plot(tt, simulate_sir(beta, gamma, N_school, I_init, tt)[1], label=&quot;fit
 plt.xlabel(&quot;days after 22 January 1978&quot;); plt.ylabel(&quot;boys&quot;); plt.legend(); plt.tight_layout(); plt.show()</code></pre><div class="saved"><pre>beta = 1.79 per day, gamma = 0.46 per day, I(0) = 2.1
 R0 = 3.92, average time infected = 2.2 days
 typical residual = 16 boys
-</pre><img src="outputs/08-odes-12-1.png" alt="Plot produced by the code above" loading="lazy"><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+</pre><img src="outputs/08-odes-14-1.png" alt="Plot produced by the code above" loading="lazy"><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
 <p>With two parameters and a starting value, the model follows 14 measurements closely. Many reports would stop here.</p>
 <h3 id="validate">Validate: test a prediction that was not fitted</h3>
 <p>We did not use the total number of boys who became ill. The model predicts it:</p>
@@ -6477,9 +6552,9 @@ the report says 512 became ill (67%)
 <p>An initial value problem gives everything at one point, and a solver marches away from it. A <strong>boundary value problem</strong> gives conditions at two ends. A bridge is fixed at both sides. A rod is held at a known temperature at each end. There is no single place to start from, and even a linear problem may have no solution, exactly one, or infinitely many (<a href="D-odes.html#bvp">Appendix A.4</a>). The method of this section finds all the values at once, by solving one linear system.</p>
 <h3 id="finite-differences">The discretization</h3>
 <p>Put <span class="math inline">\(n\)</span> points inside the interval, with spacing <span class="math inline">\(h\)</span>, and replace each derivative by a difference. For the linear problem <span class="math inline">\(-u&#39;&#39; = f\)</span> with <span class="math inline">\(u = 0\)</span> at both ends,</p>
-<p><span id="eq-fd"></span><span class="math display">\[ \frac{-u_{i-1} + 2u_i - u_{i+1}}{h^2} = f_i, \qquad i = 1, \ldots, n, \tag{8.13}
+<p><span id="eq-fd"></span><span class="math display">\[ \frac{-u_{i-1} + 2u_i - u_{i+1}}{h^2} = f_i, \qquad i = 1, \ldots, n, \tag{8.14}
 \]</span></p>
-<p>which is the tridiagonal system of <a href="05-linear.html#sparse">Chapter 5</a>. From the table in <a href="04-calculus.html#derivatives">Chapter 4</a>, the second difference differs from <span class="math inline">\(u&#39;&#39;\)</span> by <span class="math inline">\(\tfrac{h^2}{12}u&#39;&#39;&#39;&#39;\)</span> plus higher-order terms, so each row of <a href="#eq-fd">(8.13)</a> is off by <span class="math inline">\(-\tfrac{h^2}{12}u&#39;&#39;&#39;&#39;\)</span>. Each equation is therefore wrong by <span class="math inline">\(O(h^2)\)</span>. On <span class="math inline">\([0, 1]\)</span> the system is also stable: the smallest eigenvalue of <a href="06-eigen.html#eq-rod-eigenvalues">(6.4)</a>, divided by <span class="math inline">\(h^2\)</span>, is at least 8 and tends to <span class="math inline">\(\pi^2\)</span> as <span class="math inline">\(h \to 0\)</span>. So the solution is wrong by <span class="math inline">\(O(h^2)\)</span> too, at least in the root-mean-square sense; the two theorems below make this precise and give the bound at every grid point.</p>
+<p>which is the tridiagonal system of <a href="05-linear.html#sparse">Chapter 5</a>. From the table in <a href="04-calculus.html#derivatives">Chapter 4</a>, the second difference differs from <span class="math inline">\(u&#39;&#39;\)</span> by <span class="math inline">\(\tfrac{h^2}{12}u&#39;&#39;&#39;&#39;\)</span> plus higher-order terms, so each row of <a href="#eq-fd">(8.14)</a> is off by <span class="math inline">\(-\tfrac{h^2}{12}u&#39;&#39;&#39;&#39;\)</span>. Each equation is therefore wrong by <span class="math inline">\(O(h^2)\)</span>. On <span class="math inline">\([0, 1]\)</span> the system is also stable: the smallest eigenvalue of <a href="06-eigen.html#eq-rod-eigenvalues">(6.4)</a>, divided by <span class="math inline">\(h^2\)</span>, is at least 8 and tends to <span class="math inline">\(\pi^2\)</span> as <span class="math inline">\(h \to 0\)</span>. So the solution is wrong by <span class="math inline">\(O(h^2)\)</span> too, at least in the root-mean-square sense; the two theorems below make this precise and give the bound at every grid point.</p>
 <div id="fig-stencil" class="figure">
 <img src="figures/stencil.svg" alt="The stencil. Each equation links a point to its two neighbors. The values at the ends are known and move to the right-hand side." loading="lazy">
 <p><strong>Figure 8.8.</strong> The stencil. Each equation links a point to its two neighbors. The values at the ends are known and move to the right-hand side.</p>
@@ -6595,7 +6670,7 @@ Answers
 </div>
 <h3 id="fin">Model-driven and data-driven: a cooling fin</h3>
 <p>A metal fin of length <span class="math inline">\(\ell\)</span> is attached to a hot engine at temperature <span class="math inline">\(T_b\)</span>, and loses heat to air at <span class="math inline">\(T_a\)</span>. Let <span class="math inline">\(\theta = T - T_a\)</span> be the temperature above the air. Take a thin slice of the fin, of length <span class="math inline">\(dx\)</span>, with cross-section area <span class="math inline">\(A\)</span> and perimeter <span class="math inline">\(P\)</span>. Heat flows in along the fin by conduction, <span class="math inline">\(-kA\theta&#39;\)</span> (Fourier’s law, with conductivity <span class="math inline">\(k\)</span>), and leaves through the surface at the rate <span class="math inline">\(\eta P\,dx\,\theta\)</span>, where <span class="math inline">\(\eta\)</span> is the heat-transfer coefficient. In a steady state, what flows in minus what flows out along the fin equals what leaves through the surface:</p>
-<p><span id="eq-fin-balance"></span><span class="math display">\[ kA\,\theta&#39;&#39; = \eta P\,\theta, \qquad m^2 = \frac{\eta P}{kA}. \tag{8.14}
+<p><span id="eq-fin-balance"></span><span class="math display">\[ kA\,\theta&#39;&#39; = \eta P\,\theta, \qquad m^2 = \frac{\eta P}{kA}. \tag{8.15}
 \]</span></p>
 <div id="fig-fin" class="figure">
 <img src="figures/fin.svg" alt="The fin. Heat enters from the engine on the left, flows along the fin, and leaves through its surface into the air." loading="lazy">
@@ -6604,10 +6679,10 @@ Answers
 <p>With the engine end held hot and an insulated tip, the problem is</p>
 <p><span class="math display">\[ \theta&#39;&#39; = m^2\,\theta, \qquad \theta(0) = T_b - T_a, \qquad \theta&#39;(\ell) = 0. \]</span></p>
 <p>The last condition says that no heat leaves through the tip, a good approximation because the tip’s area is tiny compared with the fin’s surface. The exact solution is</p>
-<p><span id="eq-fin-exact"></span><span class="math display">\[ \theta(x) = \theta(0)\,\frac{\cosh\big(m(\ell - x)\big)}{\cosh(m\ell)}, \tag{8.15}
+<p><span id="eq-fin-exact"></span><span class="math display">\[ \theta(x) = \theta(0)\,\frac{\cosh\big(m(\ell - x)\big)}{\cosh(m\ell)}, \tag{8.16}
 \]</span></p>
 <p>which satisfies <span class="math inline">\(\theta&#39;&#39; = m^2\theta\)</span> and has <span class="math inline">\(\theta&#39;(\ell) = 0\)</span>. The <strong>efficiency</strong>, the heat lost compared with a fin that is at <span class="math inline">\(\theta(0)\)</span> everywhere, is the average of <span class="math inline">\(\theta/\theta(0)\)</span>:</p>
-<p><span id="eq-fin-efficiency"></span><span class="math display">\[ \text{efficiency} = \frac{\tanh(m\ell)}{m\ell}. \tag{8.16}
+<p><span id="eq-fin-efficiency"></span><span class="math display">\[ \text{efficiency} = \frac{\tanh(m\ell)}{m\ell}. \tag{8.17}
 \]</span></p>
 <p>For <span class="math inline">\(m = 15\)</span> per meter and <span class="math inline">\(\ell = 0.1\)</span> m, <span class="math inline">\(m\ell = 1.5\)</span>, so the efficiency is <span class="math inline">\(0.905/1.5 = 0.60\)</span>.</p>
 <p><strong>The tip condition in the code.</strong> The condition at the tip is on <span class="math inline">\(\theta&#39;\)</span>, not on <span class="math inline">\(\theta\)</span>, so <a href="#alg-fd">Algorithm 8.6</a> and its two theorems do not apply as stated. A centered difference at the tip, <span class="math inline">\((\theta_{n+1} - \theta_{n-1})/(2h) = 0\)</span>, uses a “ghost” point outside the fin. It gives <span class="math inline">\(\theta_{n+1} = \theta_{n-1}\)</span>, and the equation at the tip becomes <span class="math inline">\(-2\theta_{n-1} + (2 + m^2h^2)\,\theta_n = 0\)</span>. That is the <span class="math inline">\(-2\)</span> in the code below. The matrix is no longer symmetric, but every row is strictly diagonally dominant (<span class="math inline">\(2 + m^2h^2 &gt; 2\)</span>), so <a href="05-linear.html#alg-thomas">Algorithm 5.4</a> still needs no pivoting. A one-sided difference at the tip would be only first order; the observed errors below show that the ghost point keeps the method second order.</p>
@@ -6689,6 +6764,12 @@ efficiency: 60% of the heat loss of a fin that is hot everywhere
 <td style="text-align: left;">2</td>
 <td style="text-align: left;">the whole interval at once: one tridiagonal solve</td>
 <td style="text-align: left;">boundary value problems</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>solve_ivp</code> with <code>events</code></td>
+<td style="text-align: left;">that of the method</td>
+<td style="text-align: left;">one root-finding per crossing</td>
+<td style="text-align: left;">stop at a landing or a threshold</td>
 </tr>
 </tbody>
 </table></div>
@@ -7014,6 +7095,10 @@ Solution
 <li><a href="#solve-ivp" id="toc-solve-ivp">Using <code>solve_ivp</code></a>
 <ul>
 <li><a href="#stiff" id="toc-stiff">Stiff problems</a></li>
+</ul></li>
+<li><a href="#drag" id="toc-drag">Model-driven: which throw lands farther?</a>
+<ul>
+<li><a href="#events" id="toc-events">Stopping at an event</a></li>
 </ul></li>
 <li><a href="#sir" id="toc-sir">Model-driven: the SIR equations</a>
 <ul>
