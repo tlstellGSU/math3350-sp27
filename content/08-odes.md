@@ -7,6 +7,7 @@ title: "Solving Differential Equations"
 - Derive and implement Euler's method, and extend it to Heun's method and RK4.
 - Measure a method's order, use `solve_ivp` with chosen tolerances, and recognize stiffness.
 - Stop a solution at an event, such as a landing, and combine an ODE solver with a root-finder or an optimizer.
+- Simulate a feedback controller whose force has limits, and see where the linear analysis stops applying.
 - Fit a differential equation to data, and test what the fitted model predicts.
 - Solve a boundary value problem by finite differences, and explain and measure its second-order accuracy.
 :::
@@ -522,6 +523,127 @@ The last loop runs the model backwards, as in [Chapter 2](02-roots.html#match). 
 
 Three methods worked together here. An ODE solver produced the range, an optimizer of [Chapter 7](07-optimization.html) found the best angle, and a root-finder found the speed. Each called the solver dozens of times, and each trusted it, so check the solver before you build on it. Here the check is the drag-free case, plus one more: loosening `rtol` from $10^{-10}$ to $10^{-6}$ changes no printed digit.
 
+## Model-driven: holding a drone at a height {#pid}
+
+A drone of mass $m = 1$ kg hovers when its rotors push up with its weight, $mg = 9.81$ N. To climb to a new height it must push harder, then ease off in time so that it does not shoot past. Its flight computer does this with a **PID controller**, a feedback rule also used in thermostats, cruise control and chemical plants. How should the controller be tuned, and does the tuning that works on paper still work when the rotors have limits? The drone and its numbers are hypothetical.
+
+Let $z$ be the height, $v = z'$ the vertical speed, $r$ the target height and $e = r - z$ the error. The controller asks for the thrust
+
+$$ u = K_p\,e + K_i\,I - K_d\,v, \qquad I' = e. $$ {#eq:pid}
+
+The three terms are the P, I and D of the name:
+
+- **Proportional:** push harder the farther the drone is from the target.
+- **Integral:** $I$ accumulates the past error, $I(t) = I(0) + \int_0^t e\,ds$, so a gap that persists is pushed against more and more strongly.
+- **Derivative:** when $r$ is constant, $e' = -v$, so $-K_dv = K_d\,e'$. This term brakes the drone as it approaches the target. Using $-K_dv$ instead of $K_d\,e'$ avoids a jump in thrust at the moment the target changes.
+
+The rotors can only push between $0$ and $u_{\max} = 20$ N, twice the weight. The thrust they deliver is $u$ clipped to that range, $\operatorname{sat}(u) = \min\big(\max(u, 0),\ u_{\max}\big)$. With air drag $c\,v$, where $c = 0.5$ kg/s, Newton's law and the integral give three equations:
+
+$$ \begin{aligned} z' &= v, \\ m\,v' &= \operatorname{sat}(u) - mg - c\,v, \\ I' &= e. \end{aligned} $$ {#eq:drone}
+
+The gains are $K_p = 3$ N/m, $K_i = 1$ N/(m·s) and $K_d = 2.5$ N·s/m.
+
+### What we can do by hand {#pid-hand}
+
+**P alone leaves a gap.** With $K_i = K_d = 0$, a steady hover has $v = 0$ and thrust $mg$. So $K_p\,e = mg$, and the drone settles $mg/K_p = 3.27$ m below its target. A larger $K_p$ shrinks the gap but never closes it.
+
+**The integral closes it.** At any steady state $I' = e$ must be zero, so the drone sits exactly at $r$. The thrust that holds it up then comes from the integral alone: $K_i\,I = mg$.
+
+**D damps the swing.** With P alone the height obeys $m z'' + c z' + K_p z = K_p r - mg$, with characteristic polynomial $s^2 + 0.5s + 3$. Its roots, $-0.25 \pm 1.71i$, are complex with a small real part, so the drone bobs up and down many times before it settles. The D term adds $K_d$ to $c$. With $c + K_d = 3$ the roots become $-1.5 \pm 0.87i$, whose real part is six times larger, so the swing dies out almost at once.
+
+**While the rotors stay inside their limits, there is a formula.** Then $\operatorname{sat}(u) = u$ and [[eq:drone]] is linear. Differentiating the second equation once removes the integral:
+
+$$ m z''' + (c + K_d)\,z'' + K_p\,z' + K_i\,z = K_i\,r. $$
+
+Its characteristic polynomial is $s^3 + 3s^2 + 3s + 1 = (s+1)^3$: the gains were chosen to make it so. Its roots are the eigenvalues of the $3 \times 3$ matrix of the linear system [[eq:drone]] in $(z, v, I)$, so all three eigenvalues equal $-1$. Suppose the drone hovers at $z = 0$, with $K_i I = mg$, and is told to climb to $r$. Then $z(0) = z'(0) = 0$ and $z''(0) = K_pr/m = 3r$, and you can check by substitution that
+
+$$ z(t) = r\Big[1 - \big(1 + t - t^2\big)\,e^{-t}\Big], \qquad t \text{ in seconds}. $$ {#eq:pid-exact}
+
+The height peaks at $t = 3$ s at $r\,(1 + 5e^{-3}) = 1.25\,r$. All three eigenvalues are real, so the drone does not oscillate, but it still overshoots once, by 25%. The integral starts at its final value $mg/K_i$, and during the climb $e > 0$ pushes it higher. Only a period with $e < 0$, above the target, brings it back.
+
+### When the rotors hit their limits {#windup}
+
+Now order the hovering drone up 40 m. The formula would need $u(0) = K_p \cdot 40 + mg \approx 130$ N, but the rotors give at most 20 N. While the thrust is clipped the equations are no longer linear. Between the moments when the thrust reaches or leaves a limit they are linear again, but each of those moments is the root of an equation mixing polynomials and exponentials. Nothing gives those roots in closed form, so no formula covers the whole flight. The simulation does.
+
+**Verify first.** A 2 m climb from hover never reaches a limit, so the simulation must match [[eq:pid-exact]]. With P alone, the drone must settle $mg/K_p$ below its target. In that run it starts at rest on a launch pad, with $I = 0$.
+
+```{.python .live}
+grav, mass, c_air, u_max = 9.81, 1.0, 0.5, 20.0
+Kp, Ki, Kd = 3.0, 1.0, 2.5
+
+def drone(t, s, r, gains, anti_windup):
+    z, v, integral = s
+    kp, ki, kd = gains
+    e = r - z
+    u = kp * e + ki * integral - kd * v          # the thrust the controller asks for
+    thrust = min(max(u, 0.0), u_max)             # the thrust the rotors can deliver
+    at_limit = (u > u_max and e > 0) or (u < 0 and e < 0)
+    d_integral = 0.0 if (anti_windup and at_limit) else e
+    return [v, (thrust - mass * grav - c_air * v) / mass, d_integral]
+
+def fly(r, gains, s0, t_end, anti_windup=False, rtol=1e-10):
+    """Times and states (z, v, integral) of a flight towards the target height r."""
+    times = np.linspace(0, t_end, 3001)
+    sol = solve_ivp(drone, (0, t_end), s0, t_eval=times, args=(r, gains, anti_windup),
+                    rtol=rtol, atol=1e-10)
+    assert sol.success
+    return sol.t, sol.y
+
+hover = [0.0, 0.0, mass * grav / Ki]    # at rest, held up by the integral: Ki I = mg
+times, (z, v, integral) = fly(2.0, (Kp, Ki, Kd), hover, 20)
+u = Kp * (2.0 - z) + Ki * integral - Kd * v
+exact = 2.0 * (1 - (1 + times - times**2) * np.exp(-times))
+print(f"2 m climb: thrust from {u.min():.2f} to {u.max():.2f} N;"
+      f" error {np.abs(z - exact).max():.1e} m")
+
+times, (z, v, integral) = fly(5.0, (Kp, 0, 0), [0, 0, 0], 60)
+gap = mass * grav / Kp
+print(f"P alone, target 5 m: settles at {z[-1]:.4f} m; predicted {5 - gap:.4f} m")
+```
+
+Both checks pass. Now the three controllers take off from the pad towards 5 m:
+
+```{.python .live}
+plt.figure()
+for name, gains in {"P": (Kp, 0, 0), "PD": (Kp, 0, Kd), "PID": (Kp, Ki, Kd)}.items():
+    times, (z, v, integral) = fly(5.0, gains, [0, 0, 0], 25)
+    plt.plot(times, z, label=name)
+plt.axhline(5.0, color="gray", ls=":", label="target")
+plt.xlabel("time (s)"); plt.ylabel("height (m)"); plt.legend()
+plt.tight_layout(); plt.show()
+```
+
+P alone bobs and settles 3.27 m short. D removes the bobbing but not the gap. The integral closes the gap. From the pad the integral starts at zero and must grow to $mg/K_i$. For this target the climb supplies almost exactly that, so the PID drone reaches 5 m without overshooting.
+
+Now the 40 m climb from hover, with the rotor limits. The second run adds **anti-windup**: while the thrust is at a limit and the error pushes it further into that limit, the integral is paused.
+
+```{.python .live}
+def settle_time(times, z, r, tol=0.5):
+    """The last time the height is more than tol metres from the target."""
+    return times[np.abs(z - r) > tol][-1]
+
+plt.figure()
+times = np.linspace(0, 30, 3001)
+formula = 40 * (1 - (1 + times - times**2) * np.exp(-times))
+plt.plot(times, formula, "--", label="no limits (formula)")
+for anti_windup in (False, True):
+    times, (z, v, integral) = fly(40.0, (Kp, Ki, Kd), hover, 30, anti_windup)
+    loose = fly(40.0, (Kp, Ki, Kd), hover, 30, anti_windup, rtol=1e-6)[1][0]
+    label = "anti-windup" if anti_windup else "plain PID"
+    settled = settle_time(times, z, 40.0)
+    print(f"{label}: peak {z.max():.1f} m at {times[z.argmax()]:.1f} s"
+          f" (rtol 1e-6: {loose.max():.1f} m); within 0.5 m from {settled:.1f} s;"
+          f" largest Ki*I {Ki * integral.max():.0f} N")
+    plt.plot(times, z, label=label)
+plt.axhline(40.0, color="gray", ls=":", label="target")
+plt.xlabel("time (s)"); plt.ylabel("height (m)"); plt.legend()
+plt.tight_layout(); plt.show()
+```
+
+With no limits the formula predicts a peak of 50.0 m. With the real rotors the plain PID drone shoots up to 65.0 m, worse than the formula says. The limits slow the climb, so the error stays large for longer and the integral keeps growing. By the time the drone reaches 40 m, $K_iI$ is about 100 N, ten times the 9.81 N needed to hover. Only a negative error, that is, flying above the target, can wind it back down, and for two seconds the controller asks for negative thrust, so the rotors stop altogether. This is **integral windup**. With anti-windup the integral is paused while the rotors are at full power, so $K_iI$ reaches only 19 N instead of 100 N, and the drone peaks at 42.9 m and is within 0.5 m of the target after 9.2 s instead of 11.8 s.
+
+The linear analysis (eigenvalues, the formula, the 25% overshoot) is exact up to the moment the thrust reaches a limit, and wrong after it. Real controllers live at those limits, so they are designed and checked by simulation. One numerical caution: $\operatorname{sat}$ has corners, and with anti-windup $I'$ even jumps from $e$ to $0$. So the right-hand side is not smooth there, and the error estimates of [[alg:adaptive-step]], which assume it is, are less reliable near those points. Loosening `rtol` from $10^{-10}$ to $10^{-6}$ changes no printed digit, so here they do no harm.
+
 ## Model-driven: the SIR equations {#sir}
 
 Divide a population of constant size $N$ into **susceptible** ($S$), **infected** ($I$) and **recovered** ($R$) people, with two assumptions:
@@ -913,6 +1035,7 @@ Multistep methods (Adams and BDF) reuse earlier values instead of new stages, an
 | `Radau`, `BDF` | implicit | Newton iterations with linear solves, adaptive step | stiff problems |
 | Finite differences ([[alg:fd]]) | 2 | the whole interval at once: one tridiagonal solve | boundary value problems |
 | `solve_ivp` with `events` | that of the method | one root-finding per crossing | stop at a landing or a threshold |
+| `solve_ivp` with limits (`min`, `max`) in $f$ | that of the method away from the corners | as for the method | controllers with saturation; check by changing `rtol` |
 
 **References and further reading** (optional; full details in [Appendix C.5](L-references.html)): [Brown](L-references.html#brown), Ch. 17–18; [Stanescu and Lee](L-references.html#stanescu), 10.1–10.8; [Mitsotakis](L-references.html#mitsotakis), 8.2–8.4; [Smith](L-references.html#smith), 7.6; [Kutz](L-references.html#kutz), 8.1–8.3. Multistep methods ([Stanescu and Lee](L-references.html#stanescu), 10.7) and implicit Runge–Kutta methods ([Mitsotakis](L-references.html#mitsotakis), 8.3.2) are optional.
 
@@ -1344,6 +1467,88 @@ Find the bug and write the corrected lines.
 (e) $C_n = 40(1 - 0.02h)^n$ stays positive when $1 - 0.02h > 0$, that is, $h < 50$ days.
 
 (f) $\ln 2/0.04 \approx 17.3$ days, half as long. Storing it $10$ °C warmer halves this juice's shelf life for vitamin C.
+
+</details>
+
+**Problem 10 (Engineering: cruise control).** A car of mass $m = 1000$ kg moving at speed $v$ feels a drag force $cv$ with $c = 50$ N·s/m. The engine pushes with a force $u$, so $m v' = u - cv$. The cruise control should hold the set speed $v_s = 25$ m/s. The values are hypothetical, and the drag is taken to be linear to keep the algebra short.
+
+(a) A proportional controller pushes with $u = K_p(v_s - v)$, where $K_p = 450$ N·s/m. Find the speed at which the car settles.
+
+(b) Explain why, for every $K_p > 0$, the speed in (a) falls short of $v_s$.
+
+(c) A PI controller adds an integral term: $u = K_p e + K_i I$, with $e = v_s - v$, $I' = e$ and $K_i = 50$ N/m. Show that the car can only settle at $v = v_s$.
+
+(d) Find the value of $I$ at that steady state.
+
+(e) The car cruises steadily at 20 m/s with $I = 20$ m when the set speed is raised to 25 m/s. Take two steps of Euler's method with $h = 1$ s for $(v, I)$. The exact speeds are $v(1) = 21.86$ and $v(2) = 23.11$ m/s.
+
+(f) Write the system as $\mathbf y' = A\mathbf y + \mathbf b$ for $\mathbf y = (v, I)$.
+
+(g) Find the eigenvalues of $A$. Use $\sqrt{0.05} \approx 0.2236$.
+
+(h) Using (g), find the largest step for which Euler's method is stable.
+
+(i) The engine can push with at most 2000 N. Use your work in (e) to show that this limit matters right after the set speed is raised.
+
+(j) The code
+
+```python
+def top_speed(F_max, clamp):
+    def car(t, s):
+        v, I = s
+        e = 25 - v
+        u = 450 * e + 50 * I                      # the force the PI controller asks for (N)
+        force = min(max(u, 0), F_max)              # what the engine can deliver
+        at_limit = (u > F_max and e > 0) or (u < 0 and e < 0)
+        dI = 0 if (clamp and at_limit) else e      # clamping: pause the integral at a limit
+        return [(force - 50 * v) / 1000, dI]
+    sol = solve_ivp(car, (0, 120), [20, 20], max_step=0.01, rtol=1e-8)
+    return sol.y[0].max()
+
+for F_max, clamp in [(np.inf, False), (2000, False), (2000, True)]:
+    print(f"limit {F_max} N, clamping {clamp}: top speed {top_speed(F_max, clamp):.2f} m/s")
+```
+
+prints
+
+```
+limit inf N, clamping False: top speed 25.31 m/s
+limit 2000 N, clamping False: top speed 25.67 m/s
+limit 2000 N, clamping True: top speed 25.02 m/s
+```
+
+Explain why the engine limit makes the car overshoot more.
+
+(k) Explain why clamping removes most of the overshoot.
+
+(l) Why can the eigenvalues from (g) not predict the second line of the output?
+
+<details><summary>Solution</summary>
+
+(a) At a steady state $v' = 0$, so $K_p(v_s - v) = cv$ and $v = K_pv_s/(K_p + c) = 450 \cdot 25/500 = 22.5$ m/s.
+
+(b) Holding any speed $v > 0$ takes a force $cv > 0$, and a proportional controller pushes only when $v < v_s$. The gap is $cv_s/(K_p + c)$, which is positive for every $K_p$.
+
+(c) At a steady state $I' = 0$, and $I' = e$, so $e = 0$ and $v = v_s$.
+
+(d) Then $u = K_iI$ must balance the drag: $K_iI = cv_s = 1250$ N, so $I = 25$ m.
+
+(e) At $t = 0$: $e = 5$ and $u = 450 \cdot 5 + 50 \cdot 20 = 3250$ N, so $v' = (3250 - 1000)/1000 = 2.25$ and $I' = 5$. Then $v_1 = 22.25$ m/s and $I_1 = 25$ m. At $t = 1$: $e = 2.75$ and $u = 1237.5 + 1250 = 2487.5$ N, so $v' = (2487.5 - 1112.5)/1000 = 1.375$ and $I' = 2.75$. Then $v_2 = 23.625$ m/s and $I_2 = 27.75$ m. Both speeds are too high, by $0.39$ and $0.51$ m/s.
+
+(f) $v' = -0.5\,v + 0.05\,I + 11.25$ and $I' = -v + 25$, so
+$$ A = \begin{pmatrix} -0.5 & 0.05 \\ -1 & 0 \end{pmatrix}, \qquad \mathbf b = \begin{pmatrix} 11.25 \\ 25 \end{pmatrix}. $$
+
+(g) The characteristic polynomial is $\lambda^2 + 0.5\lambda + 0.05$, so $\lambda = (-0.5 \pm 0.2236)/2$, that is, $-0.138$ and $-0.362$ per second. Both are negative, so the speed approaches $v_s$.
+
+(h) Both eigenvalues are real and negative, so by [[thm:ode-stability]] Euler needs $h \le 2/0.362 \approx 5.5$ s.
+
+(i) At $t = 0$ the controller asks for $3250$ N, more than the engine can give, so for a while the car gets only 2000 N.
+
+(j) With the limit the car speeds up more slowly, so the error stays positive for longer and $I$ grows larger than it would otherwise. When the car reaches 25 m/s, $K_iI$ is more than the 1250 N needed to hold that speed. The surplus can only shrink while $e < 0$, so the car goes faster than $v_s$ until it does. This is integral windup.
+
+(k) Clamping stops $I$ from growing while the engine is at its limit and the error pushes further into it, so $I$ arrives near its steady value of 25 m and there is little surplus to remove.
+
+(l) The eigenvalues describe the linear system of (f). The limit $\min(\max(u, 0), F_{\max})$ makes the equations nonlinear while the engine is at full force, so the linear analysis does not apply then. Even without the limit the car overshoots a little (the first line), although both eigenvalues are real: $e(t)$ is a sum of two decaying exponentials with coefficients of opposite sign, so it crosses zero once.
 
 </details>
 

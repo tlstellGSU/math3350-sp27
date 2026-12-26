@@ -89,6 +89,7 @@
 <li>Derive and implement Euler’s method, and extend it to Heun’s method and RK4.</li>
 <li>Measure a method’s order, use <code>solve_ivp</code> with chosen tolerances, and recognize stiffness.</li>
 <li>Stop a solution at an event, such as a landing, and combine an ODE solver with a root-finder or an optimizer.</li>
+<li>Simulate a feedback controller whose force has limits, and see where the linear analysis stops applying.</li>
 <li>Fit a differential equation to data, and test what the fitted model predicts.</li>
 <li>Solve a boundary value problem by finite differences, and explain and measure its second-order accuracy.</li>
 </ul>
@@ -6390,6 +6391,101 @@ for name, k in balls.items():
 <p>Air costs the heavy ball a third of its range: it lands at 62.1 m instead of 91.7 m. The light ball, with three times the drag per kilogram, lands at 39.9 m. Neither does best at <span class="math inline">\(45°\)</span>. The heavy ball goes farthest at <span class="math inline">\(42.0°\)</span> and the light one at <span class="math inline">\(38.8°\)</span>, because a lower throw spends less time in the air losing speed. The differences near the top are small, though: the curves are flat there, as they must be at a maximum.</p>
 <p>The last loop runs the model backwards, as in <a href="02-roots.html#match">Chapter 2</a>. Thrown at <span class="math inline">\(45°\)</span>, the heavy ball needs 29.3 m/s to reach 60 m, while the light ball needs 48.7 m/s, twice the 24.3 m/s that would do without air. Drag grows with the square of speed, so every extra metre costs more than the last.</p>
 <p>Three methods worked together here. An ODE solver produced the range, an optimizer of <a href="07-optimization.html">Chapter 7</a> found the best angle, and a root-finder found the speed. Each called the solver dozens of times, and each trusted it, so check the solver before you build on it. Here the check is the drag-free case, plus one more: loosening <code>rtol</code> from <span class="math inline">\(10^{-10}\)</span> to <span class="math inline">\(10^{-6}\)</span> changes no printed digit.</p>
+<h2 id="pid">Model-driven: holding a drone at a height</h2>
+<p>A drone of mass <span class="math inline">\(m = 1\)</span> kg hovers when its rotors push up with its weight, <span class="math inline">\(mg = 9.81\)</span> N. To climb to a new height it must push harder, then ease off in time so that it does not shoot past. Its flight computer does this with a <strong>PID controller</strong>, a feedback rule also used in thermostats, cruise control and chemical plants. How should the controller be tuned, and does the tuning that works on paper still work when the rotors have limits? The drone and its numbers are hypothetical.</p>
+<p>Let <span class="math inline">\(z\)</span> be the height, <span class="math inline">\(v = z&#39;\)</span> the vertical speed, <span class="math inline">\(r\)</span> the target height and <span class="math inline">\(e = r - z\)</span> the error. The controller asks for the thrust</p>
+<p><span id="eq-pid"></span><span class="math display">\[ u = K_p\,e + K_i\,I - K_d\,v, \qquad I&#39; = e. \tag{8.13}
+\]</span></p>
+<p>The three terms are the P, I and D of the name:</p>
+<ul>
+<li><strong>Proportional:</strong> push harder the farther the drone is from the target.</li>
+<li><strong>Integral:</strong> <span class="math inline">\(I\)</span> accumulates the past error, <span class="math inline">\(I(t) = I(0) + \int_0^t e\,ds\)</span>, so a gap that persists is pushed against more and more strongly.</li>
+<li><strong>Derivative:</strong> when <span class="math inline">\(r\)</span> is constant, <span class="math inline">\(e&#39; = -v\)</span>, so <span class="math inline">\(-K_dv = K_d\,e&#39;\)</span>. This term brakes the drone as it approaches the target. Using <span class="math inline">\(-K_dv\)</span> instead of <span class="math inline">\(K_d\,e&#39;\)</span> avoids a jump in thrust at the moment the target changes.</li>
+</ul>
+<p>The rotors can only push between <span class="math inline">\(0\)</span> and <span class="math inline">\(u_{\max} = 20\)</span> N, twice the weight. The thrust they deliver is <span class="math inline">\(u\)</span> clipped to that range, <span class="math inline">\(\operatorname{sat}(u) = \min\big(\max(u, 0),\ u_{\max}\big)\)</span>. With air drag <span class="math inline">\(c\,v\)</span>, where <span class="math inline">\(c = 0.5\)</span> kg/s, Newton’s law and the integral give three equations:</p>
+<p><span id="eq-drone"></span><span class="math display">\[ \begin{aligned} z&#39; &amp;= v, \\ m\,v&#39; &amp;= \operatorname{sat}(u) - mg - c\,v, \\ I&#39; &amp;= e. \end{aligned} \tag{8.14}
+\]</span></p>
+<p>The gains are <span class="math inline">\(K_p = 3\)</span> N/m, <span class="math inline">\(K_i = 1\)</span> N/(m·s) and <span class="math inline">\(K_d = 2.5\)</span> N·s/m.</p>
+<h3 id="pid-hand">What we can do by hand</h3>
+<p><strong>P alone leaves a gap.</strong> With <span class="math inline">\(K_i = K_d = 0\)</span>, a steady hover has <span class="math inline">\(v = 0\)</span> and thrust <span class="math inline">\(mg\)</span>. So <span class="math inline">\(K_p\,e = mg\)</span>, and the drone settles <span class="math inline">\(mg/K_p = 3.27\)</span> m below its target. A larger <span class="math inline">\(K_p\)</span> shrinks the gap but never closes it.</p>
+<p><strong>The integral closes it.</strong> At any steady state <span class="math inline">\(I&#39; = e\)</span> must be zero, so the drone sits exactly at <span class="math inline">\(r\)</span>. The thrust that holds it up then comes from the integral alone: <span class="math inline">\(K_i\,I = mg\)</span>.</p>
+<p><strong>D damps the swing.</strong> With P alone the height obeys <span class="math inline">\(m z&#39;&#39; + c z&#39; + K_p z = K_p r - mg\)</span>, with characteristic polynomial <span class="math inline">\(s^2 + 0.5s + 3\)</span>. Its roots, <span class="math inline">\(-0.25 \pm 1.71i\)</span>, are complex with a small real part, so the drone bobs up and down many times before it settles. The D term adds <span class="math inline">\(K_d\)</span> to <span class="math inline">\(c\)</span>. With <span class="math inline">\(c + K_d = 3\)</span> the roots become <span class="math inline">\(-1.5 \pm 0.87i\)</span>, whose real part is six times larger, so the swing dies out almost at once.</p>
+<p><strong>While the rotors stay inside their limits, there is a formula.</strong> Then <span class="math inline">\(\operatorname{sat}(u) = u\)</span> and <a href="#eq-drone">(8.14)</a> is linear. Differentiating the second equation once removes the integral:</p>
+<p><span class="math display">\[ m z&#39;&#39;&#39; + (c + K_d)\,z&#39;&#39; + K_p\,z&#39; + K_i\,z = K_i\,r. \]</span></p>
+<p>Its characteristic polynomial is <span class="math inline">\(s^3 + 3s^2 + 3s + 1 = (s+1)^3\)</span>: the gains were chosen to make it so. Its roots are the eigenvalues of the <span class="math inline">\(3 \times 3\)</span> matrix of the linear system <a href="#eq-drone">(8.14)</a> in <span class="math inline">\((z, v, I)\)</span>, so all three eigenvalues equal <span class="math inline">\(-1\)</span>. Suppose the drone hovers at <span class="math inline">\(z = 0\)</span>, with <span class="math inline">\(K_i I = mg\)</span>, and is told to climb to <span class="math inline">\(r\)</span>. Then <span class="math inline">\(z(0) = z&#39;(0) = 0\)</span> and <span class="math inline">\(z&#39;&#39;(0) = K_pr/m = 3r\)</span>, and you can check by substitution that</p>
+<p><span id="eq-pid-exact"></span><span class="math display">\[ z(t) = r\Big[1 - \big(1 + t - t^2\big)\,e^{-t}\Big], \qquad t \text{ in seconds}. \tag{8.15}
+\]</span></p>
+<p>The height peaks at <span class="math inline">\(t = 3\)</span> s at <span class="math inline">\(r\,(1 + 5e^{-3}) = 1.25\,r\)</span>. All three eigenvalues are real, so the drone does not oscillate, but it still overshoots once, by 25%. The integral starts at its final value <span class="math inline">\(mg/K_i\)</span>, and during the climb <span class="math inline">\(e &gt; 0\)</span> pushes it higher. Only a period with <span class="math inline">\(e &lt; 0\)</span>, above the target, brings it back.</p>
+<h3 id="windup">When the rotors hit their limits</h3>
+<p>Now order the hovering drone up 40 m. The formula would need <span class="math inline">\(u(0) = K_p \cdot 40 + mg \approx 130\)</span> N, but the rotors give at most 20 N. While the thrust is clipped the equations are no longer linear. Between the moments when the thrust reaches or leaves a limit they are linear again, but each of those moments is the root of an equation mixing polynomials and exponentials. Nothing gives those roots in closed form, so no formula covers the whole flight. The simulation does.</p>
+<p><strong>Verify first.</strong> A 2 m climb from hover never reaches a limit, so the simulation must match <a href="#eq-pid-exact">(8.15)</a>. With P alone, the drone must settle <span class="math inline">\(mg/K_p\)</span> below its target. In that run it starts at rest on a launch pad, with <span class="math inline">\(I = 0\)</span>.</p>
+<pre class="python live"><code>grav, mass, c_air, u_max = 9.81, 1.0, 0.5, 20.0
+Kp, Ki, Kd = 3.0, 1.0, 2.5
+
+def drone(t, s, r, gains, anti_windup):
+    z, v, integral = s
+    kp, ki, kd = gains
+    e = r - z
+    u = kp * e + ki * integral - kd * v          # the thrust the controller asks for
+    thrust = min(max(u, 0.0), u_max)             # the thrust the rotors can deliver
+    at_limit = (u &gt; u_max and e &gt; 0) or (u &lt; 0 and e &lt; 0)
+    d_integral = 0.0 if (anti_windup and at_limit) else e
+    return [v, (thrust - mass * grav - c_air * v) / mass, d_integral]
+
+def fly(r, gains, s0, t_end, anti_windup=False, rtol=1e-10):
+    &quot;&quot;&quot;Times and states (z, v, integral) of a flight towards the target height r.&quot;&quot;&quot;
+    times = np.linspace(0, t_end, 3001)
+    sol = solve_ivp(drone, (0, t_end), s0, t_eval=times, args=(r, gains, anti_windup),
+                    rtol=rtol, atol=1e-10)
+    assert sol.success
+    return sol.t, sol.y
+
+hover = [0.0, 0.0, mass * grav / Ki]    # at rest, held up by the integral: Ki I = mg
+times, (z, v, integral) = fly(2.0, (Kp, Ki, Kd), hover, 20)
+u = Kp * (2.0 - z) + Ki * integral - Kd * v
+exact = 2.0 * (1 - (1 + times - times**2) * np.exp(-times))
+print(f&quot;2 m climb: thrust from {u.min():.2f} to {u.max():.2f} N;&quot;
+      f&quot; error {np.abs(z - exact).max():.1e} m&quot;)
+
+times, (z, v, integral) = fly(5.0, (Kp, 0, 0), [0, 0, 0], 60)
+gap = mass * grav / Kp
+print(f&quot;P alone, target 5 m: settles at {z[-1]:.4f} m; predicted {5 - gap:.4f} m&quot;)</code></pre><div class="saved"><pre>2 m climb: thrust from 9.25 to 15.81 N; error 1.2e-10 m
+P alone, target 5 m: settles at 1.7300 m; predicted 1.7300 m
+</pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<p>Both checks pass. Now the three controllers take off from the pad towards 5 m:</p>
+<pre class="python live"><code>plt.figure()
+for name, gains in {&quot;P&quot;: (Kp, 0, 0), &quot;PD&quot;: (Kp, 0, Kd), &quot;PID&quot;: (Kp, Ki, Kd)}.items():
+    times, (z, v, integral) = fly(5.0, gains, [0, 0, 0], 25)
+    plt.plot(times, z, label=name)
+plt.axhline(5.0, color=&quot;gray&quot;, ls=&quot;:&quot;, label=&quot;target&quot;)
+plt.xlabel(&quot;time (s)&quot;); plt.ylabel(&quot;height (m)&quot;); plt.legend()
+plt.tight_layout(); plt.show()</code></pre><div class="saved"><img src="outputs/08-odes-10-0.png" alt="Plot produced by the code above" loading="lazy"><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<p>P alone bobs and settles 3.27 m short. D removes the bobbing but not the gap. The integral closes the gap. From the pad the integral starts at zero and must grow to <span class="math inline">\(mg/K_i\)</span>. For this target the climb supplies almost exactly that, so the PID drone reaches 5 m without overshooting.</p>
+<p>Now the 40 m climb from hover, with the rotor limits. The second run adds <strong>anti-windup</strong>: while the thrust is at a limit and the error pushes it further into that limit, the integral is paused.</p>
+<pre class="python live"><code>def settle_time(times, z, r, tol=0.5):
+    &quot;&quot;&quot;The last time the height is more than tol metres from the target.&quot;&quot;&quot;
+    return times[np.abs(z - r) &gt; tol][-1]
+
+plt.figure()
+times = np.linspace(0, 30, 3001)
+formula = 40 * (1 - (1 + times - times**2) * np.exp(-times))
+plt.plot(times, formula, &quot;--&quot;, label=&quot;no limits (formula)&quot;)
+for anti_windup in (False, True):
+    times, (z, v, integral) = fly(40.0, (Kp, Ki, Kd), hover, 30, anti_windup)
+    loose = fly(40.0, (Kp, Ki, Kd), hover, 30, anti_windup, rtol=1e-6)[1][0]
+    label = &quot;anti-windup&quot; if anti_windup else &quot;plain PID&quot;
+    settled = settle_time(times, z, 40.0)
+    print(f&quot;{label}: peak {z.max():.1f} m at {times[z.argmax()]:.1f} s&quot;
+          f&quot; (rtol 1e-6: {loose.max():.1f} m); within 0.5 m from {settled:.1f} s;&quot;
+          f&quot; largest Ki*I {Ki * integral.max():.0f} N&quot;)
+    plt.plot(times, z, label=label)
+plt.axhline(40.0, color=&quot;gray&quot;, ls=&quot;:&quot;, label=&quot;target&quot;)
+plt.xlabel(&quot;time (s)&quot;); plt.ylabel(&quot;height (m)&quot;); plt.legend()
+plt.tight_layout(); plt.show()</code></pre><div class="saved"><pre>plain PID: peak 65.0 m at 5.8 s (rtol 1e-6: 65.0 m); within 0.5 m from 11.8 s; largest Ki*I 100 N
+anti-windup: peak 42.9 m at 5.4 s (rtol 1e-6: 42.9 m); within 0.5 m from 9.2 s; largest Ki*I 19 N
+</pre><img src="outputs/08-odes-11-1.png" alt="Plot produced by the code above" loading="lazy"><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+<p>With no limits the formula predicts a peak of 50.0 m. With the real rotors the plain PID drone shoots up to 65.0 m, worse than the formula says. The limits slow the climb, so the error stays large for longer and the integral keeps growing. By the time the drone reaches 40 m, <span class="math inline">\(K_iI\)</span> is about 100 N, ten times the 9.81 N needed to hover. Only a negative error, that is, flying above the target, can wind it back down, and for two seconds the controller asks for negative thrust, so the rotors stop altogether. This is <strong>integral windup</strong>. With anti-windup the integral is paused while the rotors are at full power, so <span class="math inline">\(K_iI\)</span> reaches only 19 N instead of 100 N, and the drone peaks at 42.9 m and is within 0.5 m of the target after 9.2 s instead of 11.8 s.</p>
+<p>The linear analysis (eigenvalues, the formula, the 25% overshoot) is exact up to the moment the thrust reaches a limit, and wrong after it. Real controllers live at those limits, so they are designed and checked by simulation. One numerical caution: <span class="math inline">\(\operatorname{sat}\)</span> has corners, and with anti-windup <span class="math inline">\(I&#39;\)</span> even jumps from <span class="math inline">\(e\)</span> to <span class="math inline">\(0\)</span>. So the right-hand side is not smooth there, and the error estimates of <a href="#alg-adaptive-step">Algorithm 8.3</a>, which assume it is, are less reliable near those points. Loosening <code>rtol</code> from <span class="math inline">\(10^{-10}\)</span> to <span class="math inline">\(10^{-6}\)</span> changes no printed digit, so here they do no harm.</p>
 <h2 id="sir">Model-driven: the SIR equations</h2>
 <p>Divide a population of constant size <span class="math inline">\(N\)</span> into <strong>susceptible</strong> (<span class="math inline">\(S\)</span>), <strong>infected</strong> (<span class="math inline">\(I\)</span>) and <strong>recovered</strong> (<span class="math inline">\(R\)</span>) people, with two assumptions:</p>
 <ol type="1">
@@ -6403,7 +6499,7 @@ for name, k in balls.items():
 <p><span id="eq-sir"></span><span class="math display">\[
 \frac{dS}{dt} = -\beta \frac{S I}{N},\qquad
 \frac{dI}{dt} = \beta \frac{S I}{N} - \gamma I,\qquad
-\frac{dR}{dt} = \gamma I. \tag{8.13}
+\frac{dR}{dt} = \gamma I. \tag{8.16}
 \]</span></p>
 <pre class="python live setup"><code>def sir_rhs(t, y, beta, gamma, N):
     &quot;&quot;&quot;Right-hand side of the SIR model. y is [S, I, R].&quot;&quot;&quot;
@@ -6433,7 +6529,7 @@ plt.xlabel(&quot;time (days)&quot;); plt.ylabel(&quot;people&quot;); plt.legend(
 k = np.argmax(I)
 print(f&quot;R0 = {beta / gamma:.2f};  largest I = {I[k]:,.0f} at t = {t[k]:.1f} days&quot;)
 if beta &gt; gamma:
-    print(f&quot;S at the peak = {S[k]:,.0f};  N / R0 = {N * gamma / beta:,.0f}&quot;)</code></pre><div class="saved"><img src="outputs/08-odes-10-0.png" alt="Plot produced by the code above" loading="lazy"><pre>R0 = 3.50;  largest I = 356,381 at t = 41.0 days
+    print(f&quot;S at the peak = {S[k]:,.0f};  N / R0 = {N * gamma / beta:,.0f}&quot;)</code></pre><div class="saved"><img src="outputs/08-odes-13-0.png" alt="Plot produced by the code above" loading="lazy"><pre>R0 = 3.50;  largest I = 356,381 at t = 41.0 days
 S at the peak = 284,982;  N / R0 = 285,714
 </pre><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
 <p>One infected person in a fully susceptible population infects <span class="math inline">\(R_0 = \beta/\gamma\)</span> others on average: rate <span class="math inline">\(\beta\)</span> for an average time <span class="math inline">\(1/\gamma\)</span>. Rewriting <span class="math inline">\(dI/dt = \gamma I\left(R_0 S/N - 1\right)\)</span> shows that infections grow only while <span class="math inline">\(S &gt; N/R_0\)</span>, so an epidemic peaks when <span class="math inline">\(S = N/R_0\)</span>.</p>
@@ -6444,7 +6540,7 @@ S at the peak = 284,982;  N / R0 = 285,714
 <p>This comes from calculus and root-finding, not from our solver, so it is an independent test.</p>
 <p>Both checks, and the peak condition above, are consequences of the equations, and they can be proved without solving them.</p>
 <div id="thm-ode-sir" class="theorem">
-<p><span class="thm-title"><strong>Theorem 8.5</strong> (Conservation and final size in the SIR model).</span> Let <span class="math inline">\(S\)</span>, <span class="math inline">\(I\)</span>, <span class="math inline">\(R\)</span> solve <a href="#eq-sir">(8.13)</a> for <span class="math inline">\(t \ge 0\)</span>, with <span class="math inline">\(\beta, \gamma &gt; 0\)</span>, <span class="math inline">\(S(0) &gt; 0\)</span>, <span class="math inline">\(I(0) &gt; 0\)</span>, <span class="math inline">\(R(0) = 0\)</span> and <span class="math inline">\(S(0) + I(0) = N\)</span>. Let <span class="math inline">\(R_0 = \beta/\gamma\)</span>. Then:</p>
+<p><span class="thm-title"><strong>Theorem 8.5</strong> (Conservation and final size in the SIR model).</span> Let <span class="math inline">\(S\)</span>, <span class="math inline">\(I\)</span>, <span class="math inline">\(R\)</span> solve <a href="#eq-sir">(8.16)</a> for <span class="math inline">\(t \ge 0\)</span>, with <span class="math inline">\(\beta, \gamma &gt; 0\)</span>, <span class="math inline">\(S(0) &gt; 0\)</span>, <span class="math inline">\(I(0) &gt; 0\)</span>, <span class="math inline">\(R(0) = 0\)</span> and <span class="math inline">\(S(0) + I(0) = N\)</span>. Let <span class="math inline">\(R_0 = \beta/\gamma\)</span>. Then:</p>
 <ol type="1">
 <li><span class="math inline">\(S + I + R = N\)</span> for all <span class="math inline">\(t\)</span>, with <span class="math inline">\(S &gt; 0\)</span>, <span class="math inline">\(I &gt; 0\)</span> and <span class="math inline">\(R \ge 0\)</span>.</li>
 <li><span class="math inline">\(I&#39;(t) &gt; 0\)</span> exactly when <span class="math inline">\(S(t) &gt; N/R_0\)</span>.</li>
@@ -6534,7 +6630,7 @@ plt.plot(tt, simulate_sir(beta, gamma, N_school, I_init, tt)[1], label=&quot;fit
 plt.xlabel(&quot;days after 22 January 1978&quot;); plt.ylabel(&quot;boys&quot;); plt.legend(); plt.tight_layout(); plt.show()</code></pre><div class="saved"><pre>beta = 1.79 per day, gamma = 0.46 per day, I(0) = 2.1
 R0 = 3.92, average time infected = 2.2 days
 typical residual = 16 boys
-</pre><img src="outputs/08-odes-14-1.png" alt="Plot produced by the code above" loading="lazy"><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
+</pre><img src="outputs/08-odes-17-1.png" alt="Plot produced by the code above" loading="lazy"><p class="quiet">Saved output. Press Run to compute it yourself.</p></div>
 <p>With two parameters and a starting value, the model follows 14 measurements closely. Many reports would stop here.</p>
 <h3 id="validate">Validate: test a prediction that was not fitted</h3>
 <p>We did not use the total number of boys who became ill. The model predicts it:</p>
@@ -6554,9 +6650,9 @@ the report says 512 became ill (67%)
 <p>An initial value problem gives everything at one point, and a solver marches away from it. A <strong>boundary value problem</strong> gives conditions at two ends. A bridge is fixed at both sides. A rod is held at a known temperature at each end. There is no single place to start from, and even a linear problem may have no solution, exactly one, or infinitely many (<a href="D-odes.html#bvp">Appendix A.4</a>). The method of this section finds all the values at once, by solving one linear system.</p>
 <h3 id="finite-differences">The discretization</h3>
 <p>Put <span class="math inline">\(n\)</span> points inside the interval, with spacing <span class="math inline">\(h\)</span>, and replace each derivative by a difference. For the linear problem <span class="math inline">\(-u&#39;&#39; = f\)</span> with <span class="math inline">\(u = 0\)</span> at both ends,</p>
-<p><span id="eq-fd"></span><span class="math display">\[ \frac{-u_{i-1} + 2u_i - u_{i+1}}{h^2} = f_i, \qquad i = 1, \ldots, n, \tag{8.14}
+<p><span id="eq-fd"></span><span class="math display">\[ \frac{-u_{i-1} + 2u_i - u_{i+1}}{h^2} = f_i, \qquad i = 1, \ldots, n, \tag{8.17}
 \]</span></p>
-<p>which is the tridiagonal system of <a href="05-linear.html#sparse">Chapter 5</a>. From the table in <a href="04-calculus.html#derivatives">Chapter 4</a>, the second difference differs from <span class="math inline">\(u&#39;&#39;\)</span> by <span class="math inline">\(\tfrac{h^2}{12}u&#39;&#39;&#39;&#39;\)</span> plus higher-order terms, so each row of <a href="#eq-fd">(8.14)</a> is off by <span class="math inline">\(-\tfrac{h^2}{12}u&#39;&#39;&#39;&#39;\)</span>. Each equation is therefore wrong by <span class="math inline">\(O(h^2)\)</span>. On <span class="math inline">\([0, 1]\)</span> the system is also stable: the smallest eigenvalue of <a href="06-eigen.html#eq-rod-eigenvalues">(6.4)</a>, divided by <span class="math inline">\(h^2\)</span>, is at least 8 and tends to <span class="math inline">\(\pi^2\)</span> as <span class="math inline">\(h \to 0\)</span>. So the solution is wrong by <span class="math inline">\(O(h^2)\)</span> too, at least in the root-mean-square sense; the two theorems below make this precise and give the bound at every grid point.</p>
+<p>which is the tridiagonal system of <a href="05-linear.html#sparse">Chapter 5</a>. From the table in <a href="04-calculus.html#derivatives">Chapter 4</a>, the second difference differs from <span class="math inline">\(u&#39;&#39;\)</span> by <span class="math inline">\(\tfrac{h^2}{12}u&#39;&#39;&#39;&#39;\)</span> plus higher-order terms, so each row of <a href="#eq-fd">(8.17)</a> is off by <span class="math inline">\(-\tfrac{h^2}{12}u&#39;&#39;&#39;&#39;\)</span>. Each equation is therefore wrong by <span class="math inline">\(O(h^2)\)</span>. On <span class="math inline">\([0, 1]\)</span> the system is also stable: the smallest eigenvalue of <a href="06-eigen.html#eq-rod-eigenvalues">(6.4)</a>, divided by <span class="math inline">\(h^2\)</span>, is at least 8 and tends to <span class="math inline">\(\pi^2\)</span> as <span class="math inline">\(h \to 0\)</span>. So the solution is wrong by <span class="math inline">\(O(h^2)\)</span> too, at least in the root-mean-square sense; the two theorems below make this precise and give the bound at every grid point.</p>
 <div id="fig-stencil" class="figure">
 <img src="figures/stencil.svg" alt="The stencil. Each equation links a point to its two neighbors. The values at the ends are known and move to the right-hand side." loading="lazy">
 <p><strong>Figure 8.8.</strong> The stencil. Each equation links a point to its two neighbors. The values at the ends are known and move to the right-hand side.</p>
@@ -6672,7 +6768,7 @@ Answers
 </div>
 <h3 id="fin">Model-driven and data-driven: a cooling fin</h3>
 <p>A metal fin of length <span class="math inline">\(\ell\)</span> is attached to a hot engine at temperature <span class="math inline">\(T_b\)</span>, and loses heat to air at <span class="math inline">\(T_a\)</span>. Let <span class="math inline">\(\theta = T - T_a\)</span> be the temperature above the air. Take a thin slice of the fin, of length <span class="math inline">\(dx\)</span>, with cross-section area <span class="math inline">\(A\)</span> and perimeter <span class="math inline">\(P\)</span>. Heat flows in along the fin by conduction, <span class="math inline">\(-kA\theta&#39;\)</span> (Fourier’s law, with conductivity <span class="math inline">\(k\)</span>), and leaves through the surface at the rate <span class="math inline">\(\eta P\,dx\,\theta\)</span>, where <span class="math inline">\(\eta\)</span> is the heat-transfer coefficient. In a steady state, what flows in minus what flows out along the fin equals what leaves through the surface:</p>
-<p><span id="eq-fin-balance"></span><span class="math display">\[ kA\,\theta&#39;&#39; = \eta P\,\theta, \qquad m^2 = \frac{\eta P}{kA}. \tag{8.15}
+<p><span id="eq-fin-balance"></span><span class="math display">\[ kA\,\theta&#39;&#39; = \eta P\,\theta, \qquad m^2 = \frac{\eta P}{kA}. \tag{8.18}
 \]</span></p>
 <div id="fig-fin" class="figure">
 <img src="figures/fin.svg" alt="The fin. Heat enters from the engine on the left, flows along the fin, and leaves through its surface into the air." loading="lazy">
@@ -6681,10 +6777,10 @@ Answers
 <p>With the engine end held hot and an insulated tip, the problem is</p>
 <p><span class="math display">\[ \theta&#39;&#39; = m^2\,\theta, \qquad \theta(0) = T_b - T_a, \qquad \theta&#39;(\ell) = 0. \]</span></p>
 <p>The last condition says that no heat leaves through the tip, a good approximation because the tip’s area is tiny compared with the fin’s surface. The exact solution is</p>
-<p><span id="eq-fin-exact"></span><span class="math display">\[ \theta(x) = \theta(0)\,\frac{\cosh\big(m(\ell - x)\big)}{\cosh(m\ell)}, \tag{8.16}
+<p><span id="eq-fin-exact"></span><span class="math display">\[ \theta(x) = \theta(0)\,\frac{\cosh\big(m(\ell - x)\big)}{\cosh(m\ell)}, \tag{8.19}
 \]</span></p>
 <p>which satisfies <span class="math inline">\(\theta&#39;&#39; = m^2\theta\)</span> and has <span class="math inline">\(\theta&#39;(\ell) = 0\)</span>. The <strong>efficiency</strong>, the heat lost compared with a fin that is at <span class="math inline">\(\theta(0)\)</span> everywhere, is the average of <span class="math inline">\(\theta/\theta(0)\)</span>:</p>
-<p><span id="eq-fin-efficiency"></span><span class="math display">\[ \text{efficiency} = \frac{\tanh(m\ell)}{m\ell}. \tag{8.17}
+<p><span id="eq-fin-efficiency"></span><span class="math display">\[ \text{efficiency} = \frac{\tanh(m\ell)}{m\ell}. \tag{8.20}
 \]</span></p>
 <p>For <span class="math inline">\(m = 15\)</span> per meter and <span class="math inline">\(\ell = 0.1\)</span> m, <span class="math inline">\(m\ell = 1.5\)</span>, so the efficiency is <span class="math inline">\(0.905/1.5 = 0.60\)</span>.</p>
 <p><strong>The tip condition in the code.</strong> The condition at the tip is on <span class="math inline">\(\theta&#39;\)</span>, not on <span class="math inline">\(\theta\)</span>, so <a href="#alg-fd">Algorithm 8.6</a> and its two theorems do not apply as stated. A centered difference at the tip, <span class="math inline">\((\theta_{n+1} - \theta_{n-1})/(2h) = 0\)</span>, uses a “ghost” point outside the fin. It gives <span class="math inline">\(\theta_{n+1} = \theta_{n-1}\)</span>, and the equation at the tip becomes <span class="math inline">\(-2\theta_{n-1} + (2 + m^2h^2)\,\theta_n = 0\)</span>. That is the <span class="math inline">\(-2\)</span> in the code below. The matrix is no longer symmetric, but every row is strictly diagonally dominant (<span class="math inline">\(2 + m^2h^2 &gt; 2\)</span>), so <a href="05-linear.html#alg-thomas">Algorithm 5.4</a> still needs no pivoting. A one-sided difference at the tip would be only first order; the observed errors below show that the ghost point keeps the method second order.</p>
@@ -6772,6 +6868,12 @@ efficiency: 60% of the heat loss of a fin that is hot everywhere
 <td style="text-align: left;">that of the method</td>
 <td style="text-align: left;">one root-finding per crossing</td>
 <td style="text-align: left;">stop at a landing or a threshold</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>solve_ivp</code> with limits (<code>min</code>, <code>max</code>) in <span class="math inline">\(f\)</span></td>
+<td style="text-align: left;">that of the method away from the corners</td>
+<td style="text-align: left;">as for the method</td>
+<td style="text-align: left;">controllers with saturation; check by changing <code>rtol</code></td>
 </tr>
 </tbody>
 </table></div>
@@ -7082,6 +7184,61 @@ Solution
 <li><p><span class="math inline">\(\ln 2/0.04 \approx 17.3\)</span> days, half as long. Storing it <span class="math inline">\(10\)</span> °C warmer halves this juice’s shelf life for vitamin C.</p></li>
 </ol>
 </details>
+<p><span id="problem-10"></span><strong>Problem 10 (Engineering: cruise control).</strong> A car of mass <span class="math inline">\(m = 1000\)</span> kg moving at speed <span class="math inline">\(v\)</span> feels a drag force <span class="math inline">\(cv\)</span> with <span class="math inline">\(c = 50\)</span> N·s/m. The engine pushes with a force <span class="math inline">\(u\)</span>, so <span class="math inline">\(m v&#39; = u - cv\)</span>. The cruise control should hold the set speed <span class="math inline">\(v_s = 25\)</span> m/s. The values are hypothetical, and the drag is taken to be linear to keep the algebra short.</p>
+<ol type="a">
+<li><p>A proportional controller pushes with <span class="math inline">\(u = K_p(v_s - v)\)</span>, where <span class="math inline">\(K_p = 450\)</span> N·s/m. Find the speed at which the car settles.</p></li>
+<li><p>Explain why, for every <span class="math inline">\(K_p &gt; 0\)</span>, the speed in (a) falls short of <span class="math inline">\(v_s\)</span>.</p></li>
+<li><p>A PI controller adds an integral term: <span class="math inline">\(u = K_p e + K_i I\)</span>, with <span class="math inline">\(e = v_s - v\)</span>, <span class="math inline">\(I&#39; = e\)</span> and <span class="math inline">\(K_i = 50\)</span> N/m. Show that the car can only settle at <span class="math inline">\(v = v_s\)</span>.</p></li>
+<li><p>Find the value of <span class="math inline">\(I\)</span> at that steady state.</p></li>
+<li><p>The car cruises steadily at 20 m/s with <span class="math inline">\(I = 20\)</span> m when the set speed is raised to 25 m/s. Take two steps of Euler’s method with <span class="math inline">\(h = 1\)</span> s for <span class="math inline">\((v, I)\)</span>. The exact speeds are <span class="math inline">\(v(1) = 21.86\)</span> and <span class="math inline">\(v(2) = 23.11\)</span> m/s.</p></li>
+<li><p>Write the system as <span class="math inline">\(\mathbf y&#39; = A\mathbf y + \mathbf b\)</span> for <span class="math inline">\(\mathbf y = (v, I)\)</span>.</p></li>
+<li><p>Find the eigenvalues of <span class="math inline">\(A\)</span>. Use <span class="math inline">\(\sqrt{0.05} \approx 0.2236\)</span>.</p></li>
+<li><p>Using (g), find the largest step for which Euler’s method is stable.</p></li>
+<li><p>The engine can push with at most 2000 N. Use your work in (e) to show that this limit matters right after the set speed is raised.</p></li>
+<li><p>The code</p></li>
+</ol>
+<pre class="python"><code>def top_speed(F_max, clamp):
+    def car(t, s):
+        v, I = s
+        e = 25 - v
+        u = 450 * e + 50 * I                      # the force the PI controller asks for (N)
+        force = min(max(u, 0), F_max)              # what the engine can deliver
+        at_limit = (u &gt; F_max and e &gt; 0) or (u &lt; 0 and e &lt; 0)
+        dI = 0 if (clamp and at_limit) else e      # clamping: pause the integral at a limit
+        return [(force - 50 * v) / 1000, dI]
+    sol = solve_ivp(car, (0, 120), [20, 20], max_step=0.01, rtol=1e-8)
+    return sol.y[0].max()
+
+for F_max, clamp in [(np.inf, False), (2000, False), (2000, True)]:
+    print(f&quot;limit {F_max} N, clamping {clamp}: top speed {top_speed(F_max, clamp):.2f} m/s&quot;)</code></pre>
+<p>prints</p>
+<pre><code>limit inf N, clamping False: top speed 25.31 m/s
+limit 2000 N, clamping False: top speed 25.67 m/s
+limit 2000 N, clamping True: top speed 25.02 m/s</code></pre>
+<p>Explain why the engine limit makes the car overshoot more.</p>
+<ol start="11" type="a">
+<li><p>Explain why clamping removes most of the overshoot.</p></li>
+<li><p>Why can the eigenvalues from (g) not predict the second line of the output?</p></li>
+</ol>
+<details>
+<summary>
+Solution
+</summary>
+<ol type="a">
+<li><p>At a steady state <span class="math inline">\(v&#39; = 0\)</span>, so <span class="math inline">\(K_p(v_s - v) = cv\)</span> and <span class="math inline">\(v = K_pv_s/(K_p + c) = 450 \cdot 25/500 = 22.5\)</span> m/s.</p></li>
+<li><p>Holding any speed <span class="math inline">\(v &gt; 0\)</span> takes a force <span class="math inline">\(cv &gt; 0\)</span>, and a proportional controller pushes only when <span class="math inline">\(v &lt; v_s\)</span>. The gap is <span class="math inline">\(cv_s/(K_p + c)\)</span>, which is positive for every <span class="math inline">\(K_p\)</span>.</p></li>
+<li><p>At a steady state <span class="math inline">\(I&#39; = 0\)</span>, and <span class="math inline">\(I&#39; = e\)</span>, so <span class="math inline">\(e = 0\)</span> and <span class="math inline">\(v = v_s\)</span>.</p></li>
+<li><p>Then <span class="math inline">\(u = K_iI\)</span> must balance the drag: <span class="math inline">\(K_iI = cv_s = 1250\)</span> N, so <span class="math inline">\(I = 25\)</span> m.</p></li>
+<li><p>At <span class="math inline">\(t = 0\)</span>: <span class="math inline">\(e = 5\)</span> and <span class="math inline">\(u = 450 \cdot 5 + 50 \cdot 20 = 3250\)</span> N, so <span class="math inline">\(v&#39; = (3250 - 1000)/1000 = 2.25\)</span> and <span class="math inline">\(I&#39; = 5\)</span>. Then <span class="math inline">\(v_1 = 22.25\)</span> m/s and <span class="math inline">\(I_1 = 25\)</span> m. At <span class="math inline">\(t = 1\)</span>: <span class="math inline">\(e = 2.75\)</span> and <span class="math inline">\(u = 1237.5 + 1250 = 2487.5\)</span> N, so <span class="math inline">\(v&#39; = (2487.5 - 1112.5)/1000 = 1.375\)</span> and <span class="math inline">\(I&#39; = 2.75\)</span>. Then <span class="math inline">\(v_2 = 23.625\)</span> m/s and <span class="math inline">\(I_2 = 27.75\)</span> m. Both speeds are too high, by <span class="math inline">\(0.39\)</span> and <span class="math inline">\(0.51\)</span> m/s.</p></li>
+<li><p><span class="math inline">\(v&#39; = -0.5\,v + 0.05\,I + 11.25\)</span> and <span class="math inline">\(I&#39; = -v + 25\)</span>, so <span class="math display">\[ A = \begin{pmatrix} -0.5 &amp; 0.05 \\ -1 &amp; 0 \end{pmatrix}, \qquad \mathbf b = \begin{pmatrix} 11.25 \\ 25 \end{pmatrix}. \]</span></p></li>
+<li><p>The characteristic polynomial is <span class="math inline">\(\lambda^2 + 0.5\lambda + 0.05\)</span>, so <span class="math inline">\(\lambda = (-0.5 \pm 0.2236)/2\)</span>, that is, <span class="math inline">\(-0.138\)</span> and <span class="math inline">\(-0.362\)</span> per second. Both are negative, so the speed approaches <span class="math inline">\(v_s\)</span>.</p></li>
+<li><p>Both eigenvalues are real and negative, so by <a href="#thm-ode-stability">Theorem 8.4</a> Euler needs <span class="math inline">\(h \le 2/0.362 \approx 5.5\)</span> s.</p></li>
+<li><p>At <span class="math inline">\(t = 0\)</span> the controller asks for <span class="math inline">\(3250\)</span> N, more than the engine can give, so for a while the car gets only 2000 N.</p></li>
+<li><p>With the limit the car speeds up more slowly, so the error stays positive for longer and <span class="math inline">\(I\)</span> grows larger than it would otherwise. When the car reaches 25 m/s, <span class="math inline">\(K_iI\)</span> is more than the 1250 N needed to hold that speed. The surplus can only shrink while <span class="math inline">\(e &lt; 0\)</span>, so the car goes faster than <span class="math inline">\(v_s\)</span> until it does. This is integral windup.</p></li>
+<li><p>Clamping stops <span class="math inline">\(I\)</span> from growing while the engine is at its limit and the error pushes further into it, so <span class="math inline">\(I\)</span> arrives near its steady value of 25 m and there is little surplus to remove.</p></li>
+<li><p>The eigenvalues describe the linear system of (f). The limit <span class="math inline">\(\min(\max(u, 0), F_{\max})\)</span> makes the equations nonlinear while the engine is at full force, so the linear analysis does not apply then. Even without the limit the car overshoots a little (the first line), although both eigenvalues are real: <span class="math inline">\(e(t)\)</span> is a sum of two decaying exponentials with coefficients of opposite sign, so it crosses zero once.</p></li>
+</ol>
+</details>
 <h2 id="assignment">Assignment 7</h2>
 <p>The assignment for this chapter is on its own page: <strong><a href="assignment-7.html">Assignment 7</a></strong>. It covers Chapters 7 and 8 in one notebook.</p>
 <nav class="pager" aria-label="Previous and next page">
@@ -7102,6 +7259,11 @@ Solution
 <li><a href="#drag" id="toc-drag">Model-driven: which throw lands farther?</a>
 <ul>
 <li><a href="#events" id="toc-events">Stopping at an event</a></li>
+</ul></li>
+<li><a href="#pid" id="toc-pid">Model-driven: holding a drone at a height</a>
+<ul>
+<li><a href="#pid-hand" id="toc-pid-hand">What we can do by hand</a></li>
+<li><a href="#windup" id="toc-windup">When the rotors hit their limits</a></li>
 </ul></li>
 <li><a href="#sir" id="toc-sir">Model-driven: the SIR equations</a>
 <ul>
